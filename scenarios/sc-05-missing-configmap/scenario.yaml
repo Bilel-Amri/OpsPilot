@@ -1,0 +1,70 @@
+# Scenario contract - SC-05 Missing ConfigMap
+#
+# This file is a contract for observers/EQG, NOT a source of fabricated data.
+# The missing ConfigMap is a deliberate fault; it is never created by OpsPilot.
+scenario_id: SC-05
+title: Missing ConfigMap (entire object absent) - CreateContainerConfigError
+family: missingconfigmap
+category: configuration
+status: implemented-unit-tested
+priority: 4
+spec_reference: "Cahier des charges section 4.3 (optional missing ConfigMap extension)"
+demo_behavior: "The container references a ConfigMap that is deliberately never created: the entire object is absent, not merely a missing key inside an existing ConfigMap. The kubelet cannot build the container config: Pod Pending, container Waiting(CreateContainerConfigError), Failed Event naming the missing ConfigMap. No application logs exist."
+deployment: sc-05-missing-configmap/deployment.yaml
+cleanup: |
+  kubectl delete deployment demo-sc05-missing-config -n opspilot-lab --ignore-not-found
+
+required_observations:
+  - field: pod_uid
+    source_type: pod_status
+    criticality: critical
+
+  - field: pod_phase
+    source_type: pod_status
+    expected_value: Pending
+    criticality: critical
+
+  # This is the defining observation. It distinguishes a configuration fault
+  # from ImagePullBackOff (pull reason) and CrashLoopBackOff (application exit).
+  - field: container_state_waiting_reason
+    source_type: pod_status
+    expected_value: CreateContainerConfigError
+    criticality: critical
+
+  - field: container_image
+    source_type: pod_status
+    criticality: critical
+
+  # The Event message proves the entire ConfigMap is missing, not merely a key.
+  # Matching on a message substring is intentional: the kubelet emits
+  # reason=Failed for several container-configuration faults, so the reason
+  # alone is not specific.
+  - field: linked_events
+    source_type: pod_events
+    expected_value: 'configmap "demo-sc05-missing-config" not found'
+    criticality: critical
+    note: This scenario covers an entirely missing ConfigMap. A missing key in an existing ConfigMap emits a different message and is out of scope.
+
+  - field: event_timestamps
+    source_type: pod_events
+    criticality: expected
+
+  - field: logs_current
+    source_type: pod_logs
+    criticality: expected
+    expected_absence: true
+    absence_policy: allowed
+    note: The container never started. Absence is normal and must be recorded as unavailable.
+
+  - field: logs_previous
+    source_type: pod_logs
+    criticality: expected
+    expected_absence: true
+    absence_policy: allowed
+    note: The container never started, so there is no previous instance.
+
+expected_pitfall: |
+  Confusing CreateContainerConfigError with ImagePullBackOff or
+  CrashLoopBackOff. A missing ConfigMap prevents container creation; it is not
+  an image-pull failure and it does not produce application logs. The
+  ConfigMap contents must never be inferred, and no Secret may be read.

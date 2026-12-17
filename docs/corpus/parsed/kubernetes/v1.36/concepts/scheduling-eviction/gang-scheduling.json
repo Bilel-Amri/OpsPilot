@@ -1,0 +1,196 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-scheduling-eviction-gang-scheduling",
+  "topic": "gang-scheduling",
+  "domain_ids": [
+    "scheduling-and-resources"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/scheduling-eviction/gang-scheduling.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/scheduling-eviction/gang-scheduling.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/scheduling-eviction/gang-scheduling.md",
+  "git_blob_sha": "67074471351aa9a255cada103fe44fa3bccc890f",
+  "size_bytes": 2629,
+  "retrieved_at_utc": "2026-11-20T21:54:36+00:00",
+  "sha256": "e89f00b0ba9c8bd7b0d3dab4d851da7e5c6ea481250e26e01316c2dba342f898",
+  "front_matter": {
+    "title": "Gang Scheduling",
+    "content_type": "concept",
+    "weight": 70
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Gang Scheduling",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "How it works",
+        "raw_text": "How it works",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"GangScheduling\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"GangScheduling\" >}}"
+          }
+        ],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "paragraph",
+        "text": "Gang scheduling ensures that a group of Pods are scheduled on an \"all-or-nothing\" basis.\nIf the cluster cannot accommodate the entire group (or a defined minimum number of Pods),\nnone of the Pods are bound to a node.",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "This feature depends on the [PodGroup API](/docs/concepts/workloads/podgroup-api/).\nEnsure the  [`GenericWorkload`](/docs/reference/command-line-tools-reference/feature-gates/#GenericWorkload)\nfeature gate and the `scheduling.k8s.io/v1alpha2`\n{{< glossary_tooltip text=\"API group\" term_id=\"api-group\" >}} are enabled in the cluster.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"API group\" term_id=\"api-group\" >}}"
+          }
+        ],
+        "start_line": 14,
+        "end_line": 17
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "When the `GangScheduling` plugin is enabled, the scheduler alters the lifecycle for Pods belonging\nto a [PodGroup](/docs/concepts/workloads/podgroup-api/) that has a `gang`\n[scheduling policy](/docs/concepts/workloads/workload-api/policies/).\nThe process follows these steps for each PodGroup:",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 23,
+        "end_line": 26
+      },
+      {
+        "type": "list_item",
+        "text": "The scheduler holds Pods in the `PreEnqueue` phase until:",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "The referenced PodGroup object exists.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "The number of `Pods` created for the `PodGroup` is at least equal to `minCount`.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "list_item",
+        "text": "`Pods` do not enter the active scheduling queue until both conditions are met.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "Once the quorum is met, the scheduler attempts to find placements for all Pods in the group.\nIt utilizes the [PodGroup scheduling](/docs/concepts/scheduling-eviction/podgroup-scheduling/) cycle to make a single,\natomic scheduling decision. `GangScheduling` plugin implements a `Permit` extension point that is evaluated for each\nschedulable Pod during the cycle. This is used to determine whether the `minCount` constraint is satisfied,\nby comparing the number of successfully placed pods against the `minCount` value.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 34,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "If the scheduler finds valid placements for at least the `minCount` number of Pods,\nit allows those successfully placed Pods to be bound to their assigned nodes.\nIf it cannot find enough placements to satisfy the `minCount` requirement, none of the Pods are scheduled.\nInstead, they are moved to the unschedulable queue to wait for cluster resources to free up,\nallowing other workloads to be scheduled in the meantime.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 40,
+        "end_line": 44
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about the [PodGroup API](/docs/concepts/workloads/podgroup-api/) and its [lifecycle](/docs/concepts/workloads/podgroup-api/lifecycle/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 48,
+        "end_line": 48
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [PodGroup scheduling policies](/docs/concepts/workloads/workload-api/policies/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [PodGroup scheduling](/docs/concepts/scheduling-eviction/podgroup-scheduling/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 50,
+        "end_line": 50
+      }
+    ]
+  }
+}

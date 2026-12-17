@@ -1,0 +1,445 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-storage-volume-populators-and-data-sources",
+  "topic": "volume-populators-and-data-sources",
+  "domain_ids": [
+    "storage"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/storage/volume-populators-and-data-sources.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/storage/volume-populators-and-data-sources.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/storage/volume-populators-and-data-sources.md",
+  "git_blob_sha": "393028891d59c35b2a948589996369a0ae5aa9cc",
+  "size_bytes": 7788,
+  "retrieved_at_utc": "2026-11-20T21:57:50+00:00",
+  "sha256": "500d4bb18f4c897d00f7304f24e48156c68b998a720dcf10d694fa5d4e20028f",
+  "front_matter": {
+    "title": "Volume Populators and Data Sources",
+    "content_type": "concept",
+    "weight": 71
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Volume Populators and Data Sources",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Volume populators and data sources",
+        "raw_text": "Volume populators and data sources",
+        "heading_path": [
+          "Volume populators and data sources"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "level": 2,
+        "text": "Data source references",
+        "raw_text": "Data source references",
+        "heading_path": [
+          "Data source references"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "level": 3,
+        "text": "Using volume populators",
+        "raw_text": "Using volume populators",
+        "heading_path": [
+          "Data source references",
+          "Using volume populators"
+        ],
+        "start_line": 74,
+        "end_line": 74
+      },
+      {
+        "level": 2,
+        "text": "Cross namespace data sources",
+        "raw_text": "Cross namespace data sources",
+        "heading_path": [
+          "Cross namespace data sources"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "level": 3,
+        "text": "Using a cross-namespace volume data source",
+        "raw_text": "Using a cross-namespace volume data source",
+        "heading_path": [
+          "Cross namespace data sources",
+          "Using a cross-namespace volume data source"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 179,
+        "end_line": 179
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This document describes _volume populators_ and _data sources_ in Kubernetes.\nFamiliarity with [persistent volumes](/docs/concepts/storage/persistent-volumes/)\nis suggested.",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 11
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "When you create a {{< glossary_tooltip text=\"PersistentVolumeClaim\" term_id=\"persistent-volume-claim\" >}},\nthe volume that Kubernetes provisions for it normally starts empty. A _data source_\nlets you instead request that the new volume be pre-populated with existing data.\n_Volume populators_ are the controllers that carry out that population, based on the\ndata source that the PersistentVolumeClaim references.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"PersistentVolumeClaim\" term_id=\"persistent-volume-claim\" >}}"
+          }
+        ],
+        "start_line": 15,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes has built-in support for data sources that\n[clone an existing volume](/docs/concepts/storage/volume-pvc-datasource/) or that\n[restore a volume snapshot](/docs/concepts/storage/volume-snapshots/). Custom volume\npopulators extend this mechanism. The data source is a custom resource, that is, an object\nwhose type is defined by a\n{{< glossary_tooltip text=\"CustomResourceDefinition\" term_id=\"CustomResourceDefinition\" >}}.\nA populator controller watches for PersistentVolumeClaims that reference such a resource\nand fills the new volume from it.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"CustomResourceDefinition\" term_id=\"CustomResourceDefinition\" >}}"
+          }
+        ],
+        "start_line": 21,
+        "end_line": 28
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.24\" state=\"beta\" >}}",
+        "heading_path": [
+          "Volume populators and data sources"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.24\" state=\"beta\" >}}"
+          }
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes supports custom volume populators.\nTo use custom volume populators, you must enable the `AnyVolumeDataSource`\n[feature gate](/docs/reference/command-line-tools-reference/feature-gates/) for\nthe kube-apiserver and kube-controller-manager.",
+        "heading_path": [
+          "Volume populators and data sources"
+        ],
+        "start_line": 34,
+        "end_line": 37
+      },
+      {
+        "type": "paragraph",
+        "text": "Volume populators take advantage of a PVC spec field called `dataSourceRef`. Unlike the\n`dataSource` field, which can only contain either a reference to another PersistentVolumeClaim\nor to a VolumeSnapshot, the `dataSourceRef` field can contain a reference to any object in the\nsame namespace, except for core objects other than PVCs. For clusters that have the feature\ngate enabled, use of the `dataSourceRef` is preferred over `dataSource`.",
+        "heading_path": [
+          "Volume populators and data sources"
+        ],
+        "start_line": 39,
+        "end_line": 43
+      },
+      {
+        "type": "paragraph",
+        "text": "The `dataSourceRef` field behaves almost the same as the `dataSource` field. If one is\nspecified while the other is not, the API server will give both fields the same value. Neither\nfield can be changed after creation, and attempting to specify different values for the two\nfields will result in a validation error. Therefore the two fields will always have the same\ncontents.",
+        "heading_path": [
+          "Data source references"
+        ],
+        "start_line": 47,
+        "end_line": 51
+      },
+      {
+        "type": "paragraph",
+        "text": "There are two differences between the `dataSourceRef` field and the `dataSource` field that\nusers should be aware of:",
+        "heading_path": [
+          "Data source references"
+        ],
+        "start_line": 53,
+        "end_line": 54
+      },
+      {
+        "type": "list_item",
+        "text": "The `dataSource` field ignores invalid values (as if the field was blank) while the\n`dataSourceRef` field never ignores values and will cause an error if an invalid value is\nused. Invalid values are any core object (objects with no apiGroup) except for PVCs.",
+        "heading_path": [
+          "Data source references"
+        ],
+        "start_line": 56,
+        "end_line": 58
+      },
+      {
+        "type": "list_item",
+        "text": "The `dataSourceRef` field may contain different types of objects, while the `dataSource` field\nonly allows PVCs and VolumeSnapshots.",
+        "heading_path": [
+          "Data source references"
+        ],
+        "start_line": 59,
+        "end_line": 60
+      },
+      {
+        "type": "paragraph",
+        "text": "When the `CrossNamespaceVolumeDataSource` feature is enabled, there are additional differences:",
+        "heading_path": [
+          "Data source references"
+        ],
+        "start_line": 62,
+        "end_line": 62
+      },
+      {
+        "type": "list_item",
+        "text": "The `dataSource` field only allows local objects, while the `dataSourceRef` field allows\nobjects in any namespaces.",
+        "heading_path": [
+          "Data source references"
+        ],
+        "start_line": 64,
+        "end_line": 65
+      },
+      {
+        "type": "list_item",
+        "text": "When namespace is specified, `dataSource` and `dataSourceRef` are not synced.",
+        "heading_path": [
+          "Data source references"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "Users should always use `dataSourceRef` on clusters that have the feature gate enabled, and\nfall back to `dataSource` on clusters that do not. It is not necessary to look at both fields\nunder any circumstance. The duplicated values with slightly different semantics exist only for\nbackwards compatibility. In particular, a mixture of older and newer controllers are able to\ninteroperate because the fields are the same.",
+        "heading_path": [
+          "Data source references"
+        ],
+        "start_line": 68,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "Volume populators are {{< glossary_tooltip text=\"controllers\" term_id=\"controller\" >}} that can\ncreate non-empty volumes, where the contents of the volume are determined by a Custom Resource.\nUsers create a populated volume by referring to a Custom Resource using the `dataSourceRef` field:",
+        "heading_path": [
+          "Data source references",
+          "Using volume populators"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"controllers\" term_id=\"controller\" >}}"
+          }
+        ],
+        "start_line": 76,
+        "end_line": 78
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: populated-pvc\nspec:\n  dataSourceRef:\n    name: example-name\n    kind: ExampleDataSource\n    apiGroup: example.storage.k8s.io\n  accessModes:\n    - ReadWriteOnce\n  resources:\n    requests:\n      storage: 10Gi\n",
+        "heading_path": [
+          "Data source references",
+          "Using volume populators"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 80,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "Because volume populators are external components, attempts to create a PVC that uses one\ncan fail if not all the correct components are installed. External controllers should generate\nevents on the PVC to provide feedback on the status of the creation, including warnings if\nthe PVC cannot be created due to some missing component.",
+        "heading_path": [
+          "Data source references",
+          "Using volume populators"
+        ],
+        "start_line": 97,
+        "end_line": 100
+      },
+      {
+        "type": "paragraph",
+        "text": "You can install the alpha [volume data source validator](https://github.com/kubernetes-csi/volume-data-source-validator)\ncontroller into your cluster. That controller generates warning Events on a PVC in the case that no populator\nis registered to handle that kind of data source. When a suitable populator is installed for a PVC, it's the\nresponsibility of that populator controller to report Events that relate to volume creation and issues during\nthe process.",
+        "heading_path": [
+          "Data source references",
+          "Using volume populators"
+        ],
+        "start_line": 102,
+        "end_line": 106
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.26\" state=\"alpha\" >}}",
+        "heading_path": [
+          "Cross namespace data sources"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.26\" state=\"alpha\" >}}"
+          }
+        ],
+        "start_line": 110,
+        "end_line": 110
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes supports cross namespace volume data sources.\nTo use cross namespace volume data sources, you must enable the `AnyVolumeDataSource`\nand `CrossNamespaceVolumeDataSource`\n[feature gates](/docs/reference/command-line-tools-reference/feature-gates/) for\nthe kube-apiserver and kube-controller-manager.\nAlso, you must enable the `CrossNamespaceVolumeDataSource` feature gate for the csi-provisioner.",
+        "heading_path": [
+          "Cross namespace data sources"
+        ],
+        "start_line": 112,
+        "end_line": 117
+      },
+      {
+        "type": "paragraph",
+        "text": "Enabling the `CrossNamespaceVolumeDataSource` feature gate allows you to specify\na namespace in the dataSourceRef field.",
+        "heading_path": [
+          "Cross namespace data sources"
+        ],
+        "start_line": 119,
+        "end_line": 120
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nWhen you specify a namespace for a volume data source, Kubernetes checks for a\nReferenceGrant in the other namespace before accepting the reference.\nReferenceGrant is part of the `gateway.networking.k8s.io` extension APIs.\nSee [ReferenceGrant](https://gateway-api.sigs.k8s.io/api-types/referencegrant/)\nin the Gateway API documentation for details.\nThis means that you must extend your Kubernetes cluster with at least ReferenceGrant from the\nGateway API before you can use this mechanism.\n{{< /note >}}",
+        "heading_path": [
+          "Cross namespace data sources"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 122,
+        "end_line": 130
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.26\" state=\"alpha\" >}}",
+        "heading_path": [
+          "Cross namespace data sources",
+          "Using a cross-namespace volume data source"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.26\" state=\"alpha\" >}}"
+          }
+        ],
+        "start_line": 134,
+        "end_line": 134
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a ReferenceGrant to allow the namespace owner to accept the reference.\nYou define a populated volume by specifying a cross namespace volume data source\nusing the `dataSourceRef` field. You must already have a valid ReferenceGrant\nin the source namespace:",
+        "heading_path": [
+          "Cross namespace data sources",
+          "Using a cross-namespace volume data source"
+        ],
+        "start_line": 136,
+        "end_line": 139
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: gateway.networking.k8s.io/v1beta1\nkind: ReferenceGrant\nmetadata:\n  name: allow-ns1-pvc\n  namespace: default\nspec:\n  from:\n  - group: \"\"\n    kind: PersistentVolumeClaim\n    namespace: ns1\n  to:\n  - group: snapshot.storage.k8s.io\n    kind: VolumeSnapshot\n    name: new-snapshot-demo\n",
+        "heading_path": [
+          "Cross namespace data sources",
+          "Using a cross-namespace volume data source"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 141,
+        "end_line": 156
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: foo-pvc\n  namespace: ns1\nspec:\n  storageClassName: example\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\n  dataSourceRef:\n    apiGroup: snapshot.storage.k8s.io\n    kind: VolumeSnapshot\n    name: new-snapshot-demo\n    namespace: default\n  volumeMode: Filesystem\n",
+        "heading_path": [
+          "Cross namespace data sources",
+          "Using a cross-namespace volume data source"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 158,
+        "end_line": 177
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about [Persistent Volumes](/docs/concepts/storage/persistent-volumes/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 181,
+        "end_line": 181
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about [CSI Volume Cloning](/docs/concepts/storage/volume-pvc-datasource/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 182,
+        "end_line": 182
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about [Volume Snapshots](/docs/concepts/storage/volume-snapshots/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 183,
+        "end_line": 183
+      },
+      {
+        "type": "list_item",
+        "text": "Read about the [feature gates](/docs/reference/command-line-tools-reference/feature-gates/)\nmentioned on this page.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 184,
+        "end_line": 185
+      }
+    ]
+  }
+}

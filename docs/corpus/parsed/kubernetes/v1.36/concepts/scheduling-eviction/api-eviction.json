@@ -1,0 +1,445 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-scheduling-eviction-api-eviction",
+  "topic": "api-eviction",
+  "domain_ids": [
+    "scheduling-and-resources"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/scheduling-eviction/api-eviction.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/scheduling-eviction/api-eviction.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/scheduling-eviction/api-eviction.md",
+  "git_blob_sha": "de540ecae0a11150a83661ff38b4710134ae0988",
+  "size_bytes": 5035,
+  "retrieved_at_utc": "2026-11-20T21:54:34+00:00",
+  "sha256": "786a7b30a738381ed607aec7b758c02948267b0b469a0f5e8c820b1c8ecee0cb",
+  "front_matter": {
+    "title": "API-initiated Eviction",
+    "content_type": "concept",
+    "weight": 110
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "API-initiated Eviction",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Calling the Eviction API",
+        "raw_text": "Calling the Eviction API",
+        "heading_path": [
+          "Calling the Eviction API"
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "level": 2,
+        "text": "How API-initiated eviction works",
+        "raw_text": "How API-initiated eviction works",
+        "heading_path": [
+          "How API-initiated eviction works"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "level": 2,
+        "text": "Troubleshooting stuck evictions",
+        "raw_text": "Troubleshooting stuck evictions",
+        "heading_path": [
+          "Troubleshooting stuck evictions"
+        ],
+        "start_line": 102,
+        "end_line": 102
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 117,
+        "end_line": 117
+      }
+    ],
+    "blocks": [
+      {
+        "type": "paragraph",
+        "text": "{{< glossary_definition term_id=\"api-eviction\" length=\"short\" >}} </br>",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_definition",
+            "syntax": "angle",
+            "raw": "{{< glossary_definition term_id=\"api-eviction\" length=\"short\" >}}"
+          }
+        ],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "You can request eviction by calling the Eviction API directly, or programmatically\nusing a client of the {{<glossary_tooltip term_id=\"kube-apiserver\" text=\"API server\">}}, like the `kubectl drain` command. This\ncreates an `Eviction` object, which causes the API server to terminate the Pod.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip term_id=\"kube-apiserver\" text=\"API server\">}}"
+          }
+        ],
+        "start_line": 9,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "API-initiated evictions respect your configured [`PodDisruptionBudgets`](/docs/tasks/run-application/configure-pdb/)\nand [`terminationGracePeriodSeconds`](/docs/concepts/workloads/pods/pod-lifecycle#pod-termination).",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "Using the API to create an Eviction object for a Pod is like performing a\npolicy-controlled [`DELETE` operation](/docs/reference/kubernetes-api/workload-resources/pod-v1/#delete-delete-a-pod)\non the Pod.",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 18
+      },
+      {
+        "type": "paragraph",
+        "text": "You can use a [Kubernetes language client](/docs/tasks/administer-cluster/access-cluster-api/#programmatic-access-to-the-api)\nto access the Kubernetes API and create an `Eviction` object. To do this, you\nPOST the attempted operation, similar to the following example:",
+        "heading_path": [
+          "Calling the Eviction API"
+        ],
+        "start_line": 22,
+        "end_line": 24
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< tabs name=\"Eviction_example\" >}}\n{{% tab name=\"policy/v1\" %}}\n{{< note >}}\n`policy/v1` Eviction is available in v1.22+. Use `policy/v1beta1` with prior releases.\n{{< /note >}}",
+        "heading_path": [
+          "Calling the Eviction API"
+        ],
+        "shortcodes": [
+          {
+            "name": "tabs",
+            "syntax": "angle",
+            "raw": "{{< tabs name=\"Eviction_example\" >}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"policy/v1\" %}}"
+          },
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 26,
+        "end_line": 30
+      },
+      {
+        "type": "code_block",
+        "text": "{\n  \"apiVersion\": \"policy/v1\",\n  \"kind\": \"Eviction\",\n  \"metadata\": {\n    \"name\": \"quux\",\n    \"namespace\": \"default\"\n  }\n}\n",
+        "heading_path": [
+          "Calling the Eviction API"
+        ],
+        "info": "json",
+        "language": "json",
+        "start_line": 32,
+        "end_line": 41
+      },
+      {
+        "type": "paragraph",
+        "text": "{{% /tab %}}\n{{% tab name=\"policy/v1beta1\" %}}\n{{< note >}}\nDeprecated in v1.22 in favor of `policy/v1`\n{{< /note >}}",
+        "heading_path": [
+          "Calling the Eviction API"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"policy/v1beta1\" %}}"
+          },
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 42,
+        "end_line": 46
+      },
+      {
+        "type": "code_block",
+        "text": "{\n  \"apiVersion\": \"policy/v1beta1\",\n  \"kind\": \"Eviction\",\n  \"metadata\": {\n    \"name\": \"quux\",\n    \"namespace\": \"default\"\n  }\n}\n",
+        "heading_path": [
+          "Calling the Eviction API"
+        ],
+        "info": "json",
+        "language": "json",
+        "start_line": 48,
+        "end_line": 57
+      },
+      {
+        "type": "paragraph",
+        "text": "{{% /tab %}}\n{{< /tabs >}}",
+        "heading_path": [
+          "Calling the Eviction API"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "/tabs",
+            "syntax": "angle",
+            "raw": "{{< /tabs >}}"
+          }
+        ],
+        "start_line": 58,
+        "end_line": 59
+      },
+      {
+        "type": "paragraph",
+        "text": "Alternatively, you can attempt an eviction operation by accessing the API using\n`curl` or `wget`, similar to the following example:",
+        "heading_path": [
+          "Calling the Eviction API"
+        ],
+        "start_line": 61,
+        "end_line": 62
+      },
+      {
+        "type": "code_block",
+        "text": "curl -v -H 'Content-type: application/json' https://your-cluster-api-endpoint.example/api/v1/namespaces/default/pods/quux/eviction -d @eviction.json\n",
+        "heading_path": [
+          "Calling the Eviction API"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 64,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "When you request an eviction using the API, the API server performs admission\nchecks and responds in one of the following ways:",
+        "heading_path": [
+          "How API-initiated eviction works"
+        ],
+        "start_line": 70,
+        "end_line": 71
+      },
+      {
+        "type": "list_item",
+        "text": "`200 OK`: the eviction is allowed, the `Eviction` subresource is created, and\nthe Pod is deleted, similar to sending a `DELETE` request to the Pod URL.",
+        "heading_path": [
+          "How API-initiated eviction works"
+        ],
+        "start_line": 73,
+        "end_line": 74
+      },
+      {
+        "type": "list_item",
+        "text": "`429 Too Many Requests`: the eviction is not currently allowed because of the\nconfigured {{<glossary_tooltip term_id=\"pod-disruption-budget\" text=\"PodDisruptionBudget\">}}.\nYou may be able to attempt the eviction again later. You might also see this\nresponse because of API rate limiting.",
+        "heading_path": [
+          "How API-initiated eviction works"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip term_id=\"pod-disruption-budget\" text=\"PodDisruptionBudget\">}}"
+          }
+        ],
+        "start_line": 75,
+        "end_line": 78
+      },
+      {
+        "type": "list_item",
+        "text": "`500 Internal Server Error`: the eviction is not allowed because there is a\nmisconfiguration, like if multiple PodDisruptionBudgets reference the same Pod.",
+        "heading_path": [
+          "How API-initiated eviction works"
+        ],
+        "start_line": 79,
+        "end_line": 80
+      },
+      {
+        "type": "paragraph",
+        "text": "If the Pod you want to evict isn't part of a workload that has a\nPodDisruptionBudget, the API server always returns `200 OK` and allows the\neviction.",
+        "heading_path": [
+          "How API-initiated eviction works"
+        ],
+        "start_line": 82,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "If the API server allows the eviction, the Pod is deleted as follows:",
+        "heading_path": [
+          "How API-initiated eviction works"
+        ],
+        "start_line": 86,
+        "end_line": 86
+      },
+      {
+        "type": "list_item",
+        "text": "The `Pod` resource in the API server is updated with a deletion timestamp,\nafter which the API server considers the `Pod` resource to be terminated. The\n`Pod` resource is also marked with the configured grace period.",
+        "heading_path": [
+          "How API-initiated eviction works"
+        ],
+        "start_line": 88,
+        "end_line": 90
+      },
+      {
+        "type": "list_item",
+        "text": "The {{<glossary_tooltip term_id=\"kubelet\" text=\"kubelet\">}} on the node where the local Pod is running notices that the `Pod`\nresource is marked for termination and starts to gracefully shut down the\nlocal Pod.",
+        "heading_path": [
+          "How API-initiated eviction works"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip term_id=\"kubelet\" text=\"kubelet\">}}"
+          }
+        ],
+        "start_line": 91,
+        "end_line": 93
+      },
+      {
+        "type": "list_item",
+        "text": "While the kubelet is shutting the Pod down, the control plane removes the Pod\nfrom {{<glossary_tooltip term_id=\"endpoint-slice\" text=\"EndpointSlice\">}}\nobjects. As a result, controllers no longer consider the Pod as a valid object.",
+        "heading_path": [
+          "How API-initiated eviction works"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip term_id=\"endpoint-slice\" text=\"EndpointSlice\">}}"
+          }
+        ],
+        "start_line": 94,
+        "end_line": 96
+      },
+      {
+        "type": "list_item",
+        "text": "After the grace period for the Pod expires, the kubelet forcefully terminates\nthe local Pod.",
+        "heading_path": [
+          "How API-initiated eviction works"
+        ],
+        "start_line": 97,
+        "end_line": 98
+      },
+      {
+        "type": "list_item",
+        "text": "The kubelet tells the API server to remove the `Pod` resource.",
+        "heading_path": [
+          "How API-initiated eviction works"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "type": "list_item",
+        "text": "The API server deletes the `Pod` resource.",
+        "heading_path": [
+          "How API-initiated eviction works"
+        ],
+        "start_line": 100,
+        "end_line": 100
+      },
+      {
+        "type": "paragraph",
+        "text": "In some cases, your applications may enter a broken state, where the Eviction\nAPI will only return `429` or `500` responses until you intervene. This can\nhappen if, for example, a ReplicaSet creates pods for your application but new\npods do not enter a `Ready` state. You may also notice this behavior in cases\nwhere the last evicted Pod had a long termination grace period.",
+        "heading_path": [
+          "Troubleshooting stuck evictions"
+        ],
+        "start_line": 104,
+        "end_line": 108
+      },
+      {
+        "type": "paragraph",
+        "text": "If you notice stuck evictions, try one of the following solutions:",
+        "heading_path": [
+          "Troubleshooting stuck evictions"
+        ],
+        "start_line": 110,
+        "end_line": 110
+      },
+      {
+        "type": "list_item",
+        "text": "Abort or pause the automated operation causing the issue. Investigate the stuck\napplication before you restart the operation.",
+        "heading_path": [
+          "Troubleshooting stuck evictions"
+        ],
+        "start_line": 112,
+        "end_line": 113
+      },
+      {
+        "type": "list_item",
+        "text": "Wait a while, then directly delete the Pod from your cluster control plane\ninstead of using the Eviction API.",
+        "heading_path": [
+          "Troubleshooting stuck evictions"
+        ],
+        "start_line": 114,
+        "end_line": 115
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how to protect your applications with a [Pod Disruption Budget](/docs/tasks/run-application/configure-pdb/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 119,
+        "end_line": 119
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about [Node-pressure Eviction](/docs/concepts/scheduling-eviction/node-pressure-eviction/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about [Pod Priority and Preemption](/docs/concepts/scheduling-eviction/pod-priority-preemption/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 121,
+        "end_line": 121
+      }
+    ]
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-scheduling-eviction-workload-aware-preemption",
+  "topic": "workload-aware-preemption",
+  "domain_ids": [
+    "scheduling-and-resources"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/scheduling-eviction/workload-aware-preemption.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/scheduling-eviction/workload-aware-preemption.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/scheduling-eviction/workload-aware-preemption.md",
+  "git_blob_sha": "7ce6a082cc2022de4039d4f9fdb629813d8da4fc",
+  "size_bytes": 3356,
+  "retrieved_at_utc": "2026-11-20T21:54:42+00:00",
+  "sha256": "60549a9b7d873a4575bc2fa4188cb029d262e973d4cddfd7d4ae7d3e6f04118f",
+  "front_matter": {
+    "title": "Workload-Aware Preemption",
+    "content_type": "concept",
+    "weight": 80
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Workload-Aware Preemption",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "How it works",
+        "raw_text": "How it works",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"WorkloadAwarePreemption\">}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"WorkloadAwarePreemption\">}}"
+          }
+        ],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "paragraph",
+        "text": "Workload-aware preemption introduces a preemption mechanism specifically designed for PodGroups.\nWhen a PodGroup cannot be scheduled, the scheduler utilizes a preemption logic that tries to\nmake scheduling of this PodGroup possible. This approach is used exclusively during PodGroup scheduling\nand replaces the default preemption mechanism for pods from a given PodGroup.",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "When this feature is enabled, the scheduler treats the PodGroup as a single preemptor unit,\nrather than evaluating individual pods from a PodGroup in isolation. To make room for the pending pods in the group,\nit searches for victims across the entire cluster,\nand knows how to treat and preempt other PodGroups as victims according to their disruption modes.",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 18
+      },
+      {
+        "type": "paragraph",
+        "text": "This feature depends on the [Gang Scheduling](/docs/concepts/scheduling-eviction/gang-scheduling/)\nand the [Workload API](/docs/concepts/workloads/workload-api/).\nEnsure the [`GenericWorkload`](/docs/reference/command-line-tools-reference/feature-gates/#GenericWorkload)\nand [`GangScheduling`](/docs/reference/command-line-tools-reference/feature-gates/#GangScheduling) feature gates\nand the `scheduling.k8s.io/v1alpha2` {{< glossary_tooltip text=\"API group\" term_id=\"api-group\" >}} are enabled in the cluster.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"API group\" term_id=\"api-group\" >}}"
+          }
+        ],
+        "start_line": 20,
+        "end_line": 24
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "The workload-aware preemption process follows the same principles\nas [default preemption](/docs/concepts/scheduling-eviction/pod-priority-preemption/#preemption)\nwith a few differences:",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 30,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "Cluster-wide domain: Instead of evaluating preemption node by node,\nthe scheduler evaluates the entire cluster as a single domain.\nIt selects a set of victims across multiple nodes that can be removed\nto make enough room for the preemptor PodGroup to be scheduled.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 34,
+        "end_line": 37
+      },
+      {
+        "type": "list_item",
+        "text": "Victim importance hierarchy: The scheduler decides which preemption units\n(individual pods or PodGroups) are more critical and should be spared from preemption\nusing a strict hierarchy:",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 39,
+        "end_line": 41
+      },
+      {
+        "type": "list_item",
+        "text": "Priority: Higher priority units are always more important.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "Workload type: PodGroups are considered more important than individual Pods of the same priority.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "type": "list_item",
+        "text": "Group size (PodGroups): If both units are PodGroups,\nthe one with more members (larger size) is considered more important.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 44,
+        "end_line": 45
+      },
+      {
+        "type": "list_item",
+        "text": "Start time: Units that started earlier are more important.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "type": "list_item",
+        "text": "Pod group priority and disruption: The scheduler considers the specific\n[priority and disruption mode](/docs/concepts/workloads/workload-api/disruption-and-priority/) of a PodGroup\nto evaluate if and how its pods can be preempted during preemption events.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 48,
+        "end_line": 50
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nWhen scheduling a single Pod, the default pod preemption applies.\nAs of 1.36, when the scheduler performs a default preemption for a single Pod\nand it attempts to preempt a Pod belonging to a PodGroup, it does **not**\nrespect the `priority` or `disruptionMode` fields of that PodGroup.\n{{< /note >}}",
+        "heading_path": [
+          "How it works"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 52,
+        "end_line": 57
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [PodGroup Priority and Disruption](/docs/concepts/workloads/workload-api/disruption-and-priority/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 61,
+        "end_line": 61
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about the [Workload API](/docs/concepts/workloads/workload-api/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 62,
+        "end_line": 62
+      },
+      {
+        "type": "list_item",
+        "text": "Read more about [Gang scheduling](/docs/concepts/scheduling-eviction/gang-scheduling/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 63,
+        "end_line": 63
+      }
+    ]
+  }
+}

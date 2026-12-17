@@ -1,0 +1,710 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-storage-volume-snapshots",
+  "topic": "volume-snapshots",
+  "domain_ids": [
+    "storage"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/storage/volume-snapshots.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/storage/volume-snapshots.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/storage/volume-snapshots.md",
+  "git_blob_sha": "375fc660767eef2532db5c469eea53c19f653505",
+  "size_bytes": 12350,
+  "retrieved_at_utc": "2026-11-20T21:57:51+00:00",
+  "sha256": "a0e5e62ed3151dcdcebc3863698cafd4a41b78db49003c537edbb1669de72c28",
+  "front_matter": {
+    "reviewers": [
+      "saad-ali",
+      "thockin",
+      "msau42",
+      "jingxu97",
+      "xing-yang",
+      "yuxiangqian"
+    ],
+    "title": "Volume Snapshots",
+    "content_type": "concept",
+    "weight": 60
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 12
+  },
+  "title": "Volume Snapshots",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Introduction",
+        "raw_text": "Introduction",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "level": 2,
+        "text": "Lifecycle of a volume snapshot and volume snapshot content",
+        "raw_text": "Lifecycle of a volume snapshot and volume snapshot content",
+        "heading_path": [
+          "Lifecycle of a volume snapshot and volume snapshot content"
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "level": 3,
+        "text": "Provisioning Volume Snapshot",
+        "raw_text": "Provisioning Volume Snapshot",
+        "heading_path": [
+          "Lifecycle of a volume snapshot and volume snapshot content",
+          "Provisioning Volume Snapshot"
+        ],
+        "start_line": 83,
+        "end_line": 83
+      },
+      {
+        "level": 4,
+        "text": "Pre-provisioned",
+        "raw_text": "Pre-provisioned {#static}",
+        "heading_path": [
+          "Lifecycle of a volume snapshot and volume snapshot content",
+          "Provisioning Volume Snapshot",
+          "Pre-provisioned"
+        ],
+        "anchor_id": "static",
+        "start_line": 87,
+        "end_line": 87
+      },
+      {
+        "level": 4,
+        "text": "Dynamic",
+        "raw_text": "Dynamic",
+        "heading_path": [
+          "Lifecycle of a volume snapshot and volume snapshot content",
+          "Provisioning Volume Snapshot",
+          "Dynamic"
+        ],
+        "start_line": 93,
+        "end_line": 93
+      },
+      {
+        "level": 3,
+        "text": "Binding",
+        "raw_text": "Binding",
+        "heading_path": [
+          "Lifecycle of a volume snapshot and volume snapshot content",
+          "Binding"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "level": 3,
+        "text": "Persistent Volume Claim as Snapshot Source Protection",
+        "raw_text": "Persistent Volume Claim as Snapshot Source Protection",
+        "heading_path": [
+          "Lifecycle of a volume snapshot and volume snapshot content",
+          "Persistent Volume Claim as Snapshot Source Protection"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "level": 3,
+        "text": "Delete",
+        "raw_text": "Delete",
+        "heading_path": [
+          "Lifecycle of a volume snapshot and volume snapshot content",
+          "Delete"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "level": 2,
+        "text": "VolumeSnapshots",
+        "raw_text": "VolumeSnapshots",
+        "heading_path": [
+          "VolumeSnapshots"
+        ],
+        "start_line": 127,
+        "end_line": 127
+      },
+      {
+        "level": 2,
+        "text": "Volume Snapshot Contents",
+        "raw_text": "Volume Snapshot Contents",
+        "heading_path": [
+          "Volume Snapshot Contents"
+        ],
+        "start_line": 164,
+        "end_line": 164
+      },
+      {
+        "level": 2,
+        "text": "Converting the volume mode of a Snapshot",
+        "raw_text": "Converting the volume mode of a Snapshot {#convert-volume-mode}",
+        "heading_path": [
+          "Converting the volume mode of a Snapshot"
+        ],
+        "anchor_id": "convert-volume-mode",
+        "start_line": 225,
+        "end_line": 225
+      },
+      {
+        "level": 2,
+        "text": "Volume Snapshot Topology",
+        "raw_text": "Volume Snapshot Topology",
+        "heading_path": [
+          "Volume Snapshot Topology"
+        ],
+        "start_line": 265,
+        "end_line": 265
+      },
+      {
+        "level": 2,
+        "text": "Provisioning Volumes from Snapshots",
+        "raw_text": "Provisioning Volumes from Snapshots",
+        "heading_path": [
+          "Provisioning Volumes from Snapshots"
+        ],
+        "start_line": 288,
+        "end_line": 288
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "In Kubernetes, a _VolumeSnapshot_ represents a snapshot of a volume on a storage\nsystem. This document assumes that you are already familiar with Kubernetes\n[persistent volumes](/docs/concepts/storage/persistent-volumes/).",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 18
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "paragraph",
+        "text": "Similar to how API resources `PersistentVolume` and `PersistentVolumeClaim` are\nused to provision volumes for users and administrators, `VolumeSnapshotContent`\nand `VolumeSnapshot` API resources are provided to create volume snapshots for\nusers and administrators.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 24,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "A `VolumeSnapshotContent` is a snapshot taken from a volume in the cluster that\nhas been provisioned by an administrator. It is a resource in the cluster just\nlike a PersistentVolume is a cluster resource.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 29,
+        "end_line": 31
+      },
+      {
+        "type": "paragraph",
+        "text": "A `VolumeSnapshot` is a request for snapshot of a volume by a user. It is similar\nto a PersistentVolumeClaim.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 33,
+        "end_line": 34
+      },
+      {
+        "type": "paragraph",
+        "text": "`VolumeSnapshotClass` allows you to specify different attributes belonging to a\n`VolumeSnapshot`. These attributes may differ among snapshots taken from the same\nvolume on the storage system and therefore cannot be expressed by using the same\n`StorageClass` of a `PersistentVolumeClaim`.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 36,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "Volume snapshots provide Kubernetes users with a standardized way to copy a volume's\ncontents at a particular point in time without creating an entirely new volume. This\nfunctionality enables, for example, database administrators to backup databases before\nperforming edit or delete modifications.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 41,
+        "end_line": 44
+      },
+      {
+        "type": "paragraph",
+        "text": "Users need to be aware of the following when using this feature:",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "type": "list_item",
+        "text": "API Objects `VolumeSnapshot`, `VolumeSnapshotContent`, and `VolumeSnapshotClass`\nare {{< glossary_tooltip term_id=\"CustomResourceDefinition\" text=\"CRDs\" >}}, not\npart of the core API.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"CustomResourceDefinition\" text=\"CRDs\" >}}"
+          }
+        ],
+        "start_line": 48,
+        "end_line": 50
+      },
+      {
+        "type": "list_item",
+        "text": "`VolumeSnapshot` support is only available for CSI drivers.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "type": "list_item",
+        "text": "As part of the deployment process of `VolumeSnapshot`, the Kubernetes team provides\na snapshot controller to be deployed into the control plane, and a sidecar helper\ncontainer called csi-snapshotter to be deployed together with the CSI driver.\nThe snapshot controller watches `VolumeSnapshot` and `VolumeSnapshotContent` objects\nand is responsible for the creation and deletion of `VolumeSnapshotContent` object.\nThe sidecar csi-snapshotter watches `VolumeSnapshotContent` objects and triggers\n`CreateSnapshot` and `DeleteSnapshot` operations against a CSI endpoint.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 52,
+        "end_line": 58
+      },
+      {
+        "type": "list_item",
+        "text": "There is also a validating webhook server which provides tightened validation on\nsnapshot objects. This should be installed by the Kubernetes distros along with\nthe snapshot controller and CRDs, not CSI drivers. It should be installed in all\nKubernetes clusters that has the snapshot feature enabled.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 59,
+        "end_line": 62
+      },
+      {
+        "type": "list_item",
+        "text": "CSI drivers may or may not have implemented the volume snapshot functionality.\nThe CSI drivers that have provided support for volume snapshot will likely use\nthe csi-snapshotter. See [CSI Driver documentation](https://kubernetes-csi.github.io/docs/) for details.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 63,
+        "end_line": 65
+      },
+      {
+        "type": "list_item",
+        "text": "The CRDs and snapshot controller installations are the responsibility of the Kubernetes distribution.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "For advanced use cases, such as creating group snapshots of multiple volumes, see the external\n[CSI Volume Group Snapshot documentation](https://kubernetes-csi.github.io/docs/group-snapshot-restore-feature.html).",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 68,
+        "end_line": 69
+      },
+      {
+        "type": "paragraph",
+        "text": "In clusters where a snapshot is only usable from part of the cluster (for example, a\nsnapshot of a volume in one zone of a multi-zone cluster without shared storage),\nthe snapshot's topology can be recorded and honored when restoring from it. For\ndetails, see the external\n[CSI Documentation](https://kubernetes-csi.github.io/docs/introduction.html).",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 71,
+        "end_line": 75
+      },
+      {
+        "type": "paragraph",
+        "text": "`VolumeSnapshotContents` are resources in the cluster. `VolumeSnapshots` are requests\nfor those resources. The interaction between `VolumeSnapshotContents` and `VolumeSnapshots`\nfollow this lifecycle:",
+        "heading_path": [
+          "Lifecycle of a volume snapshot and volume snapshot content"
+        ],
+        "start_line": 79,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "There are two ways snapshots may be provisioned: pre-provisioned or dynamically provisioned.",
+        "heading_path": [
+          "Lifecycle of a volume snapshot and volume snapshot content",
+          "Provisioning Volume Snapshot"
+        ],
+        "start_line": 85,
+        "end_line": 85
+      },
+      {
+        "type": "paragraph",
+        "text": "A cluster administrator creates a number of `VolumeSnapshotContents`. They carry the details\nof the real volume snapshot on the storage system which is available for use by cluster users.\nThey exist in the Kubernetes API and are available for consumption.",
+        "heading_path": [
+          "Lifecycle of a volume snapshot and volume snapshot content",
+          "Provisioning Volume Snapshot",
+          "Pre-provisioned"
+        ],
+        "start_line": 89,
+        "end_line": 91
+      },
+      {
+        "type": "paragraph",
+        "text": "Instead of using a pre-existing snapshot, you can request that a snapshot to be dynamically\ntaken from a PersistentVolumeClaim. The [VolumeSnapshotClass](/docs/concepts/storage/volume-snapshot-classes/)\nspecifies storage provider-specific parameters to use when taking a snapshot.",
+        "heading_path": [
+          "Lifecycle of a volume snapshot and volume snapshot content",
+          "Provisioning Volume Snapshot",
+          "Dynamic"
+        ],
+        "start_line": 95,
+        "end_line": 97
+      },
+      {
+        "type": "paragraph",
+        "text": "The snapshot controller handles the binding of a `VolumeSnapshot` object with an appropriate\n`VolumeSnapshotContent` object, in both pre-provisioned and dynamically provisioned scenarios.\nThe binding is a one-to-one mapping.",
+        "heading_path": [
+          "Lifecycle of a volume snapshot and volume snapshot content",
+          "Binding"
+        ],
+        "start_line": 101,
+        "end_line": 103
+      },
+      {
+        "type": "paragraph",
+        "text": "In the case of pre-provisioned binding, the VolumeSnapshot will remain unbound until the\nrequested VolumeSnapshotContent object is created.",
+        "heading_path": [
+          "Lifecycle of a volume snapshot and volume snapshot content",
+          "Binding"
+        ],
+        "start_line": 105,
+        "end_line": 106
+      },
+      {
+        "type": "paragraph",
+        "text": "The purpose of this protection is to ensure that in-use\n{{< glossary_tooltip text=\"PersistentVolumeClaim\" term_id=\"persistent-volume-claim\" >}}\nAPI objects are not removed from the system while a snapshot is being taken from it\n(as this may result in data loss).",
+        "heading_path": [
+          "Lifecycle of a volume snapshot and volume snapshot content",
+          "Persistent Volume Claim as Snapshot Source Protection"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"PersistentVolumeClaim\" term_id=\"persistent-volume-claim\" >}}"
+          }
+        ],
+        "start_line": 110,
+        "end_line": 113
+      },
+      {
+        "type": "paragraph",
+        "text": "While a snapshot is being taken of a PersistentVolumeClaim, that PersistentVolumeClaim\nis in-use. If you delete a PersistentVolumeClaim API object in active use as a snapshot\nsource, the PersistentVolumeClaim object is not removed immediately. Instead, removal of\nthe PersistentVolumeClaim object is postponed until the snapshot is readyToUse or aborted.",
+        "heading_path": [
+          "Lifecycle of a volume snapshot and volume snapshot content",
+          "Persistent Volume Claim as Snapshot Source Protection"
+        ],
+        "start_line": 115,
+        "end_line": 118
+      },
+      {
+        "type": "paragraph",
+        "text": "Deletion is triggered by deleting the `VolumeSnapshot` object, and the `DeletionPolicy`\nwill be followed. If the `DeletionPolicy` is `Delete`, then the underlying storage snapshot\nwill be deleted along with the `VolumeSnapshotContent` object. If the `DeletionPolicy` is\n`Retain`, then both the underlying snapshot and `VolumeSnapshotContent` remain.",
+        "heading_path": [
+          "Lifecycle of a volume snapshot and volume snapshot content",
+          "Delete"
+        ],
+        "start_line": 122,
+        "end_line": 125
+      },
+      {
+        "type": "paragraph",
+        "text": "Each VolumeSnapshot contains a spec and a status.",
+        "heading_path": [
+          "VolumeSnapshots"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: snapshot.storage.k8s.io/v1\nkind: VolumeSnapshot\nmetadata:\n  name: new-snapshot-test\nspec:\n  volumeSnapshotClassName: csi-hostpath-snapclass\n  source:\n    persistentVolumeClaimName: pvc-test\n",
+        "heading_path": [
+          "VolumeSnapshots"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 131,
+        "end_line": 140
+      },
+      {
+        "type": "paragraph",
+        "text": "`persistentVolumeClaimName` is the name of the PersistentVolumeClaim data source\nfor the snapshot. This field is required for dynamically provisioning a snapshot.",
+        "heading_path": [
+          "VolumeSnapshots"
+        ],
+        "start_line": 142,
+        "end_line": 143
+      },
+      {
+        "type": "paragraph",
+        "text": "A volume snapshot can request a particular class by specifying the name of a\n[VolumeSnapshotClass](/docs/concepts/storage/volume-snapshot-classes/)\nusing the attribute `volumeSnapshotClassName`. If nothing is set, then the\ndefault class is used if available.",
+        "heading_path": [
+          "VolumeSnapshots"
+        ],
+        "start_line": 145,
+        "end_line": 148
+      },
+      {
+        "type": "paragraph",
+        "text": "For pre-provisioned snapshots, you need to specify a `volumeSnapshotContentName`\nas the source for the snapshot as shown in the following example. The\n`volumeSnapshotContentName` source field is required for pre-provisioned snapshots.",
+        "heading_path": [
+          "VolumeSnapshots"
+        ],
+        "start_line": 150,
+        "end_line": 152
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: snapshot.storage.k8s.io/v1\nkind: VolumeSnapshot\nmetadata:\n  name: test-snapshot\nspec:\n  source:\n    volumeSnapshotContentName: test-content\n",
+        "heading_path": [
+          "VolumeSnapshots"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 154,
+        "end_line": 162
+      },
+      {
+        "type": "paragraph",
+        "text": "Each VolumeSnapshotContent contains a spec and status. In dynamic provisioning,\nthe snapshot common controller creates `VolumeSnapshotContent` objects. Here is an example:",
+        "heading_path": [
+          "Volume Snapshot Contents"
+        ],
+        "start_line": 166,
+        "end_line": 167
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: snapshot.storage.k8s.io/v1\nkind: VolumeSnapshotContent\nmetadata:\n  name: snapcontent-72d9a349-aacd-42d2-a240-d775650d2455\nspec:\n  deletionPolicy: Delete\n  driver: hostpath.csi.k8s.io\n  source:\n    volumeHandle: ee0cfb94-f8d4-11e9-b2d8-0242ac110002\n  sourceVolumeMode: Filesystem\n  volumeSnapshotClassName: csi-hostpath-snapclass\n  volumeSnapshotRef:\n    name: new-snapshot-test\n    namespace: default\n    uid: 72d9a349-aacd-42d2-a240-d775650d2455\n",
+        "heading_path": [
+          "Volume Snapshot Contents"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 169,
+        "end_line": 185
+      },
+      {
+        "type": "paragraph",
+        "text": "`volumeHandle` is the unique identifier of the volume created on the storage\nbackend and returned by the CSI driver during the volume creation. This field\nis required for dynamically provisioning a snapshot.\nIt specifies the volume source of the snapshot.",
+        "heading_path": [
+          "Volume Snapshot Contents"
+        ],
+        "start_line": 187,
+        "end_line": 190
+      },
+      {
+        "type": "paragraph",
+        "text": "For pre-provisioned snapshots, you (as cluster administrator) are responsible\nfor creating the `VolumeSnapshotContent` object as follows.",
+        "heading_path": [
+          "Volume Snapshot Contents"
+        ],
+        "start_line": 192,
+        "end_line": 193
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: snapshot.storage.k8s.io/v1\nkind: VolumeSnapshotContent\nmetadata:\n  name: new-snapshot-content-test\nspec:\n  deletionPolicy: Delete\n  driver: hostpath.csi.k8s.io\n  source:\n    snapshotHandle: 7bdd0de3-aaeb-11e8-9aae-0242ac110002\n  sourceVolumeMode: Filesystem\n  volumeSnapshotRef:\n    name: new-snapshot-test\n    namespace: default\n",
+        "heading_path": [
+          "Volume Snapshot Contents"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 195,
+        "end_line": 209
+      },
+      {
+        "type": "paragraph",
+        "text": "`snapshotHandle` is the unique identifier of the volume snapshot created on\nthe storage backend. This field is required for the pre-provisioned snapshots.\nIt specifies the CSI snapshot id on the storage system that this\n`VolumeSnapshotContent` represents.",
+        "heading_path": [
+          "Volume Snapshot Contents"
+        ],
+        "start_line": 211,
+        "end_line": 214
+      },
+      {
+        "type": "paragraph",
+        "text": "`sourceVolumeMode` is the mode of the volume whose snapshot is taken. The value\nof the `sourceVolumeMode` field can be either `Filesystem` or `Block`. If the\nsource volume mode is not specified, Kubernetes treats the snapshot as if the\nsource volume's mode is unknown.",
+        "heading_path": [
+          "Volume Snapshot Contents"
+        ],
+        "start_line": 216,
+        "end_line": 219
+      },
+      {
+        "type": "paragraph",
+        "text": "`volumeSnapshotRef` is the reference of the corresponding `VolumeSnapshot`. Note that\nwhen the `VolumeSnapshotContent` is being created as a pre-provisioned snapshot, the\n`VolumeSnapshot` referenced in `volumeSnapshotRef` might not exist yet.",
+        "heading_path": [
+          "Volume Snapshot Contents"
+        ],
+        "start_line": 221,
+        "end_line": 223
+      },
+      {
+        "type": "paragraph",
+        "text": "If the `VolumeSnapshots` API installed on your cluster supports the `sourceVolumeMode`\nfield, then the API has the capability to prevent unauthorized users from converting\nthe mode of a volume.",
+        "heading_path": [
+          "Converting the volume mode of a Snapshot"
+        ],
+        "start_line": 227,
+        "end_line": 229
+      },
+      {
+        "type": "paragraph",
+        "text": "To check if your cluster has capability for this feature, run the following command:",
+        "heading_path": [
+          "Converting the volume mode of a Snapshot"
+        ],
+        "start_line": 231,
+        "end_line": 231
+      },
+      {
+        "type": "code_block",
+        "text": "$ kubectl get crd volumesnapshotcontent -o yaml\n",
+        "heading_path": [
+          "Converting the volume mode of a Snapshot"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 233,
+        "end_line": 235
+      },
+      {
+        "type": "paragraph",
+        "text": "If you want to allow users to create a `PersistentVolumeClaim` from an existing\n`VolumeSnapshot`, but with a different volume mode than the source, the annotation\n`snapshot.storage.kubernetes.io/allow-volume-mode-change: \"true\"`needs to be added to\nthe `VolumeSnapshotContent` that corresponds to the `VolumeSnapshot`.",
+        "heading_path": [
+          "Converting the volume mode of a Snapshot"
+        ],
+        "start_line": 237,
+        "end_line": 240
+      },
+      {
+        "type": "paragraph",
+        "text": "For pre-provisioned snapshots, `spec.sourceVolumeMode` needs to be populated\nby the cluster administrator.",
+        "heading_path": [
+          "Converting the volume mode of a Snapshot"
+        ],
+        "start_line": 242,
+        "end_line": 243
+      },
+      {
+        "type": "paragraph",
+        "text": "An example `VolumeSnapshotContent` resource with this feature enabled would look like:",
+        "heading_path": [
+          "Converting the volume mode of a Snapshot"
+        ],
+        "start_line": 245,
+        "end_line": 245
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: snapshot.storage.k8s.io/v1\nkind: VolumeSnapshotContent\nmetadata:\n  name: new-snapshot-content-test\n  annotations:\n    - snapshot.storage.kubernetes.io/allow-volume-mode-change: \"true\"\nspec:\n  deletionPolicy: Delete\n  driver: hostpath.csi.k8s.io\n  source:\n    snapshotHandle: 7bdd0de3-aaeb-11e8-9aae-0242ac110002\n  sourceVolumeMode: Filesystem\n  volumeSnapshotRef:\n    name: new-snapshot-test\n    namespace: default\n",
+        "heading_path": [
+          "Converting the volume mode of a Snapshot"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 247,
+        "end_line": 263
+      },
+      {
+        "type": "paragraph",
+        "text": "In some clusters a snapshot is only usable from part of the cluster. For example, in\na multi-zone cluster where storage is not shared across zones, a snapshot of a volume\nin one zone is only usable from that zone: volumes restored from the snapshot can only\nbe created where the snapshot data resides.",
+        "heading_path": [
+          "Volume Snapshot Topology"
+        ],
+        "start_line": 267,
+        "end_line": 270
+      },
+      {
+        "type": "paragraph",
+        "text": "When the `VolumeSnapshotTopology` feature is enabled, this topology is recorded and\nhonored:",
+        "heading_path": [
+          "Volume Snapshot Topology"
+        ],
+        "start_line": 272,
+        "end_line": 273
+      },
+      {
+        "type": "list_item",
+        "text": "A cluster administrator can set `allowedTopologies` on a\n[VolumeSnapshotClass](/docs/concepts/storage/volume-snapshot-classes/) to request\nwhere dynamically created snapshots should be usable from.",
+        "heading_path": [
+          "Volume Snapshot Topology"
+        ],
+        "start_line": 275,
+        "end_line": 277
+      },
+      {
+        "type": "list_item",
+        "text": "The CSI driver reports where a snapshot is usable from, and the csi-snapshotter\nsidecar records it on `VolumeSnapshotContent.spec.nodeAffinity`.",
+        "heading_path": [
+          "Volume Snapshot Topology"
+        ],
+        "start_line": 278,
+        "end_line": 279
+      },
+      {
+        "type": "list_item",
+        "text": "When you provision a volume from a snapshot, this topology is used to place the\nrestored volume where the snapshot data is accessible.",
+        "heading_path": [
+          "Volume Snapshot Topology"
+        ],
+        "start_line": 280,
+        "end_line": 281
+      },
+      {
+        "type": "paragraph",
+        "text": "This is an alpha feature of the CSI sidecars, enabled with the\n`VolumeSnapshotTopology` feature gate on the csi-snapshotter and external-provisioner.\nFor details, see the external\n[CSI Documentation](https://kubernetes-csi.github.io/docs/introduction.html).",
+        "heading_path": [
+          "Volume Snapshot Topology"
+        ],
+        "start_line": 283,
+        "end_line": 286
+      },
+      {
+        "type": "paragraph",
+        "text": "You can provision a new volume, pre-populated with data from a snapshot, by using\nthe _dataSource_ field in the `PersistentVolumeClaim` object.",
+        "heading_path": [
+          "Provisioning Volumes from Snapshots"
+        ],
+        "start_line": 290,
+        "end_line": 291
+      },
+      {
+        "type": "paragraph",
+        "text": "For more details, see\n[Volume Snapshot and Restore Volume from Snapshot](/docs/concepts/storage/persistent-volumes/#volume-snapshot-and-restore-volume-from-snapshot-support).",
+        "heading_path": [
+          "Provisioning Volumes from Snapshots"
+        ],
+        "start_line": 293,
+        "end_line": 294
+      }
+    ]
+  }
+}

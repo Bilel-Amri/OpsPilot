@@ -1,0 +1,868 @@
+{
+  "document_id": "kubernetes-v1.37-tutorials-kubernetes-basics-expose-expose-intro",
+  "topic": "expose-intro",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "supplementary-tutorials",
+  "priority": "supplementary",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tutorials/kubernetes-basics/expose/expose-intro.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tutorials/kubernetes-basics/expose/expose-intro.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tutorials/kubernetes-basics/expose/expose-intro.md",
+  "git_blob_sha": "a7938273e62f3b8ecf5b12b644e70a8edab2923d",
+  "size_bytes": 9725,
+  "retrieved_at_utc": "2026-11-20T21:59:41+00:00",
+  "sha256": "02d38407bfe4e370eed489be7feccb12f492861231962f5aa83dd155d41c8fb4",
+  "front_matter": {
+    "title": "Using a Service to Expose Your App",
+    "weight": 10
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 4
+  },
+  "title": "Using a Service to Expose Your App",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"objectives\" %}}",
+        "raw_text": "{{% heading \"objectives\" %}}",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 6,
+        "end_line": 6
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "level": 2,
+        "text": "Overview of Kubernetes Services",
+        "raw_text": "Overview of Kubernetes Services",
+        "heading_path": [
+          "Overview of Kubernetes Services"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "level": 2,
+        "text": "Services and Labels",
+        "raw_text": "Services and Labels",
+        "heading_path": [
+          "Services and Labels"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "level": 3,
+        "text": "Step 1: Creating a new Service",
+        "raw_text": "Step 1: Creating a new Service",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "start_line": 97,
+        "end_line": 97
+      },
+      {
+        "level": 3,
+        "text": "Step 2: Using labels",
+        "raw_text": "Step 2: Using labels",
+        "heading_path": [
+          "Services and Labels",
+          "Step 2: Using labels"
+        ],
+        "start_line": 175,
+        "end_line": 175
+      },
+      {
+        "level": 3,
+        "text": "Step 3: Deleting a service",
+        "raw_text": "Step 3: Deleting a service",
+        "heading_path": [
+          "Services and Labels",
+          "Step 3: Deleting a service"
+        ],
+        "start_line": 225,
+        "end_line": 225
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 258,
+        "end_line": 258
+      }
+    ],
+    "blocks": [
+      {
+        "type": "list_item",
+        "text": "Learn about a Service in Kubernetes.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "list_item",
+        "text": "Understand how labels and selectors relate to a Service.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "list_item",
+        "text": "Expose an application outside a Kubernetes cluster.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "The shell commands in this tutorial use POSIX shell syntax, which is supported by\nthe default shells on most Linux and macOS systems (for example, bash, zsh, or sh).\nWindows users must use a POSIX-compatible shell such as\n[Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/en-us/windows/wsl/install)\nor [Git Bash](https://gitforwindows.org/) to run the commands as written.\nCommands that use `export`, `$()`, and similar constructs are **not** compatible\nwith PowerShell or the Windows Command Prompt.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 14,
+        "end_line": 20
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes [Pods](/docs/concepts/workloads/pods/) are mortal. Pods have a\n[lifecycle](/docs/concepts/workloads/pods/pod-lifecycle/). When a worker node dies,\nthe Pods running on the Node are also lost. A [Replicaset](/docs/concepts/workloads/controllers/replicaset/)\nmight then dynamically drive the cluster back to the desired state via the creation\nof new Pods to keep your application running. As another example, consider an image-processing\nbackend with 3 replicas. Those replicas are exchangeable; the front-end system should\nnot care about backend replicas or even if a Pod is lost and recreated. That said,\neach Pod in a Kubernetes cluster has a unique IP address, even Pods on the same Node,\nso there needs to be a way of automatically reconciling changes among Pods so that your\napplications continue to function.",
+        "heading_path": [
+          "Overview of Kubernetes Services"
+        ],
+        "start_line": 25,
+        "end_line": 34
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% alert %}}\n_A Kubernetes Service is an abstraction layer which defines a logical set of Pods and\nenables external traffic exposure, load balancing and service discovery for those Pods._\n{{% /alert %}}",
+        "heading_path": [
+          "Overview of Kubernetes Services"
+        ],
+        "shortcodes": [
+          {
+            "name": "alert",
+            "syntax": "percent",
+            "raw": "{{% alert %}}"
+          },
+          {
+            "name": "/alert",
+            "syntax": "percent",
+            "raw": "{{% /alert %}}"
+          }
+        ],
+        "start_line": 36,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "A [Service](/docs/concepts/services-networking/service/) in Kubernetes is an abstraction\nwhich defines a logical set of Pods and a policy by which to access them. Services\nenable a loose coupling between dependent Pods. A Service is defined using YAML or JSON,\nlike all Kubernetes object manifests. The set of Pods targeted by a Service is usually\ndetermined by a _label selector_ (see below for why you might want a Service without\nincluding a `selector` in the spec).",
+        "heading_path": [
+          "Overview of Kubernetes Services"
+        ],
+        "start_line": 41,
+        "end_line": 46
+      },
+      {
+        "type": "paragraph",
+        "text": "Although each Pod has a unique IP address, those IPs are not exposed outside the\ncluster without a Service. Services allow your applications to receive traffic.\nServices can be exposed in different ways by specifying a `type` in the `spec` of the Service:",
+        "heading_path": [
+          "Overview of Kubernetes Services"
+        ],
+        "start_line": 48,
+        "end_line": 50
+      },
+      {
+        "type": "list_item",
+        "text": "_ClusterIP_ (default) - Exposes the Service on an internal IP in the cluster. This\ntype makes the Service only reachable from within the cluster.",
+        "heading_path": [
+          "Overview of Kubernetes Services"
+        ],
+        "start_line": 52,
+        "end_line": 53
+      },
+      {
+        "type": "list_item",
+        "text": "_NodePort_ - Exposes the Service on the same port of each selected Node in the cluster using NAT.\nMakes a Service accessible from outside the cluster using `NodeIP:NodePort`. Superset of ClusterIP.",
+        "heading_path": [
+          "Overview of Kubernetes Services"
+        ],
+        "start_line": 55,
+        "end_line": 56
+      },
+      {
+        "type": "list_item",
+        "text": "_LoadBalancer_ - Creates an external load balancer in the current cloud (if supported)\nand assigns a fixed, external IP to the Service. Superset of NodePort.",
+        "heading_path": [
+          "Overview of Kubernetes Services"
+        ],
+        "start_line": 58,
+        "end_line": 59
+      },
+      {
+        "type": "list_item",
+        "text": "_ExternalName_ - Maps the Service to the contents of the `externalName` field\n(e.g. `foo.bar.example.com`), by returning a `CNAME` record with its value.\nNo proxying of any kind is set up. This type requires v1.7 or higher of `kube-dns`,\nor CoreDNS version 0.0.8 or higher.",
+        "heading_path": [
+          "Overview of Kubernetes Services"
+        ],
+        "start_line": 61,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "More information about the different types of Services can be found in the\n[Using Source IP](/docs/tutorials/services/source-ip/) tutorial. Also see\n[Connecting Applications with Services](/docs/tutorials/services/connect-applications-service/).",
+        "heading_path": [
+          "Overview of Kubernetes Services"
+        ],
+        "start_line": 66,
+        "end_line": 68
+      },
+      {
+        "type": "paragraph",
+        "text": "Additionally, note that there are some use cases with Services that involve not defining\na `selector` in the spec. A Service created without `selector` will also not create\nthe corresponding Endpoints object. This allows users to manually map a Service to\nspecific endpoints. Another possibility why there may be no selector is you are strictly\nusing `type: ExternalName`.",
+        "heading_path": [
+          "Overview of Kubernetes Services"
+        ],
+        "start_line": 70,
+        "end_line": 74
+      },
+      {
+        "type": "paragraph",
+        "text": "A Service routes traffic across a set of Pods. Services are the abstraction that allows\npods to die and replicate in Kubernetes without impacting your application. Discovery\nand routing among dependent Pods (such as the frontend and backend components in an application)\nare handled by Kubernetes Services.",
+        "heading_path": [
+          "Services and Labels"
+        ],
+        "start_line": 78,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "Services match a set of Pods using\n[labels and selectors](/docs/concepts/overview/working-with-objects/labels), a grouping\nprimitive that allows logical operation on objects in Kubernetes. Labels are key/value\npairs attached to objects and can be used in any number of ways:",
+        "heading_path": [
+          "Services and Labels"
+        ],
+        "start_line": 83,
+        "end_line": 86
+      },
+      {
+        "type": "list_item",
+        "text": "Designate objects for development, test, and production",
+        "heading_path": [
+          "Services and Labels"
+        ],
+        "start_line": 88,
+        "end_line": 88
+      },
+      {
+        "type": "list_item",
+        "text": "Embed version tags",
+        "heading_path": [
+          "Services and Labels"
+        ],
+        "start_line": 89,
+        "end_line": 89
+      },
+      {
+        "type": "list_item",
+        "text": "Classify an object using tags",
+        "heading_path": [
+          "Services and Labels"
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< figure src=\"/docs/tutorials/kubernetes-basics/public/images/module_04_labels.svg\" class=\"diagram-medium\" >}}",
+        "heading_path": [
+          "Services and Labels"
+        ],
+        "shortcodes": [
+          {
+            "name": "figure",
+            "syntax": "angle",
+            "raw": "{{< figure src=\"/docs/tutorials/kubernetes-basics/public/images/module_04_labels.svg\" class=\"diagram-medium\" >}}"
+          }
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "type": "paragraph",
+        "text": "Labels can be attached to objects at creation time or later on. They can be modified\nat any time. Let's expose our application now using a Service and apply some labels.",
+        "heading_path": [
+          "Services and Labels"
+        ],
+        "start_line": 94,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "Let’s verify that our application is running. We’ll use the `kubectl get` command\nand look for existing Pods:",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "start_line": 99,
+        "end_line": 100
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods\n",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 102,
+        "end_line": 104
+      },
+      {
+        "type": "paragraph",
+        "text": "If no Pods are running then it means the objects from the previous tutorials were\ncleaned up. In this case, go back and recreate the deployment from the\n[Using kubectl to create a Deployment](/docs/tutorials/kubernetes-basics/deploy-app/deploy-intro#deploy-an-app)\ntutorial. Please wait a couple of seconds and list the Pods again. You can continue\nonce you see the one Pod running.",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "start_line": 106,
+        "end_line": 110
+      },
+      {
+        "type": "paragraph",
+        "text": "Next, let’s list the current Services from our cluster:",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get services\n",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 114,
+        "end_line": 116
+      },
+      {
+        "type": "paragraph",
+        "text": "To expose the deployment to external traffic, we'll use the kubectl expose command with the --type=NodePort option:",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl expose deployment/kubernetes-bootcamp --type=\"NodePort\" --port 8080\n",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 120,
+        "end_line": 122
+      },
+      {
+        "type": "paragraph",
+        "text": "We have now a running Service called kubernetes-bootcamp. Here we see that the Service\nreceived a unique cluster-IP, an internal port and an external-IP (the IP of the Node).",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "start_line": 124,
+        "end_line": 125
+      },
+      {
+        "type": "paragraph",
+        "text": "To find out what port was opened externally (for the `type: NodePort` Service) we’ll\nrun the `describe service` subcommand:",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "start_line": 127,
+        "end_line": 128
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe services/kubernetes-bootcamp\n",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 130,
+        "end_line": 132
+      },
+      {
+        "type": "paragraph",
+        "text": "Create an environment variable called `NODE_PORT` that has the value of the Node\nport assigned:",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "start_line": 134,
+        "end_line": 135
+      },
+      {
+        "type": "code_block",
+        "text": "export NODE_PORT=\"$(kubectl get services/kubernetes-bootcamp -o go-template='{{(index .spec.ports 0).nodePort}}')\"\necho \"NODE_PORT=$NODE_PORT\"\n",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 137,
+        "end_line": 140
+      },
+      {
+        "type": "paragraph",
+        "text": "Now we can test that the app is exposed outside of the cluster using `curl`, the\nIP address of the Node and the externally exposed port:",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "start_line": 142,
+        "end_line": 143
+      },
+      {
+        "type": "code_block",
+        "text": "curl http://\"$(minikube ip):$NODE_PORT\"\n",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 145,
+        "end_line": 147
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< alert color=\"info\" title=\"Note\" >}}\nIf you're running minikube with Docker Desktop as the container driver, a minikube\ntunnel is needed. This is because containers inside Docker Desktop are isolated\nfrom your host computer.",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "shortcodes": [
+          {
+            "name": "alert",
+            "syntax": "angle",
+            "raw": "{{< alert color=\"info\" title=\"Note\" >}}"
+          }
+        ],
+        "start_line": 148,
+        "end_line": 151
+      },
+      {
+        "type": "paragraph",
+        "text": "In a separate terminal window, execute:",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "start_line": 153,
+        "end_line": 153
+      },
+      {
+        "type": "code_block",
+        "text": "minikube service kubernetes-bootcamp --url\n",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 155,
+        "end_line": 157
+      },
+      {
+        "type": "paragraph",
+        "text": "The output looks like this:",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "start_line": 159,
+        "end_line": 159
+      },
+      {
+        "type": "code_block",
+        "text": "http://127.0.0.1:51082\n!  Because you are using a Docker driver on darwin, the terminal needs to be open to run it.\n",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "info": "",
+        "start_line": 161,
+        "end_line": 164
+      },
+      {
+        "type": "paragraph",
+        "text": "Then use the given URL to access the app:",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "start_line": 166,
+        "end_line": 166
+      },
+      {
+        "type": "code_block",
+        "text": "curl 127.0.0.1:51082\n",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 168,
+        "end_line": 170
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /alert >}}",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "shortcodes": [
+          {
+            "name": "/alert",
+            "syntax": "angle",
+            "raw": "{{< /alert >}}"
+          }
+        ],
+        "start_line": 171,
+        "end_line": 171
+      },
+      {
+        "type": "paragraph",
+        "text": "And we get a response from the server. The Service is exposed.",
+        "heading_path": [
+          "Services and Labels",
+          "Step 1: Creating a new Service"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "paragraph",
+        "text": "The Deployment created automatically a label for our Pod. With the `describe deployment`\nsubcommand you can see the name (the _key_) of that label:",
+        "heading_path": [
+          "Services and Labels",
+          "Step 2: Using labels"
+        ],
+        "start_line": 177,
+        "end_line": 178
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe deployment\n",
+        "heading_path": [
+          "Services and Labels",
+          "Step 2: Using labels"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 180,
+        "end_line": 182
+      },
+      {
+        "type": "paragraph",
+        "text": "Let’s use this label to query our list of Pods. We’ll use the `kubectl get pods`\ncommand with `-l` as a parameter, followed by the label values:",
+        "heading_path": [
+          "Services and Labels",
+          "Step 2: Using labels"
+        ],
+        "start_line": 184,
+        "end_line": 185
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l app=kubernetes-bootcamp\n",
+        "heading_path": [
+          "Services and Labels",
+          "Step 2: Using labels"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 187,
+        "end_line": 189
+      },
+      {
+        "type": "paragraph",
+        "text": "You can do the same to list the existing Services:",
+        "heading_path": [
+          "Services and Labels",
+          "Step 2: Using labels"
+        ],
+        "start_line": 190,
+        "end_line": 190
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get services -l app=kubernetes-bootcamp\n",
+        "heading_path": [
+          "Services and Labels",
+          "Step 2: Using labels"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 192,
+        "end_line": 194
+      },
+      {
+        "type": "paragraph",
+        "text": "Get the name of the Pod and store it in the POD_NAME environment variable:",
+        "heading_path": [
+          "Services and Labels",
+          "Step 2: Using labels"
+        ],
+        "start_line": 196,
+        "end_line": 196
+      },
+      {
+        "type": "code_block",
+        "text": "export POD_NAME=\"$(kubectl get pods -o go-template --template '{{range .items}}{{.metadata.name}}{{\"\\n\"}}{{end}}')\"\necho \"Name of the Pod: $POD_NAME\"\n",
+        "heading_path": [
+          "Services and Labels",
+          "Step 2: Using labels"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 198,
+        "end_line": 201
+      },
+      {
+        "type": "paragraph",
+        "text": "To apply a new label we use the label subcommand followed by the object type,\nobject name and the new label:",
+        "heading_path": [
+          "Services and Labels",
+          "Step 2: Using labels"
+        ],
+        "start_line": 203,
+        "end_line": 204
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl label pods \"$POD_NAME\" version=v1\n",
+        "heading_path": [
+          "Services and Labels",
+          "Step 2: Using labels"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 206,
+        "end_line": 208
+      },
+      {
+        "type": "paragraph",
+        "text": "This will apply a new label to our Pod (we pinned the application version to the Pod),\nand we can check it with the `describe pod` command:",
+        "heading_path": [
+          "Services and Labels",
+          "Step 2: Using labels"
+        ],
+        "start_line": 210,
+        "end_line": 211
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe pods \"$POD_NAME\"\n",
+        "heading_path": [
+          "Services and Labels",
+          "Step 2: Using labels"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 213,
+        "end_line": 215
+      },
+      {
+        "type": "paragraph",
+        "text": "We see here that the label is attached now to our Pod. And we can query now the\nlist of pods using the new label:",
+        "heading_path": [
+          "Services and Labels",
+          "Step 2: Using labels"
+        ],
+        "start_line": 217,
+        "end_line": 218
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l version=v1\n",
+        "heading_path": [
+          "Services and Labels",
+          "Step 2: Using labels"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 220,
+        "end_line": 222
+      },
+      {
+        "type": "paragraph",
+        "text": "And we see the Pod.",
+        "heading_path": [
+          "Services and Labels",
+          "Step 2: Using labels"
+        ],
+        "start_line": 223,
+        "end_line": 223
+      },
+      {
+        "type": "paragraph",
+        "text": "To delete Services you can use the `delete service` subcommand. Labels can be used\nalso here:",
+        "heading_path": [
+          "Services and Labels",
+          "Step 3: Deleting a service"
+        ],
+        "start_line": 227,
+        "end_line": 228
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete service -l app=kubernetes-bootcamp\n",
+        "heading_path": [
+          "Services and Labels",
+          "Step 3: Deleting a service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 230,
+        "end_line": 232
+      },
+      {
+        "type": "paragraph",
+        "text": "Confirm that the Service is gone:",
+        "heading_path": [
+          "Services and Labels",
+          "Step 3: Deleting a service"
+        ],
+        "start_line": 234,
+        "end_line": 234
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get services\n",
+        "heading_path": [
+          "Services and Labels",
+          "Step 3: Deleting a service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 236,
+        "end_line": 238
+      },
+      {
+        "type": "paragraph",
+        "text": "This confirms that our Service was removed. To confirm that route is not exposed\nanymore you can `curl` the previously exposed IP and port:",
+        "heading_path": [
+          "Services and Labels",
+          "Step 3: Deleting a service"
+        ],
+        "start_line": 240,
+        "end_line": 241
+      },
+      {
+        "type": "code_block",
+        "text": "curl http://\"$(minikube ip):$NODE_PORT\"\n",
+        "heading_path": [
+          "Services and Labels",
+          "Step 3: Deleting a service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 243,
+        "end_line": 245
+      },
+      {
+        "type": "paragraph",
+        "text": "This proves that the application is not reachable anymore from outside of the cluster.\nYou can confirm that the app is still running with a `curl` from inside the pod:",
+        "heading_path": [
+          "Services and Labels",
+          "Step 3: Deleting a service"
+        ],
+        "start_line": 247,
+        "end_line": 248
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -ti $POD_NAME -- curl http://localhost:8080\n",
+        "heading_path": [
+          "Services and Labels",
+          "Step 3: Deleting a service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 250,
+        "end_line": 252
+      },
+      {
+        "type": "paragraph",
+        "text": "We see here that the application is up. This is because the Deployment is managing\nthe application. To shut down the application, you would need to delete the Deployment\nas well.",
+        "heading_path": [
+          "Services and Labels",
+          "Step 3: Deleting a service"
+        ],
+        "start_line": 254,
+        "end_line": 256
+      },
+      {
+        "type": "list_item",
+        "text": "Tutorial\n[Running Multiple Instances of Your App](/docs/tutorials/kubernetes-basics/scale/scale-intro/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 260,
+        "end_line": 261
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [Service](/docs/concepts/services-networking/service/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 262,
+        "end_line": 262
+      }
+    ]
+  }
+}

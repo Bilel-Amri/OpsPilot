@@ -1,0 +1,2708 @@
+{
+  "document_id": "kubernetes-v1.36-tutorials-stateful-application-zookeeper",
+  "topic": "zookeeper",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "supplementary-tutorials",
+  "priority": "supplementary",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tutorials/stateful-application/zookeeper.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tutorials/stateful-application/zookeeper.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tutorials/stateful-application/zookeeper.md",
+  "git_blob_sha": "ca46213cfd7671b02c4c738c083d5f96021dae2f",
+  "size_bytes": 45618,
+  "retrieved_at_utc": "2026-11-20T21:56:58+00:00",
+  "sha256": "909d19258c233bf03babd0e33636b2c02f3efe388000b777238919457adf2754",
+  "front_matter": {
+    "reviewers": [
+      "bprashanth",
+      "enisoc",
+      "erictune",
+      "foxish",
+      "janetkuo",
+      "kow3ns",
+      "smarterclayton"
+    ],
+    "title": "Running ZooKeeper, A Distributed System Coordinator",
+    "content_type": "tutorial",
+    "weight": 40
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 13
+  },
+  "title": "Running ZooKeeper, A Distributed System Coordinator",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"objectives\" %}}",
+        "raw_text": "{{% heading \"objectives\" %}}",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "level": 3,
+        "text": "ZooKeeper",
+        "raw_text": "ZooKeeper",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}",
+          "ZooKeeper"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "level": 2,
+        "text": "Creating a ZooKeeper ensemble",
+        "raw_text": "Creating a ZooKeeper ensemble",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "level": 3,
+        "text": "Facilitating leader election",
+        "raw_text": "Facilitating leader election",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Facilitating leader election"
+        ],
+        "start_line": 127,
+        "end_line": 127
+      },
+      {
+        "level": 3,
+        "text": "Achieving consensus",
+        "raw_text": "Achieving consensus",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Achieving consensus"
+        ],
+        "start_line": 211,
+        "end_line": 211
+      },
+      {
+        "level": 3,
+        "text": "Sanity testing the ensemble",
+        "raw_text": "Sanity testing the ensemble",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Sanity testing the ensemble"
+        ],
+        "start_line": 260,
+        "end_line": 260
+      },
+      {
+        "level": 3,
+        "text": "Providing durable storage",
+        "raw_text": "Providing durable storage",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "start_line": 305,
+        "end_line": 305
+      },
+      {
+        "level": 2,
+        "text": "Ensuring consistent configuration",
+        "raw_text": "Ensuring consistent configuration",
+        "heading_path": [
+          "Ensuring consistent configuration"
+        ],
+        "start_line": 455,
+        "end_line": 455
+      },
+      {
+        "level": 3,
+        "text": "Configuring logging",
+        "raw_text": "Configuring logging",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring logging"
+        ],
+        "start_line": 499,
+        "end_line": 499
+      },
+      {
+        "level": 3,
+        "text": "Configuring a non-privileged user",
+        "raw_text": "Configuring a non-privileged user",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring a non-privileged user"
+        ],
+        "start_line": 564,
+        "end_line": 564
+      },
+      {
+        "level": 2,
+        "text": "Managing the ZooKeeper process",
+        "raw_text": "Managing the ZooKeeper process",
+        "heading_path": [
+          "Managing the ZooKeeper process"
+        ],
+        "start_line": 612,
+        "end_line": 612
+      },
+      {
+        "level": 3,
+        "text": "Updating the ensemble",
+        "raw_text": "Updating the ensemble",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Updating the ensemble"
+        ],
+        "start_line": 622,
+        "end_line": 622
+      },
+      {
+        "level": 3,
+        "text": "Handling process failure",
+        "raw_text": "Handling process failure",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Handling process failure"
+        ],
+        "start_line": 684,
+        "end_line": 684
+      },
+      {
+        "level": 3,
+        "text": "Testing for liveness",
+        "raw_text": "Testing for liveness",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Testing for liveness"
+        ],
+        "start_line": 737,
+        "end_line": 737
+      },
+      {
+        "level": 3,
+        "text": "Testing for readiness",
+        "raw_text": "Testing for readiness",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Testing for readiness"
+        ],
+        "start_line": 801,
+        "end_line": 801
+      },
+      {
+        "level": 2,
+        "text": "Tolerating Node failure",
+        "raw_text": "Tolerating Node failure",
+        "heading_path": [
+          "Tolerating Node failure"
+        ],
+        "start_line": 830,
+        "end_line": 830
+      },
+      {
+        "level": 2,
+        "text": "Surviving maintenance",
+        "raw_text": "Surviving maintenance",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 885,
+        "end_line": 885
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"cleanup\" %}}",
+        "raw_text": "{{% heading \"cleanup\" %}}",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 1154,
+        "end_line": 1154
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "This tutorial demonstrates running [Apache Zookeeper](https://zookeeper.apache.org) on\nKubernetes using [StatefulSets](/docs/concepts/workloads/controllers/statefulset/),\n[PodDisruptionBudgets](/docs/concepts/workloads/pods/disruptions/#pod-disruption-budget),\nand [PodAntiAffinity](/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity).",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "Before starting this tutorial, you should be familiar with the following\nKubernetes concepts:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 23,
+        "end_line": 24
+      },
+      {
+        "type": "list_item",
+        "text": "[Pods](/docs/concepts/workloads/pods/)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "list_item",
+        "text": "[Cluster DNS](/docs/concepts/services-networking/dns-pod-service/)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "list_item",
+        "text": "[Headless Services](/docs/concepts/services-networking/service/#headless-services)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "[PersistentVolumes](/docs/concepts/storage/persistent-volumes/)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "[StatefulSets](/docs/concepts/workloads/controllers/statefulset/)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "list_item",
+        "text": "[PodDisruptionBudgets](/docs/concepts/workloads/pods/disruptions/#pod-disruption-budget)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "list_item",
+        "text": "[PodAntiAffinity](/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "[kubectl CLI](/docs/reference/kubectl/kubectl/)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "paragraph",
+        "text": "You must have a cluster with at least four nodes, and each node requires at least 2 CPUs and 4 GiB of memory. In this tutorial you will cordon and drain the cluster's nodes. **This means that the cluster will terminate and evict all Pods on its nodes, and the nodes will temporarily become unschedulable.** You should use a dedicated cluster for this tutorial, or you should ensure that the disruption you cause will not interfere with other tenants.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "This tutorial assumes that you have configured your cluster to dynamically provision\nPersistentVolumes. If your cluster is not configured to do so, you\nwill have to manually provision three 20 GiB volumes before starting this\ntutorial.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 37,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "After this tutorial, you will know the following.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "list_item",
+        "text": "How to deploy a ZooKeeper ensemble using StatefulSet.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "type": "list_item",
+        "text": "How to consistently configure the ensemble.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "type": "list_item",
+        "text": "How to spread the deployment of ZooKeeper servers in the ensemble.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 48,
+        "end_line": 48
+      },
+      {
+        "type": "list_item",
+        "text": "How to use PodDisruptionBudgets to ensure service availability during planned maintenance.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- lessoncontent -->\n",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "type": "paragraph",
+        "text": "[Apache ZooKeeper](https://zookeeper.apache.org/doc/current/) is a\ndistributed, open-source coordination service for distributed applications.\nZooKeeper allows you to read, write, and observe updates to data. Data are\norganized in a file system like hierarchy and replicated to all ZooKeeper\nservers in the ensemble (a set of ZooKeeper servers). All operations on data\nare atomic and sequentially consistent. ZooKeeper ensures this by using the\n[Zab](https://pdfs.semanticscholar.org/b02c/6b00bd5dbdbd951fddb00b906c82fa80f0b3.pdf)\nconsensus protocol to replicate a state machine across all servers in the ensemble.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}",
+          "ZooKeeper"
+        ],
+        "start_line": 55,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "The ensemble uses the Zab protocol to elect a leader, and the ensemble cannot write data until that election is complete. Once complete, the ensemble uses Zab to ensure that it replicates all writes to a quorum before it acknowledges and makes them visible to clients. Without respect to weighted quorums, a quorum is a majority component of the ensemble containing the current leader. For instance, if the ensemble has three servers, a component that contains the leader and one other server constitutes a quorum. If the ensemble can not achieve a quorum, the ensemble cannot write data.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}",
+          "ZooKeeper"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "ZooKeeper servers keep their entire state machine in memory, and write every mutation to a durable WAL (Write Ahead Log) on storage media. When a server crashes, it can recover its previous state by replaying the WAL. To prevent the WAL from growing without bound, ZooKeeper servers will periodically snapshot them in memory state to storage media. These snapshots can be loaded directly into memory, and all WAL entries that preceded the snapshot may be discarded.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}",
+          "ZooKeeper"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "The manifest below contains a\n[Headless Service](/docs/concepts/services-networking/service/#headless-services),\na [Service](/docs/concepts/services-networking/service/),\na [PodDisruptionBudget](/docs/concepts/workloads/pods/disruptions/#pod-disruption-budgets),\nand a [StatefulSet](/docs/concepts/workloads/controllers/statefulset/).",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble"
+        ],
+        "start_line": 70,
+        "end_line": 74
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/zookeeper/zookeeper.yaml\" %}}",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/zookeeper/zookeeper.yaml\" %}}"
+          }
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "Open a terminal, and use the\n[`kubectl apply`](/docs/reference/generated/kubectl/kubectl-commands/#apply) command to create the\nmanifest.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble"
+        ],
+        "start_line": 78,
+        "end_line": 80
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/zookeeper/zookeeper.yaml\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 82,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "This creates the `zk-hs` Headless Service, the `zk-cs` Service,\nthe `zk-pdb` PodDisruptionBudget, and the `zk` StatefulSet.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble"
+        ],
+        "start_line": 86,
+        "end_line": 87
+      },
+      {
+        "type": "code_block",
+        "text": "service/zk-hs created\nservice/zk-cs created\npoddisruptionbudget.policy/zk-pdb created\nstatefulset.apps/zk created\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble"
+        ],
+        "info": "",
+        "start_line": 89,
+        "end_line": 94
+      },
+      {
+        "type": "paragraph",
+        "text": "Use [`kubectl get`](/docs/reference/generated/kubectl/kubectl-commands/#get) to watch the\nStatefulSet controller create the StatefulSet's Pods.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble"
+        ],
+        "start_line": 96,
+        "end_line": 97
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -w -l app=zk\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 99,
+        "end_line": 101
+      },
+      {
+        "type": "paragraph",
+        "text": "Once the `zk-2` Pod is Running and Ready, use `CTRL-C` to terminate kubectl.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble"
+        ],
+        "start_line": 103,
+        "end_line": 103
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY     STATUS    RESTARTS   AGE\nzk-0      0/1       Pending   0          0s\nzk-0      0/1       Pending   0         0s\nzk-0      0/1       ContainerCreating   0         0s\nzk-0      0/1       Running   0         19s\nzk-0      1/1       Running   0         40s\nzk-1      0/1       Pending   0         0s\nzk-1      0/1       Pending   0         0s\nzk-1      0/1       ContainerCreating   0         0s\nzk-1      0/1       Running   0         18s\nzk-1      1/1       Running   0         40s\nzk-2      0/1       Pending   0         0s\nzk-2      0/1       Pending   0         0s\nzk-2      0/1       ContainerCreating   0         0s\nzk-2      0/1       Running   0         19s\nzk-2      1/1       Running   0         40s\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble"
+        ],
+        "info": "",
+        "start_line": 105,
+        "end_line": 122
+      },
+      {
+        "type": "paragraph",
+        "text": "The StatefulSet controller creates three Pods, and each Pod has a container with\na [ZooKeeper](https://archive.apache.org/dist/zookeeper/stable/) server.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble"
+        ],
+        "start_line": 124,
+        "end_line": 125
+      },
+      {
+        "type": "paragraph",
+        "text": "Because there is no terminating algorithm for electing a leader in an anonymous network, Zab requires explicit membership configuration to perform leader election. Each server in the ensemble needs to have a unique identifier, all servers need to know the global set of identifiers, and each identifier needs to be associated with a network address.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Facilitating leader election"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "type": "paragraph",
+        "text": "Use [`kubectl exec`](/docs/reference/generated/kubectl/kubectl-commands/#exec) to get the hostnames\nof the Pods in the `zk` StatefulSet.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Facilitating leader election"
+        ],
+        "start_line": 131,
+        "end_line": 132
+      },
+      {
+        "type": "code_block",
+        "text": "for i in 0 1 2; do kubectl exec zk-$i -- hostname; done\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Facilitating leader election"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 134,
+        "end_line": 136
+      },
+      {
+        "type": "paragraph",
+        "text": "The StatefulSet controller provides each Pod with a unique hostname based on its ordinal index. The hostnames take the form of `<statefulset name>-<ordinal index>`. Because the `replicas` field of the `zk` StatefulSet is set to `3`, the Set's controller creates three Pods with their hostnames set to `zk-0`, `zk-1`, and\n`zk-2`.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Facilitating leader election"
+        ],
+        "start_line": 138,
+        "end_line": 139
+      },
+      {
+        "type": "code_block",
+        "text": "zk-0\nzk-1\nzk-2\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Facilitating leader election"
+        ],
+        "info": "",
+        "start_line": 141,
+        "end_line": 145
+      },
+      {
+        "type": "paragraph",
+        "text": "The servers in a ZooKeeper ensemble use natural numbers as unique identifiers, and store each server's identifier in a file called `myid` in the server's data directory.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Facilitating leader election"
+        ],
+        "start_line": 147,
+        "end_line": 147
+      },
+      {
+        "type": "paragraph",
+        "text": "To examine the contents of the `myid` file for each server use the following command.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Facilitating leader election"
+        ],
+        "start_line": 149,
+        "end_line": 149
+      },
+      {
+        "type": "code_block",
+        "text": "for i in 0 1 2; do echo \"myid zk-$i\";kubectl exec zk-$i -- cat /var/lib/zookeeper/data/myid; done\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Facilitating leader election"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 151,
+        "end_line": 153
+      },
+      {
+        "type": "paragraph",
+        "text": "Because the identifiers are natural numbers and the ordinal indices are non-negative integers, you can generate an identifier by adding 1 to the ordinal.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Facilitating leader election"
+        ],
+        "start_line": 155,
+        "end_line": 155
+      },
+      {
+        "type": "code_block",
+        "text": "myid zk-0\n1\nmyid zk-1\n2\nmyid zk-2\n3\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Facilitating leader election"
+        ],
+        "info": "",
+        "start_line": 157,
+        "end_line": 164
+      },
+      {
+        "type": "paragraph",
+        "text": "To get the Fully Qualified Domain Name (FQDN) of each Pod in the `zk` StatefulSet use the following command.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Facilitating leader election"
+        ],
+        "start_line": 166,
+        "end_line": 166
+      },
+      {
+        "type": "code_block",
+        "text": "for i in 0 1 2; do kubectl exec zk-$i -- hostname -f; done\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Facilitating leader election"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 168,
+        "end_line": 170
+      },
+      {
+        "type": "paragraph",
+        "text": "The `zk-hs` Service creates a domain for all of the Pods,\n`zk-hs.default.svc.cluster.local`.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Facilitating leader election"
+        ],
+        "start_line": 172,
+        "end_line": 173
+      },
+      {
+        "type": "code_block",
+        "text": "zk-0.zk-hs.default.svc.cluster.local\nzk-1.zk-hs.default.svc.cluster.local\nzk-2.zk-hs.default.svc.cluster.local\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Facilitating leader election"
+        ],
+        "info": "",
+        "start_line": 175,
+        "end_line": 179
+      },
+      {
+        "type": "paragraph",
+        "text": "The A records in [Kubernetes DNS](/docs/concepts/services-networking/dns-pod-service/) resolve the FQDNs to the Pods' IP addresses. If Kubernetes reschedules the Pods, it will update the A records with the Pods' new IP addresses, but the A records names will not change.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Facilitating leader election"
+        ],
+        "start_line": 181,
+        "end_line": 181
+      },
+      {
+        "type": "paragraph",
+        "text": "ZooKeeper stores its application configuration in a file named `zoo.cfg`. Use `kubectl exec` to view the contents of the `zoo.cfg` file in the `zk-0` Pod.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Facilitating leader election"
+        ],
+        "start_line": 183,
+        "end_line": 183
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec zk-0 -- cat /opt/zookeeper/conf/zoo.cfg\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Facilitating leader election"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 185,
+        "end_line": 187
+      },
+      {
+        "type": "paragraph",
+        "text": "In the `server.1`, `server.2`, and `server.3` properties at the bottom of\nthe file, the `1`, `2`, and `3` correspond to the identifiers in the\nZooKeeper servers' `myid` files. They are set to the FQDNs for the Pods in\nthe `zk` StatefulSet.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Facilitating leader election"
+        ],
+        "start_line": 189,
+        "end_line": 192
+      },
+      {
+        "type": "code_block",
+        "text": "clientPort=2181\ndataDir=/var/lib/zookeeper/data\ndataLogDir=/var/lib/zookeeper/log\ntickTime=2000\ninitLimit=10\nsyncLimit=2000\nmaxClientCnxns=60\nminSessionTimeout= 4000\nmaxSessionTimeout= 40000\nautopurge.snapRetainCount=3\nautopurge.purgeInterval=0\nserver.1=zk-0.zk-hs.default.svc.cluster.local:2888:3888\nserver.2=zk-1.zk-hs.default.svc.cluster.local:2888:3888\nserver.3=zk-2.zk-hs.default.svc.cluster.local:2888:3888\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Facilitating leader election"
+        ],
+        "info": "",
+        "start_line": 194,
+        "end_line": 209
+      },
+      {
+        "type": "paragraph",
+        "text": "Consensus protocols require that the identifiers of each participant be unique. No two participants in the Zab protocol should claim the same unique identifier. This is necessary to allow the processes in the system to agree on which processes have committed which data. If two Pods are launched with the same ordinal, two ZooKeeper servers would both identify themselves as the same server.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Achieving consensus"
+        ],
+        "start_line": 213,
+        "end_line": 213
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -w -l app=zk\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Achieving consensus"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 215,
+        "end_line": 217
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY     STATUS    RESTARTS   AGE\nzk-0      0/1       Pending   0          0s\nzk-0      0/1       Pending   0         0s\nzk-0      0/1       ContainerCreating   0         0s\nzk-0      0/1       Running   0         19s\nzk-0      1/1       Running   0         40s\nzk-1      0/1       Pending   0         0s\nzk-1      0/1       Pending   0         0s\nzk-1      0/1       ContainerCreating   0         0s\nzk-1      0/1       Running   0         18s\nzk-1      1/1       Running   0         40s\nzk-2      0/1       Pending   0         0s\nzk-2      0/1       Pending   0         0s\nzk-2      0/1       ContainerCreating   0         0s\nzk-2      0/1       Running   0         19s\nzk-2      1/1       Running   0         40s\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Achieving consensus"
+        ],
+        "info": "",
+        "start_line": 219,
+        "end_line": 236
+      },
+      {
+        "type": "paragraph",
+        "text": "The A records for each Pod are entered when the Pod becomes Ready. Therefore,\nthe FQDNs of the ZooKeeper servers will resolve to a single endpoint, and that\nendpoint will be the unique ZooKeeper server claiming the identity configured\nin its `myid` file.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Achieving consensus"
+        ],
+        "start_line": 238,
+        "end_line": 241
+      },
+      {
+        "type": "code_block",
+        "text": "zk-0.zk-hs.default.svc.cluster.local\nzk-1.zk-hs.default.svc.cluster.local\nzk-2.zk-hs.default.svc.cluster.local\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Achieving consensus"
+        ],
+        "info": "",
+        "start_line": 243,
+        "end_line": 247
+      },
+      {
+        "type": "paragraph",
+        "text": "This ensures that the `servers` properties in the ZooKeepers' `zoo.cfg` files\nrepresents a correctly configured ensemble.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Achieving consensus"
+        ],
+        "start_line": 249,
+        "end_line": 250
+      },
+      {
+        "type": "code_block",
+        "text": "server.1=zk-0.zk-hs.default.svc.cluster.local:2888:3888\nserver.2=zk-1.zk-hs.default.svc.cluster.local:2888:3888\nserver.3=zk-2.zk-hs.default.svc.cluster.local:2888:3888\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Achieving consensus"
+        ],
+        "info": "",
+        "start_line": 252,
+        "end_line": 256
+      },
+      {
+        "type": "paragraph",
+        "text": "When the servers use the Zab protocol to attempt to commit a value, they will either achieve consensus and commit the value (if leader election has succeeded and at least two of the Pods are Running and Ready), or they will fail to do so (if either of the conditions are not met). No state will arise where one server acknowledges a write on behalf of another.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Achieving consensus"
+        ],
+        "start_line": 258,
+        "end_line": 258
+      },
+      {
+        "type": "paragraph",
+        "text": "The most basic sanity test is to write data to one ZooKeeper server and\nto read the data from another.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Sanity testing the ensemble"
+        ],
+        "start_line": 262,
+        "end_line": 263
+      },
+      {
+        "type": "paragraph",
+        "text": "The command below executes the `zkCli.sh` script to write `world` to the path `/hello` on the `zk-0` Pod in the ensemble.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Sanity testing the ensemble"
+        ],
+        "start_line": 265,
+        "end_line": 265
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec zk-0 -- zkCli.sh create /hello world\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Sanity testing the ensemble"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 267,
+        "end_line": 269
+      },
+      {
+        "type": "code_block",
+        "text": "WATCHER::\n\nWatchedEvent state:SyncConnected type:None path:null\nCreated /hello\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Sanity testing the ensemble"
+        ],
+        "info": "",
+        "start_line": 271,
+        "end_line": 276
+      },
+      {
+        "type": "paragraph",
+        "text": "To get the data from the `zk-1` Pod use the following command.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Sanity testing the ensemble"
+        ],
+        "start_line": 278,
+        "end_line": 278
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec zk-1 -- zkCli.sh get /hello\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Sanity testing the ensemble"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 280,
+        "end_line": 282
+      },
+      {
+        "type": "paragraph",
+        "text": "The data that you created on `zk-0` is available on all the servers in the\nensemble.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Sanity testing the ensemble"
+        ],
+        "start_line": 284,
+        "end_line": 285
+      },
+      {
+        "type": "code_block",
+        "text": "WATCHER::\n\nWatchedEvent state:SyncConnected type:None path:null\nworld\ncZxid = 0x100000002\nctime = Thu Dec 08 15:13:30 UTC 2016\nmZxid = 0x100000002\nmtime = Thu Dec 08 15:13:30 UTC 2016\npZxid = 0x100000002\ncversion = 0\ndataVersion = 0\naclVersion = 0\nephemeralOwner = 0x0\ndataLength = 5\nnumChildren = 0\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Sanity testing the ensemble"
+        ],
+        "info": "",
+        "start_line": 287,
+        "end_line": 303
+      },
+      {
+        "type": "paragraph",
+        "text": "As mentioned in the [ZooKeeper Basics](#zookeeper) section,\nZooKeeper commits all entries to a durable WAL, and periodically writes snapshots\nin memory state, to storage media. Using WALs to provide durability is a common\ntechnique for applications that use consensus protocols to achieve a replicated\nstate machine.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "start_line": 307,
+        "end_line": 311
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the [`kubectl delete`](/docs/reference/generated/kubectl/kubectl-commands/#delete) command to delete the\n`zk` StatefulSet.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "start_line": 313,
+        "end_line": 314
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete statefulset zk\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 316,
+        "end_line": 318
+      },
+      {
+        "type": "code_block",
+        "text": "statefulset.apps \"zk\" deleted\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "info": "",
+        "start_line": 320,
+        "end_line": 322
+      },
+      {
+        "type": "paragraph",
+        "text": "Watch the termination of the Pods in the StatefulSet.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "start_line": 324,
+        "end_line": 324
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -w -l app=zk\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 326,
+        "end_line": 328
+      },
+      {
+        "type": "paragraph",
+        "text": "When `zk-0` if fully terminated, use `CTRL-C` to terminate kubectl.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "start_line": 330,
+        "end_line": 330
+      },
+      {
+        "type": "code_block",
+        "text": "zk-2      1/1       Terminating   0         9m\nzk-0      1/1       Terminating   0         11m\nzk-1      1/1       Terminating   0         10m\nzk-2      0/1       Terminating   0         9m\nzk-2      0/1       Terminating   0         9m\nzk-2      0/1       Terminating   0         9m\nzk-1      0/1       Terminating   0         10m\nzk-1      0/1       Terminating   0         10m\nzk-1      0/1       Terminating   0         10m\nzk-0      0/1       Terminating   0         11m\nzk-0      0/1       Terminating   0         11m\nzk-0      0/1       Terminating   0         11m\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "info": "",
+        "start_line": 332,
+        "end_line": 345
+      },
+      {
+        "type": "paragraph",
+        "text": "Reapply the manifest in `zookeeper.yaml`.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "start_line": 347,
+        "end_line": 347
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/zookeeper/zookeeper.yaml\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 349,
+        "end_line": 351
+      },
+      {
+        "type": "paragraph",
+        "text": "This creates the `zk` StatefulSet object, but the other API objects in the manifest are not modified because they already exist.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "start_line": 353,
+        "end_line": 353
+      },
+      {
+        "type": "paragraph",
+        "text": "Watch the StatefulSet controller recreate the StatefulSet's Pods.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "start_line": 355,
+        "end_line": 355
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -w -l app=zk\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 357,
+        "end_line": 359
+      },
+      {
+        "type": "paragraph",
+        "text": "Once the `zk-2` Pod is Running and Ready, use `CTRL-C` to terminate kubectl.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "start_line": 361,
+        "end_line": 361
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY     STATUS    RESTARTS   AGE\nzk-0      0/1       Pending   0          0s\nzk-0      0/1       Pending   0         0s\nzk-0      0/1       ContainerCreating   0         0s\nzk-0      0/1       Running   0         19s\nzk-0      1/1       Running   0         40s\nzk-1      0/1       Pending   0         0s\nzk-1      0/1       Pending   0         0s\nzk-1      0/1       ContainerCreating   0         0s\nzk-1      0/1       Running   0         18s\nzk-1      1/1       Running   0         40s\nzk-2      0/1       Pending   0         0s\nzk-2      0/1       Pending   0         0s\nzk-2      0/1       ContainerCreating   0         0s\nzk-2      0/1       Running   0         19s\nzk-2      1/1       Running   0         40s\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "info": "",
+        "start_line": 363,
+        "end_line": 380
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the command below to get the value you entered during the [sanity test](#sanity-testing-the-ensemble),\nfrom the `zk-2` Pod.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "start_line": 382,
+        "end_line": 383
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec zk-2 zkCli.sh get /hello\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 385,
+        "end_line": 387
+      },
+      {
+        "type": "paragraph",
+        "text": "Even though you terminated and recreated all of the Pods in the `zk` StatefulSet, the ensemble still serves the original value.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "start_line": 389,
+        "end_line": 389
+      },
+      {
+        "type": "code_block",
+        "text": "WATCHER::\n\nWatchedEvent state:SyncConnected type:None path:null\nworld\ncZxid = 0x100000002\nctime = Thu Dec 08 15:13:30 UTC 2016\nmZxid = 0x100000002\nmtime = Thu Dec 08 15:13:30 UTC 2016\npZxid = 0x100000002\ncversion = 0\ndataVersion = 0\naclVersion = 0\nephemeralOwner = 0x0\ndataLength = 5\nnumChildren = 0\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "info": "",
+        "start_line": 391,
+        "end_line": 407
+      },
+      {
+        "type": "paragraph",
+        "text": "The `volumeClaimTemplates` field of the `zk` StatefulSet's `spec` specifies a PersistentVolume provisioned for each Pod.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "start_line": 409,
+        "end_line": 409
+      },
+      {
+        "type": "code_block",
+        "text": "volumeClaimTemplates:\n  - metadata:\n      name: datadir\n      annotations:\n        volume.alpha.kubernetes.io/storage-class: anything\n    spec:\n      accessModes: [ \"ReadWriteOnce\" ]\n      resources:\n        requests:\n          storage: 20Gi\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 411,
+        "end_line": 422
+      },
+      {
+        "type": "paragraph",
+        "text": "The `StatefulSet` controller generates a `PersistentVolumeClaim` for each Pod in\nthe `StatefulSet`.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "start_line": 424,
+        "end_line": 425
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the following command to get the `StatefulSet`'s `PersistentVolumeClaims`.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "start_line": 427,
+        "end_line": 427
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pvc -l app=zk\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 429,
+        "end_line": 431
+      },
+      {
+        "type": "paragraph",
+        "text": "When the `StatefulSet` recreated its Pods, it remounts the Pods' PersistentVolumes.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "start_line": 433,
+        "end_line": 433
+      },
+      {
+        "type": "code_block",
+        "text": "NAME           STATUS    VOLUME                                     CAPACITY   ACCESSMODES   AGE\ndatadir-zk-0   Bound     pvc-bed742cd-bcb1-11e6-994f-42010a800002   20Gi       RWO           1h\ndatadir-zk-1   Bound     pvc-bedd27d2-bcb1-11e6-994f-42010a800002   20Gi       RWO           1h\ndatadir-zk-2   Bound     pvc-bee0817e-bcb1-11e6-994f-42010a800002   20Gi       RWO           1h\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "info": "",
+        "start_line": 435,
+        "end_line": 440
+      },
+      {
+        "type": "paragraph",
+        "text": "The `volumeMounts` section of the `StatefulSet`'s container `template` mounts the PersistentVolumes in the ZooKeeper servers' data directories.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "start_line": 442,
+        "end_line": 442
+      },
+      {
+        "type": "code_block",
+        "text": "volumeMounts:\n- name: datadir\n  mountPath: /var/lib/zookeeper\n",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 444,
+        "end_line": 448
+      },
+      {
+        "type": "paragraph",
+        "text": "When a Pod in the `zk` `StatefulSet` is (re)scheduled, it will always have the\nsame `PersistentVolume` mounted to the ZooKeeper server's data directory.\nEven when the Pods are rescheduled, all the writes made to the ZooKeeper\nservers' WALs, and all their snapshots, remain durable.",
+        "heading_path": [
+          "Creating a ZooKeeper ensemble",
+          "Providing durable storage"
+        ],
+        "start_line": 450,
+        "end_line": 453
+      },
+      {
+        "type": "paragraph",
+        "text": "As noted in the [Facilitating Leader Election](#facilitating-leader-election) and\n[Achieving Consensus](#achieving-consensus) sections, the servers in a\nZooKeeper ensemble require consistent configuration to elect a leader\nand form a quorum. They also require consistent configuration of the Zab protocol\nin order for the protocol to work correctly over a network. In our example we\nachieve consistent configuration by embedding the configuration directly into\nthe manifest.",
+        "heading_path": [
+          "Ensuring consistent configuration"
+        ],
+        "start_line": 457,
+        "end_line": 463
+      },
+      {
+        "type": "paragraph",
+        "text": "Get the `zk` StatefulSet.",
+        "heading_path": [
+          "Ensuring consistent configuration"
+        ],
+        "start_line": 465,
+        "end_line": 465
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get sts zk -o yaml\n",
+        "heading_path": [
+          "Ensuring consistent configuration"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 467,
+        "end_line": 469
+      },
+      {
+        "type": "code_block",
+        "text": "…\ncommand:\n      - sh\n      - -c\n      - \"start-zookeeper \\\n        --servers=3 \\\n        --data_dir=/var/lib/zookeeper/data \\\n        --data_log_dir=/var/lib/zookeeper/data/log \\\n        --conf_dir=/opt/zookeeper/conf \\\n        --client_port=2181 \\\n        --election_port=3888 \\\n        --server_port=2888 \\\n        --tick_time=2000 \\\n        --init_limit=10 \\\n        --sync_limit=5 \\\n        --heap=512M \\\n        --max_client_cnxns=60 \\\n        --snap_retain_count=3 \\\n        --purge_interval=12 \\\n        --max_session_timeout=40000 \\\n        --min_session_timeout=4000 \\\n        --log_level=INFO\"\n…\n",
+        "heading_path": [
+          "Ensuring consistent configuration"
+        ],
+        "info": "",
+        "start_line": 471,
+        "end_line": 495
+      },
+      {
+        "type": "paragraph",
+        "text": "The command used to start the ZooKeeper servers passed the configuration as command line parameter. You can also use environment variables to pass configuration to the ensemble.",
+        "heading_path": [
+          "Ensuring consistent configuration"
+        ],
+        "start_line": 497,
+        "end_line": 497
+      },
+      {
+        "type": "paragraph",
+        "text": "One of the files generated by the `zkGenConfig.sh` script controls ZooKeeper's logging.\nZooKeeper uses [Log4j](https://logging.apache.org/log4j/2.x/), and, by default,\nit uses a time and size based rolling file appender for its logging configuration.",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring logging"
+        ],
+        "start_line": 501,
+        "end_line": 503
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the command below to get the logging configuration from one of Pods in the `zk` `StatefulSet`.",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring logging"
+        ],
+        "start_line": 505,
+        "end_line": 505
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec zk-0 cat /usr/etc/zookeeper/log4j.properties\n",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring logging"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 507,
+        "end_line": 509
+      },
+      {
+        "type": "paragraph",
+        "text": "The logging configuration below will cause the ZooKeeper process to write all\nof its logs to the standard output file stream.",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring logging"
+        ],
+        "start_line": 511,
+        "end_line": 512
+      },
+      {
+        "type": "code_block",
+        "text": "zookeeper.root.logger=CONSOLE\nzookeeper.console.threshold=INFO\nlog4j.rootLogger=${zookeeper.root.logger}\nlog4j.appender.CONSOLE=org.apache.log4j.ConsoleAppender\nlog4j.appender.CONSOLE.Threshold=${zookeeper.console.threshold}\nlog4j.appender.CONSOLE.layout=org.apache.log4j.PatternLayout\nlog4j.appender.CONSOLE.layout.ConversionPattern=%d{ISO8601} [myid:%X{myid}] - %-5p [%t:%C{1}@%L] - %m%n\n",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring logging"
+        ],
+        "info": "",
+        "start_line": 514,
+        "end_line": 522
+      },
+      {
+        "type": "paragraph",
+        "text": "This is the simplest possible way to safely log inside the container.\nBecause the applications write logs to standard out, Kubernetes will handle log rotation for you.\nKubernetes also implements a sane retention policy that ensures application logs written to\nstandard out and standard error do not exhaust local storage media.",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring logging"
+        ],
+        "start_line": 524,
+        "end_line": 527
+      },
+      {
+        "type": "paragraph",
+        "text": "Use [`kubectl logs`](/docs/reference/generated/kubectl/kubectl-commands/#logs) to retrieve the last 20 log lines from one of the Pods.",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring logging"
+        ],
+        "start_line": 529,
+        "end_line": 529
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl logs zk-0 --tail 20\n",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring logging"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 531,
+        "end_line": 533
+      },
+      {
+        "type": "paragraph",
+        "text": "You can view application logs written to standard out or standard error using `kubectl logs` and from the Kubernetes Dashboard.",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring logging"
+        ],
+        "start_line": 535,
+        "end_line": 535
+      },
+      {
+        "type": "code_block",
+        "text": "2016-12-06 19:34:16,236 [myid:1] - INFO  [NIOServerCxn.Factory:0.0.0.0/0.0.0.0:2181:NIOServerCnxn@827] - Processing ruok command from /127.0.0.1:52740\n2016-12-06 19:34:16,237 [myid:1] - INFO  [Thread-1136:NIOServerCnxn@1008] - Closed socket connection for client /127.0.0.1:52740 (no session established for client)\n2016-12-06 19:34:26,155 [myid:1] - INFO  [NIOServerCxn.Factory:0.0.0.0/0.0.0.0:2181:NIOServerCnxnFactory@192] - Accepted socket connection from /127.0.0.1:52749\n2016-12-06 19:34:26,155 [myid:1] - INFO  [NIOServerCxn.Factory:0.0.0.0/0.0.0.0:2181:NIOServerCnxn@827] - Processing ruok command from /127.0.0.1:52749\n2016-12-06 19:34:26,156 [myid:1] - INFO  [Thread-1137:NIOServerCnxn@1008] - Closed socket connection for client /127.0.0.1:52749 (no session established for client)\n2016-12-06 19:34:26,222 [myid:1] - INFO  [NIOServerCxn.Factory:0.0.0.0/0.0.0.0:2181:NIOServerCnxnFactory@192] - Accepted socket connection from /127.0.0.1:52750\n2016-12-06 19:34:26,222 [myid:1] - INFO  [NIOServerCxn.Factory:0.0.0.0/0.0.0.0:2181:NIOServerCnxn@827] - Processing ruok command from /127.0.0.1:52750\n2016-12-06 19:34:26,226 [myid:1] - INFO  [Thread-1138:NIOServerCnxn@1008] - Closed socket connection for client /127.0.0.1:52750 (no session established for client)\n2016-12-06 19:34:36,151 [myid:1] - INFO  [NIOServerCxn.Factory:0.0.0.0/0.0.0.0:2181:NIOServerCnxnFactory@192] - Accepted socket connection from /127.0.0.1:52760\n2016-12-06 19:34:36,152 [myid:1] - INFO  [NIOServerCxn.Factory:0.0.0.0/0.0.0.0:2181:NIOServerCnxn@827] - Processing ruok command from /127.0.0.1:52760\n2016-12-06 19:34:36,152 [myid:1] - INFO  [Thread-1139:NIOServerCnxn@1008] - Closed socket connection for client /127.0.0.1:52760 (no session established for client)\n2016-12-06 19:34:36,230 [myid:1] - INFO  [NIOServerCxn.Factory:0.0.0.0/0.0.0.0:2181:NIOServerCnxnFactory@192] - Accepted socket connection from /127.0.0.1:52761\n2016-12-06 19:34:36,231 [myid:1] - INFO  [NIOServerCxn.Factory:0.0.0.0/0.0.0.0:2181:NIOServerCnxn@827] - Processing ruok command from /127.0.0.1:52761\n2016-12-06 19:34:36,231 [myid:1] - INFO  [Thread-1140:NIOServerCnxn@1008] - Closed socket connection for client /127.0.0.1:52761 (no session established for client)\n2016-12-06 19:34:46,149 [myid:1] - INFO  [NIOServerCxn.Factory:0.0.0.0/0.0.0.0:2181:NIOServerCnxnFactory@192] - Accepted socket connection from /127.0.0.1:52767\n2016-12-06 19:34:46,149 [myid:1] - INFO  [NIOServerCxn.Factory:0.0.0.0/0.0.0.0:2181:NIOServerCnxn@827] - Processing ruok command from /127.0.0.1:52767\n2016-12-06 19:34:46,149 [myid:1] - INFO  [Thread-1141:NIOServerCnxn@1008] - Closed socket connection for client /127.0.0.1:52767 (no session established for client)\n2016-12-06 19:34:46,230 [myid:1] - INFO  [NIOServerCxn.Factory:0.0.0.0/0.0.0.0:2181:NIOServerCnxnFactory@192] - Accepted socket connection from /127.0.0.1:52768\n2016-12-06 19:34:46,230 [myid:1] - INFO  [NIOServerCxn.Factory:0.0.0.0/0.0.0.0:2181:NIOServerCnxn@827] - Processing ruok command from /127.0.0.1:52768\n2016-12-06 19:34:46,230 [myid:1] - INFO  [Thread-1142:NIOServerCnxn@1008] - Closed socket connection for client /127.0.0.1:52768 (no session established for client)\n",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring logging"
+        ],
+        "info": "",
+        "start_line": 537,
+        "end_line": 558
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes integrates with many logging solutions. You can choose a logging solution\nthat best fits your cluster and applications. For cluster-level logging and aggregation,\nconsider deploying a [sidecar container](/docs/concepts/cluster-administration/logging#sidecar-container-with-logging-agent) to rotate and ship your logs.",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring logging"
+        ],
+        "start_line": 560,
+        "end_line": 562
+      },
+      {
+        "type": "paragraph",
+        "text": "The best practices to allow an application to run as a privileged\nuser inside of a container are a matter of debate. If your organization requires\nthat applications run as a non-privileged user you can use a\n[SecurityContext](/docs/tasks/configure-pod-container/security-context/) to control the user that\nthe entry point runs as.",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring a non-privileged user"
+        ],
+        "start_line": 566,
+        "end_line": 570
+      },
+      {
+        "type": "paragraph",
+        "text": "The `zk` `StatefulSet`'s Pod `template` contains a `SecurityContext`.",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring a non-privileged user"
+        ],
+        "start_line": 572,
+        "end_line": 572
+      },
+      {
+        "type": "code_block",
+        "text": "securityContext:\n  runAsUser: 1000\n  fsGroup: 1000\n",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring a non-privileged user"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 574,
+        "end_line": 578
+      },
+      {
+        "type": "paragraph",
+        "text": "In the Pods' containers, UID 1000 corresponds to the zookeeper user and GID 1000\ncorresponds to the zookeeper group.",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring a non-privileged user"
+        ],
+        "start_line": 580,
+        "end_line": 581
+      },
+      {
+        "type": "paragraph",
+        "text": "Get the ZooKeeper process information from the `zk-0` Pod.",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring a non-privileged user"
+        ],
+        "start_line": 583,
+        "end_line": 583
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec zk-0 -- ps -elf\n",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring a non-privileged user"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 585,
+        "end_line": 587
+      },
+      {
+        "type": "paragraph",
+        "text": "As the `runAsUser` field of the `securityContext` object is set to 1000,\ninstead of running as root, the ZooKeeper process runs as the zookeeper user.",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring a non-privileged user"
+        ],
+        "start_line": 589,
+        "end_line": 590
+      },
+      {
+        "type": "code_block",
+        "text": "F S UID        PID  PPID  C PRI  NI ADDR SZ WCHAN  STIME TTY          TIME CMD\n4 S zookeep+     1     0  0  80   0 -  1127 -      20:46 ?        00:00:00 sh -c zkGenConfig.sh && zkServer.sh start-foreground\n0 S zookeep+    27     1  0  80   0 - 1155556 -    20:46 ?        00:00:19 /usr/lib/jvm/java-8-openjdk-amd64/bin/java -Dzookeeper.log.dir=/var/log/zookeeper -Dzookeeper.root.logger=INFO,CONSOLE -cp /usr/bin/../build/classes:/usr/bin/../build/lib/*.jar:/usr/bin/../share/zookeeper/zookeeper-3.4.9.jar:/usr/bin/../share/zookeeper/slf4j-log4j12-1.6.1.jar:/usr/bin/../share/zookeeper/slf4j-api-1.6.1.jar:/usr/bin/../share/zookeeper/netty-3.10.5.Final.jar:/usr/bin/../share/zookeeper/log4j-1.2.16.jar:/usr/bin/../share/zookeeper/jline-0.9.94.jar:/usr/bin/../src/java/lib/*.jar:/usr/bin/../etc/zookeeper: -Xmx2G -Xms2G -Dcom.sun.management.jmxremote -Dcom.sun.management.jmxremote.local.only=false org.apache.zookeeper.server.quorum.QuorumPeerMain /usr/bin/../etc/zookeeper/zoo.cfg\n",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring a non-privileged user"
+        ],
+        "info": "",
+        "start_line": 592,
+        "end_line": 596
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, when the Pod's PersistentVolumes is mounted to the ZooKeeper server's data directory, it is only accessible by the root user. This configuration prevents the ZooKeeper process from writing to its WAL and storing its snapshots.",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring a non-privileged user"
+        ],
+        "start_line": 598,
+        "end_line": 598
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the command below to get the file permissions of the ZooKeeper data directory on the `zk-0` Pod.",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring a non-privileged user"
+        ],
+        "start_line": 600,
+        "end_line": 600
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -ti zk-0 -- ls -ld /var/lib/zookeeper/data\n",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring a non-privileged user"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 602,
+        "end_line": 604
+      },
+      {
+        "type": "paragraph",
+        "text": "Because the `fsGroup` field of the `securityContext` object is set to 1000, the ownership of the Pods' PersistentVolumes is set to the zookeeper group, and the ZooKeeper process is able to read and write its data.",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring a non-privileged user"
+        ],
+        "start_line": 606,
+        "end_line": 606
+      },
+      {
+        "type": "code_block",
+        "text": "drwxr-sr-x 3 zookeeper zookeeper 4096 Dec  5 20:45 /var/lib/zookeeper/data\n",
+        "heading_path": [
+          "Ensuring consistent configuration",
+          "Configuring a non-privileged user"
+        ],
+        "info": "",
+        "start_line": 608,
+        "end_line": 610
+      },
+      {
+        "type": "paragraph",
+        "text": "The [ZooKeeper documentation](https://zookeeper.apache.org/doc/current/zookeeperAdmin.html#sc_supervision)\nmentions that \"You will want to have a supervisory process that\nmanages each of your ZooKeeper server processes (JVM).\" Utilizing a watchdog\n(supervisory process) to restart failed processes in a distributed system is a\ncommon pattern. When deploying an application in Kubernetes, rather than using\nan external utility as a supervisory process, you should use Kubernetes as the\nwatchdog for your application.",
+        "heading_path": [
+          "Managing the ZooKeeper process"
+        ],
+        "start_line": 614,
+        "end_line": 620
+      },
+      {
+        "type": "paragraph",
+        "text": "The `zk` `StatefulSet` is configured to use the `RollingUpdate` update strategy.",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Updating the ensemble"
+        ],
+        "start_line": 624,
+        "end_line": 624
+      },
+      {
+        "type": "paragraph",
+        "text": "You can use `kubectl patch` to update the number of `cpus` allocated to the servers.",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Updating the ensemble"
+        ],
+        "start_line": 626,
+        "end_line": 626
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch sts zk --type='json' -p='[{\"op\": \"replace\", \"path\": \"/spec/template/spec/containers/0/resources/requests/cpu\", \"value\":\"0.3\"}]'\n",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Updating the ensemble"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 628,
+        "end_line": 630
+      },
+      {
+        "type": "code_block",
+        "text": "statefulset.apps/zk patched\n",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Updating the ensemble"
+        ],
+        "info": "",
+        "start_line": 632,
+        "end_line": 634
+      },
+      {
+        "type": "paragraph",
+        "text": "Use `kubectl rollout status` to watch the status of the update.",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Updating the ensemble"
+        ],
+        "start_line": 636,
+        "end_line": 636
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl rollout status sts/zk\n",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Updating the ensemble"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 638,
+        "end_line": 640
+      },
+      {
+        "type": "code_block",
+        "text": "waiting for statefulset rolling update to complete 0 pods at revision zk-5db4499664...\nWaiting for 1 pods to be ready...\nWaiting for 1 pods to be ready...\nwaiting for statefulset rolling update to complete 1 pods at revision zk-5db4499664...\nWaiting for 1 pods to be ready...\nWaiting for 1 pods to be ready...\nwaiting for statefulset rolling update to complete 2 pods at revision zk-5db4499664...\nWaiting for 1 pods to be ready...\nWaiting for 1 pods to be ready...\nstatefulset rolling update complete 3 pods at revision zk-5db4499664...\n",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Updating the ensemble"
+        ],
+        "info": "",
+        "start_line": 642,
+        "end_line": 653
+      },
+      {
+        "type": "paragraph",
+        "text": "This terminates the Pods, one at a time, in reverse ordinal order, and recreates them with the new configuration. This ensures that quorum is maintained during a rolling update.",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Updating the ensemble"
+        ],
+        "start_line": 655,
+        "end_line": 655
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the `kubectl rollout history` command to view a history or previous configurations.",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Updating the ensemble"
+        ],
+        "start_line": 657,
+        "end_line": 657
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl rollout history sts/zk\n",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Updating the ensemble"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 659,
+        "end_line": 661
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Updating the ensemble"
+        ],
+        "start_line": 663,
+        "end_line": 663
+      },
+      {
+        "type": "code_block",
+        "text": "statefulsets \"zk\"\nREVISION\n1\n2\n",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Updating the ensemble"
+        ],
+        "info": "",
+        "start_line": 665,
+        "end_line": 670
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the `kubectl rollout undo` command to roll back the modification.",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Updating the ensemble"
+        ],
+        "start_line": 672,
+        "end_line": 672
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl rollout undo sts/zk\n",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Updating the ensemble"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 674,
+        "end_line": 676
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Updating the ensemble"
+        ],
+        "start_line": 678,
+        "end_line": 678
+      },
+      {
+        "type": "code_block",
+        "text": "statefulset.apps/zk rolled back\n",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Updating the ensemble"
+        ],
+        "info": "",
+        "start_line": 680,
+        "end_line": 682
+      },
+      {
+        "type": "paragraph",
+        "text": "[Restart Policies](/docs/concepts/workloads/pods/pod-lifecycle/#restart-policy) control how\nKubernetes handles process failures for the entry point of the container in a Pod.\nFor Pods in a `StatefulSet`, the only appropriate `RestartPolicy` is Always, and this\nis the default value. For stateful applications you should **never** override\nthe default policy.",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Handling process failure"
+        ],
+        "start_line": 686,
+        "end_line": 690
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the following command to examine the process tree for the ZooKeeper server running in the `zk-0` Pod.",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Handling process failure"
+        ],
+        "start_line": 692,
+        "end_line": 692
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec zk-0 -- ps -ef\n",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Handling process failure"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 694,
+        "end_line": 696
+      },
+      {
+        "type": "paragraph",
+        "text": "The command used as the container's entry point has PID 1, and\nthe ZooKeeper process, a child of the entry point, has PID 27.",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Handling process failure"
+        ],
+        "start_line": 698,
+        "end_line": 699
+      },
+      {
+        "type": "code_block",
+        "text": "UID        PID  PPID  C STIME TTY          TIME CMD\nzookeep+     1     0  0 15:03 ?        00:00:00 sh -c zkGenConfig.sh && zkServer.sh start-foreground\nzookeep+    27     1  0 15:03 ?        00:00:03 /usr/lib/jvm/java-8-openjdk-amd64/bin/java -Dzookeeper.log.dir=/var/log/zookeeper -Dzookeeper.root.logger=INFO,CONSOLE -cp /usr/bin/../build/classes:/usr/bin/../build/lib/*.jar:/usr/bin/../share/zookeeper/zookeeper-3.4.9.jar:/usr/bin/../share/zookeeper/slf4j-log4j12-1.6.1.jar:/usr/bin/../share/zookeeper/slf4j-api-1.6.1.jar:/usr/bin/../share/zookeeper/netty-3.10.5.Final.jar:/usr/bin/../share/zookeeper/log4j-1.2.16.jar:/usr/bin/../share/zookeeper/jline-0.9.94.jar:/usr/bin/../src/java/lib/*.jar:/usr/bin/../etc/zookeeper: -Xmx2G -Xms2G -Dcom.sun.management.jmxremote -Dcom.sun.management.jmxremote.local.only=false org.apache.zookeeper.server.quorum.QuorumPeerMain /usr/bin/../etc/zookeeper/zoo.cfg\n",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Handling process failure"
+        ],
+        "info": "",
+        "start_line": 701,
+        "end_line": 705
+      },
+      {
+        "type": "paragraph",
+        "text": "In another terminal watch the Pods in the `zk` `StatefulSet` with the following command.",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Handling process failure"
+        ],
+        "start_line": 707,
+        "end_line": 707
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod -w -l app=zk\n",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Handling process failure"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 709,
+        "end_line": 711
+      },
+      {
+        "type": "paragraph",
+        "text": "In another terminal, terminate the ZooKeeper process in Pod `zk-0` with the following command.",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Handling process failure"
+        ],
+        "start_line": 713,
+        "end_line": 713
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec zk-0 -- pkill java\n",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Handling process failure"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 715,
+        "end_line": 717
+      },
+      {
+        "type": "paragraph",
+        "text": "The termination of the ZooKeeper process caused its parent process to terminate. Because the `RestartPolicy` of the container is Always, it restarted the parent process.",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Handling process failure"
+        ],
+        "start_line": 719,
+        "end_line": 719
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY     STATUS    RESTARTS   AGE\nzk-0      1/1       Running   0          21m\nzk-1      1/1       Running   0          20m\nzk-2      1/1       Running   0          19m\nNAME      READY     STATUS    RESTARTS   AGE\nzk-0      0/1       Error     0          29m\nzk-0      0/1       Running   1         29m\nzk-0      1/1       Running   1         29m\n",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Handling process failure"
+        ],
+        "info": "",
+        "start_line": 721,
+        "end_line": 730
+      },
+      {
+        "type": "paragraph",
+        "text": "If your application uses a script (such as `zkServer.sh`) to launch the process\nthat implements the application's business logic, the script must terminate with the\nchild process. This ensures that Kubernetes will restart the application's\ncontainer when the process implementing the application's business logic fails.",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Handling process failure"
+        ],
+        "start_line": 732,
+        "end_line": 735
+      },
+      {
+        "type": "paragraph",
+        "text": "Configuring your application to restart failed processes is not enough to\nkeep a distributed system healthy. There are scenarios where\na system's processes can be both alive and unresponsive, or otherwise\nunhealthy. You should use liveness probes to notify Kubernetes\nthat your application's processes are unhealthy and it should restart them.",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Testing for liveness"
+        ],
+        "start_line": 739,
+        "end_line": 743
+      },
+      {
+        "type": "paragraph",
+        "text": "The Pod `template` for the `zk` `StatefulSet` specifies a liveness probe.",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Testing for liveness"
+        ],
+        "start_line": 745,
+        "end_line": 745
+      },
+      {
+        "type": "code_block",
+        "text": "  livenessProbe:\n    exec:\n      command:\n      - sh\n      - -c\n      - \"zookeeper-ready 2181\"\n    initialDelaySeconds: 15\n    timeoutSeconds: 5\n",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Testing for liveness"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 747,
+        "end_line": 756
+      },
+      {
+        "type": "paragraph",
+        "text": "The probe calls a bash script that uses the ZooKeeper `ruok` four letter\nword to test the server's health.",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Testing for liveness"
+        ],
+        "start_line": 758,
+        "end_line": 759
+      },
+      {
+        "type": "code_block",
+        "text": "OK=$(echo ruok | nc 127.0.0.1 $1)\nif [ \"$OK\" == \"imok\" ]; then\n    exit 0\nelse\n    exit 1\nfi\n",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Testing for liveness"
+        ],
+        "info": "",
+        "start_line": 761,
+        "end_line": 768
+      },
+      {
+        "type": "paragraph",
+        "text": "In one terminal window, use the following command to watch the Pods in the `zk` StatefulSet.",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Testing for liveness"
+        ],
+        "start_line": 770,
+        "end_line": 770
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod -w -l app=zk\n",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Testing for liveness"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 772,
+        "end_line": 774
+      },
+      {
+        "type": "paragraph",
+        "text": "In another window, using the following command to delete the `zookeeper-ready` script from the file system of Pod `zk-0`.",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Testing for liveness"
+        ],
+        "start_line": 776,
+        "end_line": 776
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec zk-0 -- rm /opt/zookeeper/bin/zookeeper-ready\n",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Testing for liveness"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 778,
+        "end_line": 780
+      },
+      {
+        "type": "paragraph",
+        "text": "When the liveness probe for the ZooKeeper process fails, Kubernetes will\nautomatically restart the process for you, ensuring that unhealthy processes in\nthe ensemble are restarted.",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Testing for liveness"
+        ],
+        "start_line": 782,
+        "end_line": 784
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod -w -l app=zk\n",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Testing for liveness"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 786,
+        "end_line": 788
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY     STATUS    RESTARTS   AGE\nzk-0      1/1       Running   0          1h\nzk-1      1/1       Running   0          1h\nzk-2      1/1       Running   0          1h\nNAME      READY     STATUS    RESTARTS   AGE\nzk-0      0/1       Running   0          1h\nzk-0      0/1       Running   1         1h\nzk-0      1/1       Running   1         1h\n",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Testing for liveness"
+        ],
+        "info": "",
+        "start_line": 790,
+        "end_line": 799
+      },
+      {
+        "type": "paragraph",
+        "text": "Readiness is not the same as liveness. If a process is alive, it is scheduled\nand healthy. If a process is ready, it is able to process input. Liveness is\na necessary, but not sufficient, condition for readiness. There are cases,\nparticularly during initialization and termination, when a process can be\nalive but not ready.",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Testing for readiness"
+        ],
+        "start_line": 803,
+        "end_line": 807
+      },
+      {
+        "type": "paragraph",
+        "text": "If you specify a readiness probe, Kubernetes will ensure that your application's\nprocesses will not receive network traffic until their readiness checks pass.",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Testing for readiness"
+        ],
+        "start_line": 809,
+        "end_line": 810
+      },
+      {
+        "type": "paragraph",
+        "text": "For a ZooKeeper server, liveness implies readiness.  Therefore, the readiness\nprobe from the `zookeeper.yaml` manifest is identical to the liveness probe.",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Testing for readiness"
+        ],
+        "start_line": 812,
+        "end_line": 813
+      },
+      {
+        "type": "code_block",
+        "text": "  readinessProbe:\n    exec:\n      command:\n      - sh\n      - -c\n      - \"zookeeper-ready 2181\"\n    initialDelaySeconds: 15\n    timeoutSeconds: 5\n",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Testing for readiness"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 815,
+        "end_line": 824
+      },
+      {
+        "type": "paragraph",
+        "text": "Even though the liveness and readiness probes are identical, it is important\nto specify both. This ensures that only healthy servers in the ZooKeeper\nensemble receive network traffic.",
+        "heading_path": [
+          "Managing the ZooKeeper process",
+          "Testing for readiness"
+        ],
+        "start_line": 826,
+        "end_line": 828
+      },
+      {
+        "type": "paragraph",
+        "text": "ZooKeeper needs a quorum of servers to successfully commit mutations\nto data. For a three server ensemble, two servers must be healthy for\nwrites to succeed. In quorum based systems, members are deployed across failure\ndomains to ensure availability. To avoid an outage, due to the loss of an\nindividual machine, best practices preclude co-locating multiple instances of the\napplication on the same machine.",
+        "heading_path": [
+          "Tolerating Node failure"
+        ],
+        "start_line": 832,
+        "end_line": 837
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, Kubernetes may co-locate Pods in a `StatefulSet` on the same node.\nFor the three server ensemble you created, if two servers are on the same node, and that node fails,\nthe clients of your ZooKeeper service will experience an outage until at least one of the Pods can be rescheduled.",
+        "heading_path": [
+          "Tolerating Node failure"
+        ],
+        "start_line": 839,
+        "end_line": 841
+      },
+      {
+        "type": "paragraph",
+        "text": "You should always provision additional capacity to allow the processes of critical\nsystems to be rescheduled in the event of node failures. If you do so, then the\noutage will only last until the Kubernetes scheduler reschedules one of the ZooKeeper\nservers. However, if you want your service to tolerate node failures with no downtime,\nyou should set `podAntiAffinity`.",
+        "heading_path": [
+          "Tolerating Node failure"
+        ],
+        "start_line": 843,
+        "end_line": 847
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the command below to get the nodes for Pods in the `zk` `StatefulSet`.",
+        "heading_path": [
+          "Tolerating Node failure"
+        ],
+        "start_line": 849,
+        "end_line": 849
+      },
+      {
+        "type": "code_block",
+        "text": "for i in 0 1 2; do kubectl get pod zk-$i --template {{.spec.nodeName}}; echo \"\"; done\n",
+        "heading_path": [
+          "Tolerating Node failure"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 851,
+        "end_line": 853
+      },
+      {
+        "type": "paragraph",
+        "text": "All of the Pods in the `zk` `StatefulSet` are deployed on different nodes.",
+        "heading_path": [
+          "Tolerating Node failure"
+        ],
+        "start_line": 855,
+        "end_line": 855
+      },
+      {
+        "type": "code_block",
+        "text": "kubernetes-node-cxpk\nkubernetes-node-a5aq\nkubernetes-node-2g2d\n",
+        "heading_path": [
+          "Tolerating Node failure"
+        ],
+        "info": "",
+        "start_line": 857,
+        "end_line": 861
+      },
+      {
+        "type": "paragraph",
+        "text": "This is because the Pods in the `zk` `StatefulSet` have a `PodAntiAffinity` specified.",
+        "heading_path": [
+          "Tolerating Node failure"
+        ],
+        "start_line": 863,
+        "end_line": 863
+      },
+      {
+        "type": "code_block",
+        "text": "affinity:\n  podAntiAffinity:\n    requiredDuringSchedulingIgnoredDuringExecution:\n      - labelSelector:\n          matchExpressions:\n            - key: \"app\"\n              operator: In\n              values:\n                - zk\n        topologyKey: \"kubernetes.io/hostname\"\n",
+        "heading_path": [
+          "Tolerating Node failure"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 865,
+        "end_line": 876
+      },
+      {
+        "type": "paragraph",
+        "text": "The `requiredDuringSchedulingIgnoredDuringExecution` field tells the\nKubernetes Scheduler that it should never co-locate two Pods which have `app` label\nas `zk` in the domain defined by the `topologyKey`. The `topologyKey`\n`kubernetes.io/hostname` indicates that the domain is an individual node. Using\ndifferent rules, labels, and selectors, you can extend this technique to spread\nyour ensemble across physical, network, and power failure domains.",
+        "heading_path": [
+          "Tolerating Node failure"
+        ],
+        "start_line": 878,
+        "end_line": 883
+      },
+      {
+        "type": "paragraph",
+        "text": "In this section you will cordon and drain nodes. If you are using this tutorial\non a shared cluster, be sure that this will not adversely affect other tenants.",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 887,
+        "end_line": 888
+      },
+      {
+        "type": "paragraph",
+        "text": "The previous section showed you how to spread your Pods across nodes to survive\nunplanned node failures, but you also need to plan for temporary node failures\nthat occur due to planned maintenance.",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 890,
+        "end_line": 892
+      },
+      {
+        "type": "paragraph",
+        "text": "Use this command to get the nodes in your cluster.",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 894,
+        "end_line": 894
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get nodes\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 896,
+        "end_line": 898
+      },
+      {
+        "type": "paragraph",
+        "text": "This tutorial assumes a cluster with at least four nodes. If the cluster has more than four, use [`kubectl cordon`](/docs/reference/generated/kubectl/kubectl-commands/#cordon) to cordon all but four nodes. Constraining to four nodes will ensure Kubernetes encounters affinity and PodDisruptionBudget constraints when scheduling zookeeper Pods in the following maintenance simulation.",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 900,
+        "end_line": 900
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl cordon <node-name>\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 902,
+        "end_line": 904
+      },
+      {
+        "type": "paragraph",
+        "text": "Use this command to get the `zk-pdb` `PodDisruptionBudget`.",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 906,
+        "end_line": 906
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pdb zk-pdb\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 908,
+        "end_line": 910
+      },
+      {
+        "type": "paragraph",
+        "text": "The `max-unavailable` field indicates to Kubernetes that at most one Pod from\n`zk` `StatefulSet` can be unavailable at any time.",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 912,
+        "end_line": 913
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      MIN-AVAILABLE   MAX-UNAVAILABLE   ALLOWED-DISRUPTIONS   AGE\nzk-pdb    N/A             1                 1\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "",
+        "start_line": 915,
+        "end_line": 918
+      },
+      {
+        "type": "paragraph",
+        "text": "In one terminal, use this command to watch the Pods in the `zk` `StatefulSet`.",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 920,
+        "end_line": 920
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -w -l app=zk\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 922,
+        "end_line": 924
+      },
+      {
+        "type": "paragraph",
+        "text": "In another terminal, use this command to get the nodes that the Pods are currently scheduled on.",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 926,
+        "end_line": 926
+      },
+      {
+        "type": "code_block",
+        "text": "for i in 0 1 2; do kubectl get pod zk-$i --template {{.spec.nodeName}}; echo \"\"; done\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 928,
+        "end_line": 930
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 932,
+        "end_line": 932
+      },
+      {
+        "type": "code_block",
+        "text": "kubernetes-node-pb41\nkubernetes-node-ixsl\nkubernetes-node-i4c4\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "",
+        "start_line": 934,
+        "end_line": 938
+      },
+      {
+        "type": "paragraph",
+        "text": "Use [`kubectl drain`](/docs/reference/generated/kubectl/kubectl-commands/#drain) to cordon and\ndrain the node on which the `zk-0` Pod is scheduled.",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 940,
+        "end_line": 941
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl drain $(kubectl get pod zk-0 --template {{.spec.nodeName}}) --ignore-daemonsets --force --delete-emptydir-data\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 943,
+        "end_line": 945
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 947,
+        "end_line": 947
+      },
+      {
+        "type": "code_block",
+        "text": "node \"kubernetes-node-pb41\" cordoned\n\nWARNING: Deleting pods not managed by ReplicationController, ReplicaSet, Job, or DaemonSet: fluentd-cloud-logging-kubernetes-node-pb41, kube-proxy-kubernetes-node-pb41; Ignoring DaemonSet-managed pods: node-problem-detector-v0.1-o5elz\npod \"zk-0\" deleted\nnode \"kubernetes-node-pb41\" drained\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "",
+        "start_line": 949,
+        "end_line": 955
+      },
+      {
+        "type": "paragraph",
+        "text": "As there are four nodes in your cluster, `kubectl drain`, succeeds and the\n`zk-0` is rescheduled to another node.",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 957,
+        "end_line": 958
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY     STATUS    RESTARTS   AGE\nzk-0      1/1       Running   2          1h\nzk-1      1/1       Running   0          1h\nzk-2      1/1       Running   0          1h\nNAME      READY     STATUS        RESTARTS   AGE\nzk-0      1/1       Terminating   2          2h\nzk-0      0/1       Terminating   2         2h\nzk-0      0/1       Terminating   2         2h\nzk-0      0/1       Terminating   2         2h\nzk-0      0/1       Pending   0         0s\nzk-0      0/1       Pending   0         0s\nzk-0      0/1       ContainerCreating   0         0s\nzk-0      0/1       Running   0         51s\nzk-0      1/1       Running   0         1m\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "",
+        "start_line": 960,
+        "end_line": 975
+      },
+      {
+        "type": "paragraph",
+        "text": "Keep watching the `StatefulSet`'s Pods in the first terminal and drain the node on which\n`zk-1` is scheduled.",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 977,
+        "end_line": 978
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl drain $(kubectl get pod zk-1 --template {{.spec.nodeName}}) --ignore-daemonsets --force --delete-emptydir-data\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 980,
+        "end_line": 982
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 984,
+        "end_line": 984
+      },
+      {
+        "type": "code_block",
+        "text": "\"kubernetes-node-ixsl\" cordoned\nWARNING: Deleting pods not managed by ReplicationController, ReplicaSet, Job, or DaemonSet: fluentd-cloud-logging-kubernetes-node-ixsl, kube-proxy-kubernetes-node-ixsl; Ignoring DaemonSet-managed pods: node-problem-detector-v0.1-voc74\npod \"zk-1\" deleted\nnode \"kubernetes-node-ixsl\" drained\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "",
+        "start_line": 986,
+        "end_line": 991
+      },
+      {
+        "type": "paragraph",
+        "text": "The `zk-1` Pod cannot be scheduled because the `zk` `StatefulSet` contains a `PodAntiAffinity` rule preventing\nco-location of the Pods, and as only two nodes are schedulable, the Pod will remain in a Pending state.",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 994,
+        "end_line": 995
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -w -l app=zk\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 997,
+        "end_line": 999
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 1001,
+        "end_line": 1001
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY     STATUS    RESTARTS   AGE\nzk-0      1/1       Running   2          1h\nzk-1      1/1       Running   0          1h\nzk-2      1/1       Running   0          1h\nNAME      READY     STATUS        RESTARTS   AGE\nzk-0      1/1       Terminating   2          2h\nzk-0      0/1       Terminating   2         2h\nzk-0      0/1       Terminating   2         2h\nzk-0      0/1       Terminating   2         2h\nzk-0      0/1       Pending   0         0s\nzk-0      0/1       Pending   0         0s\nzk-0      0/1       ContainerCreating   0         0s\nzk-0      0/1       Running   0         51s\nzk-0      1/1       Running   0         1m\nzk-1      1/1       Terminating   0         2h\nzk-1      0/1       Terminating   0         2h\nzk-1      0/1       Terminating   0         2h\nzk-1      0/1       Terminating   0         2h\nzk-1      0/1       Pending   0         0s\nzk-1      0/1       Pending   0         0s\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "",
+        "start_line": 1003,
+        "end_line": 1024
+      },
+      {
+        "type": "paragraph",
+        "text": "Continue to watch the Pods of the StatefulSet, and drain the node on which\n`zk-2` is scheduled.",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 1026,
+        "end_line": 1027
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl drain $(kubectl get pod zk-2 --template {{.spec.nodeName}}) --ignore-daemonsets --force --delete-emptydir-data\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1029,
+        "end_line": 1031
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 1033,
+        "end_line": 1033
+      },
+      {
+        "type": "code_block",
+        "text": "node \"kubernetes-node-i4c4\" cordoned\n\nWARNING: Deleting pods not managed by ReplicationController, ReplicaSet, Job, or DaemonSet: fluentd-cloud-logging-kubernetes-node-i4c4, kube-proxy-kubernetes-node-i4c4; Ignoring DaemonSet-managed pods: node-problem-detector-v0.1-dyrog\nWARNING: Ignoring DaemonSet-managed pods: node-problem-detector-v0.1-dyrog; Deleting pods not managed by ReplicationController, ReplicaSet, Job, or DaemonSet: fluentd-cloud-logging-kubernetes-node-i4c4, kube-proxy-kubernetes-node-i4c4\nThere are pending pods when an error occurred: Cannot evict pod as it would violate the pod's disruption budget.\npod/zk-2\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "",
+        "start_line": 1035,
+        "end_line": 1042
+      },
+      {
+        "type": "paragraph",
+        "text": "Use `CTRL-C` to terminate kubectl.",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 1044,
+        "end_line": 1044
+      },
+      {
+        "type": "paragraph",
+        "text": "You cannot drain the third node because evicting `zk-2` would violate `zk-budget`. However, the node will remain cordoned.",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 1046,
+        "end_line": 1046
+      },
+      {
+        "type": "paragraph",
+        "text": "Use `zkCli.sh` to retrieve the value you entered during the sanity test from `zk-0`.",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 1048,
+        "end_line": 1048
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec zk-0 zkCli.sh get /hello\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1050,
+        "end_line": 1052
+      },
+      {
+        "type": "paragraph",
+        "text": "The service is still available because its `PodDisruptionBudget` is respected.",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 1054,
+        "end_line": 1054
+      },
+      {
+        "type": "code_block",
+        "text": "WatchedEvent state:SyncConnected type:None path:null\nworld\ncZxid = 0x200000002\nctime = Wed Dec 07 00:08:59 UTC 2016\nmZxid = 0x200000002\nmtime = Wed Dec 07 00:08:59 UTC 2016\npZxid = 0x200000002\ncversion = 0\ndataVersion = 0\naclVersion = 0\nephemeralOwner = 0x0\ndataLength = 5\nnumChildren = 0\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "",
+        "start_line": 1056,
+        "end_line": 1070
+      },
+      {
+        "type": "paragraph",
+        "text": "Use [`kubectl uncordon`](/docs/reference/generated/kubectl/kubectl-commands/#uncordon) to uncordon the first node.",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 1072,
+        "end_line": 1072
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl uncordon kubernetes-node-pb41\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1074,
+        "end_line": 1076
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 1078,
+        "end_line": 1078
+      },
+      {
+        "type": "code_block",
+        "text": "node \"kubernetes-node-pb41\" uncordoned\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "",
+        "start_line": 1080,
+        "end_line": 1082
+      },
+      {
+        "type": "paragraph",
+        "text": "`zk-1` is rescheduled on this node. Wait until `zk-1` is Running and Ready.",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 1084,
+        "end_line": 1084
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -w -l app=zk\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1086,
+        "end_line": 1088
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 1090,
+        "end_line": 1090
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY     STATUS    RESTARTS   AGE\nzk-0      1/1       Running   2          1h\nzk-1      1/1       Running   0          1h\nzk-2      1/1       Running   0          1h\nNAME      READY     STATUS        RESTARTS   AGE\nzk-0      1/1       Terminating   2          2h\nzk-0      0/1       Terminating   2         2h\nzk-0      0/1       Terminating   2         2h\nzk-0      0/1       Terminating   2         2h\nzk-0      0/1       Pending   0         0s\nzk-0      0/1       Pending   0         0s\nzk-0      0/1       ContainerCreating   0         0s\nzk-0      0/1       Running   0         51s\nzk-0      1/1       Running   0         1m\nzk-1      1/1       Terminating   0         2h\nzk-1      0/1       Terminating   0         2h\nzk-1      0/1       Terminating   0         2h\nzk-1      0/1       Terminating   0         2h\nzk-1      0/1       Pending   0         0s\nzk-1      0/1       Pending   0         0s\nzk-1      0/1       Pending   0         12m\nzk-1      0/1       ContainerCreating   0         12m\nzk-1      0/1       Running   0         13m\nzk-1      1/1       Running   0         13m\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "",
+        "start_line": 1092,
+        "end_line": 1117
+      },
+      {
+        "type": "paragraph",
+        "text": "Attempt to drain the node on which `zk-2` is scheduled.",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 1119,
+        "end_line": 1119
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl drain $(kubectl get pod zk-2 --template {{.spec.nodeName}}) --ignore-daemonsets --force --delete-emptydir-data\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1121,
+        "end_line": 1123
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 1125,
+        "end_line": 1125
+      },
+      {
+        "type": "code_block",
+        "text": "node \"kubernetes-node-i4c4\" already cordoned\nWARNING: Deleting pods not managed by ReplicationController, ReplicaSet, Job, or DaemonSet: fluentd-cloud-logging-kubernetes-node-i4c4, kube-proxy-kubernetes-node-i4c4; Ignoring DaemonSet-managed pods: node-problem-detector-v0.1-dyrog\npod \"heapster-v1.2.0-2604621511-wht1r\" deleted\npod \"zk-2\" deleted\nnode \"kubernetes-node-i4c4\" drained\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "",
+        "start_line": 1127,
+        "end_line": 1133
+      },
+      {
+        "type": "paragraph",
+        "text": "This time `kubectl drain` succeeds.",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 1135,
+        "end_line": 1135
+      },
+      {
+        "type": "paragraph",
+        "text": "Uncordon the second node to allow `zk-2` to be rescheduled.",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 1137,
+        "end_line": 1137
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl uncordon kubernetes-node-ixsl\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1139,
+        "end_line": 1141
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 1143,
+        "end_line": 1143
+      },
+      {
+        "type": "code_block",
+        "text": "node \"kubernetes-node-ixsl\" uncordoned\n",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "info": "",
+        "start_line": 1145,
+        "end_line": 1147
+      },
+      {
+        "type": "paragraph",
+        "text": "You can use `kubectl drain` in conjunction with `PodDisruptionBudgets` to ensure that your services remain available during maintenance.\nIf drain is used to cordon nodes and evict pods prior to taking the node offline for maintenance,\nservices that express a disruption budget will have that budget respected.\nYou should always allocate additional capacity for critical services so that their Pods can be immediately rescheduled.",
+        "heading_path": [
+          "Surviving maintenance"
+        ],
+        "start_line": 1149,
+        "end_line": 1152
+      },
+      {
+        "type": "list_item",
+        "text": "Use `kubectl uncordon` to uncordon all the nodes in your cluster.",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 1156,
+        "end_line": 1156
+      },
+      {
+        "type": "list_item",
+        "text": "You must delete the persistent storage media for the PersistentVolumes used in this tutorial.\nFollow the necessary steps, based on your environment, storage configuration,\nand provisioning method, to ensure that all storage is reclaimed.",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 1157,
+        "end_line": 1159
+      }
+    ]
+  }
+}

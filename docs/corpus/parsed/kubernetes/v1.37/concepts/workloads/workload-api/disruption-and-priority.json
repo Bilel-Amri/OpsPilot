@@ -1,0 +1,541 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-workloads-workload-api-disruption-and-priority",
+  "topic": "disruption-and-priority",
+  "domain_ids": [
+    "workloads-and-containers"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/workloads/workload-api/disruption-and-priority.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/workloads/workload-api/disruption-and-priority.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/workloads/workload-api/disruption-and-priority.md",
+  "git_blob_sha": "f4ac357c8b74aea80f8c5b5f89f4037b799f5e8a",
+  "size_bytes": 7723,
+  "retrieved_at_utc": "2026-11-20T21:58:06+00:00",
+  "sha256": "40d8ac7873a63a4b96ca2aa8895e58259fc783e015885311c47ddabadeb9b095",
+  "front_matter": {
+    "title": "Pod Group Disruption and Priority",
+    "content_type": "concept",
+    "weight": 10
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Pod Group Disruption and Priority",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Disruption mode types",
+        "raw_text": "Disruption mode types",
+        "heading_path": [
+          "Disruption mode types"
+        ],
+        "start_line": 18,
+        "end_line": 18
+      },
+      {
+        "level": 3,
+        "text": "Single",
+        "raw_text": "Single",
+        "heading_path": [
+          "Disruption mode types",
+          "Single"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "level": 3,
+        "text": "All",
+        "raw_text": "All",
+        "heading_path": [
+          "Disruption mode types",
+          "All"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "level": 2,
+        "text": "CompositePodGroup",
+        "raw_text": "CompositePodGroup",
+        "heading_path": [
+          "CompositePodGroup"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "level": 2,
+        "text": "Pod group priority",
+        "raw_text": "Pod group priority",
+        "heading_path": [
+          "Pod group priority"
+        ],
+        "start_line": 65,
+        "end_line": 65
+      },
+      {
+        "level": 3,
+        "text": "CompositePodGroup priority",
+        "raw_text": "CompositePodGroup priority",
+        "heading_path": [
+          "Pod group priority",
+          "CompositePodGroup priority"
+        ],
+        "start_line": 105,
+        "end_line": 105
+      },
+      {
+        "level": 3,
+        "text": "PreemptionPolicy in CompositePodGroup",
+        "raw_text": "PreemptionPolicy in CompositePodGroup",
+        "heading_path": [
+          "Pod group priority",
+          "PreemptionPolicy in CompositePodGroup"
+        ],
+        "start_line": 126,
+        "end_line": 126
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 151,
+        "end_line": 151
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"GenericWorkload\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"GenericWorkload\" >}}"
+          }
+        ],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "paragraph",
+        "text": "PodGroup can declare a disruption mode. This mode dictates how\nthe scheduler can disrupt a running PodGroup, for example to accommodate\na higher priority PodGroup. A PodGroup also has a priority,\nwhich overrides the priority of the individual pods from the group\nfor [workload-aware preemption](/docs/concepts/scheduling-eviction/workload-aware-preemption/) events.",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 14
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIn v1.36, the `priority` or `disruptionMode` fields of the PodGroup are only respected\nby [workload-aware preemption](/docs/concepts/scheduling-eviction/workload-aware-preemption/).\nDuring the pod scheduling phase, the scheduler does not take into account\nthe `priority` or `disruptionMode` fields of the PodGroup. This limitation no longer\napplies in v1.37.\n{{< /note >}}",
+        "heading_path": [
+          "Disruption mode types"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 20,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "The API supports two disruption modes: `Single` and `All`.\nThe default one is `Single`.",
+        "heading_path": [
+          "Disruption mode types"
+        ],
+        "start_line": 28,
+        "end_line": 29
+      },
+      {
+        "type": "paragraph",
+        "text": "The `Single` mode instructs the scheduler to treat all Pods in the group as separate entities,\nallowing independent disruption of a single pod from a PodGroup.",
+        "heading_path": [
+          "Disruption mode types",
+          "Single"
+        ],
+        "start_line": 33,
+        "end_line": 34
+      },
+      {
+        "type": "paragraph",
+        "text": "The `All` mode emphasizes \"all-or-nothing\" semantics for disruption.\nIt instructs the scheduler that all pods from the PodGroup have to be disrupted together.",
+        "heading_path": [
+          "Disruption mode types",
+          "All"
+        ],
+        "start_line": 38,
+        "end_line": 39
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"CompositePodGroup\" >}}",
+        "heading_path": [
+          "CompositePodGroup"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"CompositePodGroup\" >}}"
+          }
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "type": "paragraph",
+        "text": "A `CompositePodGroup` can also declare a `disruptionMode` in its specification, which controls\nhow the scheduler disrupts child groups within the composite group during preemption events.",
+        "heading_path": [
+          "CompositePodGroup"
+        ],
+        "start_line": 45,
+        "end_line": 46
+      },
+      {
+        "type": "paragraph",
+        "text": "The API supports two disruption modes for `CompositePodGroups`:",
+        "heading_path": [
+          "CompositePodGroup"
+        ],
+        "start_line": 48,
+        "end_line": 48
+      },
+      {
+        "type": "list_item",
+        "text": "**`Single`**: Allows individual child groups within the `CompositePodGroup` to be disrupted\nindependently during preemption.",
+        "heading_path": [
+          "CompositePodGroup"
+        ],
+        "start_line": 50,
+        "end_line": 51
+      },
+      {
+        "type": "list_item",
+        "text": "**`All`**: Enforces all-or-nothing disruption semantics across the `CompositePodGroup` hierarchy.\nIf any Pod contained in the hierarchy below this `CompositePodGroup` has to be preempted, all of\nthe Pods from the entire hierarchy must be preempted.",
+        "heading_path": [
+          "CompositePodGroup"
+        ],
+        "start_line": 52,
+        "end_line": 54
+      },
+      {
+        "type": "paragraph",
+        "text": "If not specified, the mode defaults to `Single`.",
+        "heading_path": [
+          "CompositePodGroup"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nIn v1.37, a group can set its disruption mode to `All` and have child groups that have a mode set to\n`Single`. In such case, the top-level `All` mode overrides the descendant `Single` modes.",
+        "heading_path": [
+          "CompositePodGroup"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 58,
+        "end_line": 60
+      },
+      {
+        "type": "paragraph",
+        "text": "This configuration is discouraged due to unclear semantics.\n{{< /note >}}",
+        "heading_path": [
+          "CompositePodGroup"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 62,
+        "end_line": 63
+      },
+      {
+        "type": "paragraph",
+        "text": "PodGroup uses the same concept of [PriorityClass](/docs/concepts/scheduling-eviction/pod-priority-preemption/#priorityclass) as single Pods.\nOnce you have created one or more PriorityClasses,\nyou can create a PodGroup that specifies one of those PriorityClass names in its specification.\nThe priority admission controller uses the `priorityClassName` field and populates the integer value of the priority.\nIf the priority class is not found, the PodGroup is rejected.\nWhen `priorityClassName` is not set for a PodGroup, Kubernetes looks for a default (a PriorityClass with `globalDefault` set true)\nIf there is no PriorityClass with `globalDefault` set true, a PodGroup with no `priorityClassName` has priority zero.",
+        "heading_path": [
+          "Pod group priority"
+        ],
+        "start_line": 67,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "The priority of the PodGroup is an authoritative priority for all pods in the group during [workload-aware preemption](/docs/concepts/scheduling-eviction/workload-aware-preemption/) events.\nThis value is also used for the ordering of PodGroups in the scheduling queue.\nWhen the priorities of individual pods forming this PodGroup differ from PodGroup priority\nthe PodGroup will not be scheduled with `all pods in a single pod group should have the same priority as the pod group` error.",
+        "heading_path": [
+          "Pod group priority"
+        ],
+        "start_line": 75,
+        "end_line": 78
+      },
+      {
+        "type": "paragraph",
+        "text": "When the [PodGroupPreemptionPolicy](/docs/reference/command-line-tools-reference/feature-gates/podgroup-preemption-policy/)\nfeature gate is enabled, PodGroup has also `preemptionPolicy` field. This field is also taken from the PriorirtyClass.\nIt is an authoratitive field for all pods in the group and it decides whether the PodGroup can perform a preemption of\nlower priority pods and pod groups to accomodate a place for itself.  When the feature gate is enabled all pods in the PodGroup\nmust have the same `preemptionPolicy` as PodGroup. Otherwise the PodGroup will not be scheduled with\n`all pods in a single pod group should have the same preemption policy as the pod group's preemption policy` error.\nWhen PodGroup has `preemptionPolicy: Never` it will not perform workload aware preemption.\nIf the feature flag is disabled, all pods forming PodGroup must have the same `preemptionPolicy`.\nOtherwise the PodGroup will not be scheduled with\n`all pods in a single pod group should have the same preemption policy` error.",
+        "heading_path": [
+          "Pod group priority"
+        ],
+        "start_line": 80,
+        "end_line": 89
+      },
+      {
+        "type": "paragraph",
+        "text": "The following YAML is an example of a PodGroup configuration that uses the `high-priority` PriorityClass,\nwhich maps to the integer priority value of 1000000.\nThe priority admission controller checks the specification and resolves the priority of the PodGroup to 1000000.",
+        "heading_path": [
+          "Pod group priority"
+        ],
+        "start_line": 91,
+        "end_line": 93
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: scheduling.k8s.io/v1beta1\nkind: PodGroup\nmetadata:\n  namespace: ns-1\n  name: job-1\nspec:\n  priorityClassName: high-priority\n",
+        "heading_path": [
+          "Pod group priority"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 95,
+        "end_line": 103
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"CompositePodGroup\" >}}",
+        "heading_path": [
+          "Pod group priority",
+          "CompositePodGroup priority"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"CompositePodGroup\" >}}"
+          }
+        ],
+        "start_line": 107,
+        "end_line": 107
+      },
+      {
+        "type": "paragraph",
+        "text": "`CompositePodGroup` API has `priorityClassName` and `priority` fields as well and their resolution\nis performed in the same way as for the `PodGroups`, through the priority admission controller.",
+        "heading_path": [
+          "Pod group priority",
+          "CompositePodGroup priority"
+        ],
+        "start_line": 109,
+        "end_line": 110
+      },
+      {
+        "type": "paragraph",
+        "text": "The priority of a root `CompositePodGroup` acts as the authoritative priority for all child groups\nand Pods within its hierarchy during\n[workload-aware preemption](/docs/concepts/scheduling-eviction/workload-aware-preemption/) events.\nAll Pods within a single group hierarchy must share the exact same priority and must be equal to the\npriority of the root `CompositePodGroup`.",
+        "heading_path": [
+          "Pod group priority",
+          "CompositePodGroup priority"
+        ],
+        "start_line": 112,
+        "end_line": 116
+      },
+      {
+        "type": "paragraph",
+        "text": "The value of priority is also used for the ordering of root `CompositePodGroups` in the scheduling\nactive queue.",
+        "heading_path": [
+          "Pod group priority",
+          "CompositePodGroup priority"
+        ],
+        "start_line": 118,
+        "end_line": 119
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIn v1.37, the scheduler doesn't validate if the non-root groups have priority value that is equal to\nthe priority of the root `CompositePodGroup`.\n{{< /note >}}",
+        "heading_path": [
+          "Pod group priority",
+          "CompositePodGroup priority"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 121,
+        "end_line": 124
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"PodGroupPreemptionPolicy\" >}}",
+        "heading_path": [
+          "Pod group priority",
+          "PreemptionPolicy in CompositePodGroup"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"PodGroupPreemptionPolicy\" >}}"
+          }
+        ],
+        "start_line": 128,
+        "end_line": 128
+      },
+      {
+        "type": "paragraph",
+        "text": "The `CompositePodGroup` API has the `preemptionPolicy` field as well and its resolution is performed\nin the exact same way as for the `PodGroup` API.",
+        "heading_path": [
+          "Pod group priority",
+          "PreemptionPolicy in CompositePodGroup"
+        ],
+        "start_line": 130,
+        "end_line": 131
+      },
+      {
+        "type": "paragraph",
+        "text": "The value of `preemptionPolicy` of the root `CompositePodGroup` determines whether\n[workload-aware preemption](/docs/concepts/scheduling-eviction/workload-aware-preemption/) can be\ninvoked to fit its Pods during scheduling if needed:",
+        "heading_path": [
+          "Pod group priority",
+          "PreemptionPolicy in CompositePodGroup"
+        ],
+        "start_line": 133,
+        "end_line": 135
+      },
+      {
+        "type": "list_item",
+        "text": "`PreemptLowerPriority` policy allows preempting victims with lower priority,",
+        "heading_path": [
+          "Pod group priority",
+          "PreemptionPolicy in CompositePodGroup"
+        ],
+        "start_line": 137,
+        "end_line": 137
+      },
+      {
+        "type": "list_item",
+        "text": "`Never` policy disables workload-aware preemption for that root `CompositePodGroup`.",
+        "heading_path": [
+          "Pod group priority",
+          "PreemptionPolicy in CompositePodGroup"
+        ],
+        "start_line": 138,
+        "end_line": 138
+      },
+      {
+        "type": "paragraph",
+        "text": "All Pods within a single group hierarchy must share the exact same preemption policy which must be\nequal to the preemption policy of the root `CompositePodGroup`.",
+        "heading_path": [
+          "Pod group priority",
+          "PreemptionPolicy in CompositePodGroup"
+        ],
+        "start_line": 140,
+        "end_line": 141
+      },
+      {
+        "type": "paragraph",
+        "text": "If the feature flag is disabled, the root `CompositePodGroup` will be allowed to perform preemption\nunless one of the Pods that belongs to the group hierarchy has `preemptionPolicy` set to `Never`.",
+        "heading_path": [
+          "Pod group priority",
+          "PreemptionPolicy in CompositePodGroup"
+        ],
+        "start_line": 143,
+        "end_line": 144
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIn v1.37, when the feature gate is enabled, the scheduler doesn't validate if the non-root groups\nhave preemption policy that is equal to the preemption policy of the root `CompositePodGroup`.\n{{< /note >}}",
+        "heading_path": [
+          "Pod group priority",
+          "PreemptionPolicy in CompositePodGroup"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 146,
+        "end_line": 149
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [Workload-Aware Preemption](/docs/concepts/scheduling-eviction/workload-aware-preemption/) algorithm.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 153,
+        "end_line": 153
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about the [Workload API](/docs/concepts/workloads/workload-api/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 154,
+        "end_line": 154
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about the [scheduling building blocks and the workloadbuilder library](/docs/concepts/workloads/workload-api/workloadbuilder/), including the disruption mode building block.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 155,
+        "end_line": 155
+      }
+    ]
+  }
+}

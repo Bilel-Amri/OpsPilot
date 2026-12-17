@@ -1,0 +1,289 @@
+
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opspilot.local/contracts/v1/diagnosis-report.schema.json",
+  "title": "OpsPilot Diagnosis Report v1",
+  "description": "Structured diagnosis with explicit operational evidence and Kubernetes documentation references.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "report_id",
+    "incident",
+    "eqg",
+    "diagnosis"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "report_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "incident": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "incident_id",
+        "snapshot_id",
+        "scenario_id",
+        "kubernetes_version"
+      ],
+      "properties": {
+        "incident_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scenario_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kubernetes_version": {
+          "enum": ["1.36", "1.37"]
+        },
+        "namespace": {
+          "type": ["string", "null"]
+        },
+        "resource_kind": {
+          "type": ["string", "null"]
+        },
+        "resource_name": {
+          "type": ["string", "null"]
+        },
+        "resource_uid": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "eqg": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "permission"
+      ],
+      "properties": {
+        "decision": {
+          "enum": [
+            "SUFFICIENT",
+            "PARTIAL",
+            "STALE",
+            "CONFLICTED",
+            "INVALID_PROVENANCE"
+          ]
+        },
+        "permission": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "diagnosis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assessment_type",
+        "summary",
+        "summary_evidence_ids",
+        "summary_documentation_chunk_ids",
+        "observed_facts",
+        "hypotheses",
+        "recommendations",
+        "unknowns"
+      ],
+      "properties": {
+        "assessment_type": {
+          "enum": [
+            "candidate_diagnosis",
+            "tentative_hypotheses"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary_evidence_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "summary_documentation_chunk_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "observed_facts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "claim",
+              "evidence_ids"
+            ],
+            "properties": {
+              "claim": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence_ids": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "hypotheses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "claim",
+              "rationale",
+              "confidence",
+              "evidence_ids",
+              "documentation_chunk_ids"
+            ],
+            "properties": {
+              "claim": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1
+              },
+              "confidence": {
+                "enum": ["low", "medium", "high"]
+              },
+              "evidence_ids": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "documentation_chunk_ids": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "anyOf": [
+              {
+                "properties": {
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "documentation_chunk_ids": {
+                    "minItems": 1
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "recommendations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "action",
+              "category",
+              "rationale",
+              "evidence_ids",
+              "documentation_chunk_ids",
+              "requires_human_approval"
+            ],
+            "properties": {
+              "action": {
+                "type": "string",
+                "minLength": 1
+              },
+              "category": {
+                "enum": [
+                  "investigation",
+                  "read_only",
+                  "remediation"
+                ]
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence_ids": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "documentation_chunk_ids": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "requires_human_approval": {
+                "type": "boolean"
+              }
+            },
+            "anyOf": [
+              {
+                "properties": {
+                  "evidence_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "documentation_chunk_ids": {
+                    "minItems": 1
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "unknowns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

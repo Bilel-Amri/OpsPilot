@@ -1,0 +1,472 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-debug-debug-application-get-shell-running-container",
+  "topic": "get-shell-running-container",
+  "domain_ids": [
+    "monitoring-and-debugging"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/debug/debug-application/get-shell-running-container.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/debug/debug-application/get-shell-running-container.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/debug/debug-application/get-shell-running-container.md",
+  "git_blob_sha": "cf90240950a85886ac134da54b02eee860b8a330",
+  "size_bytes": 3210,
+  "retrieved_at_utc": "2026-11-20T21:56:16+00:00",
+  "sha256": "1e9b6480bb5a79b38833add65628727c45a1a40b561ab277ec7a5c6ec31ddab1",
+  "front_matter": {
+    "reviewers": [
+      "caesarxuchao",
+      "mikedanese"
+    ],
+    "title": "Get a Shell to a Running Container",
+    "content_type": "task"
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 7
+  },
+  "title": "Get a Shell to a Running Container",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "level": 2,
+        "text": "Getting a shell to a container",
+        "raw_text": "Getting a shell to a container",
+        "heading_path": [
+          "Getting a shell to a container"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "level": 2,
+        "text": "Writing the root page for nginx",
+        "raw_text": "Writing the root page for nginx",
+        "heading_path": [
+          "Writing the root page for nginx"
+        ],
+        "start_line": 81,
+        "end_line": 81
+      },
+      {
+        "level": 2,
+        "text": "Running individual commands in a container",
+        "raw_text": "Running individual commands in a container",
+        "heading_path": [
+          "Running individual commands in a container"
+        ],
+        "start_line": 116,
+        "end_line": 116
+      },
+      {
+        "level": 2,
+        "text": "Opening a shell when a Pod has more than one container",
+        "raw_text": "Opening a shell when a Pod has more than one container",
+        "heading_path": [
+          "Opening a shell when a Pod has more than one container"
+        ],
+        "start_line": 137,
+        "end_line": 137
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 154,
+        "end_line": 154
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to use `kubectl exec` to get a shell to a\nrunning container.",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 12
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "In this exercise, you create a Pod that has one container. The container\nruns the nginx image. Here is the configuration file for the Pod:",
+        "heading_path": [
+          "Getting a shell to a container"
+        ],
+        "start_line": 29,
+        "end_line": 30
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/shell-demo.yaml\" %}}",
+        "heading_path": [
+          "Getting a shell to a container"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/shell-demo.yaml\" %}}"
+          }
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "Getting a shell to a container"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/shell-demo.yaml\n",
+        "heading_path": [
+          "Getting a shell to a container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 36,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the container is running:",
+        "heading_path": [
+          "Getting a shell to a container"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod shell-demo\n",
+        "heading_path": [
+          "Getting a shell to a container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 42,
+        "end_line": 44
+      },
+      {
+        "type": "paragraph",
+        "text": "Get a shell to the running container:",
+        "heading_path": [
+          "Getting a shell to a container"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec --stdin --tty shell-demo -- /bin/bash\n",
+        "heading_path": [
+          "Getting a shell to a container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 48,
+        "end_line": 50
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe double dash (`--`) separates the arguments you want to pass to the command from the kubectl arguments.\n{{< /note >}}",
+        "heading_path": [
+          "Getting a shell to a container"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 52,
+        "end_line": 54
+      },
+      {
+        "type": "paragraph",
+        "text": "In your shell, list the root directory:",
+        "heading_path": [
+          "Getting a shell to a container"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "code_block",
+        "text": "# Run this inside the container\nls /\n",
+        "heading_path": [
+          "Getting a shell to a container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 58,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "In your shell, experiment with other commands. Here are\nsome examples:",
+        "heading_path": [
+          "Getting a shell to a container"
+        ],
+        "start_line": 63,
+        "end_line": 64
+      },
+      {
+        "type": "code_block",
+        "text": "# You can run these example commands inside the container\nls /\ncat /proc/mounts\ncat /proc/1/maps\napt-get update\napt-get install -y tcpdump\ntcpdump\napt-get install -y lsof\nlsof\napt-get install -y procps\nps aux\nps aux | grep nginx\n",
+        "heading_path": [
+          "Getting a shell to a container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 66,
+        "end_line": 79
+      },
+      {
+        "type": "paragraph",
+        "text": "Look again at the configuration file for your Pod. The Pod\nhas an `emptyDir` volume, and the container mounts the volume\nat `/usr/share/nginx/html`.",
+        "heading_path": [
+          "Writing the root page for nginx"
+        ],
+        "start_line": 83,
+        "end_line": 85
+      },
+      {
+        "type": "paragraph",
+        "text": "In your shell, create an `index.html` file in the `/usr/share/nginx/html`\ndirectory:",
+        "heading_path": [
+          "Writing the root page for nginx"
+        ],
+        "start_line": 87,
+        "end_line": 88
+      },
+      {
+        "type": "code_block",
+        "text": "# Run this inside the container\necho 'Hello shell demo' > /usr/share/nginx/html/index.html\n",
+        "heading_path": [
+          "Writing the root page for nginx"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 90,
+        "end_line": 93
+      },
+      {
+        "type": "paragraph",
+        "text": "In your shell, send a GET request to the nginx server:",
+        "heading_path": [
+          "Writing the root page for nginx"
+        ],
+        "start_line": 95,
+        "end_line": 95
+      },
+      {
+        "type": "code_block",
+        "text": "# Run this in the shell inside your container\napt-get update\napt-get install curl\ncurl http://localhost/\n",
+        "heading_path": [
+          "Writing the root page for nginx"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 97,
+        "end_line": 102
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows the text that you wrote to the `index.html` file:",
+        "heading_path": [
+          "Writing the root page for nginx"
+        ],
+        "start_line": 104,
+        "end_line": 104
+      },
+      {
+        "type": "code_block",
+        "text": "Hello shell demo\n",
+        "heading_path": [
+          "Writing the root page for nginx"
+        ],
+        "info": "",
+        "start_line": 106,
+        "end_line": 108
+      },
+      {
+        "type": "paragraph",
+        "text": "When you are finished with your shell, enter `exit`.",
+        "heading_path": [
+          "Writing the root page for nginx"
+        ],
+        "start_line": 110,
+        "end_line": 110
+      },
+      {
+        "type": "code_block",
+        "text": "exit # To quit the shell in the container\n",
+        "heading_path": [
+          "Writing the root page for nginx"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 112,
+        "end_line": 114
+      },
+      {
+        "type": "paragraph",
+        "text": "In an ordinary command window, not your shell, list the environment\nvariables in the running container:",
+        "heading_path": [
+          "Running individual commands in a container"
+        ],
+        "start_line": 118,
+        "end_line": 119
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec shell-demo -- env\n",
+        "heading_path": [
+          "Running individual commands in a container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 121,
+        "end_line": 123
+      },
+      {
+        "type": "paragraph",
+        "text": "Experiment with running other commands. Here are some examples:",
+        "heading_path": [
+          "Running individual commands in a container"
+        ],
+        "start_line": 125,
+        "end_line": 125
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec shell-demo -- ps aux\nkubectl exec shell-demo -- ls /\nkubectl exec shell-demo -- cat /proc/1/mounts\n",
+        "heading_path": [
+          "Running individual commands in a container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 127,
+        "end_line": 131
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- discussion -->\n",
+        "heading_path": [
+          "Running individual commands in a container"
+        ],
+        "start_line": 135,
+        "end_line": 135
+      },
+      {
+        "type": "paragraph",
+        "text": "If a Pod has more than one container, use `--container` or `-c` to\nspecify a container in the `kubectl exec` command. For example,\nsuppose you have a Pod named my-pod, and the Pod has two containers\nnamed _main-app_ and _helper-app_. The following command would open a\nshell to the _main-app_ container.",
+        "heading_path": [
+          "Opening a shell when a Pod has more than one container"
+        ],
+        "start_line": 139,
+        "end_line": 143
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -i -t my-pod --container main-app -- /bin/bash\n",
+        "heading_path": [
+          "Opening a shell when a Pod has more than one container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 145,
+        "end_line": 147
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe short options `-i` and `-t` are the same as the long options `--stdin` and `--tty`\n{{< /note >}}",
+        "heading_path": [
+          "Opening a shell when a Pod has more than one container"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 149,
+        "end_line": 151
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [kubectl exec](/docs/reference/generated/kubectl/kubectl-commands/#exec)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 157,
+        "end_line": 157
+      }
+    ]
+  }
+}

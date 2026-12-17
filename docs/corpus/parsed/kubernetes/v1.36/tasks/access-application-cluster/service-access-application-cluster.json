@@ -1,0 +1,497 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-access-application-cluster-service-access-application-cluster",
+  "topic": "service-access-application-cluster",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/access-application-cluster/service-access-application-cluster.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/access-application-cluster/service-access-application-cluster.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/access-application-cluster/service-access-application-cluster.md",
+  "git_blob_sha": "684afc145ee0c2bc1f2b448d22d71856ab7ecb4f",
+  "size_bytes": 4858,
+  "retrieved_at_utc": "2026-11-20T21:55:28+00:00",
+  "sha256": "9c8de41335f99bbc612898d64c9a1410b7802f3731be8e89c5673143a88b6ffe",
+  "front_matter": {
+    "title": "Use a Service to Access an Application in a Cluster",
+    "content_type": "tutorial",
+    "weight": 60
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Use a Service to Access an Application in a Cluster",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"objectives\" %}}",
+        "raw_text": "{{% heading \"objectives\" %}}",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "level": 2,
+        "text": "Creating a service for an application running in two pods",
+        "raw_text": "Creating a service for an application running in two pods",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "level": 2,
+        "text": "Using a service configuration file",
+        "raw_text": "Using a service configuration file",
+        "heading_path": [
+          "Using a service configuration file"
+        ],
+        "start_line": 136,
+        "end_line": 136
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"cleanup\" %}}",
+        "raw_text": "{{% heading \"cleanup\" %}}",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 142,
+        "end_line": 142
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 153,
+        "end_line": 153
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to create a Kubernetes Service object that external\nclients can use to access an application running in a cluster. The Service\nprovides load balancing for an application that has two running instances.",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 11
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "list_item",
+        "text": "Run two instances of a Hello World application.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "list_item",
+        "text": "Create a Service object that exposes a node port.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "list_item",
+        "text": "Use the Service object to access the running application.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- lessoncontent -->\n",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is the configuration file for the application Deployment:",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"service/access/hello-application.yaml\" %}}",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"service/access/hello-application.yaml\" %}}"
+          }
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "Run a Hello World application in your cluster:\nCreate the application Deployment using the file above:",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "start_line": 31,
+        "end_line": 32
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/service/access/hello-application.yaml\n",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 34,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "The preceding command creates a\n{{< glossary_tooltip text=\"Deployment\" term_id=\"deployment\" >}}\nand an associated\n{{< glossary_tooltip term_id=\"replica-set\" text=\"ReplicaSet\" >}}.\nThe ReplicaSet has two\n{{< glossary_tooltip text=\"Pods\" term_id=\"pod\" >}}\neach of which runs the Hello World application.",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Deployment\" term_id=\"deployment\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"replica-set\" text=\"ReplicaSet\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Pods\" term_id=\"pod\" >}}"
+          }
+        ],
+        "start_line": 38,
+        "end_line": 44
+      },
+      {
+        "type": "list_item",
+        "text": "Display information about the Deployment:",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deployments hello-world\nkubectl describe deployments hello-world\n",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 48,
+        "end_line": 51
+      },
+      {
+        "type": "list_item",
+        "text": "Display information about your ReplicaSet objects:",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get replicasets\nkubectl describe replicasets\n",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 55,
+        "end_line": 58
+      },
+      {
+        "type": "list_item",
+        "text": "Create a Service object that exposes the deployment:",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "start_line": 60,
+        "end_line": 60
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl expose deployment hello-world --type=NodePort --name=example-service\n",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 62,
+        "end_line": 64
+      },
+      {
+        "type": "list_item",
+        "text": "Display information about the Service:",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe services example-service\n",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 68,
+        "end_line": 70
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "type": "code_block",
+        "text": "Name:                   example-service\nNamespace:              default\nLabels:                 run=load-balancer-example\nAnnotations:            <none>\nSelector:               run=load-balancer-example\nType:                   NodePort\nIP:                     10.32.0.16\nPort:                   <unset> 8080/TCP\nTargetPort:             8080/TCP\nNodePort:               <unset> 31496/TCP\nEndpoints:              10.200.1.4:8080,10.200.2.5:8080\nSession Affinity:       None\nEvents:                 <none>\n",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 74,
+        "end_line": 88
+      },
+      {
+        "type": "list_item",
+        "text": "Make a note of the NodePort value for the Service. For example,\nin the preceding output, the NodePort value is 31496.",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "start_line": 90,
+        "end_line": 91
+      },
+      {
+        "type": "list_item",
+        "text": "List the pods that are running the Hello World application:",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "start_line": 93,
+        "end_line": 93
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods --selector=\"run=load-balancer-example\" --output=wide\n",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 95,
+        "end_line": 97
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                           READY   STATUS    ...  IP           NODE\nhello-world-2895499144-bsbk5   1/1     Running   ...  10.200.1.4   worker1\nhello-world-2895499144-m1pwt   1/1     Running   ...  10.200.2.5   worker2\n",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 101,
+        "end_line": 105
+      },
+      {
+        "type": "list_item",
+        "text": "Get the public IP address of one of your nodes that is running\na Hello World pod. How you get this address depends on how you set\nup your cluster. For example, if you are using Minikube, you can\nsee the node address by running `kubectl cluster-info`. If you are\nusing Google Compute Engine instances, you can use the\n`gcloud compute instances list` command to see the public addresses of your\nnodes.",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "start_line": 107,
+        "end_line": 113
+      },
+      {
+        "type": "list_item",
+        "text": "On your chosen node, create a firewall rule that allows TCP traffic\non your node port. For example, if your Service has a NodePort value of\n31568, create a firewall rule that allows TCP traffic on port 31568. Different\ncloud providers offer different ways of configuring firewall rules.",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "start_line": 115,
+        "end_line": 118
+      },
+      {
+        "type": "list_item",
+        "text": "Use the node address and node port to access the Hello World application:",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "code_block",
+        "text": "curl http://<public-node-ip>:<node-port>\n",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 122,
+        "end_line": 124
+      },
+      {
+        "type": "list_item",
+        "text": "where `<public-node-ip>` is the public IP address of your node,\nand `<node-port>` is the NodePort value for your service. The\nresponse to a successful request is a hello message:",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "start_line": 126,
+        "end_line": 128
+      },
+      {
+        "type": "code_block",
+        "text": "Hello, world!\nVersion: 2.0.0\nHostname: hello-world-cdd4458f4-m47c8\n",
+        "heading_path": [
+          "Creating a service for an application running in two pods"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 130,
+        "end_line": 134
+      },
+      {
+        "type": "paragraph",
+        "text": "As an alternative to using `kubectl expose`, you can use a\n[service configuration file](/docs/concepts/services-networking/service/)\nto create a Service.",
+        "heading_path": [
+          "Using a service configuration file"
+        ],
+        "start_line": 138,
+        "end_line": 140
+      },
+      {
+        "type": "paragraph",
+        "text": "To delete the Service, enter this command:",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 144,
+        "end_line": 144
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete services example-service\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "",
+        "start_line": 146,
+        "end_line": 146
+      },
+      {
+        "type": "paragraph",
+        "text": "To delete the Deployment, the ReplicaSet, and the Pods that are running\nthe Hello World application, enter this command:",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 148,
+        "end_line": 149
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete deployment hello-world\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "",
+        "start_line": 151,
+        "end_line": 151
+      },
+      {
+        "type": "paragraph",
+        "text": "Follow the\n[Connecting Applications with Services](/docs/tutorials/services/connect-applications-service/)\ntutorial.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 155,
+        "end_line": 157
+      }
+    ]
+  }
+}

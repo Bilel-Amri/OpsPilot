@@ -1,0 +1,1001 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-run-application-scale-deployment",
+  "topic": "scale-deployment",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/run-application/scale-deployment.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/run-application/scale-deployment.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/run-application/scale-deployment.md",
+  "git_blob_sha": "331af0370170c9ddbcafd01c0b8fa156aaed4a2b",
+  "size_bytes": 6424,
+  "retrieved_at_utc": "2026-11-20T21:59:29+00:00",
+  "sha256": "105a890582b705dc708f166ff74b3574116112f754d4f331a8cbb8056f622326",
+  "front_matter": {
+    "title": "Horizontal Manual Scaling for a Deployment",
+    "content_type": "task",
+    "weight": 15
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Horizontal Manual Scaling for a Deployment",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"objectives\" %}}",
+        "raw_text": "{{% heading \"objectives\" %}}",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "level": 2,
+        "text": "Scaling up a Deployment",
+        "raw_text": "Scaling up a Deployment",
+        "heading_path": [
+          "Scaling up a Deployment"
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "level": 3,
+        "text": "Scaling up using `kubectl scale`",
+        "raw_text": "Scaling up using `kubectl scale`",
+        "heading_path": [
+          "Scaling up a Deployment",
+          "Scaling up using `kubectl scale`"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "level": 3,
+        "text": "Declarative scaling using `kubectl apply`",
+        "raw_text": "Declarative scaling using `kubectl apply`",
+        "heading_path": [
+          "Scaling up a Deployment",
+          "Declarative scaling using `kubectl apply`"
+        ],
+        "start_line": 82,
+        "end_line": 82
+      },
+      {
+        "level": 2,
+        "text": "Scaling down a Deployment",
+        "raw_text": "Scaling down a Deployment",
+        "heading_path": [
+          "Scaling down a Deployment"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "level": 2,
+        "text": "Scaling to zero",
+        "raw_text": "Scaling to zero",
+        "heading_path": [
+          "Scaling to zero"
+        ],
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "level": 2,
+        "text": "Other ways to change the replica count",
+        "raw_text": "Other ways to change the replica count",
+        "heading_path": [
+          "Other ways to change the replica count"
+        ],
+        "start_line": 167,
+        "end_line": 167
+      },
+      {
+        "level": 3,
+        "text": "Scale using `kubectl edit`",
+        "raw_text": "Scale using `kubectl edit`",
+        "heading_path": [
+          "Other ways to change the replica count",
+          "Scale using `kubectl edit`"
+        ],
+        "start_line": 172,
+        "end_line": 172
+      },
+      {
+        "level": 3,
+        "text": "Scale using `kubectl patch`",
+        "raw_text": "Scale using `kubectl patch`",
+        "heading_path": [
+          "Other ways to change the replica count",
+          "Scale using `kubectl patch`"
+        ],
+        "start_line": 180,
+        "end_line": 180
+      },
+      {
+        "level": 2,
+        "text": "When to use manual versus automatic scaling",
+        "raw_text": "When to use manual versus automatic scaling",
+        "heading_path": [
+          "When to use manual versus automatic scaling"
+        ],
+        "start_line": 199,
+        "end_line": 199
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"cleanup\" %}}",
+        "raw_text": "{{% heading \"cleanup\" %}}",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 215,
+        "end_line": 215
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 223,
+        "end_line": 223
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to manually scale a Deployment horizontally, by changing its replica count.\nManual scaling lets you directly control the number of running Pods for predictable load changes or cost management.",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "This is different from _vertical scaling_: leaving the replica count the same, but adjusting\nthe amount of resources available to each Pod.",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 13
+      },
+      {
+        "type": "list_item",
+        "text": "Scaling up a Deployment to handle more traffic.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "type": "list_item",
+        "text": "Scaling down a Deployment to conserve resources.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 18,
+        "end_line": 18
+      },
+      {
+        "type": "list_item",
+        "text": "Scaling a Deployment to zero to suspend a workload.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "list_item",
+        "text": "Understanding when to use manual scaling versus a HorizontalPodAutoscaler.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "You need an existing Deployment. If you do not have one, and you just want to practice,\nyou can create the nginx Deployment from\n[Run a Stateless Application Using a Deployment](/docs/tasks/run-application/run-stateless-application-deployment/):",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 26,
+        "end_line": 28
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/deployment.yaml\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 30,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify the Deployment runs two Pods:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deployment nginx-deployment\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 36,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "code_block",
+        "text": "NAME               READY   UP-TO-DATE   AVAILABLE   AGE\nnginx-deployment   2/2     2            2           10s\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "info": "",
+        "start_line": 42,
+        "end_line": 45
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "type": "paragraph",
+        "text": "There are several different ways you can change the replica count for an\nexisting Deployment.",
+        "heading_path": [
+          "Scaling up a Deployment"
+        ],
+        "start_line": 51,
+        "end_line": 52
+      },
+      {
+        "type": "paragraph",
+        "text": "Use `kubectl scale` to set the replica count:",
+        "heading_path": [
+          "Scaling up a Deployment",
+          "Scaling up using `kubectl scale`"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl scale deployment/nginx-deployment --replicas=4\n",
+        "heading_path": [
+          "Scaling up a Deployment",
+          "Scaling up using `kubectl scale`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 59,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Scaling up a Deployment",
+          "Scaling up using `kubectl scale`"
+        ],
+        "start_line": 63,
+        "end_line": 63
+      },
+      {
+        "type": "code_block",
+        "text": "deployment.apps/nginx-deployment scaled\n",
+        "heading_path": [
+          "Scaling up a Deployment",
+          "Scaling up using `kubectl scale`"
+        ],
+        "info": "",
+        "start_line": 65,
+        "end_line": 67
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the Deployment has four Pods:",
+        "heading_path": [
+          "Scaling up a Deployment",
+          "Scaling up using `kubectl scale`"
+        ],
+        "start_line": 69,
+        "end_line": 69
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deployment nginx-deployment\n",
+        "heading_path": [
+          "Scaling up a Deployment",
+          "Scaling up using `kubectl scale`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 71,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Scaling up a Deployment",
+          "Scaling up using `kubectl scale`"
+        ],
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "type": "code_block",
+        "text": "NAME               READY   UP-TO-DATE   AVAILABLE   AGE\nnginx-deployment   4/4     4            4           1m\n",
+        "heading_path": [
+          "Scaling up a Deployment",
+          "Scaling up using `kubectl scale`"
+        ],
+        "info": "",
+        "start_line": 77,
+        "end_line": 80
+      },
+      {
+        "type": "paragraph",
+        "text": "Instead of running an imperative command, you can update the manifest file and\napply it. This approach fits well with version-controlled configuration\nworkflows.",
+        "heading_path": [
+          "Scaling up a Deployment",
+          "Declarative scaling using `kubectl apply`"
+        ],
+        "start_line": 84,
+        "end_line": 86
+      },
+      {
+        "type": "paragraph",
+        "text": "Save the current Deployment configuration to a local file:",
+        "heading_path": [
+          "Scaling up a Deployment",
+          "Declarative scaling using `kubectl apply`"
+        ],
+        "start_line": 88,
+        "end_line": 88
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deployment nginx-deployment -o yaml > /tmp/nginx-deployment.yaml\n",
+        "heading_path": [
+          "Scaling up a Deployment",
+          "Declarative scaling using `kubectl apply`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 90,
+        "end_line": 92
+      },
+      {
+        "type": "paragraph",
+        "text": "Edit `/tmp/nginx-deployment.yaml` and change `.spec.replicas` to `4`.",
+        "heading_path": [
+          "Scaling up a Deployment",
+          "Declarative scaling using `kubectl apply`"
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "type": "paragraph",
+        "text": "Before applying, compare your local changes against the cluster state:",
+        "heading_path": [
+          "Scaling up a Deployment",
+          "Declarative scaling using `kubectl apply`"
+        ],
+        "start_line": 96,
+        "end_line": 96
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl diff -f /tmp/nginx-deployment.yaml\n",
+        "heading_path": [
+          "Scaling up a Deployment",
+          "Declarative scaling using `kubectl apply`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 98,
+        "end_line": 100
+      },
+      {
+        "type": "paragraph",
+        "text": "Apply the edited manifest:",
+        "heading_path": [
+          "Scaling up a Deployment",
+          "Declarative scaling using `kubectl apply`"
+        ],
+        "start_line": 102,
+        "end_line": 102
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f /tmp/nginx-deployment.yaml\n",
+        "heading_path": [
+          "Scaling up a Deployment",
+          "Declarative scaling using `kubectl apply`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 104,
+        "end_line": 106
+      },
+      {
+        "type": "paragraph",
+        "text": "To reduce the number of Pods, set `--replicas` to a lower value:",
+        "heading_path": [
+          "Scaling down a Deployment"
+        ],
+        "start_line": 110,
+        "end_line": 110
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl scale deployment/nginx-deployment --replicas=2\n",
+        "heading_path": [
+          "Scaling down a Deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 112,
+        "end_line": 114
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes gracefully terminates the excess Pods, respecting each Pod's\n`terminationGracePeriodSeconds` setting.",
+        "heading_path": [
+          "Scaling down a Deployment"
+        ],
+        "start_line": 116,
+        "end_line": 117
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the Deployment has two Pods:",
+        "heading_path": [
+          "Scaling down a Deployment"
+        ],
+        "start_line": 119,
+        "end_line": 119
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l app=nginx\n",
+        "heading_path": [
+          "Scaling down a Deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 121,
+        "end_line": 123
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Scaling down a Deployment"
+        ],
+        "start_line": 125,
+        "end_line": 125
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                                READY   STATUS    RESTARTS   AGE\nnginx-deployment-66b6c48dd5-7gl6h   1/1     Running   0          2m\nnginx-deployment-66b6c48dd5-v8mkd   1/1     Running   0          2m\n",
+        "heading_path": [
+          "Scaling down a Deployment"
+        ],
+        "info": "",
+        "start_line": 127,
+        "end_line": 131
+      },
+      {
+        "type": "paragraph",
+        "text": "You can scale a Deployment to zero to temporarily suspend the workload without\ndeleting the Deployment itself:",
+        "heading_path": [
+          "Scaling to zero"
+        ],
+        "start_line": 135,
+        "end_line": 136
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl scale deployment/nginx-deployment --replicas=0\n",
+        "heading_path": [
+          "Scaling to zero"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 138,
+        "end_line": 140
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that no Pods are running:",
+        "heading_path": [
+          "Scaling to zero"
+        ],
+        "start_line": 142,
+        "end_line": 142
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deployment nginx-deployment\n",
+        "heading_path": [
+          "Scaling to zero"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 144,
+        "end_line": 146
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Scaling to zero"
+        ],
+        "start_line": 148,
+        "end_line": 148
+      },
+      {
+        "type": "code_block",
+        "text": "NAME               READY   UP-TO-DATE   AVAILABLE   AGE\nnginx-deployment   0/0     0            0           5m\n",
+        "heading_path": [
+          "Scaling to zero"
+        ],
+        "info": "",
+        "start_line": 150,
+        "end_line": 153
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nScaling to zero removes all Pods but preserves the Deployment and its\nReplicaSet. Scale back up at any time by setting `--replicas` to a positive\nnumber.\n{{< /note >}}",
+        "heading_path": [
+          "Scaling to zero"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 155,
+        "end_line": 159
+      },
+      {
+        "type": "paragraph",
+        "text": "Common use cases for scaling to zero include:",
+        "heading_path": [
+          "Scaling to zero"
+        ],
+        "start_line": 161,
+        "end_line": 161
+      },
+      {
+        "type": "list_item",
+        "text": "Temporarily suspending a workload to save resources",
+        "heading_path": [
+          "Scaling to zero"
+        ],
+        "start_line": 163,
+        "end_line": 163
+      },
+      {
+        "type": "list_item",
+        "text": "Debugging or maintenance windows",
+        "heading_path": [
+          "Scaling to zero"
+        ],
+        "start_line": 164,
+        "end_line": 164
+      },
+      {
+        "type": "list_item",
+        "text": "Cost control in development or staging environments",
+        "heading_path": [
+          "Scaling to zero"
+        ],
+        "start_line": 165,
+        "end_line": 165
+      },
+      {
+        "type": "paragraph",
+        "text": "In addition to `kubectl scale`, you can change `.spec.replicas` with\n`kubectl edit` or `kubectl patch`.",
+        "heading_path": [
+          "Other ways to change the replica count"
+        ],
+        "start_line": 169,
+        "end_line": 170
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl edit deployment nginx-deployment\n",
+        "heading_path": [
+          "Other ways to change the replica count",
+          "Scale using `kubectl edit`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 174,
+        "end_line": 176
+      },
+      {
+        "type": "paragraph",
+        "text": "Change the `.spec.replicas` field in the editor, then save and exit.",
+        "heading_path": [
+          "Other ways to change the replica count",
+          "Scale using `kubectl edit`"
+        ],
+        "start_line": 178,
+        "end_line": 178
+      },
+      {
+        "type": "paragraph",
+        "text": "You can update `.spec.replicas` with a strategic merge patch:",
+        "heading_path": [
+          "Other ways to change the replica count",
+          "Scale using `kubectl patch`"
+        ],
+        "start_line": 182,
+        "end_line": 182
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch deployment nginx-deployment -p '{\"spec\":{\"replicas\":4}}'\n",
+        "heading_path": [
+          "Other ways to change the replica count",
+          "Scale using `kubectl patch`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 184,
+        "end_line": 186
+      },
+      {
+        "type": "paragraph",
+        "text": "For scripting, use a JSON patch with a prerequisite test. The following command sets the replica count to 4, but only if the current count is 2:",
+        "heading_path": [
+          "Other ways to change the replica count",
+          "Scale using `kubectl patch`"
+        ],
+        "start_line": 188,
+        "end_line": 188
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch deployment nginx-deployment --type=json -p='[\n  {\"op\": \"test\", \"path\": \"/spec/replicas\", \"value\": 2},\n  {\"op\": \"replace\", \"path\": \"/spec/replicas\", \"value\": 4}\n]'\n",
+        "heading_path": [
+          "Other ways to change the replica count",
+          "Scale using `kubectl patch`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 190,
+        "end_line": 195
+      },
+      {
+        "type": "paragraph",
+        "text": "The `test` operation causes the patch to fail if the current value does not match, which prevents unintended changes when multiple people or scripts modify the same Deployment.",
+        "heading_path": [
+          "Other ways to change the replica count",
+          "Scale using `kubectl patch`"
+        ],
+        "start_line": 197,
+        "end_line": 197
+      },
+      {
+        "type": "table_cell",
+        "text": "Aspect",
+        "heading_path": [
+          "When to use manual versus automatic scaling"
+        ],
+        "start_line": 201,
+        "end_line": 201
+      },
+      {
+        "type": "table_cell",
+        "text": "Manual scaling",
+        "heading_path": [
+          "When to use manual versus automatic scaling"
+        ],
+        "start_line": 201,
+        "end_line": 201
+      },
+      {
+        "type": "table_cell",
+        "text": "Automatic scaling (HPA)",
+        "heading_path": [
+          "When to use manual versus automatic scaling"
+        ],
+        "start_line": 201,
+        "end_line": 201
+      },
+      {
+        "type": "table_cell",
+        "text": "Best for",
+        "heading_path": [
+          "When to use manual versus automatic scaling"
+        ],
+        "start_line": 203,
+        "end_line": 203
+      },
+      {
+        "type": "table_cell",
+        "text": "Predictable, scheduled, or one-off load changes",
+        "heading_path": [
+          "When to use manual versus automatic scaling"
+        ],
+        "start_line": 203,
+        "end_line": 203
+      },
+      {
+        "type": "table_cell",
+        "text": "Variable or unpredictable demand",
+        "heading_path": [
+          "When to use manual versus automatic scaling"
+        ],
+        "start_line": 203,
+        "end_line": 203
+      },
+      {
+        "type": "table_cell",
+        "text": "How it works",
+        "heading_path": [
+          "When to use manual versus automatic scaling"
+        ],
+        "start_line": 204,
+        "end_line": 204
+      },
+      {
+        "type": "table_cell",
+        "text": "You set `.spec.replicas` directly",
+        "heading_path": [
+          "When to use manual versus automatic scaling"
+        ],
+        "start_line": 204,
+        "end_line": 204
+      },
+      {
+        "type": "table_cell",
+        "text": "HPA adjusts replicas based on observed metrics",
+        "heading_path": [
+          "When to use manual versus automatic scaling"
+        ],
+        "start_line": 204,
+        "end_line": 204
+      },
+      {
+        "type": "table_cell",
+        "text": "Response time",
+        "heading_path": [
+          "When to use manual versus automatic scaling"
+        ],
+        "start_line": 205,
+        "end_line": 205
+      },
+      {
+        "type": "table_cell",
+        "text": "Immediate when you run the command",
+        "heading_path": [
+          "When to use manual versus automatic scaling"
+        ],
+        "start_line": 205,
+        "end_line": 205
+      },
+      {
+        "type": "table_cell",
+        "text": "Reacts to metrics with a short delay",
+        "heading_path": [
+          "When to use manual versus automatic scaling"
+        ],
+        "start_line": 205,
+        "end_line": 205
+      },
+      {
+        "type": "table_cell",
+        "text": "Metrics awareness",
+        "heading_path": [
+          "When to use manual versus automatic scaling"
+        ],
+        "start_line": 206,
+        "end_line": 206
+      },
+      {
+        "type": "table_cell",
+        "text": "None — you decide the replica count",
+        "heading_path": [
+          "When to use manual versus automatic scaling"
+        ],
+        "start_line": 206,
+        "end_line": 206
+      },
+      {
+        "type": "table_cell",
+        "text": "Monitors CPU, memory, or custom metrics",
+        "heading_path": [
+          "When to use manual versus automatic scaling"
+        ],
+        "start_line": 206,
+        "end_line": 206
+      },
+      {
+        "type": "table_cell",
+        "text": "Maintenance",
+        "heading_path": [
+          "When to use manual versus automatic scaling"
+        ],
+        "start_line": 207,
+        "end_line": 207
+      },
+      {
+        "type": "table_cell",
+        "text": "Requires manual intervention to adjust",
+        "heading_path": [
+          "When to use manual versus automatic scaling"
+        ],
+        "start_line": 207,
+        "end_line": 207
+      },
+      {
+        "type": "table_cell",
+        "text": "Runs autonomously after configuration",
+        "heading_path": [
+          "When to use manual versus automatic scaling"
+        ],
+        "start_line": 207,
+        "end_line": 207
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< caution >}}\nIf a HorizontalPodAutoscaler manages a Deployment, do not set replicas manually.\nThe HPA continuously reconciles the replica count and overrides any manual\nchanges.\n{{< /caution >}}",
+        "heading_path": [
+          "When to use manual versus automatic scaling"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          },
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 209,
+        "end_line": 213
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete the Deployment:",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 217,
+        "end_line": 217
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete deployment nginx-deployment\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 219,
+        "end_line": 221
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [Deployments](/docs/concepts/workloads/controllers/deployment/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 225,
+        "end_line": 225
+      },
+      {
+        "type": "list_item",
+        "text": "Walk through [Horizontal Pod Autoscaling](/docs/tasks/run-application/horizontal-pod-autoscale-walkthrough/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 226,
+        "end_line": 226
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how to [scale a StatefulSet](/docs/tasks/run-application/scale-stateful-set/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 227,
+        "end_line": 227
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [managing resources](/docs/concepts/cluster-administration/manage-deployment/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 228,
+        "end_line": 228
+      }
+    ]
+  }
+}

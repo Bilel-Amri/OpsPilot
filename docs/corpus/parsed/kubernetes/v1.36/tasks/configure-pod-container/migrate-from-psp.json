@@ -1,0 +1,1292 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-configure-pod-container-migrate-from-psp",
+  "topic": "migrate-from-psp",
+  "domain_ids": [
+    "configuration"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/configure-pod-container/migrate-from-psp.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/configure-pod-container/migrate-from-psp.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/configure-pod-container/migrate-from-psp.md",
+  "git_blob_sha": "d8511ac66d768c0de626db41b9270c52c15a99ef",
+  "size_bytes": 18833,
+  "retrieved_at_utc": "2026-11-20T21:56:09+00:00",
+  "sha256": "d06685dd957ec5bf4df5a7432e0f23f773c666259c32f8b604c6612e144b9691",
+  "front_matter": {
+    "title": "Migrate from PodSecurityPolicy to the Built-In PodSecurity Admission Controller",
+    "reviewers": [
+      "tallclair",
+      "liggitt"
+    ],
+    "content_type": "task",
+    "min-kubernetes-server-version": "v1.22",
+    "weight": 260
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Migrate from PodSecurityPolicy to the Built-In PodSecurity Admission Controller",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "level": 2,
+        "text": "Overall approach",
+        "raw_text": "Overall approach",
+        "heading_path": [
+          "Overall approach"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "level": 2,
+        "text": "0. Decide whether Pod Security Admission is right for you",
+        "raw_text": "0. Decide whether Pod Security Admission is right for you {#is-psa-right-for-you}",
+        "heading_path": [
+          "0. Decide whether Pod Security Admission is right for you"
+        ],
+        "anchor_id": "is-psa-right-for-you",
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "level": 2,
+        "text": "1. Review namespace permissions",
+        "raw_text": "1. Review namespace permissions {#review-namespace-permissions}",
+        "heading_path": [
+          "1. Review namespace permissions"
+        ],
+        "anchor_id": "review-namespace-permissions",
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "level": 2,
+        "text": "2. Simplify & standardize PodSecurityPolicies",
+        "raw_text": "2. Simplify & standardize PodSecurityPolicies {#simplify-psps}",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies"
+        ],
+        "anchor_id": "simplify-psps",
+        "start_line": 91,
+        "end_line": 91
+      },
+      {
+        "level": 3,
+        "text": "2.a. Eliminate purely mutating fields",
+        "raw_text": "2.a. Eliminate purely mutating fields {#eliminate-mutating-fields}",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.a. Eliminate purely mutating fields"
+        ],
+        "anchor_id": "eliminate-mutating-fields",
+        "start_line": 100,
+        "end_line": 100
+      },
+      {
+        "level": 3,
+        "text": "2.b. Eliminate options not covered by the Pod Security Standards",
+        "raw_text": "2.b. Eliminate options not covered by the Pod Security Standards {#eliminate-non-standard-options}",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.b. Eliminate options not covered by the Pod Security Standards"
+        ],
+        "anchor_id": "eliminate-non-standard-options",
+        "start_line": 125,
+        "end_line": 125
+      },
+      {
+        "level": 3,
+        "text": "2.c. Rollout the updated PSPs",
+        "raw_text": "2.c. Rollout the updated PSPs {#psp-update-rollout}",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "anchor_id": "psp-update-rollout",
+        "start_line": 167,
+        "end_line": 167
+      },
+      {
+        "level": 2,
+        "text": "3. Update Namespaces",
+        "raw_text": "3. Update Namespaces {#update-namespaces}",
+        "heading_path": [
+          "3. Update Namespaces"
+        ],
+        "anchor_id": "update-namespaces",
+        "start_line": 212,
+        "end_line": 212
+      },
+      {
+        "level": 3,
+        "text": "3.a. Identify an appropriate Pod Security level",
+        "raw_text": "3.a. Identify an appropriate Pod Security level {#identify-appropriate-level}",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.a. Identify an appropriate Pod Security level"
+        ],
+        "anchor_id": "identify-appropriate-level",
+        "start_line": 217,
+        "end_line": 217
+      },
+      {
+        "level": 3,
+        "text": "3.b. Verify the Pod Security level",
+        "raw_text": "3.b. Verify the Pod Security level {#verify-pss-level}",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.b. Verify the Pod Security level"
+        ],
+        "anchor_id": "verify-pss-level",
+        "start_line": 247,
+        "end_line": 247
+      },
+      {
+        "level": 3,
+        "text": "3.c. Enforce the Pod Security level",
+        "raw_text": "3.c. Enforce the Pod Security level {#enforce-pod-security-level}",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.c. Enforce the Pod Security level"
+        ],
+        "anchor_id": "enforce-pod-security-level",
+        "start_line": 274,
+        "end_line": 274
+      },
+      {
+        "level": 3,
+        "text": "3.d. Bypass PodSecurityPolicy",
+        "raw_text": "3.d. Bypass PodSecurityPolicy {#bypass-psp}",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.d. Bypass PodSecurityPolicy"
+        ],
+        "anchor_id": "bypass-psp",
+        "start_line": 283,
+        "end_line": 283
+      },
+      {
+        "level": 2,
+        "text": "4. Review namespace creation processes",
+        "raw_text": "4. Review namespace creation processes {#review-namespace-creation-process}",
+        "heading_path": [
+          "4. Review namespace creation processes"
+        ],
+        "anchor_id": "review-namespace-creation-process",
+        "start_line": 311,
+        "end_line": 311
+      },
+      {
+        "level": 2,
+        "text": "5. Disable PodSecurityPolicy",
+        "raw_text": "5. Disable PodSecurityPolicy {#disable-psp}",
+        "heading_path": [
+          "5. Disable PodSecurityPolicy"
+        ],
+        "anchor_id": "disable-psp",
+        "start_line": 322,
+        "end_line": 322
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "This page describes the process of migrating from PodSecurityPolicies to the built-in PodSecurity\nadmission controller. This can be done effectively using a combination of dry-run and `audit` and\n`warn` modes, although this becomes harder if mutating PSPs are used.",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 15
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% version-check %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "version-check",
+            "syntax": "percent",
+            "raw": "{{% version-check %}}"
+          }
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are currently running a version of Kubernetes other than\n{{< skew currentVersion >}}, you may want to switch to viewing this\npage in the documentation for the version of Kubernetes that you\nare actually running.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 21,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "This page assumes you are already familiar with the basic [Pod Security Admission](/docs/concepts/security/pod-security-admission/)\nconcepts.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 26,
+        "end_line": 27
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "paragraph",
+        "text": "There are multiple strategies you can take for migrating from PodSecurityPolicy to Pod Security\nAdmission. The following steps are one possible migration path, with a goal of minimizing both the\nrisks of a production outage and of a security gap.",
+        "heading_path": [
+          "Overall approach"
+        ],
+        "start_line": 33,
+        "end_line": 35
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- Keep section header numbering in sync with this list. -->\n",
+        "heading_path": [
+          "Overall approach"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "list_item",
+        "text": "Decide whether Pod Security Admission is the right fit for your use case.",
+        "heading_path": [
+          "Overall approach"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "Review namespace permissions",
+        "heading_path": [
+          "Overall approach"
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "type": "list_item",
+        "text": "Simplify & standardize PodSecurityPolicies",
+        "heading_path": [
+          "Overall approach"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "list_item",
+        "text": "Update namespaces",
+        "heading_path": [
+          "Overall approach"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "list_item",
+        "text": "Identify an appropriate Pod Security level",
+        "heading_path": [
+          "Overall approach"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "Verify the Pod Security level",
+        "heading_path": [
+          "Overall approach"
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "type": "list_item",
+        "text": "Enforce the Pod Security level",
+        "heading_path": [
+          "Overall approach"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "list_item",
+        "text": "Bypass PodSecurityPolicy",
+        "heading_path": [
+          "Overall approach"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "type": "list_item",
+        "text": "Review namespace creation processes",
+        "heading_path": [
+          "Overall approach"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "type": "list_item",
+        "text": "Disable PodSecurityPolicy",
+        "heading_path": [
+          "Overall approach"
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "type": "paragraph",
+        "text": "Pod Security Admission was designed to meet the most common security needs out of the box, and to\nprovide a standard set of security levels across clusters. However, it is less flexible than\nPodSecurityPolicy. Notably, the following features are supported by PodSecurityPolicy but not Pod\nSecurity Admission:",
+        "heading_path": [
+          "0. Decide whether Pod Security Admission is right for you"
+        ],
+        "start_line": 51,
+        "end_line": 54
+      },
+      {
+        "type": "list_item",
+        "text": "**Setting default security constraints** - Pod Security Admission is a non-mutating admission\ncontroller, meaning it won't modify pods before validating them. If you were relying on this\naspect of PSP, you will need to either modify your workloads to meet the Pod Security constraints,\nor use a [Mutating Admission Webhook](/docs/reference/access-authn-authz/extensible-admission-controllers/)\nto make those changes. See [Simplify & Standardize PodSecurityPolicies](#simplify-psps) below for more detail.",
+        "heading_path": [
+          "0. Decide whether Pod Security Admission is right for you"
+        ],
+        "start_line": 56,
+        "end_line": 60
+      },
+      {
+        "type": "list_item",
+        "text": "**Fine-grained control over policy definition** - Pod Security Admission only supports\n[3 standard levels](/docs/concepts/security/pod-security-standards/).\nIf you require more control over specific constraints, then you will need to use a\n[Validating Admission Webhook](/docs/reference/access-authn-authz/extensible-admission-controllers/)\nto enforce those policies.",
+        "heading_path": [
+          "0. Decide whether Pod Security Admission is right for you"
+        ],
+        "start_line": 61,
+        "end_line": 65
+      },
+      {
+        "type": "list_item",
+        "text": "**Sub-namespace policy granularity** - PodSecurityPolicy lets you bind different policies to\ndifferent Service Accounts or users, even within a single namespace. This approach has many\npitfalls and is not recommended, but if you require this feature anyway you will\nneed to use a 3rd party webhook instead. The exception to this is if you only need to completely exempt\nspecific users or [RuntimeClasses](/docs/concepts/containers/runtime-class/), in which case Pod\nSecurity Admission does expose some\n[static configuration for exemptions](/docs/concepts/security/pod-security-admission/#exemptions).",
+        "heading_path": [
+          "0. Decide whether Pod Security Admission is right for you"
+        ],
+        "start_line": 66,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "Even if Pod Security Admission does not meet all of your needs it was designed to be _complementary_\nto other policy enforcement mechanisms, and can provide a useful fallback running alongside other\nadmission webhooks.",
+        "heading_path": [
+          "0. Decide whether Pod Security Admission is right for you"
+        ],
+        "start_line": 74,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "Pod Security Admission is controlled by [labels on\nnamespaces](/docs/concepts/security/pod-security-admission/#pod-security-admission-labels-for-namespaces).\nThis means that anyone who can update (or patch or create) a namespace can also modify the Pod\nSecurity level for that namespace, which could be used to bypass a more restrictive policy. Before\nproceeding, ensure that only trusted, privileged users have these namespace permissions. It is not\nrecommended to grant these powerful permissions to users that shouldn't have elevated permissions,\nbut if you must you will need to use an\n[admission webhook](/docs/reference/access-authn-authz/extensible-admission-controllers/)\nto place additional restrictions on setting Pod Security labels on Namespace objects.",
+        "heading_path": [
+          "1. Review namespace permissions"
+        ],
+        "start_line": 81,
+        "end_line": 89
+      },
+      {
+        "type": "paragraph",
+        "text": "In this section, you will reduce mutating PodSecurityPolicies and remove options that are outside\nthe scope of the Pod Security Standards. You should make the changes recommended here to an offline\ncopy of the original PodSecurityPolicy being modified. The cloned PSP should have a different\nname that is alphabetically before the original (for example, prepend a `0` to it). Do not create the\nnew policies in Kubernetes yet - that will be covered in the [Rollout the updated\npolicies](#psp-update-rollout) section below.",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies"
+        ],
+        "start_line": 93,
+        "end_line": 98
+      },
+      {
+        "type": "paragraph",
+        "text": "If a PodSecurityPolicy is mutating pods, then you could end up with pods that don't meet the Pod\nSecurity level requirements when you finally turn PodSecurityPolicy off. In order to avoid this, you\nshould eliminate all PSP mutation prior to switching over. Unfortunately PSP does not cleanly\nseparate mutating & validating fields, so this is not a straightforward migration.",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.a. Eliminate purely mutating fields"
+        ],
+        "start_line": 102,
+        "end_line": 105
+      },
+      {
+        "type": "paragraph",
+        "text": "You can start by eliminating the fields that are purely mutating, and don't have any bearing on the\nvalidating policy. These fields (also listed in the\n[Mapping PodSecurityPolicies to Pod Security Standards](/docs/reference/access-authn-authz/psp-to-pod-security-standards/)\nreference) are:",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.a. Eliminate purely mutating fields"
+        ],
+        "start_line": 107,
+        "end_line": 110
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.defaultAllowPrivilegeEscalation`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.a. Eliminate purely mutating fields"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.runtimeClass.defaultRuntimeClassName`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.a. Eliminate purely mutating fields"
+        ],
+        "start_line": 113,
+        "end_line": 113
+      },
+      {
+        "type": "list_item",
+        "text": "`.metadata.annotations['seccomp.security.alpha.kubernetes.io/defaultProfileName']`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.a. Eliminate purely mutating fields"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "type": "list_item",
+        "text": "`.metadata.annotations['apparmor.security.beta.kubernetes.io/defaultProfileName']`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.a. Eliminate purely mutating fields"
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.defaultAddCapabilities` - Although technically a mutating & validating field, these should\nbe merged into `.spec.allowedCapabilities` which performs the same validation without mutation.",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.a. Eliminate purely mutating fields"
+        ],
+        "start_line": 116,
+        "end_line": 117
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< caution >}}\nRemoving these could result in workloads missing required configuration, and cause problems. See\n[Rollout the updated policies](#psp-update-rollout) below for advice on how to roll these changes\nout safely.\n{{< /caution >}}",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.a. Eliminate purely mutating fields"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          },
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 119,
+        "end_line": 123
+      },
+      {
+        "type": "paragraph",
+        "text": "There are several fields in PodSecurityPolicy that are not covered by the Pod Security Standards. If\nyou must enforce these options, you will need to supplement Pod Security Admission with an\n[admission webhook](/docs/reference/access-authn-authz/extensible-admission-controllers/),\nwhich is outside the scope of this guide.",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.b. Eliminate options not covered by the Pod Security Standards"
+        ],
+        "start_line": 127,
+        "end_line": 130
+      },
+      {
+        "type": "paragraph",
+        "text": "First, you can remove the purely validating fields that the Pod Security Standards do not cover.\nThese fields (also listed in the\n[Mapping PodSecurityPolicies to Pod Security Standards](/docs/reference/access-authn-authz/psp-to-pod-security-standards/)\nreference with \"no opinion\") are:",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.b. Eliminate options not covered by the Pod Security Standards"
+        ],
+        "start_line": 132,
+        "end_line": 135
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.allowedHostPaths`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.b. Eliminate options not covered by the Pod Security Standards"
+        ],
+        "start_line": 137,
+        "end_line": 137
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.allowedFlexVolumes`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.b. Eliminate options not covered by the Pod Security Standards"
+        ],
+        "start_line": 138,
+        "end_line": 138
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.allowedCSIDrivers`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.b. Eliminate options not covered by the Pod Security Standards"
+        ],
+        "start_line": 139,
+        "end_line": 139
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.forbiddenSysctls`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.b. Eliminate options not covered by the Pod Security Standards"
+        ],
+        "start_line": 140,
+        "end_line": 140
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.runtimeClass`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.b. Eliminate options not covered by the Pod Security Standards"
+        ],
+        "start_line": 141,
+        "end_line": 141
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also remove the following fields, that are related to POSIX / UNIX group controls.",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.b. Eliminate options not covered by the Pod Security Standards"
+        ],
+        "start_line": 143,
+        "end_line": 143
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< caution >}}\nIf any of these use the `MustRunAs` strategy they may be mutating! Removing these could result in\nworkloads not setting the required groups, and cause problems. See\n[Rollout the updated policies](#psp-update-rollout) below for advice on how to roll these changes\nout safely.\n{{< /caution >}}",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.b. Eliminate options not covered by the Pod Security Standards"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          },
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 145,
+        "end_line": 150
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.runAsGroup`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.b. Eliminate options not covered by the Pod Security Standards"
+        ],
+        "start_line": 152,
+        "end_line": 152
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.supplementalGroups`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.b. Eliminate options not covered by the Pod Security Standards"
+        ],
+        "start_line": 153,
+        "end_line": 153
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.fsGroup`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.b. Eliminate options not covered by the Pod Security Standards"
+        ],
+        "start_line": 154,
+        "end_line": 154
+      },
+      {
+        "type": "paragraph",
+        "text": "The remaining mutating fields are required to properly support the Pod Security Standards, and will\nneed to be handled on a case-by-case basis later:",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.b. Eliminate options not covered by the Pod Security Standards"
+        ],
+        "start_line": 156,
+        "end_line": 157
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.requiredDropCapabilities` - Required to drop `ALL` for the Restricted profile.",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.b. Eliminate options not covered by the Pod Security Standards"
+        ],
+        "start_line": 159,
+        "end_line": 159
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.seLinux` - (Only mutating with the `MustRunAs` rule) required to enforce the SELinux\nrequirements of the Baseline & Restricted profiles.",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.b. Eliminate options not covered by the Pod Security Standards"
+        ],
+        "start_line": 160,
+        "end_line": 161
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.runAsUser` - (Non-mutating with the `RunAsAny` rule) required to enforce `RunAsNonRoot` for\nthe Restricted profile.",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.b. Eliminate options not covered by the Pod Security Standards"
+        ],
+        "start_line": 162,
+        "end_line": 163
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.allowPrivilegeEscalation` - (Only mutating if set to `false`) required for the Restricted\nprofile.",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.b. Eliminate options not covered by the Pod Security Standards"
+        ],
+        "start_line": 164,
+        "end_line": 165
+      },
+      {
+        "type": "paragraph",
+        "text": "Next, you can rollout the updated policies to your cluster. You should proceed with caution, as\nremoving the mutating options may result in workloads missing required configuration.",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 169,
+        "end_line": 170
+      },
+      {
+        "type": "paragraph",
+        "text": "For each updated PodSecurityPolicy:",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 172,
+        "end_line": 172
+      },
+      {
+        "type": "list_item",
+        "text": "Identify pods running under the original PSP. This can be done using the `kubernetes.io/psp`\nannotation. For example, using kubectl:",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 174,
+        "end_line": 175
+      },
+      {
+        "type": "code_block",
+        "text": "PSP_NAME=\"original\" # Set the name of the PSP you're checking for\nkubectl get pods --all-namespaces -o jsonpath=\"{range .items[?(@.metadata.annotations.kubernetes\\.io\\/psp=='$PSP_NAME')]}{.metadata.namespace} {.metadata.name}{'\\n'}{end}\"\n",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 176,
+        "end_line": 179
+      },
+      {
+        "type": "list_item",
+        "text": "Compare these running pods against the original pod spec to determine whether PodSecurityPolicy\nhas modified the pod. For pods created by a [workload resource](/docs/concepts/workloads/controllers/)\nyou can compare the pod with the PodTemplate in the controller resource. If any changes are\nidentified, the original Pod or PodTemplate should be updated with the desired configuration.\nThe fields to review are:",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 180,
+        "end_line": 184
+      },
+      {
+        "type": "list_item",
+        "text": "`.metadata.annotations['container.apparmor.security.beta.kubernetes.io/*']` (replace * with each container name)",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 185,
+        "end_line": 185
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.runtimeClassName`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 186,
+        "end_line": 186
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.securityContext.fsGroup`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 187,
+        "end_line": 187
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.securityContext.seccompProfile`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 188,
+        "end_line": 188
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.securityContext.seLinuxOptions`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 189,
+        "end_line": 189
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.securityContext.supplementalGroups`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 190,
+        "end_line": 190
+      },
+      {
+        "type": "list_item",
+        "text": "On containers, under `.spec.containers[*]` and `.spec.initContainers[*]`:",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 191,
+        "end_line": 191
+      },
+      {
+        "type": "list_item",
+        "text": "`.securityContext.allowPrivilegeEscalation`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 192,
+        "end_line": 192
+      },
+      {
+        "type": "list_item",
+        "text": "`.securityContext.capabilities.add`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 193,
+        "end_line": 193
+      },
+      {
+        "type": "list_item",
+        "text": "`.securityContext.capabilities.drop`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 194,
+        "end_line": 194
+      },
+      {
+        "type": "list_item",
+        "text": "`.securityContext.readOnlyRootFilesystem`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 195,
+        "end_line": 195
+      },
+      {
+        "type": "list_item",
+        "text": "`.securityContext.runAsGroup`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 196,
+        "end_line": 196
+      },
+      {
+        "type": "list_item",
+        "text": "`.securityContext.runAsNonRoot`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 197,
+        "end_line": 197
+      },
+      {
+        "type": "list_item",
+        "text": "`.securityContext.runAsUser`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 198,
+        "end_line": 198
+      },
+      {
+        "type": "list_item",
+        "text": "`.securityContext.seccompProfile`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 199,
+        "end_line": 199
+      },
+      {
+        "type": "list_item",
+        "text": "`.securityContext.seLinuxOptions`",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 200,
+        "end_line": 200
+      },
+      {
+        "type": "list_item",
+        "text": "Create the new PodSecurityPolicies. If any Roles or ClusterRoles are granting `use` on all PSPs\nthis could cause the new PSPs to be used instead of their mutating counter-parts.",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 201,
+        "end_line": 202
+      },
+      {
+        "type": "list_item",
+        "text": "Update your authorization to grant access to the new PSPs. In RBAC this means updating any Roles\nor ClusterRoles that grant the `use` permission on the original PSP to also grant it to the\nupdated PSP.",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 203,
+        "end_line": 205
+      },
+      {
+        "type": "list_item",
+        "text": "Verify: after some soak time, rerun the command from step 1 to see if any pods are still using\nthe original PSPs. Note that pods need to be recreated after the new policies have been rolled\nout before they can be fully verified.",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 206,
+        "end_line": 208
+      },
+      {
+        "type": "list_item",
+        "text": "(optional) Once you have verified that the original PSPs are no longer in use, you can delete\nthem.",
+        "heading_path": [
+          "2. Simplify & standardize PodSecurityPolicies",
+          "2.c. Rollout the updated PSPs"
+        ],
+        "start_line": 209,
+        "end_line": 210
+      },
+      {
+        "type": "paragraph",
+        "text": "The following steps will need to be performed on every namespace in the cluster. Commands referenced\nin these steps use the `$NAMESPACE` variable to refer to the namespace being updated.",
+        "heading_path": [
+          "3. Update Namespaces"
+        ],
+        "start_line": 214,
+        "end_line": 215
+      },
+      {
+        "type": "paragraph",
+        "text": "Start reviewing the [Pod Security Standards](/docs/concepts/security/pod-security-standards/) and\nfamiliarizing yourself with the 3 different levels.",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.a. Identify an appropriate Pod Security level"
+        ],
+        "start_line": 219,
+        "end_line": 220
+      },
+      {
+        "type": "paragraph",
+        "text": "There are several ways to choose a Pod Security level for your namespace:",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.a. Identify an appropriate Pod Security level"
+        ],
+        "start_line": 222,
+        "end_line": 222
+      },
+      {
+        "type": "list_item",
+        "text": "**By security requirements for the namespace** - If you are familiar with the expected access\nlevel for the namespace, you can choose an appropriate level based on those requirements, similar\nto how one might approach this on a new cluster.",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.a. Identify an appropriate Pod Security level"
+        ],
+        "start_line": 224,
+        "end_line": 226
+      },
+      {
+        "type": "list_item",
+        "text": "**By existing PodSecurityPolicies** - Using the\n[Mapping PodSecurityPolicies to Pod Security Standards](/docs/reference/access-authn-authz/psp-to-pod-security-standards/)\nreference you can map each\nPSP to a Pod Security Standard level. If your PSPs aren't based on the Pod Security Standards, you\nmay need to decide between choosing a level that is at least as permissive as the PSP, and a\nlevel that is at least as restrictive. You can see which PSPs are in use for pods in a given\nnamespace with this command:",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.a. Identify an appropriate Pod Security level"
+        ],
+        "start_line": 227,
+        "end_line": 233
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -n $NAMESPACE -o jsonpath=\"{.items[*].metadata.annotations.kubernetes\\.io\\/psp}\" | tr \" \" \"\\n\" | sort -u\n",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.a. Identify an appropriate Pod Security level"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 234,
+        "end_line": 236
+      },
+      {
+        "type": "list_item",
+        "text": "**By existing pods** - Using the strategies under [Verify the Pod Security level](#verify-pss-level),\nyou can test out both the Baseline and Restricted levels to see\nwhether they are sufficiently permissive for existing workloads, and chose the least-privileged\nvalid level.",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.a. Identify an appropriate Pod Security level"
+        ],
+        "start_line": 237,
+        "end_line": 240
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< caution >}}\nOptions 2 & 3 above are based on _existing_ pods, and may miss workloads that aren't currently\nrunning, such as CronJobs, scale-to-zero workloads, or other workloads that haven't rolled out.\n{{< /caution >}}",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.a. Identify an appropriate Pod Security level"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          },
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 242,
+        "end_line": 245
+      },
+      {
+        "type": "paragraph",
+        "text": "Once you have selected a Pod Security level for the namespace (or if you're trying several), it's a\ngood idea to test it out first (you can skip this step if using the Privileged level). Pod Security\nincludes several tools to help test and safely roll out profiles.",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.b. Verify the Pod Security level"
+        ],
+        "start_line": 249,
+        "end_line": 251
+      },
+      {
+        "type": "paragraph",
+        "text": "First, you can dry-run the policy, which will evaluate pods currently running in the namespace\nagainst the applied policy, without making the new policy take effect:",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.b. Verify the Pod Security level"
+        ],
+        "start_line": 253,
+        "end_line": 254
+      },
+      {
+        "type": "code_block",
+        "text": "# $LEVEL is the level to dry-run, either \"baseline\" or \"restricted\".\nkubectl label --dry-run=server --overwrite ns $NAMESPACE pod-security.kubernetes.io/enforce=$LEVEL\n",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.b. Verify the Pod Security level"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 255,
+        "end_line": 258
+      },
+      {
+        "type": "paragraph",
+        "text": "This command will return a warning for any _existing_ pods that are not valid under the proposed\nlevel.",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.b. Verify the Pod Security level"
+        ],
+        "start_line": 259,
+        "end_line": 260
+      },
+      {
+        "type": "paragraph",
+        "text": "The second option is better for catching workloads that are not currently running: audit mode. When\nrunning under audit-mode (as opposed to enforcing), pods that violate the policy level are recorded\nin the audit logs, which can be reviewed later after some soak time, but are not forbidden. Warning\nmode works similarly, but returns the warning to the user immediately. You can set the audit level\non a namespace with this command:",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.b. Verify the Pod Security level"
+        ],
+        "start_line": 262,
+        "end_line": 266
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl label --overwrite ns $NAMESPACE pod-security.kubernetes.io/audit=$LEVEL\n",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.b. Verify the Pod Security level"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 267,
+        "end_line": 269
+      },
+      {
+        "type": "paragraph",
+        "text": "If either of these approaches yield unexpected violations, you will need to either update the\nviolating workloads to meet the policy requirements, or relax the namespace Pod Security level.",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.b. Verify the Pod Security level"
+        ],
+        "start_line": 271,
+        "end_line": 272
+      },
+      {
+        "type": "paragraph",
+        "text": "When you are satisfied that the chosen level can safely be enforced on the namespace, you can update\nthe namespace to enforce the desired level:",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.c. Enforce the Pod Security level"
+        ],
+        "start_line": 276,
+        "end_line": 277
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl label --overwrite ns $NAMESPACE pod-security.kubernetes.io/enforce=$LEVEL\n",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.c. Enforce the Pod Security level"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 279,
+        "end_line": 281
+      },
+      {
+        "type": "paragraph",
+        "text": "Finally, you can effectively bypass PodSecurityPolicy at the namespace level by binding the fully\n{{< example file=\"policy/privileged-psp.yaml\" >}}privileged PSP{{< /example >}} to all service\naccounts in the namespace.",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.d. Bypass PodSecurityPolicy"
+        ],
+        "shortcodes": [
+          {
+            "name": "example",
+            "syntax": "angle",
+            "raw": "{{< example file=\"policy/privileged-psp.yaml\" >}}"
+          },
+          {
+            "name": "/example",
+            "syntax": "angle",
+            "raw": "{{< /example >}}"
+          }
+        ],
+        "start_line": 285,
+        "end_line": 287
+      },
+      {
+        "type": "code_block",
+        "text": "# The following cluster-scoped commands are only needed once.\nkubectl apply -f privileged-psp.yaml\nkubectl create clusterrole privileged-psp --verb use --resource podsecuritypolicies.policy --resource-name privileged\n\n# Per-namespace disable\nkubectl create -n $NAMESPACE rolebinding disable-psp --clusterrole privileged-psp --group system:serviceaccounts:$NAMESPACE\n",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.d. Bypass PodSecurityPolicy"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 289,
+        "end_line": 296
+      },
+      {
+        "type": "paragraph",
+        "text": "Since the privileged PSP is non-mutating, and the PSP admission controller always\nprefers non-mutating PSPs, this will ensure that pods in this namespace are no longer being modified\nor restricted by PodSecurityPolicy.",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.d. Bypass PodSecurityPolicy"
+        ],
+        "start_line": 298,
+        "end_line": 300
+      },
+      {
+        "type": "paragraph",
+        "text": "The advantage to disabling PodSecurityPolicy on a per-namespace basis like this is if a problem\narises you can easily roll the change back by deleting the RoleBinding. Just make sure the\npre-existing PodSecurityPolicies are still in place!",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.d. Bypass PodSecurityPolicy"
+        ],
+        "start_line": 302,
+        "end_line": 304
+      },
+      {
+        "type": "code_block",
+        "text": "# Undo PodSecurityPolicy disablement.\nkubectl delete -n $NAMESPACE rolebinding disable-psp\n",
+        "heading_path": [
+          "3. Update Namespaces",
+          "3.d. Bypass PodSecurityPolicy"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 306,
+        "end_line": 309
+      },
+      {
+        "type": "paragraph",
+        "text": "Now that existing namespaces have been updated to enforce Pod Security Admission, you should ensure\nthat your processes and/or policies for creating new namespaces are updated to ensure that an\nappropriate Pod Security profile is applied to new namespaces.",
+        "heading_path": [
+          "4. Review namespace creation processes"
+        ],
+        "start_line": 313,
+        "end_line": 315
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also statically configure the Pod Security admission controller to set a default enforce,\naudit, and/or warn level for unlabeled namespaces. See\n[Configure the Admission Controller](/docs/tasks/configure-pod-container/enforce-standards-admission-controller/#configure-the-admission-controller)\nfor more information.",
+        "heading_path": [
+          "4. Review namespace creation processes"
+        ],
+        "start_line": 317,
+        "end_line": 320
+      },
+      {
+        "type": "paragraph",
+        "text": "Finally, you're ready to disable PodSecurityPolicy. To do so, you will need to modify the admission\nconfiguration of the API server:\n[How do I turn off an admission controller?](/docs/reference/access-authn-authz/admission-controllers/#how-do-i-turn-off-an-admission-controller).",
+        "heading_path": [
+          "5. Disable PodSecurityPolicy"
+        ],
+        "start_line": 324,
+        "end_line": 326
+      },
+      {
+        "type": "paragraph",
+        "text": "To verify that the PodSecurityPolicy admission controller is no longer enabled, you can manually run\na test by impersonating a user without access to any PodSecurityPolicies (see the\n[PodSecurityPolicy example](/docs/concepts/security/pod-security-policy/#example)), or by verifying in\nthe API server logs. At startup, the API server outputs log lines listing the loaded admission\ncontroller plugins:",
+        "heading_path": [
+          "5. Disable PodSecurityPolicy"
+        ],
+        "start_line": 328,
+        "end_line": 332
+      },
+      {
+        "type": "code_block",
+        "text": "I0218 00:59:44.903329      13 plugins.go:158] Loaded 16 mutating admission controller(s) successfully in the following order: NamespaceLifecycle,LimitRanger,ServiceAccount,NodeRestriction,TaintNodesByCondition,Priority,DefaultTolerationSeconds,ExtendedResourceToleration,PersistentVolumeLabel,DefaultStorageClass,StorageObjectInUseProtection,RuntimeClass,DefaultIngressClass,MutatingAdmissionWebhook.\nI0218 00:59:44.903350      13 plugins.go:161] Loaded 14 validating admission controller(s) successfully in the following order: LimitRanger,ServiceAccount,PodSecurity,Priority,PersistentVolumeClaimResize,RuntimeClass,CertificateApproval,CertificateSigning,CertificateSubjectRestriction,DenyServiceExternalIPs,ValidatingAdmissionWebhook,ResourceQuota.\n",
+        "heading_path": [
+          "5. Disable PodSecurityPolicy"
+        ],
+        "info": "",
+        "start_line": 334,
+        "end_line": 337
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see `PodSecurity` (in the validating admission controllers), and neither list should\ncontain `PodSecurityPolicy`.",
+        "heading_path": [
+          "5. Disable PodSecurityPolicy"
+        ],
+        "start_line": 339,
+        "end_line": 340
+      },
+      {
+        "type": "paragraph",
+        "text": "Once you are certain the PSP admission controller is disabled (and after sufficient soak time to be\nconfident you won't need to roll back), you are free to delete your PodSecurityPolicies and any\nassociated Roles, ClusterRoles, RoleBindings and ClusterRoleBindings (just make sure they don't\ngrant any other unrelated permissions).",
+        "heading_path": [
+          "5. Disable PodSecurityPolicy"
+        ],
+        "start_line": 342,
+        "end_line": 345
+      }
+    ]
+  }
+}

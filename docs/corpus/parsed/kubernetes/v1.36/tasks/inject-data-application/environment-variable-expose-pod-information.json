@@ -1,0 +1,614 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-inject-data-application-environment-variable-expose-pod-information",
+  "topic": "environment-variable-expose-pod-information",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/inject-data-application/environment-variable-expose-pod-information.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/inject-data-application/environment-variable-expose-pod-information.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/inject-data-application/environment-variable-expose-pod-information.md",
+  "git_blob_sha": "40de573299f27e7e791e75e6dbb51f0f5925fac0",
+  "size_bytes": 5586,
+  "retrieved_at_utc": "2026-11-20T21:56:27+00:00",
+  "sha256": "304f2c51db872d7ee43dc65bd493e2d0103cd0b19c2744c7a2a0383b86d92182",
+  "front_matter": {
+    "title": "Expose Pod Information to Containers Through Environment Variables",
+    "content_type": "task",
+    "weight": 30
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Expose Pod Information to Containers Through Environment Variables",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "level": 2,
+        "text": "Use Pod fields as values for environment variables",
+        "raw_text": "Use Pod fields as values for environment variables",
+        "heading_path": [
+          "Use Pod fields as values for environment variables"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "level": 2,
+        "text": "Use container fields as values for environment variables",
+        "raw_text": "Use container fields as values for environment variables",
+        "heading_path": [
+          "Use container fields as values for environment variables"
+        ],
+        "start_line": 111,
+        "end_line": 111
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 160,
+        "end_line": 160
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how a Pod can use environment variables to expose information\nabout itself to containers running in the Pod, using the _downward API_.\nYou can use environment variables to expose Pod fields, container fields, or both.",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "In Kubernetes, there are two ways to expose Pod and container fields to a running container:",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "list_item",
+        "text": "_Environment variables_, as explained in this task",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "list_item",
+        "text": "[Volume files](/docs/tasks/inject-data-application/downward-api-volume-expose-pod-information/)",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "type": "paragraph",
+        "text": "Together, these two ways of exposing Pod and container fields are called the\ndownward API.",
+        "heading_path": [],
+        "start_line": 18,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "As Services are the primary mode of communication between containerized applications managed by Kubernetes, \nit is helpful to be able to discover them at runtime.",
+        "heading_path": [],
+        "start_line": 21,
+        "end_line": 22
+      },
+      {
+        "type": "paragraph",
+        "text": "Read more about accessing Services [here](/docs/tutorials/services/connect-applications-service/#accessing-the-service).",
+        "heading_path": [],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "paragraph",
+        "text": "In this part of exercise, you create a Pod that has one container, and you\nproject Pod-level fields into the running container as environment variables.",
+        "heading_path": [
+          "Use Pod fields as values for environment variables"
+        ],
+        "start_line": 34,
+        "end_line": 35
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/inject/dapi-envars-pod.yaml\" %}}",
+        "heading_path": [
+          "Use Pod fields as values for environment variables"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/inject/dapi-envars-pod.yaml\" %}}"
+          }
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "paragraph",
+        "text": "In that manifest, you can see five environment variables. The `env`\nfield is an array of\nenvironment variable definitions.\nThe first element in the array specifies that the `MY_NODE_NAME` environment\nvariable gets its value from the Pod's `spec.nodeName` field. Similarly, the\nother environment variables get their names from Pod fields.",
+        "heading_path": [
+          "Use Pod fields as values for environment variables"
+        ],
+        "start_line": 39,
+        "end_line": 44
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe fields in this example are Pod fields. They are not fields of the\ncontainer in the Pod.\n{{< /note >}}",
+        "heading_path": [
+          "Use Pod fields as values for environment variables"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 46,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "Use Pod fields as values for environment variables"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/inject/dapi-envars-pod.yaml\n",
+        "heading_path": [
+          "Use Pod fields as values for environment variables"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 53,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the container in the Pod is running:",
+        "heading_path": [
+          "Use Pod fields as values for environment variables"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "type": "code_block",
+        "text": "# If the new Pod isn't yet healthy, rerun this command a few times.\nkubectl get pods\n",
+        "heading_path": [
+          "Use Pod fields as values for environment variables"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 59,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "View the container's logs:",
+        "heading_path": [
+          "Use Pod fields as values for environment variables"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl logs dapi-envars-fieldref\n",
+        "heading_path": [
+          "Use Pod fields as values for environment variables"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 66,
+        "end_line": 68
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows the values of selected environment variables:",
+        "heading_path": [
+          "Use Pod fields as values for environment variables"
+        ],
+        "start_line": 70,
+        "end_line": 70
+      },
+      {
+        "type": "code_block",
+        "text": "minikube\ndapi-envars-fieldref\ndefault\n172.17.0.4\ndefault\n",
+        "heading_path": [
+          "Use Pod fields as values for environment variables"
+        ],
+        "info": "",
+        "start_line": 72,
+        "end_line": 78
+      },
+      {
+        "type": "paragraph",
+        "text": "To see why these values are in the log, look at the `command` and `args` fields\nin the configuration file. When the container starts, it writes the values of\nfive environment variables to stdout. It repeats this every ten seconds.",
+        "heading_path": [
+          "Use Pod fields as values for environment variables"
+        ],
+        "start_line": 80,
+        "end_line": 82
+      },
+      {
+        "type": "paragraph",
+        "text": "Next, get a shell into the container that is running in your Pod:",
+        "heading_path": [
+          "Use Pod fields as values for environment variables"
+        ],
+        "start_line": 84,
+        "end_line": 84
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -it dapi-envars-fieldref -- sh\n",
+        "heading_path": [
+          "Use Pod fields as values for environment variables"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 86,
+        "end_line": 88
+      },
+      {
+        "type": "paragraph",
+        "text": "In your shell, view the environment variables:",
+        "heading_path": [
+          "Use Pod fields as values for environment variables"
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "type": "code_block",
+        "text": "# Run this in a shell inside the container\nprintenv\n",
+        "heading_path": [
+          "Use Pod fields as values for environment variables"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 92,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that certain environment variables have been assigned the\nvalues of Pod fields:",
+        "heading_path": [
+          "Use Pod fields as values for environment variables"
+        ],
+        "start_line": 97,
+        "end_line": 98
+      },
+      {
+        "type": "code_block",
+        "text": "MY_POD_SERVICE_ACCOUNT=default\n...\nMY_POD_NAMESPACE=default\nMY_POD_IP=172.17.0.4\n...\nMY_NODE_NAME=minikube\n...\nMY_POD_NAME=dapi-envars-fieldref\n",
+        "heading_path": [
+          "Use Pod fields as values for environment variables"
+        ],
+        "info": "",
+        "start_line": 100,
+        "end_line": 109
+      },
+      {
+        "type": "paragraph",
+        "text": "In the preceding exercise, you used information from Pod-level fields as the values\nfor environment variables.\nIn this next exercise, you are going to pass fields that are part of the Pod\ndefinition, but taken from the specific\n[container](/docs/reference/kubernetes-api/workload-resources/pod-v1/#Container)\nrather than from the Pod overall.",
+        "heading_path": [
+          "Use container fields as values for environment variables"
+        ],
+        "start_line": 113,
+        "end_line": 118
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is a manifest for another Pod that again has just one container:",
+        "heading_path": [
+          "Use container fields as values for environment variables"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/inject/dapi-envars-container.yaml\" %}}",
+        "heading_path": [
+          "Use container fields as values for environment variables"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/inject/dapi-envars-container.yaml\" %}}"
+          }
+        ],
+        "start_line": 122,
+        "end_line": 122
+      },
+      {
+        "type": "paragraph",
+        "text": "In this manifest, you can see four environment variables. The `env`\nfield is an array of\nenvironment variable definitions.\nThe first element in the array specifies that the `MY_CPU_REQUEST` environment\nvariable gets its value from the `requests.cpu` field of a container named\n`test-container`. Similarly, the other environment variables get their values\nfrom fields that are specific to this container.",
+        "heading_path": [
+          "Use container fields as values for environment variables"
+        ],
+        "start_line": 124,
+        "end_line": 130
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "Use container fields as values for environment variables"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/inject/dapi-envars-container.yaml\n",
+        "heading_path": [
+          "Use container fields as values for environment variables"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 134,
+        "end_line": 136
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the container in the Pod is running:",
+        "heading_path": [
+          "Use container fields as values for environment variables"
+        ],
+        "start_line": 138,
+        "end_line": 138
+      },
+      {
+        "type": "code_block",
+        "text": "# If the new Pod isn't yet healthy, rerun this command a few times.\nkubectl get pods\n",
+        "heading_path": [
+          "Use container fields as values for environment variables"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 140,
+        "end_line": 143
+      },
+      {
+        "type": "paragraph",
+        "text": "View the container's logs:",
+        "heading_path": [
+          "Use container fields as values for environment variables"
+        ],
+        "start_line": 145,
+        "end_line": 145
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl logs dapi-envars-resourcefieldref\n",
+        "heading_path": [
+          "Use container fields as values for environment variables"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 147,
+        "end_line": 149
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows the values of selected environment variables:",
+        "heading_path": [
+          "Use container fields as values for environment variables"
+        ],
+        "start_line": 151,
+        "end_line": 151
+      },
+      {
+        "type": "code_block",
+        "text": "1\n1\n33554432\n67108864\n",
+        "heading_path": [
+          "Use container fields as values for environment variables"
+        ],
+        "info": "",
+        "start_line": 153,
+        "end_line": 158
+      },
+      {
+        "type": "list_item",
+        "text": "Read [Defining Environment Variables for a Container](/docs/tasks/inject-data-application/define-environment-variable-container/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 163,
+        "end_line": 163
+      },
+      {
+        "type": "list_item",
+        "text": "Read the [`spec`](/docs/reference/kubernetes-api/workload-resources/pod-v1/#PodSpec)\nAPI definition for Pod. This includes the definition of Container (part of Pod).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 164,
+        "end_line": 165
+      },
+      {
+        "type": "list_item",
+        "text": "Read the list of [available fields](/docs/concepts/workloads/pods/downward-api/#available-fields) that you\ncan expose using the downward API.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 166,
+        "end_line": 167
+      },
+      {
+        "type": "paragraph",
+        "text": "Read about Pods, containers and environment variables in the legacy API reference:",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 169,
+        "end_line": 169
+      },
+      {
+        "type": "list_item",
+        "text": "[PodSpec](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#podspec-v1-core)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 171,
+        "end_line": 171
+      },
+      {
+        "type": "list_item",
+        "text": "[Container](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#container-v1-core)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 172,
+        "end_line": 172
+      },
+      {
+        "type": "list_item",
+        "text": "[EnvVar](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#envvar-v1-core)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "list_item",
+        "text": "[EnvVarSource](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#envvarsource-v1-core)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 174,
+        "end_line": 174
+      },
+      {
+        "type": "list_item",
+        "text": "[ObjectFieldSelector](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#objectfieldselector-v1-core)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 175,
+        "end_line": 175
+      },
+      {
+        "type": "list_item",
+        "text": "[ResourceFieldSelector](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#resourcefieldselector-v1-core)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 176,
+        "end_line": 176
+      }
+    ]
+  }
+}

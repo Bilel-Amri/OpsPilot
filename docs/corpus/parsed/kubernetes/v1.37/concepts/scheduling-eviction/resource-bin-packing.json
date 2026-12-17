@@ -1,0 +1,508 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-scheduling-eviction-resource-bin-packing",
+  "topic": "resource-bin-packing",
+  "domain_ids": [
+    "scheduling-and-resources"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/scheduling-eviction/resource-bin-packing.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/scheduling-eviction/resource-bin-packing.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/scheduling-eviction/resource-bin-packing.md",
+  "git_blob_sha": "d468dd89f2037b89733927147be42675a3462708",
+  "size_bytes": 8640,
+  "retrieved_at_utc": "2026-11-20T21:57:31+00:00",
+  "sha256": "062665d02a5e81f083bd95da37984f3735582f502e37aba6a0e02168130572d9",
+  "front_matter": {
+    "reviewers": [
+      "bsalamat",
+      "k82cn",
+      "ahg-g"
+    ],
+    "title": "Resource Bin Packing",
+    "content_type": "concept",
+    "weight": 80
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Resource Bin Packing",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Enabling bin packing using MostAllocated strategy",
+        "raw_text": "Enabling bin packing using MostAllocated strategy",
+        "heading_path": [
+          "Enabling bin packing using MostAllocated strategy"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "level": 2,
+        "text": "Enabling bin packing using RequestedToCapacityRatio",
+        "raw_text": "Enabling bin packing using RequestedToCapacityRatio",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio"
+        ],
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "level": 3,
+        "text": "Tuning the score function",
+        "raw_text": "Tuning the score function",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Tuning the score function"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      },
+      {
+        "level": 3,
+        "text": "Node scoring for capacity allocation",
+        "raw_text": "Node scoring for capacity allocation",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Node scoring for capacity allocation"
+        ],
+        "start_line": 167,
+        "end_line": 167
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 271,
+        "end_line": 271
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThis article applies to resource bin packing in context of scheduling of a single pod. For bin packing when scheduling pod groups, please read the [article about Topology-aware Scheduling](/docs/concepts/scheduling-eviction/topology-aware-scheduling/).\n{{< /note >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 13,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "In the [scheduling-plugin](/docs/reference/scheduling/config/#scheduling-plugins) `NodeResourcesFit` of kube-scheduler, there are two\nscoring strategies that support the bin packing of resources: `MostAllocated` and `RequestedToCapacityRatio`.",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 18
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "paragraph",
+        "text": "The `MostAllocated` strategy scores the nodes based on the utilization of resources, favoring the ones with higher allocation.\nFor each resource type, you can set a weight to modify its influence in the node score.",
+        "heading_path": [
+          "Enabling bin packing using MostAllocated strategy"
+        ],
+        "start_line": 23,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "To set the `MostAllocated` strategy for the `NodeResourcesFit` plugin, use a\n[scheduler configuration](/docs/reference/scheduling/config) similar to the following:",
+        "heading_path": [
+          "Enabling bin packing using MostAllocated strategy"
+        ],
+        "start_line": 26,
+        "end_line": 27
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: kubescheduler.config.k8s.io/v1\nkind: KubeSchedulerConfiguration\nprofiles:\n- pluginConfig:\n  - args:\n      scoringStrategy:\n        resources:\n        - name: cpu\n          weight: 1\n        - name: memory\n          weight: 1\n        - name: intel.com/foo\n          weight: 3\n        - name: intel.com/bar\n          weight: 3\n        type: MostAllocated\n    name: NodeResourcesFit\n",
+        "heading_path": [
+          "Enabling bin packing using MostAllocated strategy"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 29,
+        "end_line": 47
+      },
+      {
+        "type": "paragraph",
+        "text": "With this configuration, nodes are scored using a weighted average of utilization across all four\nresources. Because `intel.com/foo` and `intel.com/bar` each carry a weight of `3` versus `1` for\nCPU and memory, the utilization of those extended resources has three times more influence on the\nfinal node score. The scheduler selects the highest-scoring node, aiming to schedule pods on\nhighly utilized nodes. This helps prepare for scale-down of the least utilized nodes.",
+        "heading_path": [
+          "Enabling bin packing using MostAllocated strategy"
+        ],
+        "start_line": 49,
+        "end_line": 53
+      },
+      {
+        "type": "paragraph",
+        "text": "To learn more about other parameters and their default configuration, see the API documentation for\n[`NodeResourcesFitArgs`](/docs/reference/config-api/kube-scheduler-config.v1/#kubescheduler-config-k8s-io-v1-NodeResourcesFitArgs).",
+        "heading_path": [
+          "Enabling bin packing using MostAllocated strategy"
+        ],
+        "start_line": 55,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "The `RequestedToCapacityRatio` strategy allows the users to specify the resources along with weights for\neach resource to score nodes based on the request to capacity ratio. This\nallows users to bin pack extended resources by using appropriate parameters\nto improve the utilization of scarce resources in large clusters. It favors nodes according to a\nconfigured function of the allocated resources. The behavior of the `RequestedToCapacityRatio` in\nthe `NodeResourcesFit` score function can be controlled by the\n[scoringStrategy](/docs/reference/config-api/kube-scheduler-config.v1/#kubescheduler-config-k8s-io-v1-ScoringStrategy) field.\nWithin the `scoringStrategy` field, you can configure two parameters: `requestedToCapacityRatio` and\n`resources`. The `shape` in the `requestedToCapacityRatio`\nparameter allows the user to tune the function as least requested or most\nrequested based on `utilization` and `score` values. The `resources` parameter\ncomprises both the `name` of the resource to be considered during scoring and\nits corresponding `weight`, which specifies the weight of each resource.",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio"
+        ],
+        "start_line": 60,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "Below is an example configuration that sets\nthe bin packing behavior for extended resources `intel.com/foo` and `intel.com/bar`\nusing the `requestedToCapacityRatio` field.",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio"
+        ],
+        "start_line": 74,
+        "end_line": 76
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: kubescheduler.config.k8s.io/v1\nkind: KubeSchedulerConfiguration\nprofiles:\n- pluginConfig:\n  - args:\n      scoringStrategy:\n        resources:\n        - name: intel.com/foo\n          weight: 3\n        - name: intel.com/bar\n          weight: 3\n        requestedToCapacityRatio:\n          shape:\n          - utilization: 0\n            score: 0\n          - utilization: 100\n            score: 10\n        type: RequestedToCapacityRatio\n    name: NodeResourcesFit\n",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 78,
+        "end_line": 98
+      },
+      {
+        "type": "paragraph",
+        "text": "In this example, only the extended resources `intel.com/foo` and `intel.com/bar` are listed in\n`resources`. The `NodeResourcesFit` plugin therefore scores nodes based solely on the utilization\nof those two resources; CPU and memory do not contribute to the score from this plugin. Because the\nconfigured shape assigns a higher score as utilization increases (`score: 0` at `utilization: 0`\nrising to `score: 10` at `utilization: 100`), the scheduler prefers nodes where more of these\nextended resources are already in use, bin-packing requests for them onto as few nodes as possible.",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio"
+        ],
+        "start_line": 100,
+        "end_line": 105
+      },
+      {
+        "type": "paragraph",
+        "text": "To include CPU and memory in this scoring strategy, add them to the `resources` list. Note that all\nresources in the list share the same `shape` function, so doing so will apply the same bin-packing\ncurve to those resources as well.",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio"
+        ],
+        "start_line": 107,
+        "end_line": 109
+      },
+      {
+        "type": "paragraph",
+        "text": "Referencing the `KubeSchedulerConfiguration` file with the kube-scheduler\nflag `--config=/path/to/config/file` will pass the configuration to the\nscheduler.",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio"
+        ],
+        "start_line": 111,
+        "end_line": 113
+      },
+      {
+        "type": "paragraph",
+        "text": "To learn more about other parameters and their default configuration, see the API documentation for\n[`NodeResourcesFitArgs`](/docs/reference/config-api/kube-scheduler-config.v1/#kubescheduler-config-k8s-io-v1-NodeResourcesFitArgs).",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio"
+        ],
+        "start_line": 115,
+        "end_line": 116
+      },
+      {
+        "type": "paragraph",
+        "text": "`shape` is used to specify the behavior of the `RequestedToCapacityRatio` function.",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Tuning the score function"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "code_block",
+        "text": "shape:\n  - utilization: 0\n    score: 0\n  - utilization: 100\n    score: 10\n",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Tuning the score function"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 122,
+        "end_line": 128
+      },
+      {
+        "type": "paragraph",
+        "text": "The above arguments give the node a `score` of 0 if `utilization` is 0% and 10 for\n`utilization` 100%, thus enabling bin packing behavior. To enable least\nrequested the score value must be reversed as follows.",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Tuning the score function"
+        ],
+        "start_line": 130,
+        "end_line": 132
+      },
+      {
+        "type": "code_block",
+        "text": "shape:\n  - utilization: 0\n    score: 10\n  - utilization: 100\n    score: 0\n",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Tuning the score function"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 134,
+        "end_line": 140
+      },
+      {
+        "type": "paragraph",
+        "text": "`resources` is an optional parameter which defaults to:",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Tuning the score function"
+        ],
+        "start_line": 142,
+        "end_line": 142
+      },
+      {
+        "type": "code_block",
+        "text": "resources:\n  - name: cpu\n    weight: 1\n  - name: memory\n    weight: 1\n",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Tuning the score function"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 144,
+        "end_line": 150
+      },
+      {
+        "type": "paragraph",
+        "text": "It can be used to add extended resources as follows:",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Tuning the score function"
+        ],
+        "start_line": 152,
+        "end_line": 152
+      },
+      {
+        "type": "code_block",
+        "text": "resources:\n  - name: intel.com/foo\n    weight: 5\n  - name: cpu\n    weight: 3\n  - name: memory\n    weight: 1\n",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Tuning the score function"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 154,
+        "end_line": 162
+      },
+      {
+        "type": "paragraph",
+        "text": "The `weight` parameter is optional and is set to 1 if not specified. Also, the\n`weight` cannot be set to a negative value.",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Tuning the score function"
+        ],
+        "start_line": 164,
+        "end_line": 165
+      },
+      {
+        "type": "paragraph",
+        "text": "This section is intended for those who want to understand the internal details\nof this feature.\nBelow is an example of how the node score is calculated for a given set of values.",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Node scoring for capacity allocation"
+        ],
+        "start_line": 169,
+        "end_line": 171
+      },
+      {
+        "type": "paragraph",
+        "text": "Requested resources:",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Node scoring for capacity allocation"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "code_block",
+        "text": "intel.com/foo : 2\nmemory: 256MB\ncpu: 2\n",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Node scoring for capacity allocation"
+        ],
+        "info": "",
+        "start_line": 175,
+        "end_line": 179
+      },
+      {
+        "type": "paragraph",
+        "text": "Resource weights:",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Node scoring for capacity allocation"
+        ],
+        "start_line": 181,
+        "end_line": 181
+      },
+      {
+        "type": "code_block",
+        "text": "intel.com/foo : 5\nmemory: 1\ncpu: 3\n",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Node scoring for capacity allocation"
+        ],
+        "info": "",
+        "start_line": 183,
+        "end_line": 187
+      },
+      {
+        "type": "paragraph",
+        "text": "FunctionShapePoint {{0, 0}, {100, 10}}",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Node scoring for capacity allocation"
+        ],
+        "start_line": 189,
+        "end_line": 189
+      },
+      {
+        "type": "paragraph",
+        "text": "Node 1 spec:",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Node scoring for capacity allocation"
+        ],
+        "start_line": 191,
+        "end_line": 191
+      },
+      {
+        "type": "code_block",
+        "text": "Available:\n  intel.com/foo: 4\n  memory: 1 GB\n  cpu: 8\n\nUsed:\n  intel.com/foo: 1\n  memory: 256MB\n  cpu: 1\n",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Node scoring for capacity allocation"
+        ],
+        "info": "",
+        "start_line": 193,
+        "end_line": 203
+      },
+      {
+        "type": "paragraph",
+        "text": "Node score:",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Node scoring for capacity allocation"
+        ],
+        "start_line": 205,
+        "end_line": 205
+      },
+      {
+        "type": "code_block",
+        "text": "intel.com/foo  = resourceScoringFunction((2+1),4)\n               = (100 - ((4-3)*100/4))\n               = (100 - 25)\n               = 75                       # requested + used = 75% * available\n               = rawScoringFunction(75)\n               = 7                        # floor(75/10)\n\nmemory         = resourceScoringFunction((256+256),1024)\n               = (100 -((1024-512)*100/1024))\n               = 50                       # requested + used = 50% * available\n               = rawScoringFunction(50)\n               = 5                        # floor(50/10)\n\ncpu            = resourceScoringFunction((2+1),8)\n               = (100 -((8-3)*100/8))\n               = 37.5                     # requested + used = 37.5% * available\n               = rawScoringFunction(37.5)\n               = 3                        # floor(37.5/10)\n\nNodeScore   =  ((7 * 5) + (5 * 1) + (3 * 3)) / (5 + 1 + 3)\n            =  5\n",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Node scoring for capacity allocation"
+        ],
+        "info": "",
+        "start_line": 207,
+        "end_line": 229
+      },
+      {
+        "type": "paragraph",
+        "text": "Node 2 spec:",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Node scoring for capacity allocation"
+        ],
+        "start_line": 231,
+        "end_line": 231
+      },
+      {
+        "type": "code_block",
+        "text": "Available:\n  intel.com/foo: 8\n  memory: 1GB\n  cpu: 8\nUsed:\n  intel.com/foo: 2\n  memory: 512MB\n  cpu: 6\n",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Node scoring for capacity allocation"
+        ],
+        "info": "",
+        "start_line": 233,
+        "end_line": 242
+      },
+      {
+        "type": "paragraph",
+        "text": "Node score:",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Node scoring for capacity allocation"
+        ],
+        "start_line": 244,
+        "end_line": 244
+      },
+      {
+        "type": "code_block",
+        "text": "intel.com/foo  = resourceScoringFunction((2+2),8)\n               =  (100 - ((8-4)*100/8)\n               =  (100 - 50)\n               =  50\n               =  rawScoringFunction(50)\n               = 5\n\nmemory         = resourceScoringFunction((256+512),1024)\n               = (100 -((1024-768)*100/1024))\n               = 75\n               = rawScoringFunction(75)\n               = 7\n\ncpu            = resourceScoringFunction((2+6),8)\n               = (100 -((8-8)*100/8))\n               = 100\n               = rawScoringFunction(100)\n               = 10\n\nNodeScore   =  ((5 * 5) + (7 * 1) + (10 * 3)) / (5 + 1 + 3)\n            =  7\n\n",
+        "heading_path": [
+          "Enabling bin packing using RequestedToCapacityRatio",
+          "Node scoring for capacity allocation"
+        ],
+        "info": "",
+        "start_line": 246,
+        "end_line": 269
+      },
+      {
+        "type": "list_item",
+        "text": "Read more about the [scheduling framework](/docs/concepts/scheduling-eviction/scheduling-framework/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 273,
+        "end_line": 273
+      },
+      {
+        "type": "list_item",
+        "text": "Read more about [scheduler configuration](/docs/reference/scheduling/config/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 274,
+        "end_line": 274
+      }
+    ]
+  }
+}

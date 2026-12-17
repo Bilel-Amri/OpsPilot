@@ -1,0 +1,305 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-extend-kubernetes-setup-extension-api-server",
+  "topic": "setup-extension-api-server",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/extend-kubernetes/setup-extension-api-server.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/extend-kubernetes/setup-extension-api-server.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/extend-kubernetes/setup-extension-api-server.md",
+  "git_blob_sha": "e4ca65457790e9c9c56dacfc9e36f1355b85cfc5",
+  "size_bytes": 4433,
+  "retrieved_at_utc": "2026-11-20T21:59:13+00:00",
+  "sha256": "fe73d2843860dce89b0bbcb4d22ee3e80c56f166b5b104f0b6b462e078eda43f",
+  "front_matter": {
+    "title": "Set up an Extension API Server",
+    "reviewers": [
+      "lavalamp",
+      "cheftako",
+      "chenopis"
+    ],
+    "content_type": "task",
+    "weight": 15
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Set up an Extension API Server",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "level": 2,
+        "text": "Set up an extension api-server to work with the aggregation layer",
+        "raw_text": "Set up an extension api-server to work with the aggregation layer",
+        "heading_path": [
+          "Set up an extension api-server to work with the aggregation layer"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 52,
+        "end_line": 52
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "Setting up an extension API server to work with the aggregation layer allows the Kubernetes apiserver to be extended with additional APIs, which are not part of the core Kubernetes APIs.",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "list_item",
+        "text": "You must [configure the aggregation layer](/docs/tasks/extend-kubernetes/configure-aggregation-layer/) and enable the apiserver flags.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "The following steps describe how to set up an extension-apiserver *at a high level*. These steps apply regardless if you're using YAML configs or using APIs. An attempt is made to specifically identify any differences between the two. For a concrete example of how they can be implemented using YAML configs, you can look at the [sample-apiserver](https://github.com/kubernetes/sample-apiserver/blob/master/README.md) in the Kubernetes repo.",
+        "heading_path": [
+          "Set up an extension api-server to work with the aggregation layer"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "paragraph",
+        "text": "Alternatively, you can use an existing 3rd party solution, such as [apiserver-builder](https://github.com/kubernetes-sigs/apiserver-builder-alpha/blob/master/README.md), which should generate a skeleton and automate all of the following steps for you.",
+        "heading_path": [
+          "Set up an extension api-server to work with the aggregation layer"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "Make sure the APIService API is enabled (check `--runtime-config`). It should be on by default, unless it's been deliberately turned off in your cluster.",
+        "heading_path": [
+          "Set up an extension api-server to work with the aggregation layer"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "You may need to make an RBAC rule allowing you to add APIService objects, or get your cluster administrator to make one. (Since API extensions affect the entire cluster, it is not recommended to do testing/development/debug of an API extension in a live cluster.)",
+        "heading_path": [
+          "Set up an extension api-server to work with the aggregation layer"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "list_item",
+        "text": "Create the Kubernetes namespace you want to run your extension api-service in.",
+        "heading_path": [
+          "Set up an extension api-server to work with the aggregation layer"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "Create/get a CA cert to be used to sign the server cert the extension api-server uses for HTTPS.",
+        "heading_path": [
+          "Set up an extension api-server to work with the aggregation layer"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "list_item",
+        "text": "Create a server cert/key for the api-server to use for HTTPS. This cert should be signed by the above CA. It should also have a CN of the Kube DNS name. This is derived from the Kubernetes service and be of the form `<service name>.<service name namespace>.svc`",
+        "heading_path": [
+          "Set up an extension api-server to work with the aggregation layer"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "Create a Kubernetes secret with the server cert/key in your namespace.",
+        "heading_path": [
+          "Set up an extension api-server to work with the aggregation layer"
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "type": "list_item",
+        "text": "Create a Kubernetes deployment for the extension api-server and make sure you are loading the secret as a volume. It should contain a reference to a working image of your extension api-server. The deployment should also be in your namespace.",
+        "heading_path": [
+          "Set up an extension api-server to work with the aggregation layer"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "list_item",
+        "text": "Make sure that your extension-apiserver loads those certs from that volume and that they are used in the HTTPS handshake.",
+        "heading_path": [
+          "Set up an extension api-server to work with the aggregation layer"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "list_item",
+        "text": "Create a Kubernetes service account in your namespace.",
+        "heading_path": [
+          "Set up an extension api-server to work with the aggregation layer"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "Create a Kubernetes cluster role for the operations you want to allow on your resources.",
+        "heading_path": [
+          "Set up an extension api-server to work with the aggregation layer"
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "type": "list_item",
+        "text": "Create a Kubernetes cluster role binding from the service account in your namespace to the cluster role you created.",
+        "heading_path": [
+          "Set up an extension api-server to work with the aggregation layer"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "list_item",
+        "text": "Create a Kubernetes cluster role binding from the service account in your namespace to the `system:auth-delegator` cluster role to delegate auth decisions to the Kubernetes core API server.",
+        "heading_path": [
+          "Set up an extension api-server to work with the aggregation layer"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "type": "list_item",
+        "text": "Create a Kubernetes role binding from the service account in your namespace to the `extension-apiserver-authentication-reader` role. This allows your extension api-server to access the `extension-apiserver-authentication` configmap.",
+        "heading_path": [
+          "Set up an extension api-server to work with the aggregation layer"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "type": "list_item",
+        "text": "Create a Kubernetes apiservice. The CA cert above should be base64 encoded, stripped of new lines and used as the spec.caBundle in the apiservice. This should not be namespaced. If using the [kube-aggregator API](https://github.com/kubernetes/kube-aggregator/), only pass in the PEM encoded CA bundle because the base 64 encoding is done for you.",
+        "heading_path": [
+          "Set up an extension api-server to work with the aggregation layer"
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "type": "list_item",
+        "text": "Use kubectl to get your resource. When run, kubectl should return \"No resources found.\". This message\nindicates that everything worked but you currently have no objects of that resource type created.",
+        "heading_path": [
+          "Set up an extension api-server to work with the aggregation layer"
+        ],
+        "start_line": 48,
+        "end_line": 49
+      },
+      {
+        "type": "list_item",
+        "text": "Walk through the steps to [configure the API aggregation layer](/docs/tasks/extend-kubernetes/configure-aggregation-layer/) and enable the apiserver flags.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "list_item",
+        "text": "For a high level overview, see [Extending the Kubernetes API with the aggregation layer](/docs/concepts/extend-kubernetes/api-extension/apiserver-aggregation/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how to [Extend the Kubernetes API using Custom Resource Definitions](/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      }
+    ]
+  }
+}

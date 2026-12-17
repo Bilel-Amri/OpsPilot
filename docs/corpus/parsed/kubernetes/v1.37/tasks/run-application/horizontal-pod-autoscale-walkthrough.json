@@ -1,0 +1,1131 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-run-application-horizontal-pod-autoscale-walkthrough",
+  "topic": "horizontal-pod-autoscale-walkthrough",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/run-application/horizontal-pod-autoscale-walkthrough.md",
+  "git_blob_sha": "ed35daa438cd01f5298e844eab0756ec4084093c",
+  "size_bytes": 19430,
+  "retrieved_at_utc": "2026-11-20T21:59:27+00:00",
+  "sha256": "909833d9c50297e8e733c8438c59e0869df1161f084aa702f375592b27d9bd7d",
+  "front_matter": {
+    "reviewers": [
+      "fgrzadkowski",
+      "jszczepkowski",
+      "justinsb",
+      "directxman12"
+    ],
+    "title": "HorizontalPodAutoscaler Walkthrough",
+    "content_type": "task",
+    "weight": 100,
+    "min-kubernetes-server-version": 1.23
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 11
+  },
+  "title": "HorizontalPodAutoscaler Walkthrough",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "level": 2,
+        "text": "Run and expose php-apache server",
+        "raw_text": "Run and expose php-apache server",
+        "heading_path": [
+          "Run and expose php-apache server"
+        ],
+        "start_line": 61,
+        "end_line": 61
+      },
+      {
+        "level": 2,
+        "text": "Create the HorizontalPodAutoscaler",
+        "raw_text": "Create the HorizontalPodAutoscaler {#create-horizontal-pod-autoscaler}",
+        "heading_path": [
+          "Create the HorizontalPodAutoscaler"
+        ],
+        "anchor_id": "create-horizontal-pod-autoscaler",
+        "start_line": 80,
+        "end_line": 80
+      },
+      {
+        "level": 2,
+        "text": "Increase the load",
+        "raw_text": "Increase the load {#increase-load}",
+        "heading_path": [
+          "Increase the load"
+        ],
+        "anchor_id": "increase-load",
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "level": 2,
+        "text": "Stop generating load",
+        "raw_text": "Stop generating load {#stop-load}",
+        "heading_path": [
+          "Stop generating load"
+        ],
+        "anchor_id": "stop-load",
+        "start_line": 179,
+        "end_line": 179
+      },
+      {
+        "level": 2,
+        "text": "Autoscaling on multiple metrics and custom metrics",
+        "raw_text": "Autoscaling on multiple metrics and custom metrics",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics"
+        ],
+        "start_line": 217,
+        "end_line": 217
+      },
+      {
+        "level": 3,
+        "text": "Autoscaling on more specific metrics",
+        "raw_text": "Autoscaling on more specific metrics",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics",
+          "Autoscaling on more specific metrics"
+        ],
+        "start_line": 397,
+        "end_line": 397
+      },
+      {
+        "level": 3,
+        "text": "Autoscaling on metrics not related to Kubernetes objects",
+        "raw_text": "Autoscaling on metrics not related to Kubernetes objects",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics",
+          "Autoscaling on metrics not related to Kubernetes objects"
+        ],
+        "start_line": 419,
+        "end_line": 419
+      },
+      {
+        "level": 2,
+        "text": "Appendix: Horizontal Pod Autoscaler Status Conditions",
+        "raw_text": "Appendix: Horizontal Pod Autoscaler Status Conditions",
+        "heading_path": [
+          "Appendix: Horizontal Pod Autoscaler Status Conditions"
+        ],
+        "start_line": 455,
+        "end_line": 455
+      },
+      {
+        "level": 2,
+        "text": "Quantities",
+        "raw_text": "Quantities",
+        "heading_path": [
+          "Quantities"
+        ],
+        "start_line": 500,
+        "end_line": 500
+      },
+      {
+        "level": 2,
+        "text": "Other possible scenarios",
+        "raw_text": "Other possible scenarios",
+        "heading_path": [
+          "Other possible scenarios"
+        ],
+        "start_line": 510,
+        "end_line": 510
+      },
+      {
+        "level": 3,
+        "text": "Creating the autoscaler declaratively",
+        "raw_text": "Creating the autoscaler declaratively",
+        "heading_path": [
+          "Other possible scenarios",
+          "Creating the autoscaler declaratively"
+        ],
+        "start_line": 512,
+        "end_line": 512
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "A [HorizontalPodAutoscaler](/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/)\n(HPA for short)\nautomatically updates a workload resource (such as\na {{< glossary_tooltip text=\"Deployment\" term_id=\"deployment\" >}} or\n{{< glossary_tooltip text=\"StatefulSet\" term_id=\"statefulset\" >}}), with the\naim of automatically scaling the workload to match demand.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Deployment\" term_id=\"deployment\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"StatefulSet\" term_id=\"statefulset\" >}}"
+          }
+        ],
+        "start_line": 15,
+        "end_line": 20
+      },
+      {
+        "type": "paragraph",
+        "text": "Horizontal scaling means that the response to increased load is to deploy more\n{{< glossary_tooltip text=\"Pods\" term_id=\"pod\" >}}.\nThis is different from _vertical_ scaling, which for Kubernetes would mean\nassigning more resources (for example: memory or CPU) to the Pods that are already\nrunning for the workload.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Pods\" term_id=\"pod\" >}}"
+          }
+        ],
+        "start_line": 22,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "If the load decreases, and the number of Pods is above the configured minimum,\nthe HorizontalPodAutoscaler instructs the workload resource (the Deployment, StatefulSet,\nor other similar resource) to scale back down.",
+        "heading_path": [],
+        "start_line": 28,
+        "end_line": 30
+      },
+      {
+        "type": "paragraph",
+        "text": "This document walks you through an example of enabling HorizontalPodAutoscaler to\nautomatically manage scale for an example web app. This example workload is Apache\nhttpd running some PHP code.",
+        "heading_path": [],
+        "start_line": 32,
+        "end_line": 34
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}} If you're running an older\nrelease of Kubernetes, refer to the version of the documentation for that release (see\n[available documentation versions](/docs/home/supported-doc-versions/)).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 38,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "To follow this walkthrough, you also need to use a cluster that has a\n[Metrics Server](https://github.com/kubernetes-sigs/metrics-server#readme) deployed and configured.\nThe Kubernetes Metrics Server collects resource metrics from\nthe {{<glossary_tooltip term_id=\"kubelet\" text=\"kubelets\">}} in your cluster, and exposes those metrics\nthrough the [Kubernetes API](/docs/concepts/overview/kubernetes-api/),\nusing an [APIService](/docs/concepts/extend-kubernetes/api-extension/apiserver-aggregation/) to add\nnew kinds of resource that represent metric readings.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip term_id=\"kubelet\" text=\"kubelets\">}}"
+          }
+        ],
+        "start_line": 42,
+        "end_line": 48
+      },
+      {
+        "type": "paragraph",
+        "text": "To learn how to deploy the Metrics Server, see the\n[metrics-server documentation](https://github.com/kubernetes-sigs/metrics-server#deployment).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 50,
+        "end_line": 51
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are running {{< glossary_tooltip term_id=\"minikube\" >}}, run the following command to enable metrics-server:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"minikube\" >}}"
+          }
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "type": "code_block",
+        "text": "minikube addons enable metrics-server\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 55,
+        "end_line": 57
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "type": "paragraph",
+        "text": "To demonstrate a HorizontalPodAutoscaler, you will first start a Deployment that runs a container using the\n`hpa-example` image, and expose it as a {{< glossary_tooltip term_id=\"service\">}}\nusing the following manifest:",
+        "heading_path": [
+          "Run and expose php-apache server"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"service\">}}"
+          }
+        ],
+        "start_line": 63,
+        "end_line": 65
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/php-apache.yaml\" %}}",
+        "heading_path": [
+          "Run and expose php-apache server"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/php-apache.yaml\" %}}"
+          }
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "type": "paragraph",
+        "text": "To do so, run the following command:",
+        "heading_path": [
+          "Run and expose php-apache server"
+        ],
+        "start_line": 69,
+        "end_line": 69
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/php-apache.yaml\n",
+        "heading_path": [
+          "Run and expose php-apache server"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 71,
+        "end_line": 73
+      },
+      {
+        "type": "code_block",
+        "text": "deployment.apps/php-apache created\nservice/php-apache created\n",
+        "heading_path": [
+          "Run and expose php-apache server"
+        ],
+        "info": "",
+        "start_line": 75,
+        "end_line": 78
+      },
+      {
+        "type": "paragraph",
+        "text": "Now that the server is running, create the autoscaler using `kubectl`. The\n[`kubectl autoscale`](/docs/reference/generated/kubectl/kubectl-commands#autoscale) subcommand,\npart of `kubectl`, helps you do this.",
+        "heading_path": [
+          "Create the HorizontalPodAutoscaler"
+        ],
+        "start_line": 82,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "You will shortly run a command that creates a HorizontalPodAutoscaler that maintains\nbetween 1 and 10 replicas of the Pods controlled by the php-apache Deployment that\nyou created in the first step of these instructions.",
+        "heading_path": [
+          "Create the HorizontalPodAutoscaler"
+        ],
+        "start_line": 86,
+        "end_line": 88
+      },
+      {
+        "type": "paragraph",
+        "text": "Roughly speaking, the HPA {{<glossary_tooltip text=\"controller\" term_id=\"controller\">}} will increase and decrease\nthe number of replicas (by updating the Deployment) to maintain an average CPU utilization across all Pods of 50%.\nThe Deployment then updates the ReplicaSet - this is part of how all Deployments work in Kubernetes -\nand then the ReplicaSet either adds or removes Pods based on the change to its `.spec`.",
+        "heading_path": [
+          "Create the HorizontalPodAutoscaler"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"controller\" term_id=\"controller\">}}"
+          }
+        ],
+        "start_line": 90,
+        "end_line": 93
+      },
+      {
+        "type": "paragraph",
+        "text": "Since each pod requests 200 milli-cores by `kubectl run`, this means an average CPU usage of 100 milli-cores.\nSee [Algorithm details](/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/#algorithm-details) for more details\non the algorithm.",
+        "heading_path": [
+          "Create the HorizontalPodAutoscaler"
+        ],
+        "start_line": 95,
+        "end_line": 97
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the HorizontalPodAutoscaler:",
+        "heading_path": [
+          "Create the HorizontalPodAutoscaler"
+        ],
+        "start_line": 100,
+        "end_line": 100
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl autoscale deployment php-apache --cpu=50% --min=1 --max=10\n",
+        "heading_path": [
+          "Create the HorizontalPodAutoscaler"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 102,
+        "end_line": 104
+      },
+      {
+        "type": "code_block",
+        "text": "horizontalpodautoscaler.autoscaling/php-apache autoscaled\n",
+        "heading_path": [
+          "Create the HorizontalPodAutoscaler"
+        ],
+        "info": "",
+        "start_line": 106,
+        "end_line": 108
+      },
+      {
+        "type": "paragraph",
+        "text": "You can check the current status of the newly-made HorizontalPodAutoscaler, by running:",
+        "heading_path": [
+          "Create the HorizontalPodAutoscaler"
+        ],
+        "start_line": 110,
+        "end_line": 110
+      },
+      {
+        "type": "code_block",
+        "text": "# You can use \"hpa\" or \"horizontalpodautoscaler\"; either name works OK.\nkubectl get hpa\n",
+        "heading_path": [
+          "Create the HorizontalPodAutoscaler"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 112,
+        "end_line": 115
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Create the HorizontalPodAutoscaler"
+        ],
+        "start_line": 117,
+        "end_line": 117
+      },
+      {
+        "type": "code_block",
+        "text": "NAME         REFERENCE                     TARGET    MINPODS   MAXPODS   REPLICAS   AGE\nphp-apache   Deployment/php-apache/scale   0% / 50%  1         10        1          18s\n",
+        "heading_path": [
+          "Create the HorizontalPodAutoscaler"
+        ],
+        "info": "",
+        "start_line": 118,
+        "end_line": 121
+      },
+      {
+        "type": "paragraph",
+        "text": "(if you see other HorizontalPodAutoscalers with different names, that means they already existed,\nand isn't usually a problem).",
+        "heading_path": [
+          "Create the HorizontalPodAutoscaler"
+        ],
+        "start_line": 123,
+        "end_line": 124
+      },
+      {
+        "type": "paragraph",
+        "text": "Please note that the current CPU consumption is 0% as there are no clients sending requests to the server\n(the ``TARGET`` column shows the average across all the Pods controlled by the corresponding deployment).",
+        "heading_path": [
+          "Create the HorizontalPodAutoscaler"
+        ],
+        "start_line": 126,
+        "end_line": 127
+      },
+      {
+        "type": "paragraph",
+        "text": "Next, see how the autoscaler reacts to increased load.\nTo do this, you'll start a different Pod to act as a client. The container within the client Pod\nruns in an infinite loop, sending queries to the php-apache service.",
+        "heading_path": [
+          "Increase the load"
+        ],
+        "start_line": 131,
+        "end_line": 133
+      },
+      {
+        "type": "code_block",
+        "text": "# Run this in a separate terminal\n# so that the load generation continues and you can carry on with the rest of the steps\nkubectl run -i --tty load-generator --rm --image=busybox:1.28 --restart=Never -- /bin/sh -c \"while sleep 0.01; do wget -q -O- http://php-apache; done\"\n",
+        "heading_path": [
+          "Increase the load"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 135,
+        "end_line": 139
+      },
+      {
+        "type": "paragraph",
+        "text": "Now run:",
+        "heading_path": [
+          "Increase the load"
+        ],
+        "start_line": 141,
+        "end_line": 141
+      },
+      {
+        "type": "code_block",
+        "text": "# type Ctrl+C to end the watch when you're ready\nkubectl get hpa php-apache --watch\n",
+        "heading_path": [
+          "Increase the load"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 142,
+        "end_line": 145
+      },
+      {
+        "type": "paragraph",
+        "text": "Within a minute or so, you should see the higher CPU load; for example:",
+        "heading_path": [
+          "Increase the load"
+        ],
+        "start_line": 147,
+        "end_line": 147
+      },
+      {
+        "type": "code_block",
+        "text": "NAME         REFERENCE                     TARGET      MINPODS   MAXPODS   REPLICAS   AGE\nphp-apache   Deployment/php-apache/scale   305% / 50%  1         10        1          3m\n",
+        "heading_path": [
+          "Increase the load"
+        ],
+        "info": "",
+        "start_line": 149,
+        "end_line": 152
+      },
+      {
+        "type": "paragraph",
+        "text": "and then, more replicas. For example:",
+        "heading_path": [
+          "Increase the load"
+        ],
+        "start_line": 154,
+        "end_line": 154
+      },
+      {
+        "type": "code_block",
+        "text": "NAME         REFERENCE                     TARGET      MINPODS   MAXPODS   REPLICAS   AGE\nphp-apache   Deployment/php-apache/scale   305% / 50%  1         10        7          3m\n",
+        "heading_path": [
+          "Increase the load"
+        ],
+        "info": "",
+        "start_line": 155,
+        "end_line": 158
+      },
+      {
+        "type": "paragraph",
+        "text": "Here, CPU consumption has increased to 305% of the request.\nAs a result, the Deployment was resized to 7 replicas:",
+        "heading_path": [
+          "Increase the load"
+        ],
+        "start_line": 160,
+        "end_line": 161
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deployment php-apache\n",
+        "heading_path": [
+          "Increase the load"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 163,
+        "end_line": 165
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see the replica count matching the figure from the HorizontalPodAutoscaler",
+        "heading_path": [
+          "Increase the load"
+        ],
+        "start_line": 167,
+        "end_line": 167
+      },
+      {
+        "type": "code_block",
+        "text": "NAME         READY   UP-TO-DATE   AVAILABLE   AGE\nphp-apache   7/7      7           7           19m\n",
+        "heading_path": [
+          "Increase the load"
+        ],
+        "info": "",
+        "start_line": 168,
+        "end_line": 171
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIt may take a few minutes to stabilize the number of replicas. Since the amount\nof load is not controlled in any way it may happen that the final number of replicas\nwill differ from this example.\n{{< /note >}}",
+        "heading_path": [
+          "Increase the load"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 173,
+        "end_line": 177
+      },
+      {
+        "type": "paragraph",
+        "text": "To finish the example, stop sending the load.",
+        "heading_path": [
+          "Stop generating load"
+        ],
+        "start_line": 181,
+        "end_line": 181
+      },
+      {
+        "type": "paragraph",
+        "text": "In the terminal where you created the Pod that runs a `busybox` image, terminate\nthe load generation by typing `<Ctrl> + C`.",
+        "heading_path": [
+          "Stop generating load"
+        ],
+        "start_line": 183,
+        "end_line": 184
+      },
+      {
+        "type": "paragraph",
+        "text": "Then verify the result state (after a minute or so):",
+        "heading_path": [
+          "Stop generating load"
+        ],
+        "start_line": 186,
+        "end_line": 186
+      },
+      {
+        "type": "code_block",
+        "text": "# type Ctrl+C to end the watch when you're ready\nkubectl get hpa php-apache --watch\n",
+        "heading_path": [
+          "Stop generating load"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 188,
+        "end_line": 191
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Stop generating load"
+        ],
+        "start_line": 193,
+        "end_line": 193
+      },
+      {
+        "type": "code_block",
+        "text": "NAME         REFERENCE                     TARGET       MINPODS   MAXPODS   REPLICAS   AGE\nphp-apache   Deployment/php-apache/scale   0% / 50%     1         10        1          11m\n",
+        "heading_path": [
+          "Stop generating load"
+        ],
+        "info": "",
+        "start_line": 195,
+        "end_line": 198
+      },
+      {
+        "type": "paragraph",
+        "text": "and the Deployment also shows that it has scaled down:",
+        "heading_path": [
+          "Stop generating load"
+        ],
+        "start_line": 200,
+        "end_line": 200
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deployment php-apache\n",
+        "heading_path": [
+          "Stop generating load"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 202,
+        "end_line": 204
+      },
+      {
+        "type": "code_block",
+        "text": "NAME         READY   UP-TO-DATE   AVAILABLE   AGE\nphp-apache   1/1     1            1           27m\n",
+        "heading_path": [
+          "Stop generating load"
+        ],
+        "info": "",
+        "start_line": 206,
+        "end_line": 209
+      },
+      {
+        "type": "paragraph",
+        "text": "Once CPU utilization dropped to 0, the HPA automatically scaled the number of replicas back down to 1.",
+        "heading_path": [
+          "Stop generating load"
+        ],
+        "start_line": 211,
+        "end_line": 211
+      },
+      {
+        "type": "paragraph",
+        "text": "Autoscaling the replicas may take a few minutes.",
+        "heading_path": [
+          "Stop generating load"
+        ],
+        "start_line": 213,
+        "end_line": 213
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- discussion -->\n",
+        "heading_path": [
+          "Stop generating load"
+        ],
+        "start_line": 215,
+        "end_line": 215
+      },
+      {
+        "type": "paragraph",
+        "text": "You can introduce additional metrics to use when autoscaling the `php-apache` Deployment\nby making use of the `autoscaling/v2` API version.",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics"
+        ],
+        "start_line": 219,
+        "end_line": 220
+      },
+      {
+        "type": "paragraph",
+        "text": "First, get the YAML of your HorizontalPodAutoscaler in the `autoscaling/v2` form:",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics"
+        ],
+        "start_line": 222,
+        "end_line": 222
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get hpa php-apache -o yaml > /tmp/hpa-v2.yaml\n",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 224,
+        "end_line": 226
+      },
+      {
+        "type": "paragraph",
+        "text": "Open the `/tmp/hpa-v2.yaml` file in an editor, and you should see YAML which looks like this:",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics"
+        ],
+        "start_line": 228,
+        "end_line": 228
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: php-apache\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: php-apache\n  minReplicas: 1\n  maxReplicas: 10\n  metrics:\n  - type: Resource\n    resource:\n      name: cpu\n      target:\n        type: Utilization\n        averageUtilization: 50\nstatus:\n  observedGeneration: 1\n  lastScaleTime: <some-time>\n  currentReplicas: 1\n  desiredReplicas: 1\n  currentMetrics:\n  - type: Resource\n    resource:\n      name: cpu\n      current:\n        averageUtilization: 0\n        averageValue: 0\n",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 230,
+        "end_line": 261
+      },
+      {
+        "type": "paragraph",
+        "text": "Notice that the `targetCPUUtilizationPercentage` field has been replaced with an array called `metrics`.\nThe CPU utilization metric is a *resource metric*, since it is represented as a percentage of a resource\nspecified on pod containers.  Notice that you can specify other resource metrics besides CPU.  By default,\nthe only other supported resource metric is `memory`.  These resources do not change names from cluster\nto cluster, and should always be available, as long as the `metrics.k8s.io` API is available.",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics"
+        ],
+        "start_line": 263,
+        "end_line": 267
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also specify resource metrics in terms of direct values, instead of as percentages of the\nrequested value, by using a `target.type` of `AverageValue` instead of `Utilization`, and\nsetting the corresponding `target.averageValue` field instead of the `target.averageUtilization`.",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics"
+        ],
+        "start_line": 269,
+        "end_line": 271
+      },
+      {
+        "type": "code_block",
+        "text": "  metrics:\n  - type: Resource\n    resource:\n      name: memory\n      target:\n        type: AverageValue\n        averageValue: 500Mi\n",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics"
+        ],
+        "info": "",
+        "start_line": 273,
+        "end_line": 281
+      },
+      {
+        "type": "paragraph",
+        "text": "There are two other types of metrics, both of which are considered *custom metrics*: pod metrics and\nobject metrics.  These metrics may have names which are cluster specific, and require a more\nadvanced cluster monitoring setup.",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics"
+        ],
+        "start_line": 283,
+        "end_line": 285
+      },
+      {
+        "type": "paragraph",
+        "text": "The first of these alternative metric types is *pod metrics*.  These metrics describe Pods, and\nare averaged together across Pods and compared with a target value to determine the replica count.\nThey work much like resource metrics, except that they *only* support a `target` type of `AverageValue`.",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics"
+        ],
+        "start_line": 287,
+        "end_line": 289
+      },
+      {
+        "type": "paragraph",
+        "text": "Pod metrics are specified using a metric block like this:",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics"
+        ],
+        "start_line": 291,
+        "end_line": 291
+      },
+      {
+        "type": "code_block",
+        "text": "type: Pods\npods:\n  metric:\n    name: packets-per-second\n  target:\n    type: AverageValue\n    averageValue: 1k\n",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 293,
+        "end_line": 301
+      },
+      {
+        "type": "paragraph",
+        "text": "The second alternative metric type is *object metrics*. These metrics describe a different\nobject in the same namespace, instead of describing Pods. The metrics are not necessarily\nfetched from the object; they only describe it. Object metrics support `target` types of\nboth `Value` and `AverageValue`.  With `Value`, the target is compared directly to the returned\nmetric from the API. With `AverageValue`, the value returned from the custom metrics API is divided\nby the number of Pods before being compared to the target. The following example is the YAML\nrepresentation of the `requests-per-second` metric.",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics"
+        ],
+        "start_line": 303,
+        "end_line": 309
+      },
+      {
+        "type": "code_block",
+        "text": "type: Object\nobject:\n  metric:\n    name: requests-per-second\n  describedObject:\n    apiVersion: networking.k8s.io/v1\n    kind: Ingress\n    name: main-route\n  target:\n    type: Value\n    value: 2k\n",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 311,
+        "end_line": 323
+      },
+      {
+        "type": "paragraph",
+        "text": "If you provide multiple such metric blocks, the HorizontalPodAutoscaler will consider each metric in turn.\nThe HorizontalPodAutoscaler will calculate proposed replica counts for each metric, and then choose the\none with the highest replica count.",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics"
+        ],
+        "start_line": 325,
+        "end_line": 327
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, if you had your monitoring system collecting metrics about network traffic,\nyou could update the definition above using `kubectl edit` to look like this:",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics"
+        ],
+        "start_line": 329,
+        "end_line": 330
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: php-apache\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: php-apache\n  minReplicas: 1\n  maxReplicas: 10\n  metrics:\n  - type: Resource\n    resource:\n      name: cpu\n      target:\n        type: Utilization\n        averageUtilization: 50\n  - type: Pods\n    pods:\n      metric:\n        name: packets-per-second\n      target:\n        type: AverageValue\n        averageValue: 1k\n  - type: Object\n    object:\n      metric:\n        name: requests-per-second\n      describedObject:\n        apiVersion: networking.k8s.io/v1\n        kind: Ingress\n        name: main-route\n      target:\n        type: Value\n        value: 10k\nstatus:\n  observedGeneration: 1\n  lastScaleTime: <some-time>\n  currentReplicas: 1\n  desiredReplicas: 1\n  currentMetrics:\n  - type: Resource\n    resource:\n      name: cpu\n    current:\n      averageUtilization: 0\n      averageValue: 0\n  - type: Object\n    object:\n      metric:\n        name: requests-per-second\n      describedObject:\n        apiVersion: networking.k8s.io/v1\n        kind: Ingress\n        name: main-route\n      current:\n        value: 10k\n",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 332,
+        "end_line": 391
+      },
+      {
+        "type": "paragraph",
+        "text": "Then, your HorizontalPodAutoscaler would attempt to ensure that each pod was consuming roughly\n50% of its requested CPU, serving 1000 packets per second, and that all pods behind the main-route\nIngress were serving a total of 10000 requests per second.",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics"
+        ],
+        "start_line": 393,
+        "end_line": 395
+      },
+      {
+        "type": "paragraph",
+        "text": "Many metrics pipelines allow you to describe metrics either by name or by a set of additional\ndescriptors called _labels_. For all non-resource metric types (pod, object, and external,\ndescribed below), you can specify an additional label selector which is passed to your metric\npipeline. For instance, if you collect a metric `http_requests` with the `verb`\nlabel, you can specify the following metric block to scale only on GET requests:",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics",
+          "Autoscaling on more specific metrics"
+        ],
+        "start_line": 399,
+        "end_line": 403
+      },
+      {
+        "type": "code_block",
+        "text": "type: Object\nobject:\n  metric:\n    name: http_requests\n    selector: {matchLabels: {verb: GET}}\n",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics",
+          "Autoscaling on more specific metrics"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 405,
+        "end_line": 411
+      },
+      {
+        "type": "paragraph",
+        "text": "This selector uses the same syntax as the full Kubernetes label selectors. The monitoring pipeline\ndetermines how to collapse multiple series into a single value, if the name and selector\nmatch multiple series. The selector is additive, and cannot select metrics\nthat describe objects that are **not** the target object (the target pods in the case of the `Pods`\ntype, and the described object in the case of the `Object` type).",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics",
+          "Autoscaling on more specific metrics"
+        ],
+        "start_line": 413,
+        "end_line": 417
+      },
+      {
+        "type": "paragraph",
+        "text": "Applications running on Kubernetes may need to autoscale based on metrics that don't have an obvious\nrelationship to any object in the Kubernetes cluster, such as metrics describing a hosted service with\nno direct correlation to Kubernetes namespaces. In Kubernetes 1.10 and later, you can address this use case\nwith *external metrics*.",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics",
+          "Autoscaling on metrics not related to Kubernetes objects"
+        ],
+        "start_line": 421,
+        "end_line": 424
+      },
+      {
+        "type": "paragraph",
+        "text": "Using external metrics requires knowledge of your monitoring system; the setup is\nsimilar to that required when using custom metrics. External metrics allow you to autoscale your cluster\nbased on any metric available in your monitoring system. Provide a `metric` block with a\n`name` and `selector`, as above, and use the `External` metric type instead of `Object`.\nIf multiple time series are matched by the `metricSelector`,\nthe sum of their values is used by the HorizontalPodAutoscaler.\nExternal metrics support both the `Value` and `AverageValue` target types, which function exactly the same\nas when you use the `Object` type.",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics",
+          "Autoscaling on metrics not related to Kubernetes objects"
+        ],
+        "start_line": 426,
+        "end_line": 433
+      },
+      {
+        "type": "paragraph",
+        "text": "For example if your application processes tasks from a hosted queue service, you could add the following\nsection to your HorizontalPodAutoscaler manifest to specify that you need one worker per 30 outstanding tasks.",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics",
+          "Autoscaling on metrics not related to Kubernetes objects"
+        ],
+        "start_line": 435,
+        "end_line": 436
+      },
+      {
+        "type": "code_block",
+        "text": "- type: External\n  external:\n    metric:\n      name: queue_messages_ready\n      selector:\n        matchLabels:\n          queue: \"worker_tasks\"\n    target:\n      type: AverageValue\n      averageValue: 30\n",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics",
+          "Autoscaling on metrics not related to Kubernetes objects"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 438,
+        "end_line": 449
+      },
+      {
+        "type": "paragraph",
+        "text": "When possible, it's preferable to use the custom metric target types instead of external metrics, since it's\neasier for cluster administrators to secure the custom metrics API.  The external metrics API potentially allows\naccess to any metric, so cluster administrators should take care when exposing it.",
+        "heading_path": [
+          "Autoscaling on multiple metrics and custom metrics",
+          "Autoscaling on metrics not related to Kubernetes objects"
+        ],
+        "start_line": 451,
+        "end_line": 453
+      },
+      {
+        "type": "paragraph",
+        "text": "When using the `autoscaling/v2` form of the HorizontalPodAutoscaler, you will be able to see\n*status conditions* set by Kubernetes on the HorizontalPodAutoscaler.  These status conditions indicate\nwhether or not the HorizontalPodAutoscaler is able to scale, and whether or not it is currently restricted\nin any way.",
+        "heading_path": [
+          "Appendix: Horizontal Pod Autoscaler Status Conditions"
+        ],
+        "start_line": 457,
+        "end_line": 460
+      },
+      {
+        "type": "paragraph",
+        "text": "The conditions appear in the `status.conditions` field.  To see the conditions affecting a HorizontalPodAutoscaler,\nwe can use `kubectl describe hpa`:",
+        "heading_path": [
+          "Appendix: Horizontal Pod Autoscaler Status Conditions"
+        ],
+        "start_line": 462,
+        "end_line": 463
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe hpa cm-test\n",
+        "heading_path": [
+          "Appendix: Horizontal Pod Autoscaler Status Conditions"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 465,
+        "end_line": 467
+      },
+      {
+        "type": "code_block",
+        "text": "Name:                           cm-test\nNamespace:                      prom\nLabels:                         <none>\nAnnotations:                    <none>\nCreationTimestamp:              Fri, 16 Jun 2017 18:09:22 +0000\nReference:                      ReplicationController/cm-test\nMetrics:                        ( current / target )\n  \"http_requests\" on pods:      66m / 500m\nMin replicas:                   1\nMax replicas:                   4\nReplicationController pods:     1 current / 1 desired\nConditions:\n  Type                  Status  Reason                  Message\n  ----                  ------  ------                  -------\n  AbleToScale           True    ReadyForNewScale        the last scale time was sufficiently old as to warrant a new scale\n  ScalingActive         True    ValidMetricFound        the HPA was able to successfully calculate a replica count from pods metric http_requests\n  ScalingLimited        False   DesiredWithinRange      the desired replica count is within the acceptable range\nEvents:\n",
+        "heading_path": [
+          "Appendix: Horizontal Pod Autoscaler Status Conditions"
+        ],
+        "info": "",
+        "start_line": 469,
+        "end_line": 488
+      },
+      {
+        "type": "paragraph",
+        "text": "For this HorizontalPodAutoscaler, you can see several conditions in a healthy state.  The first,\n`AbleToScale`, indicates whether or not the HPA is able to fetch and update scales, as well as\nwhether or not any backoff-related conditions would prevent scaling.  The second, `ScalingActive`,\nindicates whether or not the HPA is enabled (i.e. the replica count of the target is not zero) and\nis able to calculate desired scales. When it is `False`, it generally indicates problems with\nfetching metrics.  Finally, the last condition, `ScalingLimited`, indicates that the desired scale\nwas capped by the maximum or minimum of the HorizontalPodAutoscaler.  This is an indication that\nyou may wish to raise or lower the minimum or maximum replica count constraints on your\nHorizontalPodAutoscaler.",
+        "heading_path": [
+          "Appendix: Horizontal Pod Autoscaler Status Conditions"
+        ],
+        "start_line": 490,
+        "end_line": 498
+      },
+      {
+        "type": "paragraph",
+        "text": "All metrics in the HorizontalPodAutoscaler and metrics APIs are specified using\na special whole-number notation known in Kubernetes as a\n{{< glossary_tooltip term_id=\"quantity\" text=\"quantity\">}}.  For example,\nthe quantity `10500m` would be written as `10.5` in decimal notation.  The metrics APIs\nwill return whole numbers without a suffix when possible, and will generally return\nquantities in milli-units otherwise.  This means you might see your metric value fluctuate\nbetween `1` and `1500m`, or `1` and `1.5` when written in decimal notation.",
+        "heading_path": [
+          "Quantities"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"quantity\" text=\"quantity\">}}"
+          }
+        ],
+        "start_line": 502,
+        "end_line": 508
+      },
+      {
+        "type": "paragraph",
+        "text": "Instead of using `kubectl autoscale` command to create a HorizontalPodAutoscaler imperatively we\ncan use the following manifest to create it declaratively:",
+        "heading_path": [
+          "Other possible scenarios",
+          "Creating the autoscaler declaratively"
+        ],
+        "start_line": 514,
+        "end_line": 515
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/hpa/php-apache.yaml\" %}}",
+        "heading_path": [
+          "Other possible scenarios",
+          "Creating the autoscaler declaratively"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/hpa/php-apache.yaml\" %}}"
+          }
+        ],
+        "start_line": 517,
+        "end_line": 517
+      },
+      {
+        "type": "paragraph",
+        "text": "Then, create the autoscaler by executing the following command:",
+        "heading_path": [
+          "Other possible scenarios",
+          "Creating the autoscaler declaratively"
+        ],
+        "start_line": 519,
+        "end_line": 519
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create -f https://k8s.io/examples/application/hpa/php-apache.yaml\n",
+        "heading_path": [
+          "Other possible scenarios",
+          "Creating the autoscaler declaratively"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 521,
+        "end_line": 523
+      },
+      {
+        "type": "code_block",
+        "text": "horizontalpodautoscaler.autoscaling/php-apache created\n",
+        "heading_path": [
+          "Other possible scenarios",
+          "Creating the autoscaler declaratively"
+        ],
+        "info": "",
+        "start_line": 525,
+        "end_line": 527
+      }
+    ]
+  }
+}

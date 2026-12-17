@@ -1,0 +1,527 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-workloads-pods-downward-api",
+  "topic": "downward-api",
+  "domain_ids": [
+    "workloads-and-containers"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/workloads/pods/downward-api.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/workloads/pods/downward-api.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/workloads/pods/downward-api.md",
+  "git_blob_sha": "6f99ed3509869fcffc2fe04f799d678b49ea05d6",
+  "size_bytes": 5887,
+  "retrieved_at_utc": "2026-11-20T21:58:01+00:00",
+  "sha256": "4fb4227381d477a859ad0402bc7f71e16409f5ba5a2b75b53479f3f20810953b",
+  "front_matter": {
+    "title": "Downward API",
+    "content_type": "concept",
+    "weight": 170,
+    "description": "There are two ways to expose Pod and container fields to a running container: environment variables, and as files that are populated by a special volume type. Together, these two ways of exposing Pod and container fields are called the downward API.\n"
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Downward API",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Available fields",
+        "raw_text": "Available fields",
+        "heading_path": [
+          "Available fields"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "level": 3,
+        "text": "Information available via `fieldRef`",
+        "raw_text": "Information available via `fieldRef` {#downwardapi-fieldRef}",
+        "heading_path": [
+          "Available fields",
+          "Information available via `fieldRef`"
+        ],
+        "anchor_id": "downwardapi-fieldRef",
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "level": 3,
+        "text": "Information available via `resourceFieldRef`",
+        "raw_text": "Information available via `resourceFieldRef` {#downwardapi-resourceFieldRef}",
+        "heading_path": [
+          "Available fields",
+          "Information available via `resourceFieldRef`"
+        ],
+        "anchor_id": "downwardapi-resourceFieldRef",
+        "start_line": 96,
+        "end_line": 96
+      },
+      {
+        "level": 4,
+        "text": "Fallback information for resource limits",
+        "raw_text": "Fallback information for resource limits",
+        "heading_path": [
+          "Available fields",
+          "Information available via `resourceFieldRef`",
+          "Fallback information for resource limits"
+        ],
+        "start_line": 136,
+        "end_line": 136
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 144,
+        "end_line": 144
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "It is sometimes useful for a container to have information about itself, without\nbeing overly coupled to Kubernetes. The _downward API_ allows containers to consume\ninformation about themselves or the cluster without using the Kubernetes client\nor API server.",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 16
+      },
+      {
+        "type": "paragraph",
+        "text": "An example is an existing application that assumes a particular well-known\nenvironment variable holds a unique identifier. One possibility is to wrap the\napplication, but that is tedious and error-prone, and it violates the goal of low\ncoupling. A better option would be to use the Pod's name as an identifier, and\ninject the Pod's name into the well-known environment variable.",
+        "heading_path": [],
+        "start_line": 18,
+        "end_line": 22
+      },
+      {
+        "type": "paragraph",
+        "text": "In Kubernetes, there are two ways to expose Pod and container fields to a running container:",
+        "heading_path": [],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "type": "list_item",
+        "text": "as [environment variables](/docs/tasks/inject-data-application/environment-variable-expose-pod-information/)",
+        "heading_path": [],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "list_item",
+        "text": "as [files in a `downwardAPI` volume](/docs/tasks/inject-data-application/downward-api-volume-expose-pod-information/)",
+        "heading_path": [],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "Together, these two ways of exposing Pod and container fields are called the\n_downward API_.",
+        "heading_path": [],
+        "start_line": 29,
+        "end_line": 30
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "Only some Kubernetes API fields are available through the downward API. This\nsection lists which fields you can make available.",
+        "heading_path": [
+          "Available fields"
+        ],
+        "start_line": 36,
+        "end_line": 37
+      },
+      {
+        "type": "paragraph",
+        "text": "You can pass information from available Pod-level fields using `fieldRef`.\nAt the API level, the `spec` for a Pod always defines at least one\n[Container](/docs/reference/kubernetes-api/workload-resources/pod-v1/#Container).\nYou can pass information from available Container-level fields using\n`resourceFieldRef`.",
+        "heading_path": [
+          "Available fields"
+        ],
+        "start_line": 39,
+        "end_line": 43
+      },
+      {
+        "type": "paragraph",
+        "text": "For some Pod-level fields, you can provide them to a container either as\nan environment variable or using a `downwardAPI` volume. The fields available\nvia either mechanism are:",
+        "heading_path": [
+          "Available fields",
+          "Information available via `fieldRef`"
+        ],
+        "start_line": 47,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "`metadata.name`\n: the pod's name",
+        "heading_path": [
+          "Available fields",
+          "Information available via `fieldRef`"
+        ],
+        "start_line": 51,
+        "end_line": 52
+      },
+      {
+        "type": "paragraph",
+        "text": "`metadata.namespace`\n: the pod's {{< glossary_tooltip text=\"namespace\" term_id=\"namespace\" >}}",
+        "heading_path": [
+          "Available fields",
+          "Information available via `fieldRef`"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"namespace\" term_id=\"namespace\" >}}"
+          }
+        ],
+        "start_line": 54,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "`metadata.uid`\n: the pod's unique ID",
+        "heading_path": [
+          "Available fields",
+          "Information available via `fieldRef`"
+        ],
+        "start_line": 57,
+        "end_line": 58
+      },
+      {
+        "type": "paragraph",
+        "text": "`metadata.annotations['<KEY>']`\n: the value of the pod's {{< glossary_tooltip text=\"annotation\" term_id=\"annotation\" >}} named `<KEY>` (for example, `metadata.annotations['myannotation']`)",
+        "heading_path": [
+          "Available fields",
+          "Information available via `fieldRef`"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"annotation\" term_id=\"annotation\" >}}"
+          }
+        ],
+        "start_line": 60,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "`metadata.labels['<KEY>']`\n: the text value of the pod's {{< glossary_tooltip text=\"label\" term_id=\"label\" >}} named `<KEY>` (for example, `metadata.labels['mylabel']`)",
+        "heading_path": [
+          "Available fields",
+          "Information available via `fieldRef`"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"label\" term_id=\"label\" >}}"
+          }
+        ],
+        "start_line": 63,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "The following information is available through environment variables\n**but not as a downwardAPI volume fieldRef**:",
+        "heading_path": [
+          "Available fields",
+          "Information available via `fieldRef`"
+        ],
+        "start_line": 66,
+        "end_line": 67
+      },
+      {
+        "type": "paragraph",
+        "text": "`spec.serviceAccountName`\n: the name of the pod's {{< glossary_tooltip text=\"service account\" term_id=\"service-account\" >}}",
+        "heading_path": [
+          "Available fields",
+          "Information available via `fieldRef`"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"service account\" term_id=\"service-account\" >}}"
+          }
+        ],
+        "start_line": 69,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "`spec.nodeName`\n: the name of the {{< glossary_tooltip term_id=\"node\" text=\"node\">}} where the Pod is executing",
+        "heading_path": [
+          "Available fields",
+          "Information available via `fieldRef`"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"node\" text=\"node\">}}"
+          }
+        ],
+        "start_line": 72,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "`status.hostIP`\n: the primary IP address of the node to which the Pod is assigned",
+        "heading_path": [
+          "Available fields",
+          "Information available via `fieldRef`"
+        ],
+        "start_line": 75,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "`status.hostIPs`\n: the IP addresses is a dual-stack version of `status.hostIP`, the first is always the same as `status.hostIP`.",
+        "heading_path": [
+          "Available fields",
+          "Information available via `fieldRef`"
+        ],
+        "start_line": 78,
+        "end_line": 79
+      },
+      {
+        "type": "paragraph",
+        "text": "`status.podIP`\n: the pod's primary IP address (usually, its IPv4 address)",
+        "heading_path": [
+          "Available fields",
+          "Information available via `fieldRef`"
+        ],
+        "start_line": 81,
+        "end_line": 82
+      },
+      {
+        "type": "paragraph",
+        "text": "`status.podIPs`\n: the IP addresses is a dual-stack version of `status.podIP`, the first is always the same as `status.podIP`",
+        "heading_path": [
+          "Available fields",
+          "Information available via `fieldRef`"
+        ],
+        "start_line": 84,
+        "end_line": 85
+      },
+      {
+        "type": "paragraph",
+        "text": "The following information is available through a `downwardAPI` volume \n`fieldRef`, **but not as environment variables**:",
+        "heading_path": [
+          "Available fields",
+          "Information available via `fieldRef`"
+        ],
+        "start_line": 87,
+        "end_line": 88
+      },
+      {
+        "type": "paragraph",
+        "text": "`metadata.labels`\n: all of the pod's labels, formatted as `label-key=\"escaped-label-value\"` with one label per line",
+        "heading_path": [
+          "Available fields",
+          "Information available via `fieldRef`"
+        ],
+        "start_line": 90,
+        "end_line": 91
+      },
+      {
+        "type": "paragraph",
+        "text": "`metadata.annotations`\n: all of the pod's annotations, formatted as `annotation-key=\"escaped-annotation-value\"` with one annotation per line",
+        "heading_path": [
+          "Available fields",
+          "Information available via `fieldRef`"
+        ],
+        "start_line": 93,
+        "end_line": 94
+      },
+      {
+        "type": "paragraph",
+        "text": "These container-level fields allow you to provide information about\n[requests and limits](/docs/concepts/configuration/manage-resources-containers/#requests-and-limits)\nfor resources such as CPU and memory.",
+        "heading_path": [
+          "Available fields",
+          "Information available via `resourceFieldRef`"
+        ],
+        "start_line": 98,
+        "end_line": 100
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\n{{< feature-state feature_gate_name=\"InPlacePodVerticalScaling\" >}}\nContainer CPU and memory resources can be resized while the container is running.\nIf this happens, a downward API volume will be updated,\nbut environment variables will not be updated unless the container restarts.\nSee [Resize CPU and Memory Resources assigned to Containers](/docs/tasks/configure-pod-container/resize-container-resources/)\nfor more details.\n{{< /note >}}",
+        "heading_path": [
+          "Available fields",
+          "Information available via `resourceFieldRef`"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"InPlacePodVerticalScaling\" >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 102,
+        "end_line": 109
+      },
+      {
+        "type": "paragraph",
+        "text": "`resource: limits.cpu`\n: A container's CPU limit",
+        "heading_path": [
+          "Available fields",
+          "Information available via `resourceFieldRef`"
+        ],
+        "start_line": 112,
+        "end_line": 113
+      },
+      {
+        "type": "paragraph",
+        "text": "`resource: requests.cpu`\n: A container's CPU request",
+        "heading_path": [
+          "Available fields",
+          "Information available via `resourceFieldRef`"
+        ],
+        "start_line": 115,
+        "end_line": 116
+      },
+      {
+        "type": "paragraph",
+        "text": "`resource: limits.memory`\n: A container's memory limit",
+        "heading_path": [
+          "Available fields",
+          "Information available via `resourceFieldRef`"
+        ],
+        "start_line": 118,
+        "end_line": 119
+      },
+      {
+        "type": "paragraph",
+        "text": "`resource: requests.memory`\n: A container's memory request",
+        "heading_path": [
+          "Available fields",
+          "Information available via `resourceFieldRef`"
+        ],
+        "start_line": 121,
+        "end_line": 122
+      },
+      {
+        "type": "paragraph",
+        "text": "`resource: limits.hugepages-*`\n: A container's hugepages limit",
+        "heading_path": [
+          "Available fields",
+          "Information available via `resourceFieldRef`"
+        ],
+        "start_line": 124,
+        "end_line": 125
+      },
+      {
+        "type": "paragraph",
+        "text": "`resource: requests.hugepages-*`\n: A container's hugepages request",
+        "heading_path": [
+          "Available fields",
+          "Information available via `resourceFieldRef`"
+        ],
+        "start_line": 127,
+        "end_line": 128
+      },
+      {
+        "type": "paragraph",
+        "text": "`resource: limits.ephemeral-storage`\n: A container's ephemeral-storage limit",
+        "heading_path": [
+          "Available fields",
+          "Information available via `resourceFieldRef`"
+        ],
+        "start_line": 130,
+        "end_line": 131
+      },
+      {
+        "type": "paragraph",
+        "text": "`resource: requests.ephemeral-storage`\n: A container's ephemeral-storage request",
+        "heading_path": [
+          "Available fields",
+          "Information available via `resourceFieldRef`"
+        ],
+        "start_line": 133,
+        "end_line": 134
+      },
+      {
+        "type": "paragraph",
+        "text": "If CPU and memory limits are not specified for a container, and you use the\ndownward API to try to expose that information, then the\nkubelet defaults to exposing the maximum allocatable value for CPU and memory\nbased on the [node allocatable](/docs/tasks/administer-cluster/reserve-compute-resources/#node-allocatable)\ncalculation.",
+        "heading_path": [
+          "Available fields",
+          "Information available via `resourceFieldRef`",
+          "Fallback information for resource limits"
+        ],
+        "start_line": 138,
+        "end_line": 142
+      },
+      {
+        "type": "paragraph",
+        "text": "You can read about [`downwardAPI` volumes](/docs/concepts/storage/volumes/#downwardapi).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 146,
+        "end_line": 146
+      },
+      {
+        "type": "paragraph",
+        "text": "You can try using the downward API to expose container- or Pod-level information:",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 148,
+        "end_line": 148
+      },
+      {
+        "type": "list_item",
+        "text": "as [environment variables](/docs/tasks/inject-data-application/environment-variable-expose-pod-information/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 149,
+        "end_line": 149
+      },
+      {
+        "type": "list_item",
+        "text": "as [files in `downwardAPI` volume](/docs/tasks/inject-data-application/downward-api-volume-expose-pod-information/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 150,
+        "end_line": 150
+      }
+    ]
+  }
+}

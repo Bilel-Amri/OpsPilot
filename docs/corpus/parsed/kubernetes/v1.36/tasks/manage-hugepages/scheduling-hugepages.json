@@ -1,0 +1,268 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-manage-hugepages-scheduling-hugepages",
+  "topic": "scheduling-hugepages",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/manage-hugepages/scheduling-hugepages.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/manage-hugepages/scheduling-hugepages.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/manage-hugepages/scheduling-hugepages.md",
+  "git_blob_sha": "ce0925a109db038ffe17091fc37d8edf38180a4d",
+  "size_bytes": 4083,
+  "retrieved_at_utc": "2026-11-20T21:56:32+00:00",
+  "sha256": "bcc49955fa23eba61eaa6d17b2798135f54e7ce9a3078bf16ed9a5f702aa66c9",
+  "front_matter": {
+    "reviewers": [
+      "derekwaynecarr"
+    ],
+    "title": "Manage HugePages",
+    "content_type": "task",
+    "description": "Configure and manage huge pages as a schedulable resource in a cluster."
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 7
+  },
+  "title": "Manage HugePages",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "level": 2,
+        "text": "API",
+        "raw_text": "API",
+        "heading_path": [
+          "API"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"HugePages\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"HugePages\" >}}"
+          }
+        ],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes supports the allocation and consumption of pre-allocated huge pages\nby applications in a Pod. This page describes how users can consume huge pages.",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes nodes must\n[pre-allocate huge pages](https://www.kernel.org/doc/html/latest/admin-guide/mm/hugetlbpage.html)\nin order for the node to report its huge page capacity.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 17,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "A node can pre-allocate huge pages for multiple sizes, for instance,\nthe following line in `/etc/default/grub` allocates `2*1GiB` of 1 GiB\nand `512*2 MiB` of 2 MiB pages:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 21,
+        "end_line": 23
+      },
+      {
+        "type": "code_block",
+        "text": "GRUB_CMDLINE_LINUX=\"hugepagesz=1G hugepages=2 hugepagesz=2M hugepages=512\"\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "info": "",
+        "start_line": 25,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "The nodes will automatically discover and report all huge page resources as\nschedulable resources.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 29,
+        "end_line": 30
+      },
+      {
+        "type": "paragraph",
+        "text": "When you describe the Node, you should see something similar to the following\nin the following in the `Capacity` and `Allocatable` sections:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 32,
+        "end_line": 33
+      },
+      {
+        "type": "code_block",
+        "text": "Capacity:\n  cpu:                ...\n  ephemeral-storage:  ...\n  hugepages-1Gi:      2Gi\n  hugepages-2Mi:      1Gi\n  memory:             ...\n  pods:               ...\nAllocatable:\n  cpu:                ...\n  ephemeral-storage:  ...\n  hugepages-1Gi:      2Gi\n  hugepages-2Mi:      1Gi\n  memory:             ...\n  pods:               ...\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "info": "",
+        "start_line": 35,
+        "end_line": 50
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nFor dynamically allocated pages (after boot), the Kubelet needs to be restarted\nfor the new allocations to be refrelected.\n{{< /note >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 52,
+        "end_line": 55
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "type": "paragraph",
+        "text": "Huge pages can be consumed via container level resource requirements using the\nresource name `hugepages-<size>`, where `<size>` is the most compact binary\nnotation using integer values supported on a particular node. For example, if a\nnode supports 2048KiB and 1048576KiB page sizes, it will expose a schedulable\nresources `hugepages-2Mi` and `hugepages-1Gi`. Unlike CPU or memory, huge pages\ndo not support overcommit. Note that when requesting hugepage resources, either\nmemory or CPU resources must be requested as well.",
+        "heading_path": [
+          "API"
+        ],
+        "start_line": 61,
+        "end_line": 67
+      },
+      {
+        "type": "paragraph",
+        "text": "A pod may consume multiple huge page sizes in a single pod spec. In this case it\nmust use `medium: HugePages-<hugepagesize>` notation for all volume mounts.",
+        "heading_path": [
+          "API"
+        ],
+        "start_line": 69,
+        "end_line": 70
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: huge-pages-example\nspec:\n  containers:\n  - name: example\n    image: fedora:latest\n    command:\n    - sleep\n    - inf\n    volumeMounts:\n    - mountPath: /hugepages-2Mi\n      name: hugepage-2mi\n    - mountPath: /hugepages-1Gi\n      name: hugepage-1gi\n    resources:\n      limits:\n        hugepages-2Mi: 100Mi\n        hugepages-1Gi: 2Gi\n        memory: 100Mi\n      requests:\n        memory: 100Mi\n  volumes:\n  - name: hugepage-2mi\n    emptyDir:\n      medium: HugePages-2Mi\n  - name: hugepage-1gi\n    emptyDir:\n      medium: HugePages-1Gi\n",
+        "heading_path": [
+          "API"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 73,
+        "end_line": 104
+      },
+      {
+        "type": "paragraph",
+        "text": "A pod may use `medium: HugePages` only if it requests huge pages of one size.",
+        "heading_path": [
+          "API"
+        ],
+        "start_line": 106,
+        "end_line": 106
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: huge-pages-example\nspec:\n  containers:\n  - name: example\n    image: fedora:latest\n    command:\n    - sleep\n    - inf\n    volumeMounts:\n    - mountPath: /hugepages\n      name: hugepage\n    resources:\n      limits:\n        hugepages-2Mi: 100Mi\n        memory: 100Mi\n      requests:\n        memory: 100Mi\n  volumes:\n  - name: hugepage\n    emptyDir:\n      medium: HugePages\n",
+        "heading_path": [
+          "API"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 108,
+        "end_line": 133
+      },
+      {
+        "type": "list_item",
+        "text": "Huge page requests must equal the limits. This is the default if limits are\nspecified, but requests are not.",
+        "heading_path": [
+          "API"
+        ],
+        "start_line": 135,
+        "end_line": 136
+      },
+      {
+        "type": "list_item",
+        "text": "Huge pages are isolated at a container scope, so each container has own\nlimit on their cgroup sandbox as requested in a container spec.",
+        "heading_path": [
+          "API"
+        ],
+        "start_line": 137,
+        "end_line": 138
+      },
+      {
+        "type": "list_item",
+        "text": "EmptyDir volumes backed by huge pages may not consume more huge page memory\nthan the pod request.",
+        "heading_path": [
+          "API"
+        ],
+        "start_line": 139,
+        "end_line": 140
+      },
+      {
+        "type": "list_item",
+        "text": "Applications that consume huge pages via `shmget()` with `SHM_HUGETLB` must\nrun with a supplemental group that matches `proc/sys/vm/hugetlb_shm_group`.",
+        "heading_path": [
+          "API"
+        ],
+        "start_line": 141,
+        "end_line": 142
+      },
+      {
+        "type": "list_item",
+        "text": "Huge page usage in a namespace is controllable via ResourceQuota similar\nto other compute resources like `cpu` or `memory` using the `hugepages-<size>`\ntoken.",
+        "heading_path": [
+          "API"
+        ],
+        "start_line": 143,
+        "end_line": 145
+      }
+    ]
+  }
+}

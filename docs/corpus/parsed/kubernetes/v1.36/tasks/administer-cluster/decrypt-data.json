@@ -1,0 +1,541 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-administer-cluster-decrypt-data",
+  "topic": "decrypt-data",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/administer-cluster/decrypt-data.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/administer-cluster/decrypt-data.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/administer-cluster/decrypt-data.md",
+  "git_blob_sha": "2ae13e3c7e2ae50ede7c38cc4907d65885490e9e",
+  "size_bytes": 6305,
+  "retrieved_at_utc": "2026-11-20T21:55:34+00:00",
+  "sha256": "d7aa3b60bbf05e09f34a74cd9402bfd0c25391ff48e0cbcffddefbcbe1bdcda0",
+  "front_matter": {
+    "title": "Decrypt Confidential Data that is Already Encrypted at Rest",
+    "content_type": "task",
+    "weight": 215
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Decrypt Confidential Data that is Already Encrypted at Rest",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "level": 2,
+        "text": "Determine whether encryption at rest is already enabled",
+        "raw_text": "Determine whether encryption at rest is already enabled",
+        "heading_path": [
+          "Determine whether encryption at rest is already enabled"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "level": 2,
+        "text": "Decrypt all data",
+        "raw_text": "Decrypt all data {#decrypting-all-data}",
+        "heading_path": [
+          "Decrypt all data"
+        ],
+        "anchor_id": "decrypting-all-data",
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "level": 3,
+        "text": "Locate the encryption configuration file",
+        "raw_text": "Locate the encryption configuration file",
+        "heading_path": [
+          "Decrypt all data",
+          "Locate the encryption configuration file"
+        ],
+        "start_line": 84,
+        "end_line": 84
+      },
+      {
+        "level": 3,
+        "text": "Configure the API server to decrypt objects",
+        "raw_text": "Configure the API server to decrypt objects",
+        "heading_path": [
+          "Decrypt all data",
+          "Configure the API server to decrypt objects"
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "level": 3,
+        "text": "Reconfigure other control plane hosts",
+        "raw_text": "Reconfigure other control plane hosts {#api-server-config-update-more-1}",
+        "heading_path": [
+          "Decrypt all data",
+          "Reconfigure other control plane hosts"
+        ],
+        "anchor_id": "api-server-config-update-more-1",
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "level": 3,
+        "text": "Force decryption",
+        "raw_text": "Force decryption",
+        "heading_path": [
+          "Decrypt all data",
+          "Force decryption"
+        ],
+        "start_line": 138,
+        "end_line": 138
+      },
+      {
+        "level": 3,
+        "text": "Reconfigure other control plane hosts",
+        "raw_text": "Reconfigure other control plane hosts {#api-server-config-update-more-2}",
+        "heading_path": [
+          "Decrypt all data",
+          "Reconfigure other control plane hosts"
+        ],
+        "anchor_id": "api-server-config-update-more-2",
+        "start_line": 158,
+        "end_line": 158
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 164,
+        "end_line": 164
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "All of the APIs in Kubernetes that let you write persistent API resource data support\nat-rest encryption. For example, you can enable at-rest encryption for\n{{< glossary_tooltip text=\"Secrets\" term_id=\"secret\" >}}.\nThis at-rest encryption is additional to any system-level encryption for the\netcd cluster or for the filesystem(s) on hosts where you are running the\nkube-apiserver.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Secrets\" term_id=\"secret\" >}}"
+          }
+        ],
+        "start_line": 9,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to switch from encryption of API data at rest, so that API data\nare stored unencrypted. You might want to do this to improve performance; usually,\nthough, if it was a good idea to encrypt some data, it's also a good idea to leave them\nencrypted.",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nThis task covers encryption for resource data stored using the\n{{< glossary_tooltip text=\"Kubernetes API\" term_id=\"kubernetes-api\" >}}. For example, you can\nencrypt Secret objects, including the key-value data they contain.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Kubernetes API\" term_id=\"kubernetes-api\" >}}"
+          }
+        ],
+        "start_line": 21,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "If you wanted to manage encryption for data in filesystems that are mounted into containers, you instead\nneed to either:",
+        "heading_path": [],
+        "start_line": 26,
+        "end_line": 27
+      },
+      {
+        "type": "list_item",
+        "text": "use a storage integration that provides encrypted\n{{< glossary_tooltip text=\"volumes\" term_id=\"volume\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"volumes\" term_id=\"volume\" >}}"
+          }
+        ],
+        "start_line": 29,
+        "end_line": 30
+      },
+      {
+        "type": "list_item",
+        "text": "encrypt the data within your own application\n{{< /note >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 31,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "This task assumes that you are running the Kubernetes API server as a\n{{< glossary_tooltip text=\"static pod\" term_id=\"static-pod\" >}} on each control\nplane node.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"static pod\" term_id=\"static-pod\" >}}"
+          }
+        ],
+        "start_line": 38,
+        "end_line": 40
+      },
+      {
+        "type": "list_item",
+        "text": "Your cluster's control plane **must** use etcd v3.x (major version 3, any minor version).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "To encrypt a custom resource, your cluster must be running Kubernetes v1.26 or newer.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "list_item",
+        "text": "You should have some API data that are already encrypted.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 48,
+        "end_line": 48
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, the API server uses an `identity` provider that stores plain-text representations\nof resources.\n**The default `identity` provider does not provide any confidentiality protection.**",
+        "heading_path": [
+          "Determine whether encryption at rest is already enabled"
+        ],
+        "start_line": 55,
+        "end_line": 57
+      },
+      {
+        "type": "paragraph",
+        "text": "The `kube-apiserver` process accepts an argument `--encryption-provider-config`\nthat specifies a path to a configuration file. The contents of that file, if you specify one,\ncontrol how Kubernetes API data is encrypted in etcd.\nIf it is not specified, you do not have encryption at rest enabled.",
+        "heading_path": [
+          "Determine whether encryption at rest is already enabled"
+        ],
+        "start_line": 59,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "The format of that configuration file is YAML, representing a configuration API kind named\n[`EncryptionConfiguration`](/docs/reference/config-api/apiserver-config.v1/).\nYou can see an example configuration\nin [Encryption at rest configuration](/docs/tasks/administer-cluster/encrypt-data/#understanding-the-encryption-at-rest-configuration).",
+        "heading_path": [
+          "Determine whether encryption at rest is already enabled"
+        ],
+        "start_line": 64,
+        "end_line": 67
+      },
+      {
+        "type": "paragraph",
+        "text": "If `--encryption-provider-config` is set, check which resources (such as `secrets`) are\nconfigured for encryption, and what provider is used.\nMake sure that the preferred provider for that resource type is **not** `identity`; you\nonly set `identity` (_no encryption_) as default when you want to disable encryption at\nrest.\nVerify that the first-listed provider for a resource is something **other** than `identity`,\nwhich means that any new information written to resources of that type will be encrypted as\nconfigured. If you do see `identity` as the first-listed provider for any resource, this\nmeans that those resources are being written out to etcd without encryption.",
+        "heading_path": [
+          "Determine whether encryption at rest is already enabled"
+        ],
+        "start_line": 69,
+        "end_line": 77
+      },
+      {
+        "type": "paragraph",
+        "text": "This example shows how to stop encrypting the Secret API at rest. If you are encrypting\nother API kinds, adjust the steps to match.",
+        "heading_path": [
+          "Decrypt all data"
+        ],
+        "start_line": 81,
+        "end_line": 82
+      },
+      {
+        "type": "paragraph",
+        "text": "First, find the API server configuration files. On each control plane node, static Pod manifest\nfor the kube-apiserver specifies a command line argument, `--encryption-provider-config`.\nYou are likely to find that this file is mounted into the static Pod using a\n[`hostPath`](/docs/concepts/storage/volumes/#hostpath) volume mount. Once you locate the volume\nyou can find the file on the node filesystem and inspect it.",
+        "heading_path": [
+          "Decrypt all data",
+          "Locate the encryption configuration file"
+        ],
+        "start_line": 86,
+        "end_line": 90
+      },
+      {
+        "type": "paragraph",
+        "text": "To disable encryption at rest, place the `identity` provider as the first\nentry in your encryption configuration file.",
+        "heading_path": [
+          "Decrypt all data",
+          "Configure the API server to decrypt objects"
+        ],
+        "start_line": 94,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, if your existing EncryptionConfiguration file reads:",
+        "heading_path": [
+          "Decrypt all data",
+          "Configure the API server to decrypt objects"
+        ],
+        "start_line": 97,
+        "end_line": 97
+      },
+      {
+        "type": "code_block",
+        "text": "---\napiVersion: apiserver.config.k8s.io/v1\nkind: EncryptionConfiguration\nresources:\n  - resources:\n      - secrets\n    providers:\n      - aescbc:\n          keys:\n            # Do not use this (invalid) example key for encryption\n            - name: example\n              secret: 2KfZgdiq2K0g2YrYpyDYs9mF2LPZhQ==\n",
+        "heading_path": [
+          "Decrypt all data",
+          "Configure the API server to decrypt objects"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 98,
+        "end_line": 111
+      },
+      {
+        "type": "paragraph",
+        "text": "then change it to:",
+        "heading_path": [
+          "Decrypt all data",
+          "Configure the API server to decrypt objects"
+        ],
+        "start_line": 113,
+        "end_line": 113
+      },
+      {
+        "type": "code_block",
+        "text": "---\napiVersion: apiserver.config.k8s.io/v1\nkind: EncryptionConfiguration\nresources:\n  - resources:\n      - secrets\n    providers:\n      - identity: {} # add this line\n      - aescbc:\n          keys:\n            - name: example\n              secret: 2KfZgdiq2K0g2YrYpyDYs9mF2LPZhQ==\n",
+        "heading_path": [
+          "Decrypt all data",
+          "Configure the API server to decrypt objects"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 115,
+        "end_line": 128
+      },
+      {
+        "type": "paragraph",
+        "text": "and restart the kube-apiserver Pod on this node.",
+        "heading_path": [
+          "Decrypt all data",
+          "Configure the API server to decrypt objects"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "type": "paragraph",
+        "text": "If you have multiple API servers in your cluster, you should deploy the changes in turn to each API server.",
+        "heading_path": [
+          "Decrypt all data",
+          "Reconfigure other control plane hosts"
+        ],
+        "start_line": 134,
+        "end_line": 134
+      },
+      {
+        "type": "paragraph",
+        "text": "Make sure that you use the same encryption configuration on each control plane host.",
+        "heading_path": [
+          "Decrypt all data",
+          "Reconfigure other control plane hosts"
+        ],
+        "start_line": 136,
+        "end_line": 136
+      },
+      {
+        "type": "paragraph",
+        "text": "Then run the following command to force decryption of all Secrets:",
+        "heading_path": [
+          "Decrypt all data",
+          "Force decryption"
+        ],
+        "start_line": 140,
+        "end_line": 140
+      },
+      {
+        "type": "code_block",
+        "text": "# If you are decrypting a different kind of object, change \"secrets\" to match.\nkubectl get secrets --all-namespaces -o json | kubectl replace -f -\n",
+        "heading_path": [
+          "Decrypt all data",
+          "Force decryption"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 142,
+        "end_line": 145
+      },
+      {
+        "type": "paragraph",
+        "text": "Once you have replaced **all** existing encrypted resources with backing data that\ndon't use encryption, you can remove the encryption settings from the\n`kube-apiserver`.",
+        "heading_path": [
+          "Decrypt all data",
+          "Force decryption"
+        ],
+        "start_line": 147,
+        "end_line": 149
+      },
+      {
+        "type": "paragraph",
+        "text": "The command line options to remove are:",
+        "heading_path": [
+          "Decrypt all data",
+          "Force decryption"
+        ],
+        "start_line": 151,
+        "end_line": 151
+      },
+      {
+        "type": "list_item",
+        "text": "`--encryption-provider-config`",
+        "heading_path": [
+          "Decrypt all data",
+          "Force decryption"
+        ],
+        "start_line": 153,
+        "end_line": 153
+      },
+      {
+        "type": "list_item",
+        "text": "`--encryption-provider-config-automatic-reload`",
+        "heading_path": [
+          "Decrypt all data",
+          "Force decryption"
+        ],
+        "start_line": 154,
+        "end_line": 154
+      },
+      {
+        "type": "paragraph",
+        "text": "Restart the kube-apiserver Pod again to apply the new configuration.",
+        "heading_path": [
+          "Decrypt all data",
+          "Force decryption"
+        ],
+        "start_line": 156,
+        "end_line": 156
+      },
+      {
+        "type": "paragraph",
+        "text": "If you have multiple API servers in your cluster, you should again deploy the changes in turn to each API server.",
+        "heading_path": [
+          "Decrypt all data",
+          "Reconfigure other control plane hosts"
+        ],
+        "start_line": 160,
+        "end_line": 160
+      },
+      {
+        "type": "paragraph",
+        "text": "Make sure that you use the same encryption configuration on each control plane host.",
+        "heading_path": [
+          "Decrypt all data",
+          "Reconfigure other control plane hosts"
+        ],
+        "start_line": 162,
+        "end_line": 162
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about the [EncryptionConfiguration configuration API (v1)](/docs/reference/config-api/apiserver-config.v1/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 166,
+        "end_line": 166
+      }
+    ]
+  }
+}

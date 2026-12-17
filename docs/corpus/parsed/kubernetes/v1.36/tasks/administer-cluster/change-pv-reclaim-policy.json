@@ -1,0 +1,374 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-administer-cluster-change-pv-reclaim-policy",
+  "topic": "change-pv-reclaim-policy",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/administer-cluster/change-pv-reclaim-policy.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/administer-cluster/change-pv-reclaim-policy.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/administer-cluster/change-pv-reclaim-policy.md",
+  "git_blob_sha": "ae6c303757aba248427ec9f23dfcf6bbb5d3c4f4",
+  "size_bytes": 4221,
+  "retrieved_at_utc": "2026-11-20T21:55:31+00:00",
+  "sha256": "8b383bdfa8313e4ec05a513248831d8311d59357d83eb4c64c7e186d10f43013",
+  "front_matter": {
+    "title": "Change the Reclaim Policy of a PersistentVolume",
+    "content_type": "task",
+    "weight": 100
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Change the Reclaim Policy of a PersistentVolume",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "level": 2,
+        "text": "Why change reclaim policy of a PersistentVolume",
+        "raw_text": "Why change reclaim policy of a PersistentVolume",
+        "heading_path": [
+          "Why change reclaim policy of a PersistentVolume"
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "level": 2,
+        "text": "Changing the reclaim policy of a PersistentVolume",
+        "raw_text": "Changing the reclaim policy of a PersistentVolume",
+        "heading_path": [
+          "Changing the reclaim policy of a PersistentVolume"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 86,
+        "end_line": 86
+      },
+      {
+        "level": 3,
+        "text": "References",
+        "raw_text": "References {#reference}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "References"
+        ],
+        "anchor_id": "reference",
+        "start_line": 91,
+        "end_line": 91
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to change the reclaim policy of a Kubernetes\nPersistentVolume.",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 9
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "PersistentVolumes can have various reclaim policies, including \"Retain\",\n\"Recycle\", and \"Delete\". For dynamically provisioned PersistentVolumes,\nthe default reclaim policy is \"Delete\". This means that a dynamically provisioned\nvolume is automatically deleted when a user deletes the corresponding\nPersistentVolumeClaim. This automatic behavior might be inappropriate if the volume\ncontains precious data. In that case, it is more appropriate to use the \"Retain\"\npolicy. With the \"Retain\" policy, if a user deletes a PersistentVolumeClaim,\nthe corresponding PersistentVolume will not be deleted. Instead, it is moved to the\nReleased phase, where all of its data can be manually recovered.",
+        "heading_path": [
+          "Why change reclaim policy of a PersistentVolume"
+        ],
+        "start_line": 19,
+        "end_line": 27
+      },
+      {
+        "type": "list_item",
+        "text": "List the PersistentVolumes in your cluster:",
+        "heading_path": [
+          "Changing the reclaim policy of a PersistentVolume"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pv\n",
+        "heading_path": [
+          "Changing the reclaim policy of a PersistentVolume"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 33,
+        "end_line": 35
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Changing the reclaim policy of a PersistentVolume"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                                       CAPACITY   ACCESSMODES   RECLAIMPOLICY   STATUS    CLAIM             STORAGECLASS     REASON    AGE\npvc-b6efd8da-b7b5-11e6-9d58-0ed433a7dd94   4Gi        RWO           Delete          Bound     default/claim1    manual                     10s\npvc-b95650f8-b7b5-11e6-9d58-0ed433a7dd94   4Gi        RWO           Delete          Bound     default/claim2    manual                     6s\npvc-bb3ca71d-b7b5-11e6-9d58-0ed433a7dd94   4Gi        RWO           Delete          Bound     default/claim3    manual                     3s\n",
+        "heading_path": [
+          "Changing the reclaim policy of a PersistentVolume"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 39,
+        "end_line": 44
+      },
+      {
+        "type": "list_item",
+        "text": "This list also includes the name of the claims that are bound to each volume\nfor easier identification of dynamically provisioned volumes.",
+        "heading_path": [
+          "Changing the reclaim policy of a PersistentVolume"
+        ],
+        "start_line": 46,
+        "end_line": 47
+      },
+      {
+        "type": "list_item",
+        "text": "Choose one of your PersistentVolumes and change its reclaim policy:",
+        "heading_path": [
+          "Changing the reclaim policy of a PersistentVolume"
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch pv <your-pv-name> -p '{\"spec\":{\"persistentVolumeReclaimPolicy\":\"Retain\"}}'\n",
+        "heading_path": [
+          "Changing the reclaim policy of a PersistentVolume"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 51,
+        "end_line": 53
+      },
+      {
+        "type": "list_item",
+        "text": "where `<your-pv-name>` is the name of your chosen PersistentVolume.",
+        "heading_path": [
+          "Changing the reclaim policy of a PersistentVolume"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "list_item",
+        "text": "{{< note >}}\nOn Windows, you must _double_ quote any JSONPath template that contains spaces (not single\nquote as shown above for bash). This in turn means that you must use a single quote or escaped\ndouble quote around any literals in the template. For example:",
+        "heading_path": [
+          "Changing the reclaim policy of a PersistentVolume"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 57,
+        "end_line": 60
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch pv <your-pv-name> -p \"{\\\"spec\\\":{\\\"persistentVolumeReclaimPolicy\\\":\\\"Retain\\\"}}\"\n",
+        "heading_path": [
+          "Changing the reclaim policy of a PersistentVolume"
+        ],
+        "info": "cmd",
+        "language": "cmd",
+        "start_line": 62,
+        "end_line": 64
+      },
+      {
+        "type": "list_item",
+        "text": "{{< /note >}}",
+        "heading_path": [
+          "Changing the reclaim policy of a PersistentVolume"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 65,
+        "end_line": 65
+      },
+      {
+        "type": "list_item",
+        "text": "Verify that your chosen PersistentVolume has the right policy:",
+        "heading_path": [
+          "Changing the reclaim policy of a PersistentVolume"
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pv\n",
+        "heading_path": [
+          "Changing the reclaim policy of a PersistentVolume"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 69,
+        "end_line": 71
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Changing the reclaim policy of a PersistentVolume"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                                       CAPACITY   ACCESSMODES   RECLAIMPOLICY   STATUS    CLAIM             STORAGECLASS     REASON    AGE\npvc-b6efd8da-b7b5-11e6-9d58-0ed433a7dd94   4Gi        RWO           Delete          Bound     default/claim1    manual                     40s\npvc-b95650f8-b7b5-11e6-9d58-0ed433a7dd94   4Gi        RWO           Delete          Bound     default/claim2    manual                     36s\npvc-bb3ca71d-b7b5-11e6-9d58-0ed433a7dd94   4Gi        RWO           Retain          Bound     default/claim3    manual                     33s\n",
+        "heading_path": [
+          "Changing the reclaim policy of a PersistentVolume"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 75,
+        "end_line": 80
+      },
+      {
+        "type": "list_item",
+        "text": "In the preceding output, you can see that the volume bound to claim\n`default/claim3` has reclaim policy `Retain`. It will not be automatically\ndeleted when a user deletes claim `default/claim3`.",
+        "heading_path": [
+          "Changing the reclaim policy of a PersistentVolume"
+        ],
+        "start_line": 82,
+        "end_line": 84
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [PersistentVolumes](/docs/concepts/storage/persistent-volumes/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 88,
+        "end_line": 88
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [PersistentVolumeClaims](/docs/concepts/storage/persistent-volumes/#persistentvolumeclaims).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 89,
+        "end_line": 89
+      },
+      {
+        "type": "list_item",
+        "text": "{{< api-reference page=\"config-and-storage-resources/persistent-volume-v1\" >}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "References"
+        ],
+        "shortcodes": [
+          {
+            "name": "api-reference",
+            "syntax": "angle",
+            "raw": "{{< api-reference page=\"config-and-storage-resources/persistent-volume-v1\" >}}"
+          }
+        ],
+        "start_line": 93,
+        "end_line": 93
+      },
+      {
+        "type": "list_item",
+        "text": "Pay attention to the `.spec.persistentVolumeReclaimPolicy`\n[field](/docs/reference/kubernetes-api/config-and-storage-resources/persistent-volume-v1/#PersistentVolumeSpec)\nof PersistentVolume.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "References"
+        ],
+        "start_line": 94,
+        "end_line": 96
+      },
+      {
+        "type": "list_item",
+        "text": "{{< api-reference page=\"config-and-storage-resources/persistent-volume-claim-v1\" >}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "References"
+        ],
+        "shortcodes": [
+          {
+            "name": "api-reference",
+            "syntax": "angle",
+            "raw": "{{< api-reference page=\"config-and-storage-resources/persistent-volume-claim-v1\" >}}"
+          }
+        ],
+        "start_line": 97,
+        "end_line": 97
+      }
+    ]
+  }
+}

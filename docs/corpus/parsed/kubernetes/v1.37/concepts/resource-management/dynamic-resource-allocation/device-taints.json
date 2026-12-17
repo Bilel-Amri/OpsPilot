@@ -1,0 +1,432 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-resource-management-dynamic-resource-allocation-device-taints",
+  "topic": "device-taints",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/resource-management/dynamic-resource-allocation/device-taints.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/resource-management/dynamic-resource-allocation/device-taints.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/resource-management/dynamic-resource-allocation/device-taints.md",
+  "git_blob_sha": "cb123b4853436201edb012115279b168b0f4efb0",
+  "size_bytes": 7927,
+  "retrieved_at_utc": "2026-11-20T21:57:24+00:00",
+  "sha256": "bcfe290d4af22706622648913b14dbbd8f84f220304751ad35a2561f61dc4e52",
+  "front_matter": {
+    "reviewers": [
+      "klueska",
+      "pohly"
+    ],
+    "title": "Device Taints and Tolerations",
+    "content_type": "concept",
+    "weight": 50,
+    "api_metadata": [
+      {
+        "apiVersion": "resource.k8s.io/v1alpha3",
+        "kind": "DeviceTaintRule"
+      },
+      {
+        "apiVersion": "resource.k8s.io/v1beta2",
+        "kind": "DeviceTaintRule"
+      },
+      {
+        "apiVersion": "resource.k8s.io/v1",
+        "kind": "DeviceTaintRule"
+      }
+    ]
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 15
+  },
+  "title": "Device Taints and Tolerations",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Device taints and tolerations",
+        "raw_text": "Device taints and tolerations {#device-taints-and-tolerations}",
+        "heading_path": [
+          "Device taints and tolerations"
+        ],
+        "anchor_id": "device-taints-and-tolerations",
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "level": 3,
+        "text": "Taints set by the driver",
+        "raw_text": "Taints set by the driver",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by the driver"
+        ],
+        "start_line": 61,
+        "end_line": 61
+      },
+      {
+        "level": 3,
+        "text": "Taints set by an admin",
+        "raw_text": "Taints set by an admin",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "type": "paragraph",
+        "text": "This page describes device taints and tolerations in DRA, which let drivers and\nadmins keep Pods off specific devices, or evict Pods already using them.",
+        "heading_path": [],
+        "start_line": 19,
+        "end_line": 20
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"DRADeviceTaints\" >}}",
+        "heading_path": [
+          "Device taints and tolerations"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"DRADeviceTaints\" >}}"
+          }
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "Device taints are similar to node taints: a taint has a string key, a string value, and an effect.\nThe effect is applied to the ResourceClaim which is using a tainted device and to all Pods referencing that ResourceClaim.\nThe \"NoSchedule\" effect prevents scheduling those Pods.\nTainted devices are ignored when trying to allocate a ResourceClaim because using them would prevent scheduling of Pods.",
+        "heading_path": [
+          "Device taints and tolerations"
+        ],
+        "start_line": 28,
+        "end_line": 31
+      },
+      {
+        "type": "paragraph",
+        "text": "The \"NoExecute\" effect implies \"NoSchedule\" and in addition causes eviction of all Pods\nwhich have been scheduled already.\nThis eviction is implemented in the device taint eviction controller in kube-controller-manager by deleting affected Pods.",
+        "heading_path": [
+          "Device taints and tolerations"
+        ],
+        "start_line": 33,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "The \"None\" effect is ignored by the scheduler and eviction controller.\nDRA drivers can use it to communicate exceptions to admins or other controllers,\nfor example degraded health of a device. Admins can also use it to\ndo dry-runs of pod eviction in DeviceTaintRules (more on that below).",
+        "heading_path": [
+          "Device taints and tolerations"
+        ],
+        "start_line": 37,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "ResourceClaims can tolerate taints. If a taint is tolerated, its effect does not apply.\nAn empty toleration matches all taints. A toleration can be limited to certain effects\nand/or match certain key/value pairs.\nA toleration can check that a certain key exists, regardless which value it has, or it can check\nfor specific values of a key.\nFor more information on this matching see the\n[node taint concepts](/docs/concepts/scheduling-eviction/taint-and-toleration#concepts).",
+        "heading_path": [
+          "Device taints and tolerations"
+        ],
+        "start_line": 42,
+        "end_line": 48
+      },
+      {
+        "type": "paragraph",
+        "text": "Eviction can be delayed by tolerating a taint for a certain duration.\nThat delay starts at the time when a taint gets added to a device, which is recorded in a field of the taint.",
+        "heading_path": [
+          "Device taints and tolerations"
+        ],
+        "start_line": 50,
+        "end_line": 51
+      },
+      {
+        "type": "paragraph",
+        "text": "Taints apply as described above also to ResourceClaims allocating \"all\" devices on a node.\nAll devices must be untainted or all of their taints must be tolerated.\nAllocating a device with admin access (described [above](#admin-access))\nis not exempt either. An admin using that mode must explicitly tolerate all taints\nto access tainted devices.",
+        "heading_path": [
+          "Device taints and tolerations"
+        ],
+        "start_line": 53,
+        "end_line": 57
+      },
+      {
+        "type": "paragraph",
+        "text": "You can add taints to devices in the following ways, by using the DeviceTaintRule API kind.",
+        "heading_path": [
+          "Device taints and tolerations"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "type": "paragraph",
+        "text": "A DRA driver can add taints to the device information that it publishes in ResourceSlices.\nConsult the documentation of a DRA driver to learn whether the driver uses taints and what their keys and values are.",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by the driver"
+        ],
+        "start_line": 63,
+        "end_line": 64
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"DRADeviceTaintRules\" >}}",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"DRADeviceTaintRules\" >}}"
+          }
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "type": "paragraph",
+        "text": "An admin or a control plane component can taint devices without having to tell\nthe DRA driver to include taints in its device information in ResourceSlices.\nThey do that by creating DeviceTaintRules.\nEach DeviceTaintRule adds one taint to devices which match the device selector.\nWithout such a selector, no devices are tainted.\nThis makes it harder to accidentally evict all pods using ResourceClaims when leaving out the selector by mistake.",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 70,
+        "end_line": 75
+      },
+      {
+        "type": "paragraph",
+        "text": "Devices can be selected by giving the name of a DeviceClass, driver, pool, and/or device.\nThe DeviceClass selects all devices that are selected by the selectors in that DeviceClass.\nWith just the driver name, an admin can taint all devices managed by that driver,\nfor example while doing some kind of maintenance of that driver across the entire cluster.\nAdding a pool name can limit the taint to a single node, if the driver manages node-local devices.",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 77,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "Finally, adding the device name can select one specific device.\nThe device name and pool name can also be used alone, if desired.\nFor example, drivers for node-local devices are encouraged to use the node name as their pool name.\nThen tainting with that pool name automatically taints all devices on a node.",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 83,
+        "end_line": 86
+      },
+      {
+        "type": "paragraph",
+        "text": "Drivers might use stable names like \"gpu-0\" that hide which specific device is currently assigned to that name.\nTo support tainting a specific hardware instance, CEL selectors can be used in a DeviceTaintRule\nto match a vendor-specific unique ID attribute, if the driver supports one for its hardware.",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 88,
+        "end_line": 90
+      },
+      {
+        "type": "paragraph",
+        "text": "The taint applies as long as the DeviceTaintRule exists.\nIt can be modified and and removed at any time.\nHere is one example of a DeviceTaintRule for a fictional DRA driver:",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 92,
+        "end_line": 94
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: resource.k8s.io/v1\nkind: DeviceTaintRule\nmetadata:\n  name: example\nspec:\n  # The entire hardware installation for this\n  # particular driver is broken.\n  # Evict all pods and don't schedule new ones.\n  deviceSelector:\n    driver: dra.example.com\n  taint:\n    key: dra.example.com/unhealthy\n    value: Broken\n    effect: NoExecute\n",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 96,
+        "end_line": 111
+      },
+      {
+        "type": "paragraph",
+        "text": "The kube-apiserver automatically tracks when this taint was created by setting the\n`timeAdded` field in the `spec`. The toleration period starts at that time\nstamp. During updates which change the effect (see simulated eviction flow\nbelow), the kube-apiserver automatically updates the time stamp. Users can control\nthe time stamp explicitly by setting the field when creating a DeviceTaintRule and\nby changing it to some different value when updating.",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 113,
+        "end_line": 118
+      },
+      {
+        "type": "paragraph",
+        "text": "The status contains a condition added by the eviction controller:",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe devicetaintrules\n",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "info": "",
+        "start_line": 122,
+        "end_line": 124
+      },
+      {
+        "type": "code_block",
+        "text": "Name:         example\n...\nSpec:\n  Device Selector:\n    Driver:  dra.example.com\n  Taint:\n    Effect:      NoExecute\n    Key:         dra.example.com/unhealthy\n    Time Added:  2025-11-05T18:15:37Z\n    Value:       Broken\nStatus:\n  Conditions:\n    Last Transition Time:  2025-11-05T18:15:37Z\n    Message:               1 pod evicted since starting the controller.\n    Observed Generation:   1\n    Reason:                Completed\n    Status:                False\n    Type:                  EvictionInProgress\nEvents:                    <none>\n",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "info": "",
+        "start_line": 126,
+        "end_line": 146
+      },
+      {
+        "type": "paragraph",
+        "text": "Pods get evicted by deleting them. Usually this happens very quickly,\nexcept when a toleration for the taint delays it for a certain period or\nwhen there are very many pods which need to be evicted. When it takes\nlonger, the message provides information about the current status:",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 148,
+        "end_line": 151
+      },
+      {
+        "type": "code_block",
+        "text": "2 pods need to be evicted in 2 different namespaces. 1 pod evicted since starting the controller.\n",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "info": "",
+        "start_line": 153,
+        "end_line": 153
+      },
+      {
+        "type": "paragraph",
+        "text": "The condition can be used to check whether an eviction is currently active:",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 155,
+        "end_line": 155
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl wait --for=condition=EvictionInProgress=false DeviceTaintRule/example\n",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "info": "",
+        "start_line": 157,
+        "end_line": 157
+      },
+      {
+        "type": "paragraph",
+        "text": "Beware of the potential race between scheduler and controller observing the new\ntaint at different times, which can lead to pods still being scheduled at a\ntime when the controller thinks that there are none which need to be evicted\nand thus sets this condition to `False`. In practice, this race is made very\nunlikely by updating the status only after an intentional delay of a few\nseconds.",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 159,
+        "end_line": 164
+      },
+      {
+        "type": "paragraph",
+        "text": "For `effect: None`, the message provides information about the number of\naffected devices, how many of those are allocated, and how many pods would be\nevicted if the effect was `NoExecute`. This can be used to do a dry-run before\nactually triggering eviction:",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 166,
+        "end_line": 169
+      },
+      {
+        "type": "list_item",
+        "text": "Create a DeviceTaintRule with the desired selectors and `effect: None`.",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 171,
+        "end_line": 171
+      },
+      {
+        "type": "list_item",
+        "text": "Review the message:",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "code_block",
+        "text": "3 published devices selected. 1 allocated device selected.\n1 pod would be evicted in 1 namespace if the effect was NoExecute.\nThis information will not be updated again. Recreate the DeviceTaintRule to trigger an update.\n",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "info": "",
+        "start_line": 175,
+        "end_line": 179
+      },
+      {
+        "type": "list_item",
+        "text": "Published devices are those listed in ResourceSlices. Tainting them\nprevents allocation for new pods. Only allocated devices cause\neviction of the pods using them.",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 181,
+        "end_line": 183
+      },
+      {
+        "type": "list_item",
+        "text": "Edit the DeviceTaintRule and change the effect into `NoExecute`.",
+        "heading_path": [
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 185,
+        "end_line": 185
+      }
+    ]
+  }
+}

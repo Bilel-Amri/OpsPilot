@@ -1,0 +1,557 @@
+{
+  "document_id": "kubernetes-v1.37-tutorials-cluster-management-provision-swap-memory",
+  "topic": "provision-swap-memory",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "supplementary-tutorials",
+  "priority": "supplementary",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tutorials/cluster-management/provision-swap-memory.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tutorials/cluster-management/provision-swap-memory.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tutorials/cluster-management/provision-swap-memory.md",
+  "git_blob_sha": "f276ff61febe760e9abcade710e7ca4a01348df4",
+  "size_bytes": 4147,
+  "retrieved_at_utc": "2026-11-20T21:59:37+00:00",
+  "sha256": "0e6f1580087b8957bd231371dcdacccc7eb916b4c5587e2cbf6cc2cdd0187de6",
+  "front_matter": {
+    "reviewers": [
+      "lmktfy"
+    ],
+    "title": "Configuring swap memory on Kubernetes nodes",
+    "content_type": "tutorial",
+    "weight": 35,
+    "min-kubernetes-server-version": "1.33"
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 8
+  },
+  "title": "Configuring swap memory on Kubernetes nodes",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"objectives\" %}}",
+        "raw_text": "{{% heading \"objectives\" %}}",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "level": 2,
+        "text": "Install a swap-enabled cluster with kubeadm",
+        "raw_text": "Install a swap-enabled cluster with kubeadm",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "level": 3,
+        "text": "Create a swap file and turn swap on",
+        "raw_text": "Create a swap file and turn swap on",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Create a swap file and turn swap on"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "level": 4,
+        "text": "Verify that swap is enabled",
+        "raw_text": "Verify that swap is enabled",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Create a swap file and turn swap on",
+          "Verify that swap is enabled"
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "level": 4,
+        "text": "Enable swap on boot",
+        "raw_text": "Enable swap on boot",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Create a swap file and turn swap on",
+          "Enable swap on boot"
+        ],
+        "start_line": 109,
+        "end_line": 109
+      },
+      {
+        "level": 3,
+        "text": "Set up kubelet configuration",
+        "raw_text": "Set up kubelet configuration",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Set up kubelet configuration"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "This page provides an example of how to provision and configure swap memory on a Kubernetes node using kubeadm.",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- lessoncontent -->\n",
+        "heading_path": [],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "list_item",
+        "text": "Provision swap memory on a Kubernetes node using kubeadm.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 18,
+        "end_line": 18
+      },
+      {
+        "type": "list_item",
+        "text": "Learn to configure both encrypted and unencrypted swap.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "list_item",
+        "text": "Learn to enable swap on boot.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "You need at least one worker node in your cluster which needs to run a Linux operating system.\nIt is required for this demo that the kubeadm tool be installed, following the steps outlined in the\n[kubeadm installation guide](/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 27,
+        "end_line": 29
+      },
+      {
+        "type": "paragraph",
+        "text": "On each worker node where you will configure swap use, you need:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "list_item",
+        "text": "`fallocate`",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "`mkswap`",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "list_item",
+        "text": "`swapon`",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "For encrypted swap space (recommended), you also need:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "`cryptsetup`",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- lessoncontent -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "If swap is not enabled, there's a need to provision swap on the node. \nThe following sections demonstrate creating 4GiB of swap, both in the encrypted and unencrypted case.",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Create a swap file and turn swap on"
+        ],
+        "start_line": 46,
+        "end_line": 47
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< tabs name=\"Create a swap file and turn swap on\" >}}",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Create a swap file and turn swap on"
+        ],
+        "shortcodes": [
+          {
+            "name": "tabs",
+            "syntax": "angle",
+            "raw": "{{< tabs name=\"Create a swap file and turn swap on\" >}}"
+          }
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "{{% tab name=\"Setting up encrypted swap\" %}}\nAn encrypted swap file can be set up as follows.\nBear in mind that this example uses the `cryptsetup` binary (which is available\non most Linux distributions).",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Create a swap file and turn swap on"
+        ],
+        "shortcodes": [
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Setting up encrypted swap\" %}}"
+          }
+        ],
+        "start_line": 51,
+        "end_line": 54
+      },
+      {
+        "type": "code_block",
+        "text": "# Allocate storage and restrict access\nfallocate --length 4GiB /swapfile\nchmod 600 /swapfile\n\n# Create an encrypted device backed by the allocated storage\ncryptsetup --type plain --cipher aes-xts-plain64 --key-size 256 -d /dev/urandom open /swapfile cryptswap\n\n# Format the swap space\nmkswap /dev/mapper/cryptswap\n\n# Activate the swap space for paging\nswapon /dev/mapper/cryptswap\n",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Create a swap file and turn swap on"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 56,
+        "end_line": 69
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% /tab %}}",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Create a swap file and turn swap on"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          }
+        ],
+        "start_line": 71,
+        "end_line": 71
+      },
+      {
+        "type": "paragraph",
+        "text": "{{% tab name=\"Setting up unencrypted swap\" %}}\nAn unencrypted swap file can be set up as follows.",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Create a swap file and turn swap on"
+        ],
+        "shortcodes": [
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Setting up unencrypted swap\" %}}"
+          }
+        ],
+        "start_line": 73,
+        "end_line": 74
+      },
+      {
+        "type": "code_block",
+        "text": "# Allocate storage and restrict access\nfallocate --length 4GiB /swapfile\nchmod 600 /swapfile\n\n# Format the swap space\nmkswap /swapfile\n\n# Activate the swap space for paging\nswapon /swapfile\n",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Create a swap file and turn swap on"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 76,
+        "end_line": 86
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% /tab %}}",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Create a swap file and turn swap on"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          }
+        ],
+        "start_line": 88,
+        "end_line": 88
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /tabs >}}",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Create a swap file and turn swap on"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tabs",
+            "syntax": "angle",
+            "raw": "{{< /tabs >}}"
+          }
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "type": "paragraph",
+        "text": "Swap can be verified to be enabled with both `swapon -s` command or the `free` command.",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Create a swap file and turn swap on",
+          "Verify that swap is enabled"
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "type": "paragraph",
+        "text": "Using `swapon -s`:",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Create a swap file and turn swap on",
+          "Verify that swap is enabled"
+        ],
+        "start_line": 96,
+        "end_line": 96
+      },
+      {
+        "type": "code_block",
+        "text": "Filename       Type\t\tSize\t\tUsed\t\tPriority\n/dev/dm-0      partition \t4194300\t\t0\t\t-2\n",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Create a swap file and turn swap on",
+          "Verify that swap is enabled"
+        ],
+        "info": "",
+        "start_line": 97,
+        "end_line": 100
+      },
+      {
+        "type": "paragraph",
+        "text": "Using `free -h`:",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Create a swap file and turn swap on",
+          "Verify that swap is enabled"
+        ],
+        "start_line": 102,
+        "end_line": 102
+      },
+      {
+        "type": "code_block",
+        "text": "               total        used        free      shared  buff/cache   available\nMem:           3.8Gi       1.3Gi       249Mi        25Mi       2.5Gi       2.5Gi\nSwap:          4.0Gi          0B       4.0Gi\n",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Create a swap file and turn swap on",
+          "Verify that swap is enabled"
+        ],
+        "info": "",
+        "start_line": 103,
+        "end_line": 107
+      },
+      {
+        "type": "paragraph",
+        "text": "After setting up swap, to start the swap file at boot time,\nyou typically either set up a systemd unit to activate (encrypted) swap, or you\nadd a line similar to `/swapfile swap swap defaults 0 0` into `/etc/fstab`.",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Create a swap file and turn swap on",
+          "Enable swap on boot"
+        ],
+        "start_line": 111,
+        "end_line": 113
+      },
+      {
+        "type": "paragraph",
+        "text": "Using systemd for swap activation allows the system to delay kubelet start until swap is available,\nif that is something you want to ensure.\nIn a similar way, using systemd allows your server to leave swap active until kubelet\n(and, typically, your container runtime) have shut down.",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Create a swap file and turn swap on",
+          "Enable swap on boot"
+        ],
+        "start_line": 115,
+        "end_line": 118
+      },
+      {
+        "type": "paragraph",
+        "text": "After enabling swap on the node, kubelet needs to be configured to use it.\nYou need to select a [swap behavior](/docs/reference/node/swap-behavior/)\nfor this node. You'll configure _LimitedSwap_ behavior for this tutorial.",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Set up kubelet configuration"
+        ],
+        "start_line": 122,
+        "end_line": 124
+      },
+      {
+        "type": "paragraph",
+        "text": "Find and edit the kubelet configuration file, and:",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Set up kubelet configuration"
+        ],
+        "start_line": 126,
+        "end_line": 126
+      },
+      {
+        "type": "list_item",
+        "text": "set `failSwapOn` to false",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Set up kubelet configuration"
+        ],
+        "start_line": 128,
+        "end_line": 128
+      },
+      {
+        "type": "list_item",
+        "text": "set `memorySwap.swapBehavior` to LimitedSwap",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Set up kubelet configuration"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "type": "code_block",
+        "text": " # this fragment goes into the kubelet's configuration file\n failSwapOn: false\n memorySwap:\n     swapBehavior: LimitedSwap\n",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Set up kubelet configuration"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 131,
+        "end_line": 136
+      },
+      {
+        "type": "paragraph",
+        "text": "In order for these configurations to take effect, kubelet needs to be restarted. \nTypically you do that by running:",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Set up kubelet configuration"
+        ],
+        "start_line": 138,
+        "end_line": 139
+      },
+      {
+        "type": "code_block",
+        "text": "systemctl restart kubelet.service\n",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Set up kubelet configuration"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 140,
+        "end_line": 142
+      },
+      {
+        "type": "paragraph",
+        "text": "You should find that the kubelet is now healthy, and that you can run Pods\nthat use swap memory as needed.",
+        "heading_path": [
+          "Install a swap-enabled cluster with kubeadm",
+          "Set up kubelet configuration"
+        ],
+        "start_line": 144,
+        "end_line": 145
+      }
+    ]
+  }
+}

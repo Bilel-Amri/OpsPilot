@@ -1,0 +1,1072 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-administer-cluster-dns-debugging-resolution",
+  "topic": "dns-debugging-resolution",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/administer-cluster/dns-debugging-resolution.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/administer-cluster/dns-debugging-resolution.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/administer-cluster/dns-debugging-resolution.md",
+  "git_blob_sha": "bb00bb1fc768a1123a72e1408068cbcb3fb55c90",
+  "size_bytes": 10556,
+  "retrieved_at_utc": "2026-11-20T21:55:35+00:00",
+  "sha256": "088a5ab317769cdbf75b158c84b8caac97ea90ac8715caf6229f63bd0b36cc58",
+  "front_matter": {
+    "reviewers": [
+      "bowei",
+      "zihongz"
+    ],
+    "title": "Debugging DNS Resolution",
+    "content_type": "task",
+    "min-kubernetes-server-version": "v1.6",
+    "weight": 170
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Debugging DNS Resolution",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "level": 3,
+        "text": "Create a simple Pod to use as a test environment",
+        "raw_text": "Create a simple Pod to use as a test environment",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Create a simple Pod to use as a test environment"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "level": 3,
+        "text": "Check the local DNS configuration first",
+        "raw_text": "Check the local DNS configuration first",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check the local DNS configuration first"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "level": 3,
+        "text": "Check if the DNS pod is running",
+        "raw_text": "Check if the DNS pod is running",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check if the DNS pod is running"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "level": 3,
+        "text": "Check for errors in the DNS pod",
+        "raw_text": "Check for errors in the DNS pod",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check for errors in the DNS pod"
+        ],
+        "start_line": 136,
+        "end_line": 136
+      },
+      {
+        "level": 3,
+        "text": "Is DNS service up?",
+        "raw_text": "Is DNS service up?",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Is DNS service up?"
+        ],
+        "start_line": 158,
+        "end_line": 158
+      },
+      {
+        "level": 3,
+        "text": "Are DNS endpoints exposed?",
+        "raw_text": "Are DNS endpoints exposed?",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Are DNS endpoints exposed?"
+        ],
+        "start_line": 183,
+        "end_line": 183
+      },
+      {
+        "level": 3,
+        "text": "Are DNS queries being received/processed?",
+        "raw_text": "Are DNS queries being received/processed?",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Are DNS queries being received/processed?"
+        ],
+        "start_line": 199,
+        "end_line": 199
+      },
+      {
+        "level": 3,
+        "text": "Does CoreDNS have sufficient permissions?",
+        "raw_text": "Does CoreDNS have sufficient permissions?",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Does CoreDNS have sufficient permissions?"
+        ],
+        "start_line": 252,
+        "end_line": 252
+      },
+      {
+        "level": 3,
+        "text": "Are you in the right namespace for the service?",
+        "raw_text": "Are you in the right namespace for the service?",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Are you in the right namespace for the service?"
+        ],
+        "start_line": 300,
+        "end_line": 300
+      },
+      {
+        "level": 2,
+        "text": "Known issues",
+        "raw_text": "Known issues",
+        "heading_path": [
+          "Known issues"
+        ],
+        "start_line": 321,
+        "end_line": 321
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 345,
+        "end_line": 345
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "This page provides hints on diagnosing DNS problems.",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}  \nYour cluster must be configured to use the CoreDNS\n{{< glossary_tooltip text=\"addon\" term_id=\"addons\" >}} or its precursor,\nkube-dns.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"addon\" term_id=\"addons\" >}}"
+          }
+        ],
+        "start_line": 16,
+        "end_line": 19
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% version-check %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "version-check",
+            "syntax": "percent",
+            "raw": "{{% version-check %}}"
+          }
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"admin/dns/dnsutils.yaml\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Create a simple Pod to use as a test environment"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"admin/dns/dnsutils.yaml\" %}}"
+          }
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThis example creates a pod in the `default` namespace. DNS name resolution for \nservices depends on the namespace of the pod. For more information, review\n[DNS for Services and Pods](/docs/concepts/services-networking/dns-pod-service/#what-things-get-dns-names). \n{{< /note >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Create a simple Pod to use as a test environment"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 29,
+        "end_line": 33
+      },
+      {
+        "type": "paragraph",
+        "text": "Use that manifest to create a Pod:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Create a simple Pod to use as a test environment"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/admin/dns/dnsutils.yaml\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Create a simple Pod to use as a test environment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 37,
+        "end_line": 39
+      },
+      {
+        "type": "code_block",
+        "text": "pod/dnsutils created\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Create a simple Pod to use as a test environment"
+        ],
+        "info": "",
+        "start_line": 40,
+        "end_line": 42
+      },
+      {
+        "type": "paragraph",
+        "text": "…and verify its status:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Create a simple Pod to use as a test environment"
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods dnsutils\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Create a simple Pod to use as a test environment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 44,
+        "end_line": 46
+      },
+      {
+        "type": "code_block",
+        "text": "NAME       READY     STATUS    RESTARTS   AGE\ndnsutils   1/1       Running   0          <some-time>\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Create a simple Pod to use as a test environment"
+        ],
+        "info": "",
+        "start_line": 47,
+        "end_line": 50
+      },
+      {
+        "type": "paragraph",
+        "text": "Once that Pod is running, you can exec `nslookup` in that environment.\nIf you see something like the following, DNS is working correctly.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Create a simple Pod to use as a test environment"
+        ],
+        "start_line": 52,
+        "end_line": 53
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -i -t dnsutils -- nslookup kubernetes.default\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Create a simple Pod to use as a test environment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 55,
+        "end_line": 57
+      },
+      {
+        "type": "code_block",
+        "text": "Server:    10.0.0.10\nAddress 1: 10.0.0.10\n\nName:      kubernetes.default\nAddress 1: 10.0.0.1\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Create a simple Pod to use as a test environment"
+        ],
+        "info": "",
+        "start_line": 58,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "If the `nslookup` command fails, check the following:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Create a simple Pod to use as a test environment"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "Take a look inside the resolv.conf file.\n(See [Customizing DNS Service](/docs/tasks/administer-cluster/dns-custom-nameservers) and\n[Known issues](#known-issues) below for more information)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check the local DNS configuration first"
+        ],
+        "start_line": 70,
+        "end_line": 72
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -ti dnsutils -- cat /etc/resolv.conf\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check the local DNS configuration first"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 74,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the search path and name server are set up like the following\n(note that search path may vary for different cloud providers):",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check the local DNS configuration first"
+        ],
+        "start_line": 78,
+        "end_line": 79
+      },
+      {
+        "type": "code_block",
+        "text": "search default.svc.cluster.local svc.cluster.local cluster.local google.internal c.gce_project_id.internal\nnameserver 10.0.0.10\noptions ndots:5\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check the local DNS configuration first"
+        ],
+        "info": "",
+        "start_line": 81,
+        "end_line": 85
+      },
+      {
+        "type": "paragraph",
+        "text": "Errors such as the following indicate a problem with the CoreDNS (or kube-dns)\nadd-on or with associated Services:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check the local DNS configuration first"
+        ],
+        "start_line": 87,
+        "end_line": 88
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -i -t dnsutils -- nslookup kubernetes.default\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check the local DNS configuration first"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 90,
+        "end_line": 92
+      },
+      {
+        "type": "code_block",
+        "text": "Server:    10.0.0.10\nAddress 1: 10.0.0.10\n\nnslookup: can't resolve 'kubernetes.default'\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check the local DNS configuration first"
+        ],
+        "info": "",
+        "start_line": 93,
+        "end_line": 98
+      },
+      {
+        "type": "paragraph",
+        "text": "or",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check the local DNS configuration first"
+        ],
+        "start_line": 100,
+        "end_line": 100
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -i -t dnsutils -- nslookup kubernetes.default\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check the local DNS configuration first"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 102,
+        "end_line": 104
+      },
+      {
+        "type": "code_block",
+        "text": "Server:    10.0.0.10\nAddress 1: 10.0.0.10 kube-dns.kube-system.svc.cluster.local\n\nnslookup: can't resolve 'kubernetes.default'\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check the local DNS configuration first"
+        ],
+        "info": "",
+        "start_line": 105,
+        "end_line": 110
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the `kubectl get pods` command to verify that the DNS pod is running.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check if the DNS pod is running"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods --namespace=kube-system -l k8s-app=kube-dns\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check if the DNS pod is running"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 116,
+        "end_line": 118
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                       READY     STATUS    RESTARTS   AGE\n...\ncoredns-7b96bf9f76-5hsxb   1/1       Running   0           1h\ncoredns-7b96bf9f76-mvmmt   1/1       Running   0           1h\n...\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check if the DNS pod is running"
+        ],
+        "info": "",
+        "start_line": 119,
+        "end_line": 125
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe value for label `k8s-app` is `kube-dns` for both CoreDNS and kube-dns deployments.\n{{< /note >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check if the DNS pod is running"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 127,
+        "end_line": 129
+      },
+      {
+        "type": "paragraph",
+        "text": "If you see that no CoreDNS Pod is running or that the Pod has failed/completed,\nthe DNS add-on may not be deployed by default in your current environment and you\nwill have to deploy it manually.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check if the DNS pod is running"
+        ],
+        "start_line": 132,
+        "end_line": 134
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the `kubectl logs` command to see logs for the DNS containers.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check for errors in the DNS pod"
+        ],
+        "start_line": 138,
+        "end_line": 138
+      },
+      {
+        "type": "paragraph",
+        "text": "For CoreDNS:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check for errors in the DNS pod"
+        ],
+        "start_line": 140,
+        "end_line": 140
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl logs --namespace=kube-system -l k8s-app=kube-dns\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check for errors in the DNS pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 141,
+        "end_line": 143
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is an example of a healthy CoreDNS log:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check for errors in the DNS pod"
+        ],
+        "start_line": 145,
+        "end_line": 145
+      },
+      {
+        "type": "code_block",
+        "text": ".:53\n2018/08/15 14:37:17 [INFO] CoreDNS-1.2.2\n2018/08/15 14:37:17 [INFO] linux/amd64, go1.10.3, 2e322f6\nCoreDNS-1.2.2\nlinux/amd64, go1.10.3, 2e322f6\n2018/08/15 14:37:17 [INFO] plugin/reload: Running configuration MD5 = 24e6c59e83ce706f07bcc82c31b1ea1c\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check for errors in the DNS pod"
+        ],
+        "info": "",
+        "start_line": 147,
+        "end_line": 154
+      },
+      {
+        "type": "paragraph",
+        "text": "See if there are any suspicious or unexpected messages in the logs.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Check for errors in the DNS pod"
+        ],
+        "start_line": 156,
+        "end_line": 156
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the DNS service is up by using the `kubectl get service` command.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Is DNS service up?"
+        ],
+        "start_line": 160,
+        "end_line": 160
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get svc --namespace=kube-system\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Is DNS service up?"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 162,
+        "end_line": 164
+      },
+      {
+        "type": "code_block",
+        "text": "NAME         TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)             AGE\n...\nkube-dns     ClusterIP   10.0.0.10      <none>        53/UDP,53/TCP        1h\n...\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Is DNS service up?"
+        ],
+        "info": "",
+        "start_line": 165,
+        "end_line": 170
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe service name is `kube-dns` for both CoreDNS and kube-dns deployments.\n{{< /note >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Is DNS service up?"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 172,
+        "end_line": 174
+      },
+      {
+        "type": "paragraph",
+        "text": "If you have created the Service or in the case it should be created by default\nbut it does not appear, see\n[debugging Services](/docs/tasks/debug/debug-application/debug-service/) for\nmore information.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Is DNS service up?"
+        ],
+        "start_line": 178,
+        "end_line": 181
+      },
+      {
+        "type": "paragraph",
+        "text": "You can verify that DNS endpoints are exposed by using the `kubectl get endpointslice`\ncommand.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Are DNS endpoints exposed?"
+        ],
+        "start_line": 185,
+        "end_line": 186
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get endpointslice -l kubernetes.io/service-name=kube-dns --namespace=kube-system\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Are DNS endpoints exposed?"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 188,
+        "end_line": 190
+      },
+      {
+        "type": "code_block",
+        "text": "NAME             ADDRESSTYPE   PORTS   ENDPOINTS                  AGE\nkube-dns-zxoja   IPv4          53      10.180.3.17,10.180.3.17    1h\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Are DNS endpoints exposed?"
+        ],
+        "info": "",
+        "start_line": 191,
+        "end_line": 194
+      },
+      {
+        "type": "paragraph",
+        "text": "If you do not see the endpoints, see the endpoints section in the\n[debugging Services](/docs/tasks/debug/debug-application/debug-service/) documentation.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Are DNS endpoints exposed?"
+        ],
+        "start_line": 196,
+        "end_line": 197
+      },
+      {
+        "type": "paragraph",
+        "text": "You can verify if queries are being received by CoreDNS by adding the `log` plugin to the CoreDNS configuration (aka Corefile).\nThe CoreDNS Corefile is held in a {{< glossary_tooltip text=\"ConfigMap\" term_id=\"configmap\" >}} named `coredns`. To edit it, use the command:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Are DNS queries being received/processed?"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"ConfigMap\" term_id=\"configmap\" >}}"
+          }
+        ],
+        "start_line": 201,
+        "end_line": 202
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl -n kube-system edit configmap coredns\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Are DNS queries being received/processed?"
+        ],
+        "info": "",
+        "start_line": 204,
+        "end_line": 206
+      },
+      {
+        "type": "paragraph",
+        "text": "Then add `log` in the Corefile section per the example below:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Are DNS queries being received/processed?"
+        ],
+        "start_line": 208,
+        "end_line": 208
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: coredns\n  namespace: kube-system\ndata:\n  Corefile: |\n    .:53 {\n        log\n        errors\n        health\n        kubernetes cluster.local in-addr.arpa ip6.arpa {\n          pods insecure\n          upstream\n          fallthrough in-addr.arpa ip6.arpa\n        }\n        prometheus :9153\n        forward . /etc/resolv.conf\n        cache 30\n        loop\n        reload\n        loadbalance\n    }\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Are DNS queries being received/processed?"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 210,
+        "end_line": 234
+      },
+      {
+        "type": "paragraph",
+        "text": "After saving the changes, it may take up to minute or two for Kubernetes to propagate these changes to the CoreDNS pods.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Are DNS queries being received/processed?"
+        ],
+        "start_line": 236,
+        "end_line": 236
+      },
+      {
+        "type": "paragraph",
+        "text": "Next, make some queries and view the logs per the sections above in this document. If CoreDNS pods are receiving the queries, you should see them in the logs.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Are DNS queries being received/processed?"
+        ],
+        "start_line": 238,
+        "end_line": 238
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is an example of a query in the log:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Are DNS queries being received/processed?"
+        ],
+        "start_line": 240,
+        "end_line": 240
+      },
+      {
+        "type": "code_block",
+        "text": ".:53\n2018/08/15 14:37:15 [INFO] CoreDNS-1.2.0\n2018/08/15 14:37:15 [INFO] linux/amd64, go1.10.3, 2e322f6\nCoreDNS-1.2.0\nlinux/amd64, go1.10.3, 2e322f6\n2018/09/07 15:29:04 [INFO] plugin/reload: Running configuration MD5 = 162475cdf272d8aa601e6fe67a6ad42f\n2018/09/07 15:29:04 [INFO] Reloading complete\n172.17.0.18:41675 - [07/Sep/2018:15:29:11 +0000] 59925 \"A IN kubernetes.default.svc.cluster.local. udp 54 false 512\" NOERROR qr,aa,rd,ra 106 0.000066649s\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Are DNS queries being received/processed?"
+        ],
+        "info": "",
+        "start_line": 242,
+        "end_line": 251
+      },
+      {
+        "type": "paragraph",
+        "text": "CoreDNS must be able to list {{< glossary_tooltip text=\"service\"\nterm_id=\"service\" >}} and {{< glossary_tooltip text=\"endpointslice\"\nterm_id=\"endpoint-slice\" >}} related resources to properly resolve service names.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Does CoreDNS have sufficient permissions?"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"service\"\nterm_id=\"service\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"endpointslice\"\nterm_id=\"endpoint-slice\" >}}"
+          }
+        ],
+        "start_line": 254,
+        "end_line": 256
+      },
+      {
+        "type": "paragraph",
+        "text": "Sample error message:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Does CoreDNS have sufficient permissions?"
+        ],
+        "start_line": 258,
+        "end_line": 258
+      },
+      {
+        "type": "code_block",
+        "text": "2022-03-18T07:12:15.699431183Z [INFO] 10.96.144.227:52299 - 3686 \"A IN serverproxy.contoso.net.cluster.local. udp 52 false 512\" SERVFAIL qr,aa,rd 145 0.000091221s\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Does CoreDNS have sufficient permissions?"
+        ],
+        "info": "",
+        "start_line": 259,
+        "end_line": 261
+      },
+      {
+        "type": "paragraph",
+        "text": "First, get the current ClusterRole of `system:coredns`:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Does CoreDNS have sufficient permissions?"
+        ],
+        "start_line": 263,
+        "end_line": 263
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe clusterrole system:coredns -n kube-system\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Does CoreDNS have sufficient permissions?"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 265,
+        "end_line": 267
+      },
+      {
+        "type": "paragraph",
+        "text": "Expected output:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Does CoreDNS have sufficient permissions?"
+        ],
+        "start_line": 269,
+        "end_line": 269
+      },
+      {
+        "type": "code_block",
+        "text": "PolicyRule:\n  Resources                        Non-Resource URLs  Resource Names  Verbs\n  ---------                        -----------------  --------------  -----\n  endpoints                        []                 []              [list watch]\n  namespaces                       []                 []              [list watch]\n  pods                             []                 []              [list watch]\n  services                         []                 []              [list watch]\n  endpointslices.discovery.k8s.io  []                 []              [list watch]\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Does CoreDNS have sufficient permissions?"
+        ],
+        "info": "",
+        "start_line": 270,
+        "end_line": 279
+      },
+      {
+        "type": "paragraph",
+        "text": "If any permissions are missing, edit the ClusterRole to add them:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Does CoreDNS have sufficient permissions?"
+        ],
+        "start_line": 281,
+        "end_line": 281
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl edit clusterrole system:coredns -n kube-system\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Does CoreDNS have sufficient permissions?"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 283,
+        "end_line": 285
+      },
+      {
+        "type": "paragraph",
+        "text": "Example insertion of EndpointSlices permissions:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Does CoreDNS have sufficient permissions?"
+        ],
+        "start_line": 287,
+        "end_line": 287
+      },
+      {
+        "type": "code_block",
+        "text": "...\n- apiGroups:\n  - discovery.k8s.io\n  resources:\n  - endpointslices\n  verbs:\n  - list\n  - watch\n...\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Does CoreDNS have sufficient permissions?"
+        ],
+        "info": "",
+        "start_line": 288,
+        "end_line": 298
+      },
+      {
+        "type": "paragraph",
+        "text": "DNS queries that don't specify a namespace are limited to the pod's \nnamespace.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Are you in the right namespace for the service?"
+        ],
+        "start_line": 302,
+        "end_line": 303
+      },
+      {
+        "type": "paragraph",
+        "text": "If the namespace of the pod and service differ, the DNS query must include \nthe namespace of the service.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Are you in the right namespace for the service?"
+        ],
+        "start_line": 305,
+        "end_line": 306
+      },
+      {
+        "type": "paragraph",
+        "text": "This query is limited to the pod's namespace:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Are you in the right namespace for the service?"
+        ],
+        "start_line": 308,
+        "end_line": 308
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -i -t dnsutils -- nslookup <service-name>\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Are you in the right namespace for the service?"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 309,
+        "end_line": 311
+      },
+      {
+        "type": "paragraph",
+        "text": "This query specifies the namespace:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Are you in the right namespace for the service?"
+        ],
+        "start_line": 313,
+        "end_line": 313
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -i -t dnsutils -- nslookup <service-name>.<namespace>\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Are you in the right namespace for the service?"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 314,
+        "end_line": 316
+      },
+      {
+        "type": "paragraph",
+        "text": "To learn more about name resolution, see \n[DNS for Services and Pods](/docs/concepts/services-networking/dns-pod-service/#what-things-get-dns-names).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Are you in the right namespace for the service?"
+        ],
+        "start_line": 318,
+        "end_line": 319
+      },
+      {
+        "type": "paragraph",
+        "text": "Some Linux distributions (e.g. Ubuntu) use a local DNS resolver by default (systemd-resolved).\nSystemd-resolved moves and replaces `/etc/resolv.conf` with a stub file that can cause a fatal forwarding\nloop when resolving names in upstream servers. This can be fixed manually by using kubelet's `--resolv-conf` flag\nto point to the correct `resolv.conf` (With `systemd-resolved`, this is `/run/systemd/resolve/resolv.conf`).\nkubeadm automatically detects `systemd-resolved`, and adjusts the kubelet flags accordingly.",
+        "heading_path": [
+          "Known issues"
+        ],
+        "start_line": 323,
+        "end_line": 327
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes installs do not configure the nodes' `resolv.conf` files to use the\ncluster DNS by default, because that process is inherently distribution-specific.\nThis should probably be implemented eventually.",
+        "heading_path": [
+          "Known issues"
+        ],
+        "start_line": 329,
+        "end_line": 331
+      },
+      {
+        "type": "paragraph",
+        "text": "Linux's libc (a.k.a. glibc) has a limit for the DNS `nameserver` records to 3 by\ndefault and Kubernetes needs to consume 1 `nameserver` record. This means that\nif a local installation already uses 3 `nameserver`s, some of those entries will\nbe lost. To work around this limit, the node can run `dnsmasq`, which will\nprovide more `nameserver` entries. You can also use kubelet's `--resolv-conf`\nflag.",
+        "heading_path": [
+          "Known issues"
+        ],
+        "start_line": 333,
+        "end_line": 338
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are using Alpine version 3.17 or earlier as your base image, DNS may not\nwork properly due to a design issue with Alpine. \nUntil musl version 1.24 didn't include TCP fallback to the DNS stub resolver meaning any DNS call above 512 bytes would fail.\nPlease upgrade your images to Alpine version 3.18 or above.",
+        "heading_path": [
+          "Known issues"
+        ],
+        "start_line": 340,
+        "end_line": 343
+      },
+      {
+        "type": "list_item",
+        "text": "See [Autoscaling the DNS Service in a Cluster](/docs/tasks/administer-cluster/dns-horizontal-autoscaling/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 347,
+        "end_line": 347
+      },
+      {
+        "type": "list_item",
+        "text": "Read [DNS for Services and Pods](/docs/concepts/services-networking/dns-pod-service/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 348,
+        "end_line": 348
+      }
+    ]
+  }
+}

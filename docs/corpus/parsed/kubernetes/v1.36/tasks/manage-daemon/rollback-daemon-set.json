@@ -1,0 +1,501 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-manage-daemon-rollback-daemon-set",
+  "topic": "rollback-daemon-set",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/manage-daemon/rollback-daemon-set.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/manage-daemon/rollback-daemon-set.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/manage-daemon/rollback-daemon-set.md",
+  "git_blob_sha": "704b01cc9a3ad36b643febb491a4fbde43cbce8c",
+  "size_bytes": 4016,
+  "retrieved_at_utc": "2026-11-20T21:56:31+00:00",
+  "sha256": "acf79459a1f5998a55b108199cf55904c52018a87144de39316c05937f08bf64",
+  "front_matter": {
+    "reviewers": [
+      "janetkuo"
+    ],
+    "title": "Perform a Rollback on a DaemonSet",
+    "content_type": "task",
+    "weight": 20,
+    "min-kubernetes-server-version": 1.7
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 8
+  },
+  "title": "Perform a Rollback on a DaemonSet",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "level": 2,
+        "text": "Performing a rollback on a DaemonSet",
+        "raw_text": "Performing a rollback on a DaemonSet",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet"
+        ],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "level": 3,
+        "text": "Step 1: Find the DaemonSet revision you want to roll back to",
+        "raw_text": "Step 1: Find the DaemonSet revision you want to roll back to",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet",
+          "Step 1: Find the DaemonSet revision you want to roll back to"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "level": 3,
+        "text": "Step 2: Roll back to a specific revision",
+        "raw_text": "Step 2: Roll back to a specific revision",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet",
+          "Step 2: Roll back to a specific revision"
+        ],
+        "start_line": 71,
+        "end_line": 71
+      },
+      {
+        "level": 3,
+        "text": "Step 3: Watch the progress of the DaemonSet rollback",
+        "raw_text": "Step 3: Watch the progress of the DaemonSet rollback",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet",
+          "Step 3: Watch the progress of the DaemonSet rollback"
+        ],
+        "start_line": 88,
+        "end_line": 88
+      },
+      {
+        "level": 2,
+        "text": "Understanding DaemonSet revisions",
+        "raw_text": "Understanding DaemonSet revisions",
+        "heading_path": [
+          "Understanding DaemonSet revisions"
+        ],
+        "start_line": 109,
+        "end_line": 109
+      },
+      {
+        "level": 2,
+        "text": "Troubleshooting",
+        "raw_text": "Troubleshooting",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "start_line": 146,
+        "end_line": 146
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to perform a rollback on a {{< glossary_tooltip term_id=\"daemonset\" >}}.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"daemonset\" >}}"
+          }
+        ],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "type": "paragraph",
+        "text": "You should already know how to [perform a rolling update on a\n DaemonSet](/docs/tasks/manage-daemon/update-daemon-set/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 19,
+        "end_line": 20
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "type": "paragraph",
+        "text": "You can skip this step if you only want to roll back to the last revision.",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet",
+          "Step 1: Find the DaemonSet revision you want to roll back to"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "paragraph",
+        "text": "List all revisions of a DaemonSet:",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet",
+          "Step 1: Find the DaemonSet revision you want to roll back to"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl rollout history daemonset <daemonset-name>\n",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet",
+          "Step 1: Find the DaemonSet revision you want to roll back to"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 32,
+        "end_line": 34
+      },
+      {
+        "type": "paragraph",
+        "text": "This returns a list of DaemonSet revisions:",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet",
+          "Step 1: Find the DaemonSet revision you want to roll back to"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "type": "code_block",
+        "text": "daemonsets \"<daemonset-name>\"\nREVISION        CHANGE-CAUSE\n1               ...\n2               ...\n...\n",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet",
+          "Step 1: Find the DaemonSet revision you want to roll back to"
+        ],
+        "info": "",
+        "start_line": 38,
+        "end_line": 44
+      },
+      {
+        "type": "list_item",
+        "text": "Change cause is copied from DaemonSet annotation `kubernetes.io/change-cause`\nto its revisions upon creation. You may specify `--record=true` in `kubectl`\nto record the command executed in the change cause annotation.",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet",
+          "Step 1: Find the DaemonSet revision you want to roll back to"
+        ],
+        "start_line": 46,
+        "end_line": 48
+      },
+      {
+        "type": "paragraph",
+        "text": "To see the details of a specific revision:",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet",
+          "Step 1: Find the DaemonSet revision you want to roll back to"
+        ],
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl rollout history daemonset <daemonset-name> --revision=1\n",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet",
+          "Step 1: Find the DaemonSet revision you want to roll back to"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 52,
+        "end_line": 54
+      },
+      {
+        "type": "paragraph",
+        "text": "This returns the details of that revision:",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet",
+          "Step 1: Find the DaemonSet revision you want to roll back to"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "code_block",
+        "text": "daemonsets \"<daemonset-name>\" with revision #1\nPod Template:\nLabels:       foo=bar\nContainers:\napp:\n Image:        ...\n Port:         ...\n Environment:  ...\n Mounts:       ...\nVolumes:      ...\n",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet",
+          "Step 1: Find the DaemonSet revision you want to roll back to"
+        ],
+        "info": "",
+        "start_line": 58,
+        "end_line": 69
+      },
+      {
+        "type": "code_block",
+        "text": "# Specify the revision number you get from Step 1 in --to-revision\nkubectl rollout undo daemonset <daemonset-name> --to-revision=<revision>\n",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet",
+          "Step 2: Roll back to a specific revision"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 73,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "If it succeeds, the command returns:",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet",
+          "Step 2: Roll back to a specific revision"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "type": "code_block",
+        "text": "daemonset \"<daemonset-name>\" rolled back\n",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet",
+          "Step 2: Roll back to a specific revision"
+        ],
+        "info": "",
+        "start_line": 80,
+        "end_line": 82
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIf `--to-revision` flag is not specified, kubectl picks the most recent revision.\n{{< /note >}}",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet",
+          "Step 2: Roll back to a specific revision"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 84,
+        "end_line": 86
+      },
+      {
+        "type": "paragraph",
+        "text": "`kubectl rollout undo daemonset` tells the server to start rolling back the\nDaemonSet. The real rollback is done asynchronously inside the cluster\n{{< glossary_tooltip term_id=\"control-plane\" text=\"control plane\" >}}.",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet",
+          "Step 3: Watch the progress of the DaemonSet rollback"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"control-plane\" text=\"control plane\" >}}"
+          }
+        ],
+        "start_line": 90,
+        "end_line": 92
+      },
+      {
+        "type": "paragraph",
+        "text": "To watch the progress of the rollback:",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet",
+          "Step 3: Watch the progress of the DaemonSet rollback"
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl rollout status ds/<daemonset-name>\n",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet",
+          "Step 3: Watch the progress of the DaemonSet rollback"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 96,
+        "end_line": 98
+      },
+      {
+        "type": "paragraph",
+        "text": "When the rollback is complete, the output is similar to:",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet",
+          "Step 3: Watch the progress of the DaemonSet rollback"
+        ],
+        "start_line": 100,
+        "end_line": 100
+      },
+      {
+        "type": "code_block",
+        "text": "daemonset \"<daemonset-name>\" successfully rolled out\n",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet",
+          "Step 3: Watch the progress of the DaemonSet rollback"
+        ],
+        "info": "",
+        "start_line": 102,
+        "end_line": 104
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- discussion -->\n",
+        "heading_path": [
+          "Performing a rollback on a DaemonSet",
+          "Step 3: Watch the progress of the DaemonSet rollback"
+        ],
+        "start_line": 107,
+        "end_line": 107
+      },
+      {
+        "type": "paragraph",
+        "text": "In the previous `kubectl rollout history` step, you got a list of DaemonSet\nrevisions. Each revision is stored in a resource named ControllerRevision.",
+        "heading_path": [
+          "Understanding DaemonSet revisions"
+        ],
+        "start_line": 111,
+        "end_line": 112
+      },
+      {
+        "type": "paragraph",
+        "text": "To see what is stored in each revision, find the DaemonSet revision raw\nresources:",
+        "heading_path": [
+          "Understanding DaemonSet revisions"
+        ],
+        "start_line": 114,
+        "end_line": 115
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get controllerrevision -l <daemonset-selector-key>=<daemonset-selector-value>\n",
+        "heading_path": [
+          "Understanding DaemonSet revisions"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 117,
+        "end_line": 119
+      },
+      {
+        "type": "paragraph",
+        "text": "This returns a list of ControllerRevisions:",
+        "heading_path": [
+          "Understanding DaemonSet revisions"
+        ],
+        "start_line": 121,
+        "end_line": 121
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                               CONTROLLER                     REVISION   AGE\n<daemonset-name>-<revision-hash>   DaemonSet/<daemonset-name>     1          1h\n<daemonset-name>-<revision-hash>   DaemonSet/<daemonset-name>     2          1h\n",
+        "heading_path": [
+          "Understanding DaemonSet revisions"
+        ],
+        "info": "",
+        "start_line": 123,
+        "end_line": 127
+      },
+      {
+        "type": "paragraph",
+        "text": "Each ControllerRevision stores the annotations and template of a DaemonSet\nrevision.",
+        "heading_path": [
+          "Understanding DaemonSet revisions"
+        ],
+        "start_line": 129,
+        "end_line": 130
+      },
+      {
+        "type": "paragraph",
+        "text": "`kubectl rollout undo` takes a specific ControllerRevision and replaces\nDaemonSet template with the template stored in the ControllerRevision.\n`kubectl rollout undo` is equivalent to updating DaemonSet template to a\nprevious revision through other commands, such as `kubectl edit` or `kubectl\napply`.",
+        "heading_path": [
+          "Understanding DaemonSet revisions"
+        ],
+        "start_line": 132,
+        "end_line": 136
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nDaemonSet revisions only roll forward. That is to say, after a\nrollback completes, the revision number (`.revision` field) of the\nControllerRevision being rolled back to will advance. For example, if you\nhave revision 1 and 2 in the system, and roll back from revision 2 to revision\n1, the ControllerRevision with `.revision: 1` will become `.revision: 3`.\n{{< /note >}}",
+        "heading_path": [
+          "Understanding DaemonSet revisions"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 138,
+        "end_line": 144
+      },
+      {
+        "type": "list_item",
+        "text": "See [troubleshooting DaemonSet rolling\nupdate](/docs/tasks/manage-daemon/update-daemon-set/#troubleshooting).",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "start_line": 148,
+        "end_line": 149
+      }
+    ]
+  }
+}

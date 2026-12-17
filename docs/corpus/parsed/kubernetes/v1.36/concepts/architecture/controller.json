@@ -1,0 +1,523 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-architecture-controller",
+  "topic": "controller",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/architecture/controller.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/architecture/controller.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/architecture/controller.md",
+  "git_blob_sha": "d9503251a9f07ac54c64e698f536d0e0a5fed98c",
+  "size_bytes": 7288,
+  "retrieved_at_utc": "2026-11-20T21:53:57+00:00",
+  "sha256": "dc74e2d9f6debb9e903bed3041b132534ed757fff0fd54677f502c80a987f323",
+  "front_matter": {
+    "title": "Controllers",
+    "content_type": "concept",
+    "weight": 30
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Controllers",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Controller pattern",
+        "raw_text": "Controller pattern",
+        "heading_path": [
+          "Controller pattern"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "level": 3,
+        "text": "Control via API server",
+        "raw_text": "Control via API server",
+        "heading_path": [
+          "Controller pattern",
+          "Control via API server"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "level": 3,
+        "text": "Direct control",
+        "raw_text": "Direct control",
+        "heading_path": [
+          "Controller pattern",
+          "Direct control"
+        ],
+        "start_line": 81,
+        "end_line": 81
+      },
+      {
+        "level": 2,
+        "text": "Desired versus current state",
+        "raw_text": "Desired versus current state {#desired-vs-current}",
+        "heading_path": [
+          "Desired versus current state"
+        ],
+        "anchor_id": "desired-vs-current",
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "level": 2,
+        "text": "Design",
+        "raw_text": "Design",
+        "heading_path": [
+          "Design"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "level": 2,
+        "text": "Ways of running controllers",
+        "raw_text": "Ways of running controllers {#running-controllers}",
+        "heading_path": [
+          "Ways of running controllers"
+        ],
+        "anchor_id": "running-controllers",
+        "start_line": 145,
+        "end_line": 145
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 162,
+        "end_line": 162
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "In robotics and automation, a _control loop_ is\na non-terminating loop that regulates the state of a system.",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is one example of a control loop: a thermostat in a room.",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "When you set the temperature, that's telling the thermostat\nabout your *desired state*. The actual room temperature is the\n*current state*. The thermostat acts to bring the current state\ncloser to the desired state, by turning equipment on or off.",
+        "heading_path": [],
+        "start_line": 14,
+        "end_line": 17
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< glossary_definition term_id=\"controller\" length=\"short\">}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_definition",
+            "syntax": "angle",
+            "raw": "{{< glossary_definition term_id=\"controller\" length=\"short\">}}"
+          }
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "A controller tracks at least one Kubernetes resource type.\nThese {{< glossary_tooltip text=\"objects\" term_id=\"object\" >}}\nhave a spec field that represents the desired state. The\ncontroller(s) for that resource are responsible for making the current\nstate come closer to that desired state.",
+        "heading_path": [
+          "Controller pattern"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"objects\" term_id=\"object\" >}}"
+          }
+        ],
+        "start_line": 28,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "The controller might carry the action out itself; more commonly, in Kubernetes,\na controller will send messages to the\n{{< glossary_tooltip text=\"API server\" term_id=\"kube-apiserver\" >}} that have\nuseful side effects. You'll see examples of this below.",
+        "heading_path": [
+          "Controller pattern"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"API server\" term_id=\"kube-apiserver\" >}}"
+          }
+        ],
+        "start_line": 34,
+        "end_line": 37
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< comment >}}\nSome built-in controllers, such as the namespace controller, act on objects\nthat do not have a spec. For simplicity, this page omits explaining that\ndetail.\n{{< /comment >}}",
+        "heading_path": [
+          "Controller pattern"
+        ],
+        "shortcodes": [
+          {
+            "name": "comment",
+            "syntax": "angle",
+            "raw": "{{< comment >}}"
+          },
+          {
+            "name": "/comment",
+            "syntax": "angle",
+            "raw": "{{< /comment >}}"
+          }
+        ],
+        "start_line": 39,
+        "end_line": 43
+      },
+      {
+        "type": "paragraph",
+        "text": "The {{< glossary_tooltip term_id=\"job\" >}} controller is an example of a\nKubernetes built-in controller. Built-in controllers manage state by\ninteracting with the cluster API server.",
+        "heading_path": [
+          "Controller pattern",
+          "Control via API server"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"job\" >}}"
+          }
+        ],
+        "start_line": 47,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "Job is a Kubernetes resource that runs a\n{{< glossary_tooltip term_id=\"pod\" >}}, or perhaps several Pods, to carry out\na task and then stop.",
+        "heading_path": [
+          "Controller pattern",
+          "Control via API server"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"pod\" >}}"
+          }
+        ],
+        "start_line": 51,
+        "end_line": 53
+      },
+      {
+        "type": "paragraph",
+        "text": "(Once [scheduled](/docs/concepts/scheduling-eviction/), Pod objects become part of the\ndesired state for a kubelet).",
+        "heading_path": [
+          "Controller pattern",
+          "Control via API server"
+        ],
+        "start_line": 55,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "When the Job controller sees a new task it makes sure that, somewhere\nin your cluster, the kubelets on a set of Nodes are running the right\nnumber of Pods to get the work done.\nThe Job controller does not run any Pods or containers\nitself. Instead, the Job controller tells the API server to create or remove\nPods.\nOther components in the\n{{< glossary_tooltip text=\"control plane\" term_id=\"control-plane\" >}}\nact on the new information (there are new Pods to schedule and run),\nand eventually the work is done.",
+        "heading_path": [
+          "Controller pattern",
+          "Control via API server"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"control plane\" term_id=\"control-plane\" >}}"
+          }
+        ],
+        "start_line": 58,
+        "end_line": 67
+      },
+      {
+        "type": "paragraph",
+        "text": "After you create a new Job, the desired state is for that Job to be completed.\nThe Job controller makes the current state for that Job be nearer to your\ndesired state: creating Pods that do the work you wanted for that Job, so that\nthe Job is closer to completion.",
+        "heading_path": [
+          "Controller pattern",
+          "Control via API server"
+        ],
+        "start_line": 69,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "Controllers also update the objects that configure them.\nFor example: once the work is done for a Job, the Job controller\nupdates that Job object to mark it `Finished`.",
+        "heading_path": [
+          "Controller pattern",
+          "Control via API server"
+        ],
+        "start_line": 74,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "(This is a bit like how some thermostats turn a light off to\nindicate that your room is now at the temperature you set).",
+        "heading_path": [
+          "Controller pattern",
+          "Control via API server"
+        ],
+        "start_line": 78,
+        "end_line": 79
+      },
+      {
+        "type": "paragraph",
+        "text": "In contrast with Job, some controllers need to make changes to\nthings outside of your cluster.",
+        "heading_path": [
+          "Controller pattern",
+          "Direct control"
+        ],
+        "start_line": 83,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, if you use a control loop to make sure there\nare enough {{< glossary_tooltip text=\"Nodes\" term_id=\"node\" >}}\nin your cluster, then that controller needs something outside the\ncurrent cluster to set up new Nodes when needed.",
+        "heading_path": [
+          "Controller pattern",
+          "Direct control"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Nodes\" term_id=\"node\" >}}"
+          }
+        ],
+        "start_line": 86,
+        "end_line": 89
+      },
+      {
+        "type": "paragraph",
+        "text": "Controllers that interact with external state find their desired state from\nthe API server, then communicate directly with an external system to bring\nthe current state closer in line.",
+        "heading_path": [
+          "Controller pattern",
+          "Direct control"
+        ],
+        "start_line": 91,
+        "end_line": 93
+      },
+      {
+        "type": "paragraph",
+        "text": "(There actually is a [controller](https://github.com/kubernetes/autoscaler/)\nthat horizontally scales the nodes in your cluster.)",
+        "heading_path": [
+          "Controller pattern",
+          "Direct control"
+        ],
+        "start_line": 95,
+        "end_line": 96
+      },
+      {
+        "type": "paragraph",
+        "text": "The important point here is that the controller makes some changes to bring about\nyour desired state, and then reports the current state back to your cluster's API server.\nOther control loops can observe that reported data and take their own actions.",
+        "heading_path": [
+          "Controller pattern",
+          "Direct control"
+        ],
+        "start_line": 98,
+        "end_line": 100
+      },
+      {
+        "type": "paragraph",
+        "text": "In the thermostat example, if the room is very cold then a different controller\nmight also turn on a frost protection heater. With Kubernetes clusters, the control\nplane indirectly works with IP address management tools, storage services,\ncloud provider APIs, and other services by\n[extending Kubernetes](/docs/concepts/extend-kubernetes/) to implement that.",
+        "heading_path": [
+          "Controller pattern",
+          "Direct control"
+        ],
+        "start_line": 102,
+        "end_line": 106
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes takes a cloud-native view of systems, and is able to handle\nconstant change.",
+        "heading_path": [
+          "Desired versus current state"
+        ],
+        "start_line": 110,
+        "end_line": 111
+      },
+      {
+        "type": "paragraph",
+        "text": "Your cluster could be changing at any point as work happens and\ncontrol loops automatically fix failures. This means that,\npotentially, your cluster never reaches a stable state.",
+        "heading_path": [
+          "Desired versus current state"
+        ],
+        "start_line": 113,
+        "end_line": 115
+      },
+      {
+        "type": "paragraph",
+        "text": "As long as the controllers for your cluster are running and able to make\nuseful changes, it doesn't matter if the overall state is stable or not.",
+        "heading_path": [
+          "Desired versus current state"
+        ],
+        "start_line": 117,
+        "end_line": 118
+      },
+      {
+        "type": "paragraph",
+        "text": "As a tenet of its design, Kubernetes uses lots of controllers that each manage\na particular aspect of cluster state. Most commonly, a particular control loop\n(controller) uses one kind of resource as its desired state, and has a different\nkind of resource that it manages to make that desired state happen. For example,\na controller for Jobs tracks Job objects (to discover new work) and Pod objects\n(to run the Jobs, and then to see when the work is finished). In this case\nsomething else creates the Jobs, whereas the Job controller creates Pods.",
+        "heading_path": [
+          "Design"
+        ],
+        "start_line": 122,
+        "end_line": 128
+      },
+      {
+        "type": "paragraph",
+        "text": "It's useful to have simple controllers rather than one, monolithic set of control\nloops that are interlinked. Controllers can fail, so Kubernetes is designed to\nallow for that.",
+        "heading_path": [
+          "Design"
+        ],
+        "start_line": 130,
+        "end_line": 132
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nThere can be several controllers that create or update the same kind of object.\nBehind the scenes, Kubernetes controllers make sure that they only pay attention\nto the resources linked to their controlling resource.",
+        "heading_path": [
+          "Design"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 134,
+        "end_line": 137
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, you can have Deployments and Jobs; these both create Pods.\nThe Job controller does not delete the Pods that your Deployment created,\nbecause there is information ({{< glossary_tooltip term_id=\"label\" text=\"labels\" >}})\nthe controllers can use to tell those Pods apart.\n{{< /note >}}",
+        "heading_path": [
+          "Design"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"label\" text=\"labels\" >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 139,
+        "end_line": 143
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes comes with a set of built-in controllers that run inside\nthe {{< glossary_tooltip term_id=\"kube-controller-manager\" >}}. These\nbuilt-in controllers provide important core behaviors.",
+        "heading_path": [
+          "Ways of running controllers"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"kube-controller-manager\" >}}"
+          }
+        ],
+        "start_line": 147,
+        "end_line": 149
+      },
+      {
+        "type": "paragraph",
+        "text": "The Deployment controller and Job controller are examples of controllers that\ncome as part of Kubernetes itself (\"built-in\" controllers).\nKubernetes lets you run a resilient control plane, so that if any of the built-in\ncontrollers were to fail, another part of the control plane will take over the work.",
+        "heading_path": [
+          "Ways of running controllers"
+        ],
+        "start_line": 151,
+        "end_line": 154
+      },
+      {
+        "type": "paragraph",
+        "text": "You can find controllers that run outside the control plane, to extend Kubernetes.\nOr, if you want, you can write a new controller yourself.\nYou can run your own controller as a set of Pods,\nor externally to Kubernetes. What fits best will depend on what that particular\ncontroller does.",
+        "heading_path": [
+          "Ways of running controllers"
+        ],
+        "start_line": 156,
+        "end_line": 160
+      },
+      {
+        "type": "list_item",
+        "text": "Read about the [Kubernetes control plane](/docs/concepts/architecture/#control-plane-components)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 164,
+        "end_line": 164
+      },
+      {
+        "type": "list_item",
+        "text": "Discover some of the basic [Kubernetes objects](/docs/concepts/overview/working-with-objects/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 165,
+        "end_line": 165
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about the [Kubernetes API](/docs/concepts/overview/kubernetes-api/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 166,
+        "end_line": 166
+      },
+      {
+        "type": "list_item",
+        "text": "If you want to write your own controller, see\n[Kubernetes extension patterns](/docs/concepts/extend-kubernetes/#extension-patterns)\nand the [sample-controller](https://github.com/kubernetes/sample-controller) repository.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 167,
+        "end_line": 169
+      }
+    ]
+  }
+}

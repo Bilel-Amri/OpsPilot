@@ -1,0 +1,551 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-administer-cluster-kubeadm-upgrading-linux-nodes",
+  "topic": "upgrading-linux-nodes",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/administer-cluster/kubeadm/upgrading-linux-nodes.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/administer-cluster/kubeadm/upgrading-linux-nodes.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/administer-cluster/kubeadm/upgrading-linux-nodes.md",
+  "git_blob_sha": "a1d94df8df9d2c3b53c60a665bbc8456e921e7b1",
+  "size_bytes": 3827,
+  "retrieved_at_utc": "2026-11-20T21:58:34+00:00",
+  "sha256": "09cb065beeeba133edbb9e699357044d8ddb94f6c1dc0cd40b91ca010404a57a",
+  "front_matter": {
+    "title": "Upgrading Linux nodes",
+    "content_type": "task",
+    "weight": 40
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Upgrading Linux nodes",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "level": 2,
+        "text": "Changing the package repository",
+        "raw_text": "Changing the package repository",
+        "heading_path": [
+          "Changing the package repository"
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "level": 2,
+        "text": "Upgrading worker nodes",
+        "raw_text": "Upgrading worker nodes",
+        "heading_path": [
+          "Upgrading worker nodes"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "level": 3,
+        "text": "Upgrade kubeadm",
+        "raw_text": "Upgrade kubeadm",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubeadm"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "level": 3,
+        "text": "Call \"kubeadm upgrade\"",
+        "raw_text": "Call \"kubeadm upgrade\"",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Call \"kubeadm upgrade\""
+        ],
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "level": 3,
+        "text": "Drain the node",
+        "raw_text": "Drain the node",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Drain the node"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "level": 3,
+        "text": "Upgrade kubelet and kubectl",
+        "raw_text": "Upgrade kubelet and kubectl",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubelet and kubectl"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "level": 3,
+        "text": "Uncordon the node",
+        "raw_text": "Uncordon the node",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Uncordon the node"
+        ],
+        "start_line": 110,
+        "end_line": 110
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This page explains how to upgrade a Linux Worker Nodes created with kubeadm.",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs-node-upgrade.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs-node-upgrade.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "list_item",
+        "text": "Familiarize yourself with [the process for upgrading the rest of your kubeadm\ncluster](/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade). You will want to\nupgrade the control plane nodes before upgrading your Linux Worker nodes.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 14,
+        "end_line": 16
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 18,
+        "end_line": 18
+      },
+      {
+        "type": "paragraph",
+        "text": "If you're using the community-owned package repositories (`pkgs.k8s.io`), you need to \nenable the package repository for the desired Kubernetes minor release. This is explained in\n[Changing the Kubernetes package repository](/docs/tasks/administer-cluster/kubeadm/change-package-repository/)\ndocument.",
+        "heading_path": [
+          "Changing the package repository"
+        ],
+        "start_line": 22,
+        "end_line": 25
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% legacy-repos-deprecation %}}",
+        "heading_path": [
+          "Changing the package repository"
+        ],
+        "shortcodes": [
+          {
+            "name": "legacy-repos-deprecation",
+            "syntax": "percent",
+            "raw": "{{% legacy-repos-deprecation %}}"
+          }
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "Upgrade kubeadm:",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubeadm"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< tabs name=\"k8s_install_kubeadm_worker_nodes\" >}}\n{{% tab name=\"Ubuntu, Debian or HypriotOS\" %}}",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubeadm"
+        ],
+        "shortcodes": [
+          {
+            "name": "tabs",
+            "syntax": "angle",
+            "raw": "{{< tabs name=\"k8s_install_kubeadm_worker_nodes\" >}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Ubuntu, Debian or HypriotOS\" %}}"
+          }
+        ],
+        "start_line": 35,
+        "end_line": 36
+      },
+      {
+        "type": "code_block",
+        "text": "# replace x in {{< skew currentVersion >}}.x-* with the latest patch version\nsudo apt-mark unhold kubeadm && \\\nsudo apt-get update && sudo apt-get install -y kubeadm='{{< skew currentVersion >}}.x-*' && \\\nsudo apt-mark hold kubeadm\n",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubeadm"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 37,
+        "end_line": 42
+      },
+      {
+        "type": "paragraph",
+        "text": "{{% /tab %}}\n{{% tab name=\"CentOS, RHEL or Fedora\" %}}\nFor systems with DNF:",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubeadm"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"CentOS, RHEL or Fedora\" %}}"
+          }
+        ],
+        "start_line": 43,
+        "end_line": 45
+      },
+      {
+        "type": "code_block",
+        "text": "# replace x in {{< skew currentVersion >}}.x-* with the latest patch version\nsudo yum install -y kubeadm-'{{< skew currentVersion >}}.x-*' --disableexcludes=kubernetes\n",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubeadm"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 46,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "For systems with DNF5:",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubeadm"
+        ],
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "type": "code_block",
+        "text": "# replace x in {{< skew currentVersion >}}.x-* with the latest patch version\nsudo yum install -y kubeadm-'{{< skew currentVersion >}}.x-*' --setopt=disable_excludes=kubernetes\n",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubeadm"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 51,
+        "end_line": 54
+      },
+      {
+        "type": "paragraph",
+        "text": "{{% /tab %}}\n{{< /tabs >}}",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubeadm"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "/tabs",
+            "syntax": "angle",
+            "raw": "{{< /tabs >}}"
+          }
+        ],
+        "start_line": 55,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "For worker nodes this upgrades the local kubelet configuration:",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Call \"kubeadm upgrade\""
+        ],
+        "start_line": 60,
+        "end_line": 60
+      },
+      {
+        "type": "code_block",
+        "text": "sudo kubeadm upgrade node\n",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Call \"kubeadm upgrade\""
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 62,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "Prepare the node for maintenance by marking it unschedulable and evicting the workloads:",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Drain the node"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "type": "code_block",
+        "text": "# execute this command on a control plane node\n# replace <node-to-drain> with the name of your node you are draining\nkubectl drain <node-to-drain> --ignore-daemonsets\n",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Drain the node"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 70,
+        "end_line": 74
+      },
+      {
+        "type": "list_item",
+        "text": "Upgrade the kubelet and kubectl:",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubelet and kubectl"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "type": "list_item",
+        "text": "{{< tabs name=\"k8s_kubelet_and_kubectl\" >}}\n{{% tab name=\"Ubuntu, Debian or HypriotOS\" %}}",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubelet and kubectl"
+        ],
+        "shortcodes": [
+          {
+            "name": "tabs",
+            "syntax": "angle",
+            "raw": "{{< tabs name=\"k8s_kubelet_and_kubectl\" >}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Ubuntu, Debian or HypriotOS\" %}}"
+          }
+        ],
+        "start_line": 80,
+        "end_line": 81
+      },
+      {
+        "type": "code_block",
+        "text": "# replace x in {{< skew currentVersion >}}.x-* with the latest patch version\nsudo apt-mark unhold kubelet kubectl && \\\nsudo apt-get update && sudo apt-get install -y kubelet='{{< skew currentVersion >}}.x-*' kubectl='{{< skew currentVersion >}}.x-*' && \\\nsudo apt-mark hold kubelet kubectl\n",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubelet and kubectl"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 82,
+        "end_line": 87
+      },
+      {
+        "type": "list_item",
+        "text": "{{% /tab %}}\n{{% tab name=\"CentOS, RHEL or Fedora\" %}}\nFor systems with DNF:",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubelet and kubectl"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"CentOS, RHEL or Fedora\" %}}"
+          }
+        ],
+        "start_line": 88,
+        "end_line": 90
+      },
+      {
+        "type": "code_block",
+        "text": "# replace x in {{< skew currentVersion >}}.x-* with the latest patch version\nsudo yum install -y kubelet-'{{< skew currentVersion >}}.x-*' kubectl-'{{< skew currentVersion >}}.x-*' --disableexcludes=kubernetes\n",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubelet and kubectl"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 91,
+        "end_line": 94
+      },
+      {
+        "type": "list_item",
+        "text": "For systems with DNF5:",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubelet and kubectl"
+        ],
+        "start_line": 95,
+        "end_line": 95
+      },
+      {
+        "type": "code_block",
+        "text": "# replace x in {{< skew currentVersion >}}.x-* with the latest patch version\nsudo yum install -y kubelet-'{{< skew currentVersion >}}.x-*' kubectl-'{{< skew currentVersion >}}.x-*' --setopt=disable_excludes=kubernetes\n",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubelet and kubectl"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 96,
+        "end_line": 99
+      },
+      {
+        "type": "list_item",
+        "text": "{{% /tab %}}\n{{< /tabs >}}",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubelet and kubectl"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "/tabs",
+            "syntax": "angle",
+            "raw": "{{< /tabs >}}"
+          }
+        ],
+        "start_line": 100,
+        "end_line": 101
+      },
+      {
+        "type": "list_item",
+        "text": "Restart the kubelet:",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubelet and kubectl"
+        ],
+        "start_line": 103,
+        "end_line": 103
+      },
+      {
+        "type": "code_block",
+        "text": "sudo systemctl daemon-reload\nsudo systemctl restart kubelet\n",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubelet and kubectl"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 105,
+        "end_line": 108
+      },
+      {
+        "type": "paragraph",
+        "text": "Bring the node back online by marking it schedulable:",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Uncordon the node"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "type": "code_block",
+        "text": "# execute this command on a control plane node\n# replace <node-to-uncordon> with the name of your node\nkubectl uncordon <node-to-uncordon>\n",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Uncordon the node"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 114,
+        "end_line": 118
+      },
+      {
+        "type": "list_item",
+        "text": "See how to [Upgrade Windows nodes](/docs/tasks/administer-cluster/kubeadm/upgrading-windows-nodes/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 122,
+        "end_line": 122
+      }
+    ]
+  }
+}

@@ -1,0 +1,429 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-debug-debug-application-debug-init-containers",
+  "topic": "debug-init-containers",
+  "domain_ids": [
+    "monitoring-and-debugging"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/debug/debug-application/debug-init-containers.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/debug/debug-application/debug-init-containers.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/debug/debug-application/debug-init-containers.md",
+  "git_blob_sha": "8323527be2efa28b2a4cb8e194595b67ca778108",
+  "size_bytes": 3376,
+  "retrieved_at_utc": "2026-11-20T21:59:04+00:00",
+  "sha256": "9ba39ad75be1775d25a5f9432cbb93702cb19fb63636ecaa9ed3253240a53249",
+  "front_matter": {
+    "reviewers": [
+      "bprashanth",
+      "enisoc",
+      "erictune",
+      "foxish",
+      "janetkuo",
+      "kow3ns",
+      "smarterclayton"
+    ],
+    "title": "Debug Init Containers",
+    "content_type": "task",
+    "weight": 40
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 13
+  },
+  "title": "Debug Init Containers",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "level": 2,
+        "text": "Checking the status of Init Containers",
+        "raw_text": "Checking the status of Init Containers",
+        "heading_path": [
+          "Checking the status of Init Containers"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "level": 2,
+        "text": "Getting details about Init Containers",
+        "raw_text": "Getting details about Init Containers",
+        "heading_path": [
+          "Getting details about Init Containers"
+        ],
+        "start_line": 52,
+        "end_line": 52
+      },
+      {
+        "level": 2,
+        "text": "Accessing logs from Init Containers",
+        "raw_text": "Accessing logs from Init Containers",
+        "heading_path": [
+          "Accessing logs from Init Containers"
+        ],
+        "start_line": 101,
+        "end_line": 101
+      },
+      {
+        "level": 2,
+        "text": "Understanding Pod status",
+        "raw_text": "Understanding Pod status",
+        "heading_path": [
+          "Understanding Pod status"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to investigate problems related to the execution of\nInit Containers. The example command lines below refer to the Pod as\n`<pod-name>` and the Init Containers as `<init-container-1>` and\n`<init-container-2>`.",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 20
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "list_item",
+        "text": "You should be familiar with the basics of\n[Init Containers](/docs/concepts/workloads/pods/init-containers/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 27,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "You should have [Configured an Init Container](/docs/tasks/configure-pod-container/configure-pod-initialization/#create-a-pod-that-has-an-init-container).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "paragraph",
+        "text": "Display the status of your pod:",
+        "heading_path": [
+          "Checking the status of Init Containers"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod <pod-name>\n",
+        "heading_path": [
+          "Checking the status of Init Containers"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 37,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, a status of `Init:1/2` indicates that one of two Init Containers\nhas completed successfully:",
+        "heading_path": [
+          "Checking the status of Init Containers"
+        ],
+        "start_line": 41,
+        "end_line": 42
+      },
+      {
+        "type": "code_block",
+        "text": "NAME         READY     STATUS     RESTARTS   AGE\n<pod-name>   0/1       Init:1/2   0          7s\n",
+        "heading_path": [
+          "Checking the status of Init Containers"
+        ],
+        "info": "",
+        "start_line": 44,
+        "end_line": 47
+      },
+      {
+        "type": "paragraph",
+        "text": "See [Understanding Pod status](#understanding-pod-status) for more examples of\nstatus values and their meanings.",
+        "heading_path": [
+          "Checking the status of Init Containers"
+        ],
+        "start_line": 49,
+        "end_line": 50
+      },
+      {
+        "type": "paragraph",
+        "text": "View more detailed information about Init Container execution:",
+        "heading_path": [
+          "Getting details about Init Containers"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe pod <pod-name>\n",
+        "heading_path": [
+          "Getting details about Init Containers"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 56,
+        "end_line": 58
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, a Pod with two Init Containers might show the following:",
+        "heading_path": [
+          "Getting details about Init Containers"
+        ],
+        "start_line": 60,
+        "end_line": 60
+      },
+      {
+        "type": "code_block",
+        "text": "Init Containers:\n  <init-container-1>:\n    Container ID:    ...\n    ...\n    State:           Terminated\n      Reason:        Completed\n      Exit Code:     0\n      Started:       ...\n      Finished:      ...\n    Ready:           True\n    Restart Count:   0\n    ...\n  <init-container-2>:\n    Container ID:    ...\n    ...\n    State:           Waiting\n      Reason:        CrashLoopBackOff\n    Last State:      Terminated\n      Reason:        Error\n      Exit Code:     1\n      Started:       ...\n      Finished:      ...\n    Ready:           False\n    Restart Count:   3\n    ...\n",
+        "heading_path": [
+          "Getting details about Init Containers"
+        ],
+        "info": "",
+        "start_line": 62,
+        "end_line": 88
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also access the Init Container statuses programmatically by reading the\n`status.initContainerStatuses` field on the Pod Spec:",
+        "heading_path": [
+          "Getting details about Init Containers"
+        ],
+        "start_line": 90,
+        "end_line": 91
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod <pod-name> --template '{{.status.initContainerStatuses}}'\n",
+        "heading_path": [
+          "Getting details about Init Containers"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 94,
+        "end_line": 96
+      },
+      {
+        "type": "paragraph",
+        "text": "This command will return the same information as above, formatted using a [Go template](https://pkg.go.dev/text/template).",
+        "heading_path": [
+          "Getting details about Init Containers"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "type": "paragraph",
+        "text": "Pass the Init Container name along with the Pod name\nto access its logs.",
+        "heading_path": [
+          "Accessing logs from Init Containers"
+        ],
+        "start_line": 103,
+        "end_line": 104
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl logs <pod-name> -c <init-container-2>\n",
+        "heading_path": [
+          "Accessing logs from Init Containers"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 106,
+        "end_line": 108
+      },
+      {
+        "type": "paragraph",
+        "text": "Init Containers that run a shell script print\ncommands as they're executed. For example, you can do this in Bash by running\n`set -x` at the beginning of the script.",
+        "heading_path": [
+          "Accessing logs from Init Containers"
+        ],
+        "start_line": 110,
+        "end_line": 112
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- discussion -->\n",
+        "heading_path": [
+          "Accessing logs from Init Containers"
+        ],
+        "start_line": 116,
+        "end_line": 116
+      },
+      {
+        "type": "paragraph",
+        "text": "A Pod status beginning with `Init:` summarizes the status of Init Container\nexecution. The table below describes some example status values that you might\nsee while debugging Init Containers.",
+        "heading_path": [
+          "Understanding Pod status"
+        ],
+        "start_line": 120,
+        "end_line": 122
+      },
+      {
+        "type": "table_cell",
+        "text": "Status",
+        "heading_path": [
+          "Understanding Pod status"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "table_cell",
+        "text": "Meaning",
+        "heading_path": [
+          "Understanding Pod status"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "table_cell",
+        "text": "`Init:N/M`",
+        "heading_path": [
+          "Understanding Pod status"
+        ],
+        "start_line": 126,
+        "end_line": 126
+      },
+      {
+        "type": "table_cell",
+        "text": "The Pod has `M` Init Containers, and `N` have completed so far.",
+        "heading_path": [
+          "Understanding Pod status"
+        ],
+        "start_line": 126,
+        "end_line": 126
+      },
+      {
+        "type": "table_cell",
+        "text": "`Init:Error`",
+        "heading_path": [
+          "Understanding Pod status"
+        ],
+        "start_line": 127,
+        "end_line": 127
+      },
+      {
+        "type": "table_cell",
+        "text": "An Init Container has failed to execute.",
+        "heading_path": [
+          "Understanding Pod status"
+        ],
+        "start_line": 127,
+        "end_line": 127
+      },
+      {
+        "type": "table_cell",
+        "text": "`Init:CrashLoopBackOff`",
+        "heading_path": [
+          "Understanding Pod status"
+        ],
+        "start_line": 128,
+        "end_line": 128
+      },
+      {
+        "type": "table_cell",
+        "text": "An Init Container has failed repeatedly.",
+        "heading_path": [
+          "Understanding Pod status"
+        ],
+        "start_line": 128,
+        "end_line": 128
+      },
+      {
+        "type": "table_cell",
+        "text": "`Pending`",
+        "heading_path": [
+          "Understanding Pod status"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "type": "table_cell",
+        "text": "The Pod has not yet begun executing Init Containers.",
+        "heading_path": [
+          "Understanding Pod status"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "type": "table_cell",
+        "text": "`PodInitializing` or `Running`",
+        "heading_path": [
+          "Understanding Pod status"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "type": "table_cell",
+        "text": "The Pod has already finished executing Init Containers.",
+        "heading_path": [
+          "Understanding Pod status"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      }
+    ]
+  }
+}

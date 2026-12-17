@@ -1,0 +1,407 @@
+{
+  "document_id": "kubernetes-v1.37-setup-best-practices-multiple-zones",
+  "topic": "multiple-zones",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "supplementary-setup",
+  "priority": "supplementary",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/setup/best-practices/multiple-zones.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/setup/best-practices/multiple-zones.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/setup/best-practices/multiple-zones.md",
+  "git_blob_sha": "f51048017b4703429f9e29b8160317e56ec63743",
+  "size_bytes": 6615,
+  "retrieved_at_utc": "2026-11-20T21:58:09+00:00",
+  "sha256": "a3d94b9fe09150d71ad21c708e4ca453f2ce3103176d4b091e9021387a2645d8",
+  "front_matter": {
+    "reviewers": [
+      "jlowdermilk",
+      "justinsb",
+      "quinton-hoole"
+    ],
+    "title": "Running in multiple zones",
+    "weight": 20,
+    "content_type": "concept"
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Running in multiple zones",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Background",
+        "raw_text": "Background",
+        "heading_path": [
+          "Background"
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "level": 2,
+        "text": "Control plane behavior",
+        "raw_text": "Control plane behavior",
+        "heading_path": [
+          "Control plane behavior"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "level": 2,
+        "text": "Node behavior",
+        "raw_text": "Node behavior",
+        "heading_path": [
+          "Node behavior"
+        ],
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "level": 3,
+        "text": "Distributing nodes across zones",
+        "raw_text": "Distributing nodes across zones",
+        "heading_path": [
+          "Node behavior",
+          "Distributing nodes across zones"
+        ],
+        "start_line": 80,
+        "end_line": 80
+      },
+      {
+        "level": 2,
+        "text": "Manual zone assignment for Pods",
+        "raw_text": "Manual zone assignment for Pods",
+        "heading_path": [
+          "Manual zone assignment for Pods"
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "level": 2,
+        "text": "Storage access for zones",
+        "raw_text": "Storage access for zones",
+        "heading_path": [
+          "Storage access for zones"
+        ],
+        "start_line": 96,
+        "end_line": 96
+      },
+      {
+        "level": 2,
+        "text": "Networking",
+        "raw_text": "Networking",
+        "heading_path": [
+          "Networking"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "level": 2,
+        "text": "Fault recovery",
+        "raw_text": "Fault recovery",
+        "heading_path": [
+          "Fault recovery"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 144,
+        "end_line": 144
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "This page describes running Kubernetes across multiple zones.",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes is designed so that a single Kubernetes cluster can run\nacross multiple failure zones, typically where these zones fit within\na logical grouping called a _region_. Major cloud providers define a region\nas a set of failure zones (also called _availability zones_) that provide\na consistent set of features: within a region, each zone offers the same\nAPIs and services.",
+        "heading_path": [
+          "Background"
+        ],
+        "start_line": 19,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "Typical cloud architectures aim to minimize the chance that a failure in\none zone also impairs services in another zone.",
+        "heading_path": [
+          "Background"
+        ],
+        "start_line": 26,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "All [control plane components](/docs/concepts/architecture/#control-plane-components)\nsupport running as a pool of interchangeable resources, replicated per\ncomponent.",
+        "heading_path": [
+          "Control plane behavior"
+        ],
+        "start_line": 31,
+        "end_line": 33
+      },
+      {
+        "type": "paragraph",
+        "text": "When you deploy a cluster control plane, place replicas of\ncontrol plane components across multiple failure zones. If availability is\nan important concern, select at least three failure zones and replicate\neach individual control plane component (API server, scheduler, etcd,\ncluster controller manager) across at least three failure zones.\nIf you are running a cloud controller manager then you should\nalso replicate this across all the failure zones you selected.",
+        "heading_path": [
+          "Control plane behavior"
+        ],
+        "start_line": 35,
+        "end_line": 41
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nKubernetes does not provide cross-zone resilience for the API server\nendpoints. You can use various techniques to improve availability for\nthe cluster API server, including DNS round-robin, SRV records, or\na third-party load balancing solution with health checking.\n{{< /note >}}",
+        "heading_path": [
+          "Control plane behavior"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 43,
+        "end_line": 48
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes automatically spreads the Pods for\nworkload resources (such as {{< glossary_tooltip text=\"Deployment\" term_id=\"deployment\" >}}\nor {{< glossary_tooltip text=\"StatefulSet\" term_id=\"statefulset\" >}})\nacross different nodes in a cluster. This spreading helps\nreduce the impact of failures.",
+        "heading_path": [
+          "Node behavior"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Deployment\" term_id=\"deployment\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"StatefulSet\" term_id=\"statefulset\" >}}"
+          }
+        ],
+        "start_line": 52,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "When nodes start up, the kubelet on each node automatically adds\n{{< glossary_tooltip text=\"labels\" term_id=\"label\" >}} to the Node object\nthat represents that specific kubelet in the Kubernetes API.\nThese labels can include\n[zone information](/docs/reference/labels-annotations-taints/#topologykubernetesiozone).",
+        "heading_path": [
+          "Node behavior"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"labels\" term_id=\"label\" >}}"
+          }
+        ],
+        "start_line": 58,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "If your cluster spans multiple zones or regions, you can use node labels\nin conjunction with\n[Pod topology spread constraints](/docs/concepts/scheduling-eviction/topology-spread-constraints/)\nto control how Pods are spread across your cluster among fault domains:\nregions, zones, and even specific nodes.\nThese hints enable the\n{{< glossary_tooltip text=\"scheduler\" term_id=\"kube-scheduler\" >}} to place\nPods for better expected availability, reducing the risk that a correlated\nfailure affects your whole workload.",
+        "heading_path": [
+          "Node behavior"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"scheduler\" term_id=\"kube-scheduler\" >}}"
+          }
+        ],
+        "start_line": 64,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, you can set a constraint to make sure that the\n3 replicas of a StatefulSet are all running in different zones to each\nother, whenever that is feasible. You can define this declaratively\nwithout explicitly defining which availability zones are in use for\neach workload.",
+        "heading_path": [
+          "Node behavior"
+        ],
+        "start_line": 74,
+        "end_line": 78
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes' core does not create nodes for you; you need to do that yourself,\nor use a tool such as the [Cluster API](https://cluster-api.sigs.k8s.io/) to\nmanage nodes on your behalf.",
+        "heading_path": [
+          "Node behavior",
+          "Distributing nodes across zones"
+        ],
+        "start_line": 82,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "Using tools such as the Cluster API you can define sets of machines to run as\nworker nodes for your cluster across multiple failure domains, and rules to\nautomatically heal the cluster in case of whole-zone service disruption.",
+        "heading_path": [
+          "Node behavior",
+          "Distributing nodes across zones"
+        ],
+        "start_line": 86,
+        "end_line": 88
+      },
+      {
+        "type": "paragraph",
+        "text": "You can apply [node selector constraints](/docs/concepts/scheduling-eviction/assign-pod-node/#nodeselector)\nto Pods that you create, as well as to Pod templates in workload resources\nsuch as Deployment, StatefulSet, or Job.",
+        "heading_path": [
+          "Manual zone assignment for Pods"
+        ],
+        "start_line": 92,
+        "end_line": 94
+      },
+      {
+        "type": "paragraph",
+        "text": "When persistent volumes are created, Kubernetes automatically adds zone labels \nto any PersistentVolumes that are linked to a specific zone.\nThe {{< glossary_tooltip text=\"scheduler\" term_id=\"kube-scheduler\" >}} then ensures,\nthrough its `NoVolumeZoneConflict` predicate, that pods which claim a given PersistentVolume\nare only placed into the same zone as that volume.",
+        "heading_path": [
+          "Storage access for zones"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"scheduler\" term_id=\"kube-scheduler\" >}}"
+          }
+        ],
+        "start_line": 98,
+        "end_line": 102
+      },
+      {
+        "type": "paragraph",
+        "text": "Please note that the method of adding zone labels can depend on your \ncloud provider and the storage provisioner you’re using. Always refer to the specific \ndocumentation for your environment to ensure correct configuration.",
+        "heading_path": [
+          "Storage access for zones"
+        ],
+        "start_line": 104,
+        "end_line": 106
+      },
+      {
+        "type": "paragraph",
+        "text": "You can specify a {{< glossary_tooltip text=\"StorageClass\" term_id=\"storage-class\" >}}\nfor PersistentVolumeClaims that specifies the failure domains (zones) that the\nstorage in that class may use.\nTo learn about configuring a StorageClass that is aware of failure domains or zones,\nsee [Allowed topologies](/docs/concepts/storage/storage-classes/#allowed-topologies).",
+        "heading_path": [
+          "Storage access for zones"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"StorageClass\" term_id=\"storage-class\" >}}"
+          }
+        ],
+        "start_line": 108,
+        "end_line": 112
+      },
+      {
+        "type": "paragraph",
+        "text": "By itself, Kubernetes does not include zone-aware networking. You can use a\n[network plugin](/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/)\nto configure cluster networking, and that network solution might have zone-specific\nelements. For example, if your cloud provider supports Services with\n`type=LoadBalancer`, the load balancer might only send traffic to Pods running in the\nsame zone as the load balancer element processing a given connection.\nCheck your cloud provider's documentation for details.",
+        "heading_path": [
+          "Networking"
+        ],
+        "start_line": 116,
+        "end_line": 122
+      },
+      {
+        "type": "paragraph",
+        "text": "For custom or on-premises deployments, similar considerations apply.\n{{< glossary_tooltip text=\"Service\" term_id=\"service\" >}} and\n{{< glossary_tooltip text=\"Ingress\" term_id=\"ingress\" >}} behavior, including handling\nof different failure zones, does vary depending on exactly how your cluster is set up.",
+        "heading_path": [
+          "Networking"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Service\" term_id=\"service\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Ingress\" term_id=\"ingress\" >}}"
+          }
+        ],
+        "start_line": 124,
+        "end_line": 127
+      },
+      {
+        "type": "paragraph",
+        "text": "When you set up your cluster, you might also need to consider whether and how\nyour setup can restore service if all the failure zones in a region go\noff-line at the same time. For example, do you rely on there being at least\none node able to run Pods in a zone?  \nMake sure that any cluster-critical repair work does not rely\non there being at least one healthy node in your cluster. For example: if all nodes\nare unhealthy, you might need to run a repair Job with a special\n{{< glossary_tooltip text=\"toleration\" term_id=\"toleration\" >}} so that the repair\ncan complete enough to bring at least one node into service.",
+        "heading_path": [
+          "Fault recovery"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"toleration\" term_id=\"toleration\" >}}"
+          }
+        ],
+        "start_line": 131,
+        "end_line": 139
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes doesn't come with an answer for this challenge; however, it's\nsomething to consider.",
+        "heading_path": [
+          "Fault recovery"
+        ],
+        "start_line": 141,
+        "end_line": 142
+      },
+      {
+        "type": "paragraph",
+        "text": "To learn how the scheduler places Pods in a cluster, honoring the configured constraints,\nvisit [Scheduling and Eviction](/docs/concepts/scheduling-eviction/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 146,
+        "end_line": 147
+      }
+    ]
+  }
+}

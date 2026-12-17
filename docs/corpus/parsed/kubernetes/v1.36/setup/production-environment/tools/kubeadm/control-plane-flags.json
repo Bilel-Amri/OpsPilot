@@ -1,0 +1,776 @@
+{
+  "document_id": "kubernetes-v1.36-setup-production-environment-tools-kubeadm-control-plane-flags",
+  "topic": "control-plane-flags",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "supplementary-setup",
+  "priority": "supplementary",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/setup/production-environment/tools/kubeadm/control-plane-flags.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/setup/production-environment/tools/kubeadm/control-plane-flags.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/setup/production-environment/tools/kubeadm/control-plane-flags.md",
+  "git_blob_sha": "a23f05c4dea5841965feaee1ed6f1a7cc5278fbb",
+  "size_bytes": 8414,
+  "retrieved_at_utc": "2026-11-20T21:55:20+00:00",
+  "sha256": "f044dba1afedba0c26bf87a571934a3fbd2245f0cd35b7df2092037aa184f768",
+  "front_matter": {
+    "reviewers": [
+      "sig-cluster-lifecycle"
+    ],
+    "title": "Customizing components with the kubeadm API",
+    "content_type": "concept",
+    "weight": 40
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 7
+  },
+  "title": "Customizing components with the kubeadm API",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Customizing the control plane with flags in `ClusterConfiguration`",
+        "raw_text": "Customizing the control plane with flags in `ClusterConfiguration`",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "level": 3,
+        "text": "APIServer flags",
+        "raw_text": "APIServer flags",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`",
+          "APIServer flags"
+        ],
+        "start_line": 60,
+        "end_line": 60
+      },
+      {
+        "level": 3,
+        "text": "ControllerManager flags",
+        "raw_text": "ControllerManager flags",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`",
+          "ControllerManager flags"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "level": 3,
+        "text": "Scheduler flags",
+        "raw_text": "Scheduler flags",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`",
+          "Scheduler flags"
+        ],
+        "start_line": 96,
+        "end_line": 96
+      },
+      {
+        "level": 3,
+        "text": "Etcd flags",
+        "raw_text": "Etcd flags",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`",
+          "Etcd flags"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      },
+      {
+        "level": 2,
+        "text": "Customizing with patches",
+        "raw_text": "Customizing with patches {#patches}",
+        "heading_path": [
+          "Customizing with patches"
+        ],
+        "anchor_id": "patches",
+        "start_line": 134,
+        "end_line": 134
+      },
+      {
+        "level": 2,
+        "text": "Customizing the kubelet",
+        "raw_text": "Customizing the kubelet {#kubelet}",
+        "heading_path": [
+          "Customizing the kubelet"
+        ],
+        "anchor_id": "kubelet",
+        "start_line": 197,
+        "end_line": 197
+      },
+      {
+        "level": 2,
+        "text": "Customizing kube-proxy",
+        "raw_text": "Customizing kube-proxy",
+        "heading_path": [
+          "Customizing kube-proxy"
+        ],
+        "start_line": 214,
+        "end_line": 214
+      },
+      {
+        "level": 2,
+        "text": "Customizing CoreDNS",
+        "raw_text": "Customizing CoreDNS",
+        "heading_path": [
+          "Customizing CoreDNS"
+        ],
+        "start_line": 226,
+        "end_line": 226
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "This page covers how to customize the components that kubeadm deploys. For control plane components\nyou can use flags in the `ClusterConfiguration` structure or patches per-node. For the kubelet\nand kube-proxy you can use `KubeletConfiguration` and `KubeProxyConfiguration`, accordingly.",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "All of these options are possible via the kubeadm configuration API.\nFor more details on each field in the configuration you can navigate to our\n[API reference pages](/docs/reference/config-api/kubeadm-config.v1beta4/).",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 17
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nTo reconfigure a cluster that has already been created see\n[Reconfiguring a kubeadm cluster](/docs/tasks/administer-cluster/kubeadm/kubeadm-reconfigure).\n{{< /note >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 19,
+        "end_line": 22
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubeadm `ClusterConfiguration` object exposes a way for users to override the default\nflags passed to control plane components such as the APIServer, ControllerManager, Scheduler and Etcd.\nThe components are defined using the following structures:",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`"
+        ],
+        "start_line": 28,
+        "end_line": 30
+      },
+      {
+        "type": "list_item",
+        "text": "`apiServer`",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "`controllerManager`",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "list_item",
+        "text": "`scheduler`",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "`etcd`",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "These structures contain a common `extraArgs` field, that consists of `name` / `value` pairs.\nTo override a flag for a control plane component:",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`"
+        ],
+        "start_line": 37,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "Add the appropriate `extraArgs` to your configuration.",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "list_item",
+        "text": "Add flags to the `extraArgs` field.",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "list_item",
+        "text": "Run `kubeadm init` with `--config <YOUR CONFIG YAML>`.",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nYou can generate a `ClusterConfiguration` object with default values by running `kubeadm config print init-defaults`\nand saving the output to a file of your choice.\n{{< /note >}}",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 44,
+        "end_line": 47
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe `ClusterConfiguration` object is currently global in kubeadm clusters. This means that any flags that you add,\nwill apply to all instances of the same component on different nodes. To apply individual configuration per component\non different nodes you can use [patches](#patches).\n{{< /note >}}",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 49,
+        "end_line": 53
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nDuplicate flags (keys), or passing the same flag `--foo` multiple times, is currently not supported.\nTo workaround that you must use [patches](#patches).\n{{< /note >}}",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 55,
+        "end_line": 58
+      },
+      {
+        "type": "paragraph",
+        "text": "For details, see the [reference documentation for kube-apiserver](/docs/reference/command-line-tools-reference/kube-apiserver/).",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`",
+          "APIServer flags"
+        ],
+        "start_line": 62,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "Example usage:",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`",
+          "APIServer flags"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: kubeadm.k8s.io/v1beta4\nkind: ClusterConfiguration\nkubernetesVersion: v1.16.0\napiServer:\n  extraArgs:\n  - name: \"enable-admission-plugins\"\n    value: \"AlwaysPullImages,DefaultStorageClass\"\n  - name: \"audit-log-path\"\n    value: \"/home/johndoe/audit.log\"\n",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`",
+          "APIServer flags"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 66,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "For details, see the [reference documentation for kube-controller-manager](/docs/reference/command-line-tools-reference/kube-controller-manager/).",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`",
+          "ControllerManager flags"
+        ],
+        "start_line": 80,
+        "end_line": 80
+      },
+      {
+        "type": "paragraph",
+        "text": "Example usage:",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`",
+          "ControllerManager flags"
+        ],
+        "start_line": 82,
+        "end_line": 82
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: kubeadm.k8s.io/v1beta4\nkind: ClusterConfiguration\nkubernetesVersion: v1.16.0\ncontrollerManager:\n  extraArgs:\n  - name: \"cluster-signing-key-file\"\n    value: \"/home/johndoe/keys/ca.key\"\n  - name: \"deployment-controller-sync-period\"\n    value: \"50\"\n",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`",
+          "ControllerManager flags"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 84,
+        "end_line": 94
+      },
+      {
+        "type": "paragraph",
+        "text": "For details, see the [reference documentation for kube-scheduler](/docs/reference/command-line-tools-reference/kube-scheduler/).",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`",
+          "Scheduler flags"
+        ],
+        "start_line": 98,
+        "end_line": 98
+      },
+      {
+        "type": "paragraph",
+        "text": "Example usage:",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`",
+          "Scheduler flags"
+        ],
+        "start_line": 100,
+        "end_line": 100
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: kubeadm.k8s.io/v1beta4\nkind: ClusterConfiguration\nkubernetesVersion: v1.16.0\nscheduler:\n  extraArgs:\n  - name: \"config\"\n    value: \"/etc/kubernetes/scheduler-config.yaml\"\n  extraVolumes:\n    - name: schedulerconfig\n      hostPath: /home/johndoe/schedconfig.yaml\n      mountPath: /etc/kubernetes/scheduler-config.yaml\n      readOnly: true\n      pathType: \"File\"\n",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`",
+          "Scheduler flags"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 102,
+        "end_line": 116
+      },
+      {
+        "type": "paragraph",
+        "text": "For details, see the [etcd server documentation](https://etcd.io/docs/).",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`",
+          "Etcd flags"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "paragraph",
+        "text": "Example usage:",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`",
+          "Etcd flags"
+        ],
+        "start_line": 122,
+        "end_line": 122
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: kubeadm.k8s.io/v1beta4\nkind: ClusterConfiguration\netcd:\n  local:\n    extraArgs:\n    - name: \"election-timeout\"\n      value: 1000\n",
+        "heading_path": [
+          "Customizing the control plane with flags in `ClusterConfiguration`",
+          "Etcd flags"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 124,
+        "end_line": 132
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.22\" state=\"beta\" >}}",
+        "heading_path": [
+          "Customizing with patches"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.22\" state=\"beta\" >}}"
+          }
+        ],
+        "start_line": 136,
+        "end_line": 136
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubeadm allows you to pass a directory with patch files to `InitConfiguration`,\n`JoinConfiguration` and `UpgradeConfiguration`.\non individual nodes. These patches can be used as the last customization step before component configuration\nis written to disk.",
+        "heading_path": [
+          "Customizing with patches"
+        ],
+        "start_line": 138,
+        "end_line": 141
+      },
+      {
+        "type": "paragraph",
+        "text": "You can pass this file to `kubeadm init` with `--config <YOUR CONFIG YAML>`:",
+        "heading_path": [
+          "Customizing with patches"
+        ],
+        "start_line": 143,
+        "end_line": 143
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: kubeadm.k8s.io/v1beta4\nkind: InitConfiguration\npatches:\n  directory: /home/user/somedir\n",
+        "heading_path": [
+          "Customizing with patches"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 145,
+        "end_line": 150
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nFor `kubeadm init` you can pass a file containing both a `ClusterConfiguration` and `InitConfiguration`\nseparated by `---`.\n{{< /note >}}",
+        "heading_path": [
+          "Customizing with patches"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 152,
+        "end_line": 155
+      },
+      {
+        "type": "paragraph",
+        "text": "You can pass this file to `kubeadm join` with `--config <YOUR CONFIG YAML>`:",
+        "heading_path": [
+          "Customizing with patches"
+        ],
+        "start_line": 157,
+        "end_line": 157
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: kubeadm.k8s.io/v1beta4\nkind: JoinConfiguration\npatches:\n  directory: /home/user/somedir\n",
+        "heading_path": [
+          "Customizing with patches"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 159,
+        "end_line": 164
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are using `kubeadm upgrade apply` and `kubeadm upgrade node` to upgrade your kubeadm\nnodes, you must again provide the same patches, so that the customization is preserved after upgrade.",
+        "heading_path": [
+          "Customizing with patches"
+        ],
+        "start_line": 166,
+        "end_line": 167
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: kubeadm.k8s.io/v1beta4\nkind: UpgradeConfiguration\napply:\n  patches:\n    directory: /home/user/somedir\n",
+        "heading_path": [
+          "Customizing with patches"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 169,
+        "end_line": 175
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: kubeadm.k8s.io/v1beta4\nkind: UpgradeConfiguration\nnode:\n  patches:\n    directory: /home/user/somedir\n",
+        "heading_path": [
+          "Customizing with patches"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 177,
+        "end_line": 183
+      },
+      {
+        "type": "paragraph",
+        "text": "The directory must contain files named `target[suffix][+patchtype].extension`.\nFor example, `kube-apiserver0+merge.yaml` or just `etcd.json`.",
+        "heading_path": [
+          "Customizing with patches"
+        ],
+        "start_line": 185,
+        "end_line": 186
+      },
+      {
+        "type": "list_item",
+        "text": "`target` can be one of `kube-apiserver`, `kube-controller-manager`, `kube-scheduler`, `etcd`,\n`kubeletconfiguration` and `corednsdeployment`.",
+        "heading_path": [
+          "Customizing with patches"
+        ],
+        "start_line": 188,
+        "end_line": 189
+      },
+      {
+        "type": "list_item",
+        "text": "`suffix` is an optional string that can be used to determine which patches are applied first\nalpha-numerically.",
+        "heading_path": [
+          "Customizing with patches"
+        ],
+        "start_line": 190,
+        "end_line": 191
+      },
+      {
+        "type": "list_item",
+        "text": "`patchtype` can be one of `strategic`, `merge` or `json` and these must match the patching formats\n[supported by kubectl](/docs/tasks/manage-kubernetes-objects/update-api-object-kubectl-patch).\nThe default `patchtype` is `strategic`.",
+        "heading_path": [
+          "Customizing with patches"
+        ],
+        "start_line": 192,
+        "end_line": 194
+      },
+      {
+        "type": "list_item",
+        "text": "`extension` must be either `json` or `yaml`.",
+        "heading_path": [
+          "Customizing with patches"
+        ],
+        "start_line": 195,
+        "end_line": 195
+      },
+      {
+        "type": "paragraph",
+        "text": "To customize the kubelet you can add a [`KubeletConfiguration`](/docs/reference/config-api/kubelet-config.v1beta1/)\nnext to the `ClusterConfiguration` or `InitConfiguration` separated by `---` within the same configuration file.\nThis file can then be passed to `kubeadm init` and kubeadm will apply the same base `KubeletConfiguration`\nto all nodes in the cluster.",
+        "heading_path": [
+          "Customizing the kubelet"
+        ],
+        "start_line": 199,
+        "end_line": 202
+      },
+      {
+        "type": "paragraph",
+        "text": "For applying instance-specific configuration over the base `KubeletConfiguration` you can use the\n[`kubeletconfiguration` patch target](#patches).",
+        "heading_path": [
+          "Customizing the kubelet"
+        ],
+        "start_line": 204,
+        "end_line": 205
+      },
+      {
+        "type": "paragraph",
+        "text": "Alternatively, you can use kubelet flags as overrides by passing them in the\n`nodeRegistration.kubeletExtraArgs` field supported by both `InitConfiguration` and `JoinConfiguration`.\nSome kubelet flags are deprecated, so check their status in the\n[kubelet reference documentation](/docs/reference/command-line-tools-reference/kubelet) before using them.",
+        "heading_path": [
+          "Customizing the kubelet"
+        ],
+        "start_line": 207,
+        "end_line": 210
+      },
+      {
+        "type": "paragraph",
+        "text": "For additional details see [Configuring each kubelet in your cluster using kubeadm](/docs/setup/production-environment/tools/kubeadm/kubelet-integration)",
+        "heading_path": [
+          "Customizing the kubelet"
+        ],
+        "start_line": 212,
+        "end_line": 212
+      },
+      {
+        "type": "paragraph",
+        "text": "To customize kube-proxy you can pass a `KubeProxyConfiguration` next your `ClusterConfiguration` or\n`InitConfiguration` to `kubeadm init` separated by `---`.",
+        "heading_path": [
+          "Customizing kube-proxy"
+        ],
+        "start_line": 216,
+        "end_line": 217
+      },
+      {
+        "type": "paragraph",
+        "text": "For more details you can navigate to our [API reference pages](/docs/reference/config-api/kubeadm-config.v1beta4/).",
+        "heading_path": [
+          "Customizing kube-proxy"
+        ],
+        "start_line": 219,
+        "end_line": 219
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nkubeadm deploys kube-proxy as a {{< glossary_tooltip text=\"DaemonSet\" term_id=\"daemonset\" >}}, which means\nthat the `KubeProxyConfiguration` would apply to all instances of kube-proxy in the cluster.\n{{< /note >}}",
+        "heading_path": [
+          "Customizing kube-proxy"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"DaemonSet\" term_id=\"daemonset\" >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 221,
+        "end_line": 224
+      },
+      {
+        "type": "paragraph",
+        "text": "kubeadm allows you to customize the CoreDNS Deployment with patches against the\n[`corednsdeployment` patch target](#patches).",
+        "heading_path": [
+          "Customizing CoreDNS"
+        ],
+        "start_line": 228,
+        "end_line": 229
+      },
+      {
+        "type": "paragraph",
+        "text": "Patches for other CoreDNS related API objects like the `kube-system/coredns`\n{{< glossary_tooltip text=\"ConfigMap\" term_id=\"configmap\" >}} are currently not supported.\nYou must manually patch any of these objects using kubectl and recreate the CoreDNS\n{{< glossary_tooltip text=\"Pods\" term_id=\"pod\" >}} after that.",
+        "heading_path": [
+          "Customizing CoreDNS"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"ConfigMap\" term_id=\"configmap\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Pods\" term_id=\"pod\" >}}"
+          }
+        ],
+        "start_line": 231,
+        "end_line": 234
+      },
+      {
+        "type": "paragraph",
+        "text": "Alternatively, you can disable the kubeadm CoreDNS deployment by including the following\noption in your `ClusterConfiguration`:",
+        "heading_path": [
+          "Customizing CoreDNS"
+        ],
+        "start_line": 236,
+        "end_line": 237
+      },
+      {
+        "type": "code_block",
+        "text": "dns:\n  disabled: true\n",
+        "heading_path": [
+          "Customizing CoreDNS"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 239,
+        "end_line": 242
+      },
+      {
+        "type": "paragraph",
+        "text": "Also, by executing the following command:",
+        "heading_path": [
+          "Customizing CoreDNS"
+        ],
+        "start_line": 244,
+        "end_line": 244
+      },
+      {
+        "type": "code_block",
+        "text": "kubeadm init phase addon coredns --print-manifest --config my-config.yaml`\n",
+        "heading_path": [
+          "Customizing CoreDNS"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 246,
+        "end_line": 248
+      },
+      {
+        "type": "paragraph",
+        "text": "you can obtain the manifest file kubeadm would create for CoreDNS on your setup.",
+        "heading_path": [
+          "Customizing CoreDNS"
+        ],
+        "start_line": 250,
+        "end_line": 250
+      }
+    ]
+  }
+}

@@ -1,0 +1,694 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-manage-kubernetes-objects-imperative-command",
+  "topic": "imperative-command",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/manage-kubernetes-objects/imperative-command.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/manage-kubernetes-objects/imperative-command.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/manage-kubernetes-objects/imperative-command.md",
+  "git_blob_sha": "07c631bc3a696fbdf255d220fdde98adbe037dd8",
+  "size_bytes": 6679,
+  "retrieved_at_utc": "2026-11-20T21:56:33+00:00",
+  "sha256": "06b8238d457813463030abbca28b385b73c9be84a8b48a73ec8c08ae7d53ae49",
+  "front_matter": {
+    "title": "Managing Kubernetes Objects Using Imperative Commands",
+    "content_type": "task",
+    "weight": 30
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Managing Kubernetes Objects Using Imperative Commands",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "level": 2,
+        "text": "Trade-offs",
+        "raw_text": "Trade-offs",
+        "heading_path": [
+          "Trade-offs"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "level": 2,
+        "text": "How to create objects",
+        "raw_text": "How to create objects",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "level": 2,
+        "text": "How to update objects",
+        "raw_text": "How to update objects",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 70,
+        "end_line": 70
+      },
+      {
+        "level": 2,
+        "text": "How to delete objects",
+        "raw_text": "How to delete objects",
+        "heading_path": [
+          "How to delete objects"
+        ],
+        "start_line": 98,
+        "end_line": 98
+      },
+      {
+        "level": 2,
+        "text": "How to view an object",
+        "raw_text": "How to view an object",
+        "heading_path": [
+          "How to view an object"
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "level": 2,
+        "text": "Using `set` commands to modify objects before creation",
+        "raw_text": "Using `set` commands to modify objects before creation",
+        "heading_path": [
+          "Using `set` commands to modify objects before creation"
+        ],
+        "start_line": 134,
+        "end_line": 134
+      },
+      {
+        "level": 2,
+        "text": "Using `--edit` to modify objects before creation",
+        "raw_text": "Using `--edit` to modify objects before creation",
+        "heading_path": [
+          "Using `--edit` to modify objects before creation"
+        ],
+        "start_line": 150,
+        "end_line": 150
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 165,
+        "end_line": 165
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes objects can quickly be created, updated, and deleted directly using\nimperative commands built into the `kubectl` command-line tool. This document\nexplains how those commands are organized and how to use them to manage live objects.",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "Install [`kubectl`](/docs/tasks/tools/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "The `kubectl` tool supports three kinds of object management:",
+        "heading_path": [
+          "Trade-offs"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "list_item",
+        "text": "Imperative commands",
+        "heading_path": [
+          "Trade-offs"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "list_item",
+        "text": "Imperative object configuration",
+        "heading_path": [
+          "Trade-offs"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "Declarative object configuration",
+        "heading_path": [
+          "Trade-offs"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "paragraph",
+        "text": "See [Kubernetes Object Management](/docs/concepts/overview/working-with-objects/object-management/)\nfor a discussion of the advantages and disadvantage of each kind of object management.",
+        "heading_path": [
+          "Trade-offs"
+        ],
+        "start_line": 31,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "The `kubectl` tool supports verb-driven commands for creating some of the most common\nobject types. The commands are named to be recognizable to users unfamiliar with\nthe Kubernetes object types.",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "start_line": 36,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "`run`: Create a new Pod to run a Container.",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "list_item",
+        "text": "`expose`: Create a new Service object to load balance traffic across Pods.",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "list_item",
+        "text": "`autoscale`: Create a new Autoscaler object to automatically horizontally scale a controller, such as a Deployment.",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "paragraph",
+        "text": "The `kubectl` tool also supports creation commands driven by object type.\nThese commands support more object types and are more explicit about\ntheir intent, but require users to know the type of objects they intend\nto create.",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "start_line": 44,
+        "end_line": 47
+      },
+      {
+        "type": "list_item",
+        "text": "`create <objecttype> [<subtype>] <instancename>`",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "Some objects types have subtypes that you can specify in the `create` command.\nFor example, the Service object has several subtypes including ClusterIP,\nLoadBalancer, and NodePort. Here's an example that creates a Service with\nsubtype NodePort:",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "start_line": 51,
+        "end_line": 54
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create service nodeport <myservicename>\n",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 56,
+        "end_line": 58
+      },
+      {
+        "type": "paragraph",
+        "text": "In the preceding example, the `create service nodeport` command is called\na subcommand of the `create service` command.",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "start_line": 60,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "You can use the `-h` flag to find the arguments and flags supported by\na subcommand:",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "start_line": 63,
+        "end_line": 64
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create service nodeport -h\n",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 66,
+        "end_line": 68
+      },
+      {
+        "type": "paragraph",
+        "text": "The `kubectl` command supports verb-driven commands for some common update operations.\nThese commands are named to enable users unfamiliar with Kubernetes\nobjects to perform updates without knowing the specific fields\nthat must be set:",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 72,
+        "end_line": 75
+      },
+      {
+        "type": "list_item",
+        "text": "`scale`: Horizontally scale a controller to add or remove Pods by updating the replica count of the controller.",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "type": "list_item",
+        "text": "`annotate`: Add or remove an annotation from an object.",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "type": "list_item",
+        "text": "`label`: Add or remove a label from an object.",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "type": "paragraph",
+        "text": "The `kubectl` command also supports update commands driven by an aspect of the object.\nSetting this aspect may set different fields for different object types:",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 81,
+        "end_line": 82
+      },
+      {
+        "type": "list_item",
+        "text": "`set` `<field>`: Set an aspect of an object.",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 84,
+        "end_line": 84
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIn Kubernetes version 1.5, not every verb-driven command has an associated aspect-driven command.\n{{< /note >}}",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 86,
+        "end_line": 88
+      },
+      {
+        "type": "paragraph",
+        "text": "The `kubectl` tool supports these additional ways to update a live object directly,\nhowever they require a better understanding of the Kubernetes object schema.",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 90,
+        "end_line": 91
+      },
+      {
+        "type": "list_item",
+        "text": "`edit`: Directly edit the raw configuration of a live object by opening its configuration in an editor.",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 93,
+        "end_line": 93
+      },
+      {
+        "type": "list_item",
+        "text": "`patch`: Directly modify specific fields of a live object by using a patch string.\nFor more details on patch strings, see the patch section in\n[API Conventions](https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#patch-operations).",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 94,
+        "end_line": 96
+      },
+      {
+        "type": "paragraph",
+        "text": "You can use the `delete` command to delete an object from a cluster:",
+        "heading_path": [
+          "How to delete objects"
+        ],
+        "start_line": 100,
+        "end_line": 100
+      },
+      {
+        "type": "list_item",
+        "text": "`delete <type>/<name>`",
+        "heading_path": [
+          "How to delete objects"
+        ],
+        "start_line": 102,
+        "end_line": 102
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nYou can use `kubectl delete` for both imperative commands and imperative object\nconfiguration. The difference is in the arguments passed to the command. To use\n`kubectl delete` as an imperative command, pass the object to be deleted as\nan argument. Here's an example that passes a Deployment object named nginx:\n{{< /note >}}",
+        "heading_path": [
+          "How to delete objects"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 104,
+        "end_line": 109
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete deployment/nginx\n",
+        "heading_path": [
+          "How to delete objects"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 111,
+        "end_line": 113
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< comment >}}\nTODO(pwittrock): Uncomment this when implemented.",
+        "heading_path": [
+          "How to view an object"
+        ],
+        "shortcodes": [
+          {
+            "name": "comment",
+            "syntax": "angle",
+            "raw": "{{< comment >}}"
+          }
+        ],
+        "start_line": 117,
+        "end_line": 118
+      },
+      {
+        "type": "paragraph",
+        "text": "You can use `kubectl view` to print specific fields of an object.",
+        "heading_path": [
+          "How to view an object"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "list_item",
+        "text": "`view`: Prints the value of a specific field of an object.",
+        "heading_path": [
+          "How to view an object"
+        ],
+        "start_line": 122,
+        "end_line": 122
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /comment >}}",
+        "heading_path": [
+          "How to view an object"
+        ],
+        "shortcodes": [
+          {
+            "name": "/comment",
+            "syntax": "angle",
+            "raw": "{{< /comment >}}"
+          }
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "paragraph",
+        "text": "There are several commands for printing information about an object:",
+        "heading_path": [
+          "How to view an object"
+        ],
+        "start_line": 128,
+        "end_line": 128
+      },
+      {
+        "type": "list_item",
+        "text": "`get`: Prints basic information about matching objects.  Use `get -h` to see a list of options.",
+        "heading_path": [
+          "How to view an object"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "type": "list_item",
+        "text": "`describe`: Prints aggregated detailed information about matching objects.",
+        "heading_path": [
+          "How to view an object"
+        ],
+        "start_line": 131,
+        "end_line": 131
+      },
+      {
+        "type": "list_item",
+        "text": "`logs`: Prints the stdout and stderr for a container running in a Pod.",
+        "heading_path": [
+          "How to view an object"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "type": "paragraph",
+        "text": "There are some object fields that don't have a flag you can use\nin a `create` command. In some of those cases, you can use a combination of\n`set` and `create` to specify a value for the field before object\ncreation. This is done by piping the output of the `create` command to the\n`set` command, and then back to the `create` command. Here's an example:",
+        "heading_path": [
+          "Using `set` commands to modify objects before creation"
+        ],
+        "start_line": 136,
+        "end_line": 140
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create service clusterip my-svc --clusterip=\"None\" -o yaml --dry-run=client | kubectl set selector --local -f - 'environment=qa' -o yaml | kubectl create -f -\n",
+        "heading_path": [
+          "Using `set` commands to modify objects before creation"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 142,
+        "end_line": 144
+      },
+      {
+        "type": "list_item",
+        "text": "The `kubectl create service -o yaml --dry-run=client` command creates the configuration for the Service, but prints it to stdout as YAML instead of sending it to the Kubernetes API server.",
+        "heading_path": [
+          "Using `set` commands to modify objects before creation"
+        ],
+        "start_line": 146,
+        "end_line": 146
+      },
+      {
+        "type": "list_item",
+        "text": "The `kubectl set selector --local -f - -o yaml` command reads the configuration from stdin, and writes the updated configuration to stdout as YAML.",
+        "heading_path": [
+          "Using `set` commands to modify objects before creation"
+        ],
+        "start_line": 147,
+        "end_line": 147
+      },
+      {
+        "type": "list_item",
+        "text": "The `kubectl create -f -` command creates the object using the configuration provided via stdin.",
+        "heading_path": [
+          "Using `set` commands to modify objects before creation"
+        ],
+        "start_line": 148,
+        "end_line": 148
+      },
+      {
+        "type": "paragraph",
+        "text": "You can use `kubectl create --edit` to make arbitrary changes to an object\nbefore it is created. Here's an example:",
+        "heading_path": [
+          "Using `--edit` to modify objects before creation"
+        ],
+        "start_line": 152,
+        "end_line": 153
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create service clusterip my-svc --clusterip=\"None\" -o yaml --dry-run=client > /tmp/srv.yaml\nkubectl create --edit -f /tmp/srv.yaml\n",
+        "heading_path": [
+          "Using `--edit` to modify objects before creation"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 155,
+        "end_line": 158
+      },
+      {
+        "type": "list_item",
+        "text": "The `kubectl create service` command creates the configuration for the Service and saves it to `/tmp/srv.yaml`.",
+        "heading_path": [
+          "Using `--edit` to modify objects before creation"
+        ],
+        "start_line": 160,
+        "end_line": 160
+      },
+      {
+        "type": "list_item",
+        "text": "The `kubectl create --edit` command opens the configuration file for editing before it creates the object.",
+        "heading_path": [
+          "Using `--edit` to modify objects before creation"
+        ],
+        "start_line": 161,
+        "end_line": 161
+      },
+      {
+        "type": "list_item",
+        "text": "[Imperative Management of Kubernetes Objects Using Configuration Files](/docs/tasks/manage-kubernetes-objects/imperative-config/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 168,
+        "end_line": 168
+      },
+      {
+        "type": "list_item",
+        "text": "[Declarative Management of Kubernetes Objects Using Configuration Files](/docs/tasks/manage-kubernetes-objects/declarative-config/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 169,
+        "end_line": 169
+      },
+      {
+        "type": "list_item",
+        "text": "[Kubectl Command Reference](/docs/reference/generated/kubectl/kubectl-commands/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 170,
+        "end_line": 170
+      },
+      {
+        "type": "list_item",
+        "text": "[Kubernetes API Reference](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 171,
+        "end_line": 171
+      }
+    ]
+  }
+}

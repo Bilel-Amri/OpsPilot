@@ -1,0 +1,374 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-network-customize-hosts-file-for-pods",
+  "topic": "customize-hosts-file-for-pods",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/network/customize-hosts-file-for-pods.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/network/customize-hosts-file-for-pods.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/network/customize-hosts-file-for-pods.md",
+  "git_blob_sha": "9b85206254be51735f536ab75a7a541b08187d90",
+  "size_bytes": 3661,
+  "retrieved_at_utc": "2026-11-20T21:56:35+00:00",
+  "sha256": "b88c1f2db84f1c14b0d230a99f6a7d681713603ceaf6cfcdc685f1dbfe1f7b5d",
+  "front_matter": {
+    "reviewers": [
+      "rickypai",
+      "thockin"
+    ],
+    "title": "Adding entries to Pod /etc/hosts with HostAliases",
+    "content_type": "task",
+    "weight": 60,
+    "min-kubernetes-server-version": 1.7
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Adding entries to Pod /etc/hosts with HostAliases",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Default hosts file content",
+        "raw_text": "Default hosts file content",
+        "heading_path": [
+          "Default hosts file content"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "level": 2,
+        "text": "Adding additional entries with hostAliases",
+        "raw_text": "Adding additional entries with hostAliases",
+        "heading_path": [
+          "Adding additional entries with hostAliases"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "level": 2,
+        "text": "Why does the kubelet manage the hosts file?",
+        "raw_text": "Why does the kubelet manage the hosts file? {#why-does-kubelet-manage-the-hosts-file}",
+        "heading_path": [
+          "Why does the kubelet manage the hosts file?"
+        ],
+        "anchor_id": "why-does-kubelet-manage-the-hosts-file",
+        "start_line": 120,
+        "end_line": 120
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "Adding entries to a Pod's `/etc/hosts` file provides Pod-level override of hostname resolution when DNS and other options are not applicable. You can add these custom entries with the HostAliases field in PodSpec.",
+        "heading_path": [],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "The Kubernetes project recommends modifying DNS configuration using the `hostAliases` field\n(part of the `.spec` for a Pod), and not by using an init container or other means to edit `/etc/hosts`\ndirectly.\nChange made in other ways may be overwritten by the kubelet during Pod creation or restart.",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 19
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "Start an Nginx Pod which is assigned a Pod IP:",
+        "heading_path": [
+          "Default hosts file content"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl run nginx --image nginx\n",
+        "heading_path": [
+          "Default hosts file content"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 27,
+        "end_line": 29
+      },
+      {
+        "type": "code_block",
+        "text": "pod/nginx created\n",
+        "heading_path": [
+          "Default hosts file content"
+        ],
+        "info": "",
+        "start_line": 31,
+        "end_line": 33
+      },
+      {
+        "type": "paragraph",
+        "text": "Examine a Pod IP:",
+        "heading_path": [
+          "Default hosts file content"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods --output=wide\n",
+        "heading_path": [
+          "Default hosts file content"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 37,
+        "end_line": 39
+      },
+      {
+        "type": "code_block",
+        "text": "NAME     READY     STATUS    RESTARTS   AGE    IP           NODE\nnginx    1/1       Running   0          13s    10.200.0.4   worker0\n",
+        "heading_path": [
+          "Default hosts file content"
+        ],
+        "info": "",
+        "start_line": 41,
+        "end_line": 44
+      },
+      {
+        "type": "paragraph",
+        "text": "The hosts file content would look like this:",
+        "heading_path": [
+          "Default hosts file content"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec nginx -- cat /etc/hosts\n",
+        "heading_path": [
+          "Default hosts file content"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 48,
+        "end_line": 50
+      },
+      {
+        "type": "code_block",
+        "text": "# Kubernetes-managed hosts file.\n127.0.0.1\tlocalhost\n::1\tlocalhost ip6-localhost ip6-loopback\nfe00::0\tip6-localnet\nfe00::0\tip6-mcastprefix\nfe00::1\tip6-allnodes\nfe00::2\tip6-allrouters\n10.200.0.4\tnginx\n",
+        "heading_path": [
+          "Default hosts file content"
+        ],
+        "info": "",
+        "start_line": 52,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, the `hosts` file only includes IPv4 and IPv6 boilerplates like\n`localhost` and its own hostname.",
+        "heading_path": [
+          "Default hosts file content"
+        ],
+        "start_line": 63,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "In addition to the default boilerplate, you can add additional entries to the\n`hosts` file.\nFor example: to resolve `foo.local`, `bar.local` to `127.0.0.1` and `foo.remote`,\n`bar.remote` to `10.1.2.3`, you can configure HostAliases for a Pod under\n`.spec.hostAliases`:",
+        "heading_path": [
+          "Adding additional entries with hostAliases"
+        ],
+        "start_line": 68,
+        "end_line": 72
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"service/networking/hostaliases-pod.yaml\" %}}",
+        "heading_path": [
+          "Adding additional entries with hostAliases"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"service/networking/hostaliases-pod.yaml\" %}}"
+          }
+        ],
+        "start_line": 74,
+        "end_line": 74
+      },
+      {
+        "type": "paragraph",
+        "text": "You can start a Pod with that configuration by running:",
+        "heading_path": [
+          "Adding additional entries with hostAliases"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/service/networking/hostaliases-pod.yaml\n",
+        "heading_path": [
+          "Adding additional entries with hostAliases"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 78,
+        "end_line": 80
+      },
+      {
+        "type": "code_block",
+        "text": "pod/hostaliases-pod created\n",
+        "heading_path": [
+          "Adding additional entries with hostAliases"
+        ],
+        "info": "",
+        "start_line": 82,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "Examine a Pod's details to see its IPv4 address and its status:",
+        "heading_path": [
+          "Adding additional entries with hostAliases"
+        ],
+        "start_line": 86,
+        "end_line": 86
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod --output=wide\n",
+        "heading_path": [
+          "Adding additional entries with hostAliases"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 88,
+        "end_line": 90
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                           READY     STATUS      RESTARTS   AGE       IP              NODE\nhostaliases-pod                0/1       Completed   0          6s        10.200.0.5      worker0\n",
+        "heading_path": [
+          "Adding additional entries with hostAliases"
+        ],
+        "info": "",
+        "start_line": 92,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "The `hosts` file content looks like this:",
+        "heading_path": [
+          "Adding additional entries with hostAliases"
+        ],
+        "start_line": 97,
+        "end_line": 97
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl logs hostaliases-pod\n",
+        "heading_path": [
+          "Adding additional entries with hostAliases"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 99,
+        "end_line": 101
+      },
+      {
+        "type": "code_block",
+        "text": "# Kubernetes-managed hosts file.\n127.0.0.1\tlocalhost\n::1\tlocalhost ip6-localhost ip6-loopback\nfe00::0\tip6-localnet\nfe00::0\tip6-mcastprefix\nfe00::1\tip6-allnodes\nfe00::2\tip6-allrouters\n10.200.0.5\thostaliases-pod\n\n# Entries added by HostAliases.\n127.0.0.1\tfoo.local\tbar.local\n10.1.2.3\tfoo.remote\tbar.remote\n",
+        "heading_path": [
+          "Adding additional entries with hostAliases"
+        ],
+        "info": "",
+        "start_line": 103,
+        "end_line": 116
+      },
+      {
+        "type": "paragraph",
+        "text": "with the additional entries specified at the bottom.",
+        "heading_path": [
+          "Adding additional entries with hostAliases"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet manages the\n`hosts` file for each container of the Pod to prevent the container runtime from\nmodifying the file after the containers have already been started.\nHistorically, Kubernetes always used Docker Engine as its container runtime, and Docker Engine would\nthen modify the `/etc/hosts` file after each container had started.",
+        "heading_path": [
+          "Why does the kubelet manage the hosts file?"
+        ],
+        "start_line": 122,
+        "end_line": 126
+      },
+      {
+        "type": "paragraph",
+        "text": "Current Kubernetes can use a variety of container runtimes; even so, the kubelet manages the\nhosts file within each container so that the outcome is as intended regardless of which\ncontainer runtime you use.",
+        "heading_path": [
+          "Why does the kubelet manage the hosts file?"
+        ],
+        "start_line": 128,
+        "end_line": 130
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< caution >}}\nAvoid making manual changes to the hosts file inside a container.",
+        "heading_path": [
+          "Why does the kubelet manage the hosts file?"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          }
+        ],
+        "start_line": 132,
+        "end_line": 133
+      },
+      {
+        "type": "paragraph",
+        "text": "If you make manual changes to the hosts file,\nthose changes are lost when the container exits.\n{{< /caution >}}",
+        "heading_path": [
+          "Why does the kubelet manage the hosts file?"
+        ],
+        "shortcodes": [
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 135,
+        "end_line": 137
+      }
+    ]
+  }
+}

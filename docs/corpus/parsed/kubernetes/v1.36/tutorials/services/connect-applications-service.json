@@ -1,0 +1,1225 @@
+{
+  "document_id": "kubernetes-v1.36-tutorials-services-connect-applications-service",
+  "topic": "connect-applications-service",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "supplementary-tutorials",
+  "priority": "supplementary",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tutorials/services/connect-applications-service.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tutorials/services/connect-applications-service.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tutorials/services/connect-applications-service.md",
+  "git_blob_sha": "1ba734e69d14c679ccd151a17b635693a92ccc37",
+  "size_bytes": 17830,
+  "retrieved_at_utc": "2026-11-20T21:56:56+00:00",
+  "sha256": "e258611822ee574a4cd98011cc52b7c6016d46cc53e6ef3f09e0d7de938d5dd9",
+  "front_matter": {
+    "reviewers": [
+      "caesarxuchao",
+      "lavalamp",
+      "thockin"
+    ],
+    "title": "Connecting Applications with Services",
+    "content_type": "tutorial",
+    "weight": 20
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Connecting Applications with Services",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "The Kubernetes model for connecting containers",
+        "raw_text": "The Kubernetes model for connecting containers",
+        "heading_path": [
+          "The Kubernetes model for connecting containers"
+        ],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "level": 2,
+        "text": "Exposing pods to the cluster",
+        "raw_text": "Exposing pods to the cluster",
+        "heading_path": [
+          "Exposing pods to the cluster"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "level": 2,
+        "text": "Creating a Service",
+        "raw_text": "Creating a Service",
+        "heading_path": [
+          "Creating a Service"
+        ],
+        "start_line": 70,
+        "end_line": 70
+      },
+      {
+        "level": 2,
+        "text": "Accessing the Service",
+        "raw_text": "Accessing the Service",
+        "heading_path": [
+          "Accessing the Service"
+        ],
+        "start_line": 159,
+        "end_line": 159
+      },
+      {
+        "level": 3,
+        "text": "Environment Variables",
+        "raw_text": "Environment Variables",
+        "heading_path": [
+          "Accessing the Service",
+          "Environment Variables"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "level": 3,
+        "text": "DNS",
+        "raw_text": "DNS",
+        "heading_path": [
+          "Accessing the Service",
+          "DNS"
+        ],
+        "start_line": 221,
+        "end_line": 221
+      },
+      {
+        "level": 2,
+        "text": "Securing the Service",
+        "raw_text": "Securing the Service",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "start_line": 262,
+        "end_line": 262
+      },
+      {
+        "level": 2,
+        "text": "Exposing the Service",
+        "raw_text": "Exposing the Service",
+        "heading_path": [
+          "Exposing the Service"
+        ],
+        "start_line": 444,
+        "end_line": 444
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 521,
+        "end_line": 521
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "Now that you have a continuously running, replicated application you can expose it on a network.",
+        "heading_path": [
+          "The Kubernetes model for connecting containers"
+        ],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes assumes that pods can communicate with other pods, regardless of which host they land on.\nKubernetes gives every pod its own cluster-private IP address, so you do not need to explicitly\ncreate links between pods or map container ports to host ports. This means that containers within\na Pod can all reach each other's ports on localhost, and all pods in a cluster can see each other\nwithout NAT. The rest of this document elaborates on how you can run reliable services on such a\nnetworking model.",
+        "heading_path": [
+          "The Kubernetes model for connecting containers"
+        ],
+        "start_line": 18,
+        "end_line": 23
+      },
+      {
+        "type": "paragraph",
+        "text": "This tutorial uses a simple nginx web server to demonstrate the concept.",
+        "heading_path": [
+          "The Kubernetes model for connecting containers"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [
+          "The Kubernetes model for connecting containers"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "We did this in a previous example, but let's do it once again and focus on the networking perspective.\nCreate an nginx Pod, and note that it has a container port specification:",
+        "heading_path": [
+          "Exposing pods to the cluster"
+        ],
+        "start_line": 31,
+        "end_line": 32
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"service/networking/run-my-nginx.yaml\" %}}",
+        "heading_path": [
+          "Exposing pods to the cluster"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"service/networking/run-my-nginx.yaml\" %}}"
+          }
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "paragraph",
+        "text": "This makes it accessible from any node in your cluster. Check the nodes the Pod is running on:",
+        "heading_path": [
+          "Exposing pods to the cluster"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f ./run-my-nginx.yaml\nkubectl get pods -l run=my-nginx -o wide\n",
+        "heading_path": [
+          "Exposing pods to the cluster"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 38,
+        "end_line": 41
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                        READY     STATUS    RESTARTS   AGE       IP            NODE\nmy-nginx-3800858182-jr4a2   1/1       Running   0          13s       10.244.3.4    kubernetes-minion-905m\nmy-nginx-3800858182-kna2y   1/1       Running   0          13s       10.244.2.5    kubernetes-minion-ljyd\n",
+        "heading_path": [
+          "Exposing pods to the cluster"
+        ],
+        "info": "",
+        "start_line": 42,
+        "end_line": 46
+      },
+      {
+        "type": "paragraph",
+        "text": "Check your pods' IPs:",
+        "heading_path": [
+          "Exposing pods to the cluster"
+        ],
+        "start_line": 48,
+        "end_line": 48
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l run=my-nginx -o custom-columns=POD_IP:.status.podIPs\n    POD_IP\n    [map[ip:10.244.3.4]]\n    [map[ip:10.244.2.5]]\n",
+        "heading_path": [
+          "Exposing pods to the cluster"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 50,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "You should be able to ssh into any node in your cluster and use a tool such as `curl`\nto make queries against both IPs. Note that the containers are *not* using port 80 on\nthe node, nor are there any special NAT rules to route traffic to the pod. This means\nyou can run multiple nginx pods on the same node all using the same `containerPort`,\nand access them from any other pod or node in your cluster using the assigned IP\naddress for the pod. If you want to arrange for a specific port on the host\nNode to be forwarded to backing Pods, you can - but the networking model should\nmean that you do not need to do so.",
+        "heading_path": [
+          "Exposing pods to the cluster"
+        ],
+        "start_line": 57,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "You can read more about the\n[Kubernetes Networking Model](/docs/concepts/cluster-administration/networking/#the-kubernetes-network-model)\nif you're curious.",
+        "heading_path": [
+          "Exposing pods to the cluster"
+        ],
+        "start_line": 66,
+        "end_line": 68
+      },
+      {
+        "type": "paragraph",
+        "text": "So we have pods running nginx in a flat, cluster wide, address space. In theory,\nyou could talk to these pods directly, but what happens when a node dies? The pods\ndie with it, and the ReplicaSet inside the Deployment will create new ones, with different IPs. This is\nthe problem a Service solves.",
+        "heading_path": [
+          "Creating a Service"
+        ],
+        "start_line": 72,
+        "end_line": 75
+      },
+      {
+        "type": "paragraph",
+        "text": "A Kubernetes Service is an abstraction which defines a logical set of Pods running\nsomewhere in your cluster, that all provide the same functionality. When created,\neach Service is assigned a unique IP address (also called clusterIP). This address\nis tied to the lifespan of the Service, and will not change while the Service is alive.\nPods can be configured to talk to the Service, and know that communication to the\nService will be automatically load-balanced out to some pod that is a member of the Service.",
+        "heading_path": [
+          "Creating a Service"
+        ],
+        "start_line": 77,
+        "end_line": 82
+      },
+      {
+        "type": "paragraph",
+        "text": "You can create a Service for your 2 nginx replicas with `kubectl expose`:",
+        "heading_path": [
+          "Creating a Service"
+        ],
+        "start_line": 84,
+        "end_line": 84
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl expose deployment/my-nginx\n",
+        "heading_path": [
+          "Creating a Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 86,
+        "end_line": 88
+      },
+      {
+        "type": "code_block",
+        "text": "service/my-nginx exposed\n",
+        "heading_path": [
+          "Creating a Service"
+        ],
+        "info": "",
+        "start_line": 89,
+        "end_line": 91
+      },
+      {
+        "type": "paragraph",
+        "text": "This is equivalent to `kubectl apply -f` in the following yaml:",
+        "heading_path": [
+          "Creating a Service"
+        ],
+        "start_line": 93,
+        "end_line": 93
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"service/networking/nginx-svc.yaml\" %}}",
+        "heading_path": [
+          "Creating a Service"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"service/networking/nginx-svc.yaml\" %}}"
+          }
+        ],
+        "start_line": 95,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "This specification will create a Service which targets TCP port 80 on any Pod\nwith the `run: my-nginx` label, and expose it on an abstracted Service port\n(`targetPort`: is the port the container accepts traffic on, `port`: is the\nabstracted Service port, which can be any port other pods use to access the\nService).\nView [Service](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#service-v1-core)\nAPI object to see the list of supported fields in service definition.\nCheck your Service:",
+        "heading_path": [
+          "Creating a Service"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 97,
+        "end_line": 104
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get svc my-nginx\n",
+        "heading_path": [
+          "Creating a Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 106,
+        "end_line": 108
+      },
+      {
+        "type": "code_block",
+        "text": "NAME       TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE\nmy-nginx   ClusterIP   10.0.162.149   <none>        80/TCP    21s\n",
+        "heading_path": [
+          "Creating a Service"
+        ],
+        "info": "",
+        "start_line": 109,
+        "end_line": 112
+      },
+      {
+        "type": "paragraph",
+        "text": "As mentioned previously, a Service is backed by a group of Pods. These Pods are\nexposed through\n{{<glossary_tooltip term_id=\"endpoint-slice\" text=\"EndpointSlices\">}}.\nThe Service's selector will be evaluated continuously and the results will be POSTed\nto an EndpointSlice that is connected to the Service using\n{{< glossary_tooltip text=\"labels\" term_id=\"label\" >}}.\nWhen a Pod dies, it is automatically removed from the EndpointSlices that contain it \nas an endpoint. New Pods that match the Service's selector will automatically get added\nto an EndpointSlice for that Service.\nCheck the endpoints, and note that the IPs are the same as the Pods created in\nthe first step:",
+        "heading_path": [
+          "Creating a Service"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip term_id=\"endpoint-slice\" text=\"EndpointSlices\">}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"labels\" term_id=\"label\" >}}"
+          }
+        ],
+        "start_line": 114,
+        "end_line": 124
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe svc my-nginx\n",
+        "heading_path": [
+          "Creating a Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 126,
+        "end_line": 128
+      },
+      {
+        "type": "code_block",
+        "text": "Name:                my-nginx\nNamespace:           default\nLabels:              run=my-nginx\nAnnotations:         <none>\nSelector:            run=my-nginx\nType:                ClusterIP\nIP Family Policy:    SingleStack\nIP Families:         IPv4\nIP:                  10.0.162.149\nIPs:                 10.0.162.149\nPort:                <unset> 80/TCP\nTargetPort:          80/TCP\nEndpoints:           10.244.2.5:80,10.244.3.4:80\nSession Affinity:    None\nEvents:              <none>\n",
+        "heading_path": [
+          "Creating a Service"
+        ],
+        "info": "",
+        "start_line": 129,
+        "end_line": 145
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get endpointslices -l kubernetes.io/service-name=my-nginx\n",
+        "heading_path": [
+          "Creating a Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 146,
+        "end_line": 148
+      },
+      {
+        "type": "code_block",
+        "text": "NAME             ADDRESSTYPE   PORTS   ENDPOINTS               AGE\nmy-nginx-7vzhx   IPv4          80      10.244.2.5,10.244.3.4   21s\n",
+        "heading_path": [
+          "Creating a Service"
+        ],
+        "info": "",
+        "start_line": 149,
+        "end_line": 152
+      },
+      {
+        "type": "paragraph",
+        "text": "You should now be able to curl the nginx Service on `<CLUSTER-IP>:<PORT>` from\nany node in your cluster. Note that the Service IP is completely virtual, it\nnever hits the wire. If you're curious about how this works you can read more\nabout the [service proxy](/docs/reference/networking/virtual-ips/).",
+        "heading_path": [
+          "Creating a Service"
+        ],
+        "start_line": 154,
+        "end_line": 157
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes supports 2 primary modes of finding a Service - environment variables\nand DNS. The former works out of the box while the latter requires the\n[CoreDNS cluster addon](https://releases.k8s.io/v{{< skew currentPatchVersion >}}/cluster/addons/dns/coredns).",
+        "heading_path": [
+          "Accessing the Service"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentPatchVersion >}}"
+          }
+        ],
+        "start_line": 161,
+        "end_line": 163
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIf the service environment variables are not desired (because possible clashing\nwith expected program ones, too many variables to process, only using DNS, etc)\nyou can disable this mode by setting the `enableServiceLinks` flag to `false` on\nthe [pod spec](/docs/reference/generated/kubernetes-api/v{{< skew latestVersion >}}/#pod-v1-core).\n{{< /note >}}",
+        "heading_path": [
+          "Accessing the Service"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew latestVersion >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 165,
+        "end_line": 170
+      },
+      {
+        "type": "paragraph",
+        "text": "When a Pod runs on a Node, the kubelet adds a set of environment variables for\neach active Service. This introduces an ordering problem. To see why, inspect\nthe environment of your running nginx Pods (your Pod name will be different):",
+        "heading_path": [
+          "Accessing the Service",
+          "Environment Variables"
+        ],
+        "start_line": 175,
+        "end_line": 177
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec my-nginx-3800858182-jr4a2 -- printenv | grep SERVICE\n",
+        "heading_path": [
+          "Accessing the Service",
+          "Environment Variables"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 179,
+        "end_line": 181
+      },
+      {
+        "type": "code_block",
+        "text": "KUBERNETES_SERVICE_HOST=10.0.0.1\nKUBERNETES_SERVICE_PORT=443\nKUBERNETES_SERVICE_PORT_HTTPS=443\n",
+        "heading_path": [
+          "Accessing the Service",
+          "Environment Variables"
+        ],
+        "info": "",
+        "start_line": 182,
+        "end_line": 186
+      },
+      {
+        "type": "paragraph",
+        "text": "Note there's no mention of your Service. This is because you created the replicas\nbefore the Service. Another disadvantage of doing this is that the scheduler might\nput both Pods on the same machine, which will take your entire Service down if\nit dies. We can do this the right way by killing the 2 Pods and waiting for the\nDeployment to recreate them. This time the Service exists *before* the\nreplicas. This will give you scheduler-level Service spreading of your Pods\n(provided all your nodes have equal capacity), as well as the right environment\nvariables:",
+        "heading_path": [
+          "Accessing the Service",
+          "Environment Variables"
+        ],
+        "start_line": 188,
+        "end_line": 195
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl scale deployment my-nginx --replicas=0; kubectl scale deployment my-nginx --replicas=2;\n\nkubectl get pods -l run=my-nginx -o wide\n",
+        "heading_path": [
+          "Accessing the Service",
+          "Environment Variables"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 197,
+        "end_line": 201
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                        READY     STATUS    RESTARTS   AGE     IP            NODE\nmy-nginx-3800858182-e9ihh   1/1       Running   0          5s      10.244.2.7    kubernetes-minion-ljyd\nmy-nginx-3800858182-j4rm4   1/1       Running   0          5s      10.244.3.8    kubernetes-minion-905m\n",
+        "heading_path": [
+          "Accessing the Service",
+          "Environment Variables"
+        ],
+        "info": "",
+        "start_line": 202,
+        "end_line": 206
+      },
+      {
+        "type": "paragraph",
+        "text": "You may notice that the pods have different names, since they are killed and recreated.",
+        "heading_path": [
+          "Accessing the Service",
+          "Environment Variables"
+        ],
+        "start_line": 208,
+        "end_line": 208
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec my-nginx-3800858182-e9ihh -- printenv | grep SERVICE\n",
+        "heading_path": [
+          "Accessing the Service",
+          "Environment Variables"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 210,
+        "end_line": 212
+      },
+      {
+        "type": "code_block",
+        "text": "KUBERNETES_SERVICE_PORT=443\nMY_NGINX_SERVICE_HOST=10.0.162.149\nKUBERNETES_SERVICE_HOST=10.0.0.1\nMY_NGINX_SERVICE_PORT=80\nKUBERNETES_SERVICE_PORT_HTTPS=443\n",
+        "heading_path": [
+          "Accessing the Service",
+          "Environment Variables"
+        ],
+        "info": "",
+        "start_line": 213,
+        "end_line": 219
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes offers a DNS cluster addon Service that automatically assigns dns names\nto other Services. You can check if it's running on your cluster:",
+        "heading_path": [
+          "Accessing the Service",
+          "DNS"
+        ],
+        "start_line": 223,
+        "end_line": 224
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get services kube-dns --namespace=kube-system\n",
+        "heading_path": [
+          "Accessing the Service",
+          "DNS"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 226,
+        "end_line": 228
+      },
+      {
+        "type": "code_block",
+        "text": "NAME       TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)         AGE\nkube-dns   ClusterIP   10.0.0.10    <none>        53/UDP,53/TCP   8m\n",
+        "heading_path": [
+          "Accessing the Service",
+          "DNS"
+        ],
+        "info": "",
+        "start_line": 229,
+        "end_line": 232
+      },
+      {
+        "type": "paragraph",
+        "text": "The rest of this section will assume you have a Service with a long lived IP\n(my-nginx), and a DNS server that has assigned a name to that IP. Here we use\nthe CoreDNS cluster addon (application name `kube-dns`), so you can talk to the\nService from any pod in your cluster using standard methods (e.g. `gethostbyname()`).\nIf CoreDNS isn't running, you can enable it referring to the\n[CoreDNS README](https://github.com/coredns/deployment/tree/master/kubernetes)\nor [Installing CoreDNS](/docs/tasks/administer-cluster/coredns/#installing-coredns).\nLet's run another curl application to test this:",
+        "heading_path": [
+          "Accessing the Service",
+          "DNS"
+        ],
+        "start_line": 234,
+        "end_line": 241
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl run curl --image=radial/busyboxplus:curl -i --tty --rm\n",
+        "heading_path": [
+          "Accessing the Service",
+          "DNS"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 243,
+        "end_line": 245
+      },
+      {
+        "type": "code_block",
+        "text": "Waiting for pod default/curl-131556218-9fnch to be running, status is Pending, pod ready: false\nHit enter for command prompt\n",
+        "heading_path": [
+          "Accessing the Service",
+          "DNS"
+        ],
+        "info": "",
+        "start_line": 246,
+        "end_line": 249
+      },
+      {
+        "type": "paragraph",
+        "text": "Then, hit enter and run `nslookup my-nginx`:",
+        "heading_path": [
+          "Accessing the Service",
+          "DNS"
+        ],
+        "start_line": 251,
+        "end_line": 251
+      },
+      {
+        "type": "code_block",
+        "text": "[ root@curl-131556218-9fnch:/ ]$ nslookup my-nginx\nServer:    10.0.0.10\nAddress 1: 10.0.0.10\n\nName:      my-nginx\nAddress 1: 10.0.162.149\n",
+        "heading_path": [
+          "Accessing the Service",
+          "DNS"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 253,
+        "end_line": 260
+      },
+      {
+        "type": "paragraph",
+        "text": "Till now we have only accessed the nginx server from within the cluster. Before\nexposing the Service to the internet, you want to make sure the communication\nchannel is secure. For this, you will need:",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "start_line": 264,
+        "end_line": 266
+      },
+      {
+        "type": "list_item",
+        "text": "Self signed certificates for https (unless you already have an identity certificate)",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "start_line": 268,
+        "end_line": 268
+      },
+      {
+        "type": "list_item",
+        "text": "An nginx server configured to use the certificates",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "start_line": 269,
+        "end_line": 269
+      },
+      {
+        "type": "list_item",
+        "text": "A [secret](/docs/concepts/configuration/secret/) that makes the certificates accessible to pods",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "start_line": 270,
+        "end_line": 270
+      },
+      {
+        "type": "paragraph",
+        "text": "You can acquire all these from the\n[nginx https example](https://github.com/kubernetes/examples/tree/master/_archived/https-nginx/).\nThis requires having go and make tools installed. If you don't want to install those,\nthen follow the manual steps later. In short:",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "start_line": 272,
+        "end_line": 275
+      },
+      {
+        "type": "code_block",
+        "text": "make keys KEY=/tmp/nginx.key CERT=/tmp/nginx.crt\nkubectl create secret tls nginxsecret --key /tmp/nginx.key --cert /tmp/nginx.crt\n",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 277,
+        "end_line": 280
+      },
+      {
+        "type": "code_block",
+        "text": "secret/nginxsecret created\n",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "info": "",
+        "start_line": 281,
+        "end_line": 283
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get secrets\n",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 284,
+        "end_line": 286
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                  TYPE                                  DATA      AGE\nnginxsecret           kubernetes.io/tls                     2         1m\n",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "info": "",
+        "start_line": 287,
+        "end_line": 290
+      },
+      {
+        "type": "paragraph",
+        "text": "And also the configmap:",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "start_line": 291,
+        "end_line": 291
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create configmap nginxconfigmap --from-file=default.conf\n",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 292,
+        "end_line": 294
+      },
+      {
+        "type": "paragraph",
+        "text": "You can find an example for `default.conf` in\n[the Kubernetes examples project repo](https://github.com/kubernetes/examples/tree/bc9ca4ca32bb28762ef216386934bef20f1f9930/staging/https-nginx/).",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "start_line": 296,
+        "end_line": 297
+      },
+      {
+        "type": "code_block",
+        "text": "configmap/nginxconfigmap created\n",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "info": "",
+        "start_line": 299,
+        "end_line": 301
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get configmaps\n",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 302,
+        "end_line": 304
+      },
+      {
+        "type": "code_block",
+        "text": "NAME             DATA   AGE\nnginxconfigmap   1      114s\n",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "info": "",
+        "start_line": 305,
+        "end_line": 308
+      },
+      {
+        "type": "paragraph",
+        "text": "You can view the details of the `nginxconfigmap` ConfigMap using the following command:",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "start_line": 310,
+        "end_line": 310
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe configmap  nginxconfigmap\n",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 312,
+        "end_line": 314
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "start_line": 316,
+        "end_line": 316
+      },
+      {
+        "type": "code_block",
+        "text": "Name:         nginxconfigmap\nNamespace:    default\nLabels:       <none>\nAnnotations:  <none>\n\nData\n====\ndefault.conf:\n----\nserver {\n        listen 80 default_server;\n        listen [::]:80 default_server ipv6only=on;\n\n        listen 443 ssl;\n\n        root /usr/share/nginx/html;\n        index index.html;\n\n        server_name localhost;\n        ssl_certificate /etc/nginx/ssl/tls.crt;\n        ssl_certificate_key /etc/nginx/ssl/tls.key;\n\n        location / {\n                try_files $uri $uri/ =404;\n        }\n}\n\nBinaryData\n====\n\nEvents:  <none>\n",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 318,
+        "end_line": 350
+      },
+      {
+        "type": "paragraph",
+        "text": "Following are the manual steps to follow in case you run into problems running make (on windows for example):",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "start_line": 352,
+        "end_line": 352
+      },
+      {
+        "type": "code_block",
+        "text": "# Create a public private key pair\nopenssl req -x509 -noenc -days 365 -newkey rsa:2048 -keyout /d/tmp/nginx.key -out /d/tmp/nginx.crt -subj \"/CN=my-nginx/O=my-nginx\"\n# Convert the keys to base64 encoding\ncat /d/tmp/nginx.crt | base64\ncat /d/tmp/nginx.key | base64\n",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 354,
+        "end_line": 360
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the output from the previous commands to create a yaml file as follows.\nThe base64 encoded value should all be on a single line.",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "start_line": 362,
+        "end_line": 363
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: \"v1\"\nkind: \"Secret\"\nmetadata:\n  name: \"nginxsecret\"\n  namespace: \"default\"\ntype: kubernetes.io/tls\ndata:\n # NOTE: Replace the following values with your own base64-encoded certificate and key.\n  tls.crt: \"REPLACE_WITH_BASE64_CERT\" \n  tls.key: \"REPLACE_WITH_BASE64_KEY\"\n",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 365,
+        "end_line": 376
+      },
+      {
+        "type": "paragraph",
+        "text": "Now create the secrets using the file:",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "start_line": 377,
+        "end_line": 377
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f nginxsecrets.yaml\nkubectl get secrets\n",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 379,
+        "end_line": 382
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                  TYPE                                  DATA      AGE\nnginxsecret           kubernetes.io/tls                     2         1m\n",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "info": "",
+        "start_line": 383,
+        "end_line": 386
+      },
+      {
+        "type": "paragraph",
+        "text": "Now modify your nginx replicas to start an https server using the certificate\nin the secret, and the Service, to expose both ports (80 and 443):",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "start_line": 388,
+        "end_line": 389
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"service/networking/nginx-secure-app.yaml\" %}}",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"service/networking/nginx-secure-app.yaml\" %}}"
+          }
+        ],
+        "start_line": 391,
+        "end_line": 391
+      },
+      {
+        "type": "paragraph",
+        "text": "Noteworthy points about the nginx-secure-app manifest:",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "start_line": 393,
+        "end_line": 393
+      },
+      {
+        "type": "list_item",
+        "text": "It contains both Deployment and Service specification in the same file.",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "start_line": 395,
+        "end_line": 395
+      },
+      {
+        "type": "list_item",
+        "text": "The [nginx server](https://github.com/kubernetes/examples/blob/master/_archived/https-nginx/default.conf)\nserves HTTP traffic on port 80 and HTTPS traffic on 443, and nginx Service\nexposes both ports.",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "start_line": 396,
+        "end_line": 398
+      },
+      {
+        "type": "list_item",
+        "text": "Each container has access to the keys through a volume mounted at `/etc/nginx/ssl`.\nThis is set up *before* the nginx server is started.",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "start_line": 399,
+        "end_line": 400
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete deployments,svc my-nginx; kubectl create -f ./nginx-secure-app.yaml\n",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 402,
+        "end_line": 404
+      },
+      {
+        "type": "paragraph",
+        "text": "At this point you can reach the nginx server from any node.",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "start_line": 406,
+        "end_line": 406
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l run=my-nginx -o custom-columns=POD_IP:.status.podIPs\n    POD_IP\n    [map[ip:10.244.3.5]]\n",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 408,
+        "end_line": 412
+      },
+      {
+        "type": "code_block",
+        "text": "node $ curl -k https://10.244.3.5\n...\n<h1>Welcome to nginx!</h1>\n",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 414,
+        "end_line": 418
+      },
+      {
+        "type": "paragraph",
+        "text": "Note how we supplied the `-k` parameter to curl in the last step, this is because\nwe don't know anything about the pods running nginx at certificate generation time,\nso we have to tell curl to ignore the CName mismatch. By creating a Service we\nlinked the CName used in the certificate with the actual DNS name used by pods\nduring Service lookup. Let's test this from a pod (the same secret is being reused\nfor simplicity, the pod only needs nginx.crt to access the Service):",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "start_line": 420,
+        "end_line": 425
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"service/networking/curlpod.yaml\" %}}",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"service/networking/curlpod.yaml\" %}}"
+          }
+        ],
+        "start_line": 427,
+        "end_line": 427
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f ./curlpod.yaml\nkubectl get pods -l app=curlpod\n",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 429,
+        "end_line": 432
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                               READY     STATUS    RESTARTS   AGE\ncurl-deployment-1515033274-1410r   1/1       Running   0          1m\n",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "info": "",
+        "start_line": 433,
+        "end_line": 436
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec curl-deployment-1515033274-1410r -- curl https://my-nginx --cacert /etc/nginx/ssl/tls.crt\n...\n<title>Welcome to nginx!</title>\n...\n",
+        "heading_path": [
+          "Securing the Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 437,
+        "end_line": 442
+      },
+      {
+        "type": "paragraph",
+        "text": "For some parts of your applications you may want to expose a Service onto an\nexternal IP address. Kubernetes supports two ways of doing this: NodePorts and\nLoadBalancers. The Service created in the last section already used `NodePort`,\nso your nginx HTTPS replica is ready to serve traffic on the internet if your\nnode has a public IP.",
+        "heading_path": [
+          "Exposing the Service"
+        ],
+        "start_line": 446,
+        "end_line": 450
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get svc my-nginx -o yaml | grep nodePort -C 5\n  uid: 07191fb3-f61a-11e5-8ae5-42010af00002\nspec:\n  clusterIP: 10.0.162.149\n  ports:\n  - name: http\n    nodePort: 31704\n    port: 8080\n    protocol: TCP\n    targetPort: 80\n  - name: https\n    nodePort: 32453\n    port: 443\n    protocol: TCP\n    targetPort: 443\n  selector:\n    run: my-nginx\n",
+        "heading_path": [
+          "Exposing the Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 452,
+        "end_line": 470
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get nodes -o yaml | grep ExternalIP -C 1\n    - address: 104.197.41.11\n      type: ExternalIP\n    allocatable:\n--\n    - address: 23.251.152.56\n      type: ExternalIP\n    allocatable:\n...\n\n$ curl https://<EXTERNAL-IP>:<NODE-PORT> -k\n...\n<h1>Welcome to nginx!</h1>\n",
+        "heading_path": [
+          "Exposing the Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 471,
+        "end_line": 485
+      },
+      {
+        "type": "paragraph",
+        "text": "Let's now recreate the Service to use a cloud load balancer.\nChange the `Type` of `my-nginx` Service from `NodePort` to `LoadBalancer`:",
+        "heading_path": [
+          "Exposing the Service"
+        ],
+        "start_line": 487,
+        "end_line": 488
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl edit svc my-nginx\nkubectl get svc my-nginx\n",
+        "heading_path": [
+          "Exposing the Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 490,
+        "end_line": 493
+      },
+      {
+        "type": "code_block",
+        "text": "NAME       TYPE           CLUSTER-IP     EXTERNAL-IP        PORT(S)               AGE\nmy-nginx   LoadBalancer   10.0.162.149     xx.xxx.xxx.xxx     8080:30163/TCP        21s\n",
+        "heading_path": [
+          "Exposing the Service"
+        ],
+        "info": "",
+        "start_line": 494,
+        "end_line": 497
+      },
+      {
+        "type": "code_block",
+        "text": "curl https://<EXTERNAL-IP> -k\n...\n<title>Welcome to nginx!</title>\n",
+        "heading_path": [
+          "Exposing the Service"
+        ],
+        "info": "",
+        "start_line": 498,
+        "end_line": 502
+      },
+      {
+        "type": "paragraph",
+        "text": "The IP address in the `EXTERNAL-IP` column is the one that is available on the public internet.\nThe `CLUSTER-IP` is only available inside your cluster/private cloud network.",
+        "heading_path": [
+          "Exposing the Service"
+        ],
+        "start_line": 504,
+        "end_line": 505
+      },
+      {
+        "type": "paragraph",
+        "text": "Note that on AWS, type `LoadBalancer` creates an ELB, which uses a (long)\nhostname, not an IP.  It's too long to fit in the standard `kubectl get svc`\noutput, in fact, so you'll need to do `kubectl describe service my-nginx` to\nsee it.  You'll see something like this:",
+        "heading_path": [
+          "Exposing the Service"
+        ],
+        "start_line": 507,
+        "end_line": 510
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe service my-nginx\n...\nLoadBalancer Ingress:   a320587ffd19711e5a37606cf4a74574-1142138393.us-east-1.elb.amazonaws.com\n...\n",
+        "heading_path": [
+          "Exposing the Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 512,
+        "end_line": 517
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [Using a Service to Access an Application in a Cluster](/docs/tasks/access-application-cluster/service-access-application-cluster/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 524,
+        "end_line": 524
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [Connecting a Front End to a Back End Using a Service](/docs/tasks/access-application-cluster/connecting-frontend-backend/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 525,
+        "end_line": 525
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [Creating an External Load Balancer](/docs/tasks/access-application-cluster/create-external-load-balancer/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 526,
+        "end_line": 526
+      }
+    ]
+  }
+}

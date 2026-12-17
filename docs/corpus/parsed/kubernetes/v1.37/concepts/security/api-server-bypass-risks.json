@@ -1,0 +1,479 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-security-api-server-bypass-risks",
+  "topic": "api-server-bypass-risks",
+  "domain_ids": [
+    "security-and-permissions"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/security/api-server-bypass-risks.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/security/api-server-bypass-risks.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/security/api-server-bypass-risks.md",
+  "git_blob_sha": "0b9f38b03550d1366d0ef886e4eff587f04b5c5a",
+  "size_bytes": 8772,
+  "retrieved_at_utc": "2026-11-20T21:57:34+00:00",
+  "sha256": "b21439ef0511f9c929ff76383c5c3531f98bedc10a234c208e94dcc6598f8ed1",
+  "front_matter": {
+    "title": "Kubernetes API Server Bypass Risks",
+    "description": "Security architecture information relating to the API server and other components\n",
+    "content_type": "concept",
+    "weight": 90
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 7
+  },
+  "title": "Kubernetes API Server Bypass Risks",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Static Pods",
+        "raw_text": "Static Pods {#static-pods}",
+        "heading_path": [
+          "Static Pods"
+        ],
+        "anchor_id": "static-pods",
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "level": 3,
+        "text": "Mitigations",
+        "raw_text": "Mitigations {#static-pods-mitigations}",
+        "heading_path": [
+          "Static Pods",
+          "Mitigations"
+        ],
+        "anchor_id": "static-pods-mitigations",
+        "start_line": 48,
+        "end_line": 48
+      },
+      {
+        "level": 2,
+        "text": "The kubelet API",
+        "raw_text": "The kubelet API {#kubelet-api}",
+        "heading_path": [
+          "The kubelet API"
+        ],
+        "anchor_id": "kubelet-api",
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "level": 3,
+        "text": "Mitigations",
+        "raw_text": "Mitigations",
+        "heading_path": [
+          "The kubelet API",
+          "Mitigations"
+        ],
+        "start_line": 86,
+        "end_line": 86
+      },
+      {
+        "level": 2,
+        "text": "The etcd API",
+        "raw_text": "The etcd API",
+        "heading_path": [
+          "The etcd API"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "level": 3,
+        "text": "Mitigations",
+        "raw_text": "Mitigations {#etcd-api-mitigations}",
+        "heading_path": [
+          "The etcd API",
+          "Mitigations"
+        ],
+        "anchor_id": "etcd-api-mitigations",
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "level": 2,
+        "text": "Container runtime socket",
+        "raw_text": "Container runtime socket {#runtime-socket}",
+        "heading_path": [
+          "Container runtime socket"
+        ],
+        "anchor_id": "runtime-socket",
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "level": 3,
+        "text": "Mitigations",
+        "raw_text": "Mitigations {#runtime-socket-mitigations}",
+        "heading_path": [
+          "Container runtime socket",
+          "Mitigations"
+        ],
+        "anchor_id": "runtime-socket-mitigations",
+        "start_line": 145,
+        "end_line": 145
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "The Kubernetes API server is the main point of entry to a cluster for external parties\n(users and services) interacting with it.",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "As part of this role, the API server has several key built-in security controls, such as\naudit logging and {{< glossary_tooltip text=\"admission controllers\" term_id=\"admission-controller\" >}}.\nHowever, there are ways to modify the configuration\nor content of the cluster that bypass these controls.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"admission controllers\" term_id=\"admission-controller\" >}}"
+          }
+        ],
+        "start_line": 14,
+        "end_line": 17
+      },
+      {
+        "type": "paragraph",
+        "text": "This page describes the ways in which the security controls built into the\nKubernetes API server can be bypassed, so that cluster operators\nand security architects can ensure that these bypasses are appropriately restricted.",
+        "heading_path": [],
+        "start_line": 19,
+        "end_line": 21
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "paragraph",
+        "text": "The {{< glossary_tooltip text=\"kubelet\" term_id=\"kubelet\" >}} on each node loads and\ndirectly manages any manifests that are stored in a named directory or fetched from\na specific URL as [*static Pods*](/docs/tasks/configure-pod-container/static-pod) in\nyour cluster. The API server doesn't manage these static Pods. An attacker with write\naccess to this location could modify the configuration of static pods loaded from that\nsource, or could introduce new static Pods.",
+        "heading_path": [
+          "Static Pods"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"kubelet\" term_id=\"kubelet\" >}}"
+          }
+        ],
+        "start_line": 27,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "Static Pods are restricted from accessing other objects in the Kubernetes API. For example,\nyou can't configure a static Pod to mount a Secret from the cluster. However, these Pods can\ntake other security sensitive actions, such as using `hostPath` mounts from the underlying\nnode.",
+        "heading_path": [
+          "Static Pods"
+        ],
+        "start_line": 34,
+        "end_line": 37
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, the kubelet creates a {{< glossary_tooltip text=\"mirror pod\" term_id=\"mirror-pod\">}}\nso that the static Pods are visible in the Kubernetes API. However, if the attacker uses an invalid\nnamespace name when creating the Pod, it will not be visible in the Kubernetes API and can only\nbe discovered by tooling that has access to the affected host(s).",
+        "heading_path": [
+          "Static Pods"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"mirror pod\" term_id=\"mirror-pod\">}}"
+          }
+        ],
+        "start_line": 39,
+        "end_line": 42
+      },
+      {
+        "type": "paragraph",
+        "text": "If a static Pod fails admission control, the kubelet won't register the Pod with the\nAPI server. However, the Pod still runs on the node. For more information, refer to\n[kubeadm issue #1541](https://github.com/kubernetes/kubeadm/issues/1541#issuecomment-487331701).",
+        "heading_path": [
+          "Static Pods"
+        ],
+        "start_line": 44,
+        "end_line": 46
+      },
+      {
+        "type": "list_item",
+        "text": "Only [enable the kubelet static Pod manifest functionality](/docs/tasks/configure-pod-container/static-pod/#static-pod-creation)\nif required by the node.",
+        "heading_path": [
+          "Static Pods",
+          "Mitigations"
+        ],
+        "start_line": 50,
+        "end_line": 51
+      },
+      {
+        "type": "list_item",
+        "text": "If a node uses the static Pod functionality, restrict filesystem access to the static Pod manifest directory\nor URL to users who need the access.",
+        "heading_path": [
+          "Static Pods",
+          "Mitigations"
+        ],
+        "start_line": 52,
+        "end_line": 53
+      },
+      {
+        "type": "list_item",
+        "text": "Restrict access to kubelet configuration parameters and files to prevent an attacker setting\na static Pod path or URL.",
+        "heading_path": [
+          "Static Pods",
+          "Mitigations"
+        ],
+        "start_line": 54,
+        "end_line": 55
+      },
+      {
+        "type": "list_item",
+        "text": "Regularly audit and centrally report all access to directories or web storage locations that host\nstatic Pod manifests and kubelet configuration files.",
+        "heading_path": [
+          "Static Pods",
+          "Mitigations"
+        ],
+        "start_line": 56,
+        "end_line": 57
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet provides an HTTP API that is typically exposed on TCP port 10250 on cluster\nworker nodes. The API might also be exposed on control plane nodes depending on the Kubernetes\ndistribution in use. Direct access to the API allows for disclosure of information about\nthe pods running on a node, the logs from those pods, and execution of commands in\nevery container running on the node.",
+        "heading_path": [
+          "The kubelet API"
+        ],
+        "start_line": 61,
+        "end_line": 65
+      },
+      {
+        "type": "paragraph",
+        "text": "Some of these endpoints support Websocket protocols via HTTP `GET` requests, which are authorized with the **get** verb.\nThis means that **get** permission on `nodes/proxy` is not a read-only permission,\nand authorizes access to endpoints which can be used to execute commands in any container running on the node.",
+        "heading_path": [
+          "The kubelet API"
+        ],
+        "start_line": 67,
+        "end_line": 69
+      },
+      {
+        "type": "paragraph",
+        "text": "When Kubernetes cluster users have RBAC access to `Node` object sub-resources, that access\nserves as authorization to interact with the kubelet API. The exact access depends on\nwhich sub-resource access has been granted, as detailed in\n[kubelet authorization](/docs/reference/access-authn-authz/kubelet-authn-authz/#kubelet-authorization).",
+        "heading_path": [
+          "The kubelet API"
+        ],
+        "start_line": 71,
+        "end_line": 74
+      },
+      {
+        "type": "paragraph",
+        "text": "Direct access to the kubelet API is not subject to admission control and is not logged\nby Kubernetes audit logging. An attacker with direct access to this API may be able to\nbypass controls that detect or prevent certain actions.",
+        "heading_path": [
+          "The kubelet API"
+        ],
+        "start_line": 76,
+        "end_line": 78
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet API can be configured to authenticate requests in a number of ways.\nBy default, the kubelet configuration allows anonymous access. Most Kubernetes providers\nchange the default to use webhook and certificate authentication. This lets the control plane\nensure that the caller is authorized to access the `nodes` API resource or sub-resources.\nThe default anonymous access doesn't make this assertion with the control plane.",
+        "heading_path": [
+          "The kubelet API"
+        ],
+        "start_line": 80,
+        "end_line": 84
+      },
+      {
+        "type": "list_item",
+        "text": "Restrict access to sub-resources of the `nodes` API object using mechanisms such as\n[RBAC](/docs/reference/access-authn-authz/rbac/). Only grant this access when required,\nsuch as by monitoring services.",
+        "heading_path": [
+          "The kubelet API",
+          "Mitigations"
+        ],
+        "start_line": 88,
+        "end_line": 90
+      },
+      {
+        "type": "list_item",
+        "text": "Avoid granting the `nodes/proxy` catch-all permission, even with just the **get** verb.\nInstead, grant [granular permissions](/docs/reference/access-authn-authz/kubelet-authn-authz/#fine-grained-authorization).",
+        "heading_path": [
+          "The kubelet API",
+          "Mitigations"
+        ],
+        "start_line": 91,
+        "end_line": 92
+      },
+      {
+        "type": "list_item",
+        "text": "Restrict access to the kubelet port. Only allow specified and trusted IP address\nranges to access the port.",
+        "heading_path": [
+          "The kubelet API",
+          "Mitigations"
+        ],
+        "start_line": 93,
+        "end_line": 94
+      },
+      {
+        "type": "list_item",
+        "text": "Ensure that [kubelet authentication](/docs/reference/access-authn-authz/kubelet-authn-authz/#kubelet-authentication).\nis set to webhook or certificate mode.",
+        "heading_path": [
+          "The kubelet API",
+          "Mitigations"
+        ],
+        "start_line": 95,
+        "end_line": 96
+      },
+      {
+        "type": "list_item",
+        "text": "Ensure that the unauthenticated \"read-only\" Kubelet port is not enabled on the cluster.",
+        "heading_path": [
+          "The kubelet API",
+          "Mitigations"
+        ],
+        "start_line": 97,
+        "end_line": 97
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes clusters use etcd as a datastore. The `etcd` service listens on TCP port 2379.\nThe only clients that need access are the Kubernetes API server and any backup tooling\nthat you use. Direct access to this API allows for disclosure or modification of any\ndata held in the cluster.",
+        "heading_path": [
+          "The etcd API"
+        ],
+        "start_line": 101,
+        "end_line": 104
+      },
+      {
+        "type": "paragraph",
+        "text": "Access to the etcd API is typically managed by client certificate authentication.\nAny certificate issued by a certificate authority that etcd trusts allows full access\nto the data stored inside etcd.",
+        "heading_path": [
+          "The etcd API"
+        ],
+        "start_line": 106,
+        "end_line": 108
+      },
+      {
+        "type": "paragraph",
+        "text": "Direct access to etcd is not subject to Kubernetes admission control and is not logged\nby Kubernetes audit logging. An attacker who has read access to the API server's\netcd client certificate private key (or can create a new trusted client certificate) can gain\ncluster admin rights by accessing cluster secrets or modifying access rules. Even without\nelevating their Kubernetes RBAC privileges, an attacker who can modify etcd can retrieve any API object\nor create new workloads inside the cluster.",
+        "heading_path": [
+          "The etcd API"
+        ],
+        "start_line": 110,
+        "end_line": 115
+      },
+      {
+        "type": "paragraph",
+        "text": "Many Kubernetes providers configure\netcd to use mutual TLS (both client and server verify each other's certificate for authentication).\nThere is no widely accepted implementation of authorization for the etcd API, although\nthe feature exists. Since there is no authorization model, any certificate\nwith client access to etcd can be used to gain full access to etcd. Typically, etcd client certificates\nthat are only used for health checking can also grant full read and write access.",
+        "heading_path": [
+          "The etcd API"
+        ],
+        "start_line": 117,
+        "end_line": 122
+      },
+      {
+        "type": "list_item",
+        "text": "Ensure that the certificate authority trusted by etcd is used only for the purposes of\nauthentication to that service.",
+        "heading_path": [
+          "The etcd API",
+          "Mitigations"
+        ],
+        "start_line": 126,
+        "end_line": 127
+      },
+      {
+        "type": "list_item",
+        "text": "Control access to the private key for the etcd server certificate, and to the API server's\nclient certificate and key.",
+        "heading_path": [
+          "The etcd API",
+          "Mitigations"
+        ],
+        "start_line": 128,
+        "end_line": 129
+      },
+      {
+        "type": "list_item",
+        "text": "Consider restricting access to the etcd port at a network level, to only allow access\nfrom specified and trusted IP address ranges.",
+        "heading_path": [
+          "The etcd API",
+          "Mitigations"
+        ],
+        "start_line": 130,
+        "end_line": 131
+      },
+      {
+        "type": "paragraph",
+        "text": "On each node in a Kubernetes cluster, access to interact with containers is controlled\nby the container runtime (or runtimes, if you have configured more than one). Typically,\nthe container runtime exposes a Unix socket that the kubelet can access. An attacker with\naccess to this socket can launch new containers or interact with running containers.",
+        "heading_path": [
+          "Container runtime socket"
+        ],
+        "start_line": 135,
+        "end_line": 138
+      },
+      {
+        "type": "paragraph",
+        "text": "At the cluster level, the impact of this access depends on whether the containers that\nrun on the compromised node have access to Secrets or other confidential\ndata that an attacker could use to escalate privileges to other worker nodes or to\ncontrol plane components.",
+        "heading_path": [
+          "Container runtime socket"
+        ],
+        "start_line": 140,
+        "end_line": 143
+      },
+      {
+        "type": "list_item",
+        "text": "Ensure that you tightly control filesystem access to container runtime sockets.\nWhen possible, restrict this access to the `root` user.",
+        "heading_path": [
+          "Container runtime socket",
+          "Mitigations"
+        ],
+        "start_line": 147,
+        "end_line": 148
+      },
+      {
+        "type": "list_item",
+        "text": "Isolate the kubelet from other components running on the node, using\nmechanisms such as Linux kernel namespaces.",
+        "heading_path": [
+          "Container runtime socket",
+          "Mitigations"
+        ],
+        "start_line": 149,
+        "end_line": 150
+      },
+      {
+        "type": "list_item",
+        "text": "Ensure that you restrict or forbid the use of [`hostPath` mounts](/docs/concepts/storage/volumes/#hostpath)\nthat include the container runtime socket, either directly or by mounting a parent\ndirectory. Also `hostPath` mounts must be set as read-only to mitigate risks\nof attackers bypassing directory restrictions.",
+        "heading_path": [
+          "Container runtime socket",
+          "Mitigations"
+        ],
+        "start_line": 151,
+        "end_line": 154
+      },
+      {
+        "type": "list_item",
+        "text": "Restrict user access to nodes, and especially restrict superuser access to nodes.",
+        "heading_path": [
+          "Container runtime socket",
+          "Mitigations"
+        ],
+        "start_line": 155,
+        "end_line": 155
+      }
+    ]
+  }
+}

@@ -1,0 +1,728 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-administer-cluster-sysctl-cluster",
+  "topic": "sysctl-cluster",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/administer-cluster/sysctl-cluster.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/administer-cluster/sysctl-cluster.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/administer-cluster/sysctl-cluster.md",
+  "git_blob_sha": "c638a54823400ce8cc32cbb5b1986f08cd121845",
+  "size_bytes": 7135,
+  "retrieved_at_utc": "2026-11-20T21:55:55+00:00",
+  "sha256": "643711d28163566446d021d3221261de6b4076e4eb836d6ee2c579258a61a76a",
+  "front_matter": {
+    "title": "Using sysctls in a Kubernetes Cluster",
+    "reviewers": [
+      "sttts"
+    ],
+    "content_type": "task",
+    "weight": 400
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 7
+  },
+  "title": "Using sysctls in a Kubernetes Cluster",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "level": 2,
+        "text": "Listing all Sysctl Parameters",
+        "raw_text": "Listing all Sysctl Parameters",
+        "heading_path": [
+          "Listing all Sysctl Parameters"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "level": 2,
+        "text": "Safe and Unsafe Sysctls",
+        "raw_text": "Safe and Unsafe Sysctls",
+        "heading_path": [
+          "Safe and Unsafe Sysctls"
+        ],
+        "start_line": 60,
+        "end_line": 60
+      },
+      {
+        "level": 3,
+        "text": "Enabling Unsafe Sysctls",
+        "raw_text": "Enabling Unsafe Sysctls",
+        "heading_path": [
+          "Safe and Unsafe Sysctls",
+          "Enabling Unsafe Sysctls"
+        ],
+        "start_line": 97,
+        "end_line": 97
+      },
+      {
+        "level": 2,
+        "text": "Setting Sysctls for a Pod",
+        "raw_text": "Setting Sysctls for a Pod",
+        "heading_path": [
+          "Setting Sysctls for a Pod"
+        ],
+        "start_line": 123,
+        "end_line": 123
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.21\" state=\"stable\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.21\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "This document describes how to configure and use kernel parameters within a\nKubernetes cluster using the {{< glossary_tooltip term_id=\"sysctl\" >}}\ninterface.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"sysctl\" >}}"
+          }
+        ],
+        "start_line": 13,
+        "end_line": 15
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nStarting from Kubernetes version 1.23, the kubelet supports the use of either `/` or `.`\nas separators for sysctl names.\nStarting from Kubernetes version 1.25, setting Sysctls for a Pod supports setting sysctls with slashes.\nFor example, you can represent the same sysctl name as `kernel.shm_rmid_forced` using a\nperiod as the separator, or as `kernel/shm_rmid_forced` using a slash as a separator.\nFor more sysctl parameter conversion method details, please refer to\nthe page [sysctl.d(5)](https://man7.org/linux/man-pages/man5/sysctl.d.5.html) from\nthe Linux man-pages project.\n{{< /note >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 17,
+        "end_line": 26
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\n`sysctl` is a Linux-specific command-line tool used to configure various kernel parameters\nand it is not available on non-Linux operating systems.\n{{< /note >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 29,
+        "end_line": 32
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "paragraph",
+        "text": "For some steps, you also need to be able to reconfigure the command line\noptions for the kubelets running on your cluster.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 36,
+        "end_line": 37
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "In Linux, the sysctl interface allows an administrator to modify kernel\nparameters at runtime. Parameters are available via the `/proc/sys/` virtual\nprocess file system. The parameters cover various subsystems such as:",
+        "heading_path": [
+          "Listing all Sysctl Parameters"
+        ],
+        "start_line": 44,
+        "end_line": 46
+      },
+      {
+        "type": "list_item",
+        "text": "kernel (common prefix: `kernel.`)",
+        "heading_path": [
+          "Listing all Sysctl Parameters"
+        ],
+        "start_line": 48,
+        "end_line": 48
+      },
+      {
+        "type": "list_item",
+        "text": "networking (common prefix: `net.`)",
+        "heading_path": [
+          "Listing all Sysctl Parameters"
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "type": "list_item",
+        "text": "virtual memory (common prefix: `vm.`)",
+        "heading_path": [
+          "Listing all Sysctl Parameters"
+        ],
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "type": "list_item",
+        "text": "MDADM (common prefix: `dev.`)",
+        "heading_path": [
+          "Listing all Sysctl Parameters"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "type": "list_item",
+        "text": "More subsystems are described in [Kernel docs](https://www.kernel.org/doc/Documentation/sysctl/README).",
+        "heading_path": [
+          "Listing all Sysctl Parameters"
+        ],
+        "start_line": 52,
+        "end_line": 52
+      },
+      {
+        "type": "paragraph",
+        "text": "To get a list of all parameters, you can run",
+        "heading_path": [
+          "Listing all Sysctl Parameters"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "type": "code_block",
+        "text": "sudo sysctl -a\n",
+        "heading_path": [
+          "Listing all Sysctl Parameters"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 56,
+        "end_line": 58
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes classes sysctls as either _safe_ or _unsafe_. In addition to proper\nnamespacing, a _safe_ sysctl must be properly _isolated_ between pods on the\nsame node. This means that setting a _safe_ sysctl for one pod",
+        "heading_path": [
+          "Safe and Unsafe Sysctls"
+        ],
+        "start_line": 62,
+        "end_line": 64
+      },
+      {
+        "type": "list_item",
+        "text": "must not have any influence on any other pod on the node",
+        "heading_path": [
+          "Safe and Unsafe Sysctls"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "list_item",
+        "text": "must not allow to harm the node's health",
+        "heading_path": [
+          "Safe and Unsafe Sysctls"
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "type": "list_item",
+        "text": "must not allow to gain CPU or memory resources outside of the resource limits\nof a pod.",
+        "heading_path": [
+          "Safe and Unsafe Sysctls"
+        ],
+        "start_line": 68,
+        "end_line": 69
+      },
+      {
+        "type": "paragraph",
+        "text": "By far, most of the _namespaced_ sysctls are not necessarily considered _safe_.\nThe following sysctls are supported in the _safe_ set:",
+        "heading_path": [
+          "Safe and Unsafe Sysctls"
+        ],
+        "start_line": 71,
+        "end_line": 72
+      },
+      {
+        "type": "list_item",
+        "text": "`kernel.shm_rmid_forced`;",
+        "heading_path": [
+          "Safe and Unsafe Sysctls"
+        ],
+        "start_line": 74,
+        "end_line": 74
+      },
+      {
+        "type": "list_item",
+        "text": "`net.ipv4.ip_local_port_range`;",
+        "heading_path": [
+          "Safe and Unsafe Sysctls"
+        ],
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "type": "list_item",
+        "text": "`net.ipv4.tcp_syncookies`;",
+        "heading_path": [
+          "Safe and Unsafe Sysctls"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "type": "list_item",
+        "text": "`net.ipv4.ping_group_range` (since Kubernetes 1.18);",
+        "heading_path": [
+          "Safe and Unsafe Sysctls"
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "type": "list_item",
+        "text": "`net.ipv4.ip_unprivileged_port_start` (since Kubernetes 1.22);",
+        "heading_path": [
+          "Safe and Unsafe Sysctls"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "type": "list_item",
+        "text": "`net.ipv4.ip_local_reserved_ports` (since Kubernetes 1.27, needs kernel 3.16+);",
+        "heading_path": [
+          "Safe and Unsafe Sysctls"
+        ],
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "type": "list_item",
+        "text": "`net.ipv4.tcp_keepalive_time` (since Kubernetes 1.29, needs kernel 4.5+);",
+        "heading_path": [
+          "Safe and Unsafe Sysctls"
+        ],
+        "start_line": 80,
+        "end_line": 80
+      },
+      {
+        "type": "list_item",
+        "text": "`net.ipv4.tcp_fin_timeout` (since Kubernetes 1.29, needs kernel 4.6+);",
+        "heading_path": [
+          "Safe and Unsafe Sysctls"
+        ],
+        "start_line": 81,
+        "end_line": 81
+      },
+      {
+        "type": "list_item",
+        "text": "`net.ipv4.tcp_keepalive_intvl` (since Kubernetes 1.29, needs kernel 4.5+);",
+        "heading_path": [
+          "Safe and Unsafe Sysctls"
+        ],
+        "start_line": 82,
+        "end_line": 82
+      },
+      {
+        "type": "list_item",
+        "text": "`net.ipv4.tcp_keepalive_probes` (since Kubernetes 1.29, needs kernel 4.5+).",
+        "heading_path": [
+          "Safe and Unsafe Sysctls"
+        ],
+        "start_line": 83,
+        "end_line": 83
+      },
+      {
+        "type": "list_item",
+        "text": "`net.ipv4.tcp_rmem` (since Kubernetes 1.32, needs kernel 4.15+).",
+        "heading_path": [
+          "Safe and Unsafe Sysctls"
+        ],
+        "start_line": 84,
+        "end_line": 84
+      },
+      {
+        "type": "list_item",
+        "text": "`net.ipv4.tcp_wmem` (since Kubernetes 1.32, needs kernel 4.15+).",
+        "heading_path": [
+          "Safe and Unsafe Sysctls"
+        ],
+        "start_line": 85,
+        "end_line": 85
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nThere are some exceptions to the set of safe sysctls:",
+        "heading_path": [
+          "Safe and Unsafe Sysctls"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 87,
+        "end_line": 88
+      },
+      {
+        "type": "list_item",
+        "text": "The `net.*` sysctls are not allowed with host networking enabled.",
+        "heading_path": [
+          "Safe and Unsafe Sysctls"
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "type": "list_item",
+        "text": "The `net.ipv4.tcp_syncookies` sysctl is not namespaced on Linux kernel version 4.5 or lower.\n{{< /note >}}",
+        "heading_path": [
+          "Safe and Unsafe Sysctls"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 91,
+        "end_line": 92
+      },
+      {
+        "type": "paragraph",
+        "text": "This list will be extended in future Kubernetes versions when the kubelet\nsupports better isolation mechanisms.",
+        "heading_path": [
+          "Safe and Unsafe Sysctls"
+        ],
+        "start_line": 94,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "All _safe_ sysctls are enabled by default.",
+        "heading_path": [
+          "Safe and Unsafe Sysctls",
+          "Enabling Unsafe Sysctls"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "type": "paragraph",
+        "text": "All _unsafe_ sysctls are disabled by default and must be allowed manually by the\ncluster admin on a per-node basis. Pods with disabled unsafe sysctls will be\nscheduled, but will fail to launch.",
+        "heading_path": [
+          "Safe and Unsafe Sysctls",
+          "Enabling Unsafe Sysctls"
+        ],
+        "start_line": 101,
+        "end_line": 103
+      },
+      {
+        "type": "paragraph",
+        "text": "With the warning above in mind, the cluster admin can allow certain _unsafe_\nsysctls for very special situations such as high-performance or real-time\napplication tuning. _Unsafe_ sysctls are enabled on a node-by-node basis with a\nflag of the kubelet; for example:",
+        "heading_path": [
+          "Safe and Unsafe Sysctls",
+          "Enabling Unsafe Sysctls"
+        ],
+        "start_line": 105,
+        "end_line": 108
+      },
+      {
+        "type": "code_block",
+        "text": "kubelet --allowed-unsafe-sysctls \\\n  'kernel.msg*,net.core.somaxconn' ...\n",
+        "heading_path": [
+          "Safe and Unsafe Sysctls",
+          "Enabling Unsafe Sysctls"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 110,
+        "end_line": 113
+      },
+      {
+        "type": "paragraph",
+        "text": "For {{< glossary_tooltip term_id=\"minikube\" >}}, this can be done via the `extra-config` flag:",
+        "heading_path": [
+          "Safe and Unsafe Sysctls",
+          "Enabling Unsafe Sysctls"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"minikube\" >}}"
+          }
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "type": "code_block",
+        "text": "minikube start --extra-config=\"kubelet.allowed-unsafe-sysctls=kernel.msg*,net.core.somaxconn\"...\n",
+        "heading_path": [
+          "Safe and Unsafe Sysctls",
+          "Enabling Unsafe Sysctls"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 117,
+        "end_line": 119
+      },
+      {
+        "type": "paragraph",
+        "text": "Only _namespaced_ sysctls can be enabled this way.",
+        "heading_path": [
+          "Safe and Unsafe Sysctls",
+          "Enabling Unsafe Sysctls"
+        ],
+        "start_line": 121,
+        "end_line": 121
+      },
+      {
+        "type": "paragraph",
+        "text": "A number of sysctls are _namespaced_ in today's Linux kernels. This means that\nthey can be set independently for each pod on a node. Only namespaced sysctls\nare configurable via the pod securityContext within Kubernetes.",
+        "heading_path": [
+          "Setting Sysctls for a Pod"
+        ],
+        "start_line": 125,
+        "end_line": 127
+      },
+      {
+        "type": "paragraph",
+        "text": "The following sysctls are known to be namespaced. This list could change\nin future versions of the Linux kernel.",
+        "heading_path": [
+          "Setting Sysctls for a Pod"
+        ],
+        "start_line": 129,
+        "end_line": 130
+      },
+      {
+        "type": "list_item",
+        "text": "`kernel.shm*`,",
+        "heading_path": [
+          "Setting Sysctls for a Pod"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "type": "list_item",
+        "text": "`kernel.msg*`,",
+        "heading_path": [
+          "Setting Sysctls for a Pod"
+        ],
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "type": "list_item",
+        "text": "`kernel.sem`,",
+        "heading_path": [
+          "Setting Sysctls for a Pod"
+        ],
+        "start_line": 134,
+        "end_line": 134
+      },
+      {
+        "type": "list_item",
+        "text": "`fs.mqueue.*`,",
+        "heading_path": [
+          "Setting Sysctls for a Pod"
+        ],
+        "start_line": 135,
+        "end_line": 135
+      },
+      {
+        "type": "list_item",
+        "text": "Those `net.*` that can be set in container networking namespace. However,\nthere are exceptions (e.g., `net.netfilter.nf_conntrack_max` and\n`net.netfilter.nf_conntrack_expect_max` can be set in container networking\nnamespace but are unnamespaced before Linux 5.12.2).",
+        "heading_path": [
+          "Setting Sysctls for a Pod"
+        ],
+        "start_line": 136,
+        "end_line": 139
+      },
+      {
+        "type": "paragraph",
+        "text": "Sysctls with no namespace are called _node-level_ sysctls. If you need to set\nthem, you must manually configure them on each node's operating system, or by\nusing a DaemonSet with privileged containers.",
+        "heading_path": [
+          "Setting Sysctls for a Pod"
+        ],
+        "start_line": 141,
+        "end_line": 143
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the pod securityContext to configure namespaced sysctls. The securityContext\napplies to all containers in the same pod.",
+        "heading_path": [
+          "Setting Sysctls for a Pod"
+        ],
+        "start_line": 145,
+        "end_line": 146
+      },
+      {
+        "type": "paragraph",
+        "text": "This example uses the pod securityContext to set a safe sysctl\n`kernel.shm_rmid_forced` and two unsafe sysctls `net.core.somaxconn` and\n`kernel.msgmax`. There is no distinction between _safe_ and _unsafe_ sysctls in\nthe specification.",
+        "heading_path": [
+          "Setting Sysctls for a Pod"
+        ],
+        "start_line": 148,
+        "end_line": 151
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< warning >}}\nOnly modify sysctl parameters after you understand their effects, to avoid\ndestabilizing your operating system.\n{{< /warning >}}",
+        "heading_path": [
+          "Setting Sysctls for a Pod"
+        ],
+        "shortcodes": [
+          {
+            "name": "warning",
+            "syntax": "angle",
+            "raw": "{{< warning >}}"
+          },
+          {
+            "name": "/warning",
+            "syntax": "angle",
+            "raw": "{{< /warning >}}"
+          }
+        ],
+        "start_line": 153,
+        "end_line": 156
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: sysctl-example\nspec:\n  securityContext:\n    sysctls:\n    - name: kernel.shm_rmid_forced\n      value: \"0\"\n    - name: net.core.somaxconn\n      value: \"1024\"\n    - name: kernel.msgmax\n      value: \"65536\"\n  ...\n",
+        "heading_path": [
+          "Setting Sysctls for a Pod"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 158,
+        "end_line": 173
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- discussion -->\n",
+        "heading_path": [
+          "Setting Sysctls for a Pod"
+        ],
+        "start_line": 176,
+        "end_line": 176
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< warning >}}\nDue to their nature of being _unsafe_, the use of _unsafe_ sysctls\nis at-your-own-risk and can lead to severe problems like wrong behavior of\ncontainers, resource shortage or complete breakage of a node.\n{{< /warning >}}",
+        "heading_path": [
+          "Setting Sysctls for a Pod"
+        ],
+        "shortcodes": [
+          {
+            "name": "warning",
+            "syntax": "angle",
+            "raw": "{{< warning >}}"
+          },
+          {
+            "name": "/warning",
+            "syntax": "angle",
+            "raw": "{{< /warning >}}"
+          }
+        ],
+        "start_line": 178,
+        "end_line": 182
+      },
+      {
+        "type": "paragraph",
+        "text": "It is good practice to consider nodes with special sysctl settings as\n_tainted_ within a cluster, and only schedule pods onto them which need those\nsysctl settings. It is suggested to use the Kubernetes [_taints and toleration_\nfeature](/docs/reference/generated/kubectl/kubectl-commands/#taint) to implement this.",
+        "heading_path": [
+          "Setting Sysctls for a Pod"
+        ],
+        "start_line": 184,
+        "end_line": 187
+      },
+      {
+        "type": "paragraph",
+        "text": "A pod with the _unsafe_ sysctls will fail to launch on any node which has not\nenabled those two _unsafe_ sysctls explicitly. As with _node-level_ sysctls it\nis recommended to use\n[_taints and toleration_ feature](/docs/reference/generated/kubectl/kubectl-commands/#taint) or\n[taints on nodes](/docs/concepts/scheduling-eviction/taint-and-toleration/)\nto schedule those pods onto the right nodes.",
+        "heading_path": [
+          "Setting Sysctls for a Pod"
+        ],
+        "start_line": 189,
+        "end_line": 194
+      }
+    ]
+  }
+}

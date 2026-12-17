@@ -1,0 +1,703 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-workloads-workload-api-workloadbuilder",
+  "topic": "workloadbuilder",
+  "domain_ids": [
+    "workloads-and-containers"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/workloads/workload-api/workloadbuilder.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/workloads/workload-api/workloadbuilder.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/workloads/workload-api/workloadbuilder.md",
+  "git_blob_sha": "39c9703c2edece0c193c52ac74bab8972fc05aeb",
+  "size_bytes": 13428,
+  "retrieved_at_utc": "2026-11-20T21:58:07+00:00",
+  "sha256": "03db739eddc90dd6fcd5cd2f4cbc1926ec6b4e01e9632911656a6d5790c566db",
+  "front_matter": {
+    "title": "Scheduling Building Block APIs and the workloadbuilder Library",
+    "content_type": "concept",
+    "description": "Reusable scheduling API primitives that in-tree and out-of-tree workload controllers embed in their own APIs, and the shared workloadbuilder library that compiles them into Workload, PodGroup, and CompositePodGroup objects.",
+    "weight": 40
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Scheduling Building Block APIs and the workloadbuilder Library",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Reusable building blocks",
+        "raw_text": "Reusable building blocks",
+        "heading_path": [
+          "Reusable building blocks"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "level": 3,
+        "text": "Scheduling policy",
+        "raw_text": "Scheduling policy",
+        "heading_path": [
+          "Reusable building blocks",
+          "Scheduling policy"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "level": 3,
+        "text": "Scheduling constraints",
+        "raw_text": "Scheduling constraints",
+        "heading_path": [
+          "Reusable building blocks",
+          "Scheduling constraints"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "level": 3,
+        "text": "Disruption mode",
+        "raw_text": "Disruption mode",
+        "heading_path": [
+          "Reusable building blocks",
+          "Disruption mode"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "level": 3,
+        "text": "Resource claims",
+        "raw_text": "Resource claims",
+        "heading_path": [
+          "Reusable building blocks",
+          "Resource claims"
+        ],
+        "start_line": 87,
+        "end_line": 87
+      },
+      {
+        "level": 3,
+        "text": "Composite building blocks",
+        "raw_text": "Composite building blocks",
+        "heading_path": [
+          "Reusable building blocks",
+          "Composite building blocks"
+        ],
+        "start_line": 100,
+        "end_line": 100
+      },
+      {
+        "level": 3,
+        "text": "Example: the Job integration",
+        "raw_text": "Example: the Job integration",
+        "heading_path": [
+          "Reusable building blocks",
+          "Example: the Job integration"
+        ],
+        "start_line": 111,
+        "end_line": 111
+      },
+      {
+        "level": 2,
+        "text": "The workloadbuilder library",
+        "raw_text": "The workloadbuilder library",
+        "heading_path": [
+          "The workloadbuilder library"
+        ],
+        "start_line": 119,
+        "end_line": 119
+      },
+      {
+        "level": 3,
+        "text": "How a controller uses it",
+        "raw_text": "How a controller uses it",
+        "heading_path": [
+          "The workloadbuilder library",
+          "How a controller uses it"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "level": 3,
+        "text": "Validating a scheduling configuration",
+        "raw_text": "Validating a scheduling configuration",
+        "heading_path": [
+          "The workloadbuilder library",
+          "Validating a scheduling configuration"
+        ],
+        "start_line": 174,
+        "end_line": 174
+      },
+      {
+        "level": 4,
+        "text": "Opting out of declarative validation",
+        "raw_text": "Opting out of declarative validation",
+        "heading_path": [
+          "The workloadbuilder library",
+          "Validating a scheduling configuration",
+          "Opting out of declarative validation"
+        ],
+        "start_line": 191,
+        "end_line": 191
+      },
+      {
+        "level": 4,
+        "text": "Opting in to scheduling options",
+        "raw_text": "Opting in to scheduling options",
+        "heading_path": [
+          "The workloadbuilder library",
+          "Validating a scheduling configuration",
+          "Opting in to scheduling options"
+        ],
+        "start_line": 204,
+        "end_line": 204
+      },
+      {
+        "level": 3,
+        "text": "Generating PodGroups from an existing Workload",
+        "raw_text": "Generating PodGroups from an existing Workload",
+        "heading_path": [
+          "The workloadbuilder library",
+          "Generating PodGroups from an existing Workload"
+        ],
+        "start_line": 225,
+        "end_line": 225
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 238,
+        "end_line": 238
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"GenericWorkload\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"GenericWorkload\" >}}"
+          }
+        ],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "Workload-aware Scheduling defines a set of reusable API *building blocks* under the\n`scheduling.k8s.io` {{< glossary_tooltip text=\"API group\" term_id=\"api-group\" >}}.\nController authors embed these primitives into their own APIs so that users express\nscheduling intent (gang scheduling, topology, disruption behavior) with a consistent\nschema across the ecosystem, and the shared `workloadbuilder` library compiles that\nintent into the scheduler-facing [Workload](/docs/concepts/workloads/workload-api/),\n[PodGroup](/docs/concepts/workloads/podgroup-api/), and [CompositePodGroup](/docs/concepts/workloads/workload-api/compositepodgroup-api/) objects.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"API group\" term_id=\"api-group\" >}}"
+          }
+        ],
+        "start_line": 14,
+        "end_line": 20
+      },
+      {
+        "type": "paragraph",
+        "text": "The built-in consumer of these building blocks today is the\n[Job](/docs/concepts/workloads/controllers/job/) controller, gated by the\n`WorkloadWithJob` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/).",
+        "heading_path": [],
+        "start_line": 22,
+        "end_line": 24
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "The building blocks are strongly-typed Go structs in the `scheduling.k8s.io/v1alpha3`\nAPI group. They are meant for *controller authors*: a controller embeds these structs into\nits own API type as fields, and the `workloadbuilder` library compiles them. The type names\nfollow two conventions: leaf-level types are prefixed `WorkloadPodGroup...` (for example,\n`WorkloadPodGroupSchedulingPolicy`) and the multi-level variants - `WorkloadCompositePodGroup...`.",
+        "heading_path": [
+          "Reusable building blocks"
+        ],
+        "start_line": 30,
+        "end_line": 34
+      },
+      {
+        "type": "paragraph",
+        "text": "Each controller chooses the field names and structure that are idiomatic for its own API, so\nthese blocks impose no fixed top-level shape. Although not strictly enforced, reusing the \nstandard field names and structure is recommended, so that a user who has configured gang \nscheduling on one controller's resource recognizes the same options on another's.",
+        "heading_path": [
+          "Reusable building blocks"
+        ],
+        "start_line": 36,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "To adopt the building blocks, a controller adds the ones it wants to support as fields on\nits own types. For example, the [Job](/docs/concepts/workloads/controllers/job/) API groups\nall four of them into a single type reachable at `spec.scheduling`:",
+        "heading_path": [
+          "Reusable building blocks"
+        ],
+        "start_line": 41,
+        "end_line": 43
+      },
+      {
+        "type": "code_block",
+        "text": "type JobSchedulingConfiguration struct {\n    SchedulingPolicy      *schedulingv1alpha3.WorkloadPodGroupSchedulingPolicy\n    SchedulingConstraints *schedulingv1alpha3.WorkloadPodGroupSchedulingConstraints\n    DisruptionMode        *schedulingv1alpha3.WorkloadPodGroupDisruptionMode\n    ResourceClaims        []schedulingv1alpha3.WorkloadPodGroupResourceClaim\n}\n",
+        "heading_path": [
+          "Reusable building blocks"
+        ],
+        "info": "go",
+        "language": "go",
+        "start_line": 45,
+        "end_line": 52
+      },
+      {
+        "type": "paragraph",
+        "text": "A different controller might nest the same blocks per component of a multi-part workload,\nor support only a subset of them.",
+        "heading_path": [
+          "Reusable building blocks"
+        ],
+        "start_line": 54,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "The scheduling policy block carries the same `basic` and `gang` policies as a PodGroup's\n`spec.schedulingPolicy`. See \n[PodGroup scheduling policies](/docs/concepts/workloads/workload-api/policies/)\nfor what each policy means and how the scheduler applies it.",
+        "heading_path": [
+          "Reusable building blocks",
+          "Scheduling policy"
+        ],
+        "start_line": 59,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "The one difference is that the block's `gang` minimum count is optional. Users may leave\n`minCount` unset, in which case the controller supplies a default that makes sense for its\nown domain; the Job controller, for example, uses the Job's parallelism.",
+        "heading_path": [
+          "Reusable building blocks",
+          "Scheduling policy"
+        ],
+        "start_line": 64,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "The scheduling constraints block carries the topology constraints documented in\n[Topology-aware workload scheduling](/docs/concepts/workloads/workload-api/topology-aware-scheduling/):\na node label key naming the domain (such as a rack or a zone) that every Pod in the group\nmust share, with at most one topology constraint per group. Controllers should freeze the\nfield after creation, since constraints are immutable in the compiled Workload.",
+        "heading_path": [
+          "Reusable building blocks",
+          "Scheduling constraints"
+        ],
+        "start_line": 70,
+        "end_line": 74
+      },
+      {
+        "type": "paragraph",
+        "text": "The disruption mode block selects whether the group's Pods may be disrupted individually\n(`single`) or only as a unit (`all`), corresponding to the `Pod` and `PodGroup` disruption\nmodes documented in\n[Pod group disruption and priority](/docs/concepts/workloads/workload-api/disruption-and-priority/).",
+        "heading_path": [
+          "Reusable building blocks",
+          "Disruption mode"
+        ],
+        "start_line": 78,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "The library rejects combinations that are not meaningful. For example, prevent `all` disruption mode \nfor PodGroups with BasicSchedulingPolicy, because the preemption unit must not be larger than the \nscheduling unit - a group scheduled pod-by-pod has no group-level unit to preempt or disrupt.",
+        "heading_path": [
+          "Reusable building blocks",
+          "Disruption mode"
+        ],
+        "start_line": 83,
+        "end_line": 85
+      },
+      {
+        "type": "paragraph",
+        "text": "The resource claims block expresses which\n[dynamic resource allocation](/docs/concepts/scheduling-eviction/dynamic-resource-allocation/)\nclaims are shared by every Pod in the group rather than allocated per Pod. Each entry names\nthe claim within the group and points at either an existing\n{{< glossary_tooltip text=\"ResourceClaim\" term_id=\"resourceclaim\" >}} or a\n{{< glossary_tooltip text=\"ResourceClaimTemplate\" term_id=\"resourceclaimtemplate\" >}}\nfrom which one is generated. A group may declare at most four claims.",
+        "heading_path": [
+          "Reusable building blocks",
+          "Resource claims"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"ResourceClaim\" term_id=\"resourceclaim\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"ResourceClaimTemplate\" term_id=\"resourceclaimtemplate\" >}}"
+          }
+        ],
+        "start_line": 89,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "Pods consume the devices allocated to the group by declaring a matching claim in their own\nspec, using the same name and referring to the same object.",
+        "heading_path": [
+          "Reusable building blocks",
+          "Resource claims"
+        ],
+        "start_line": 97,
+        "end_line": 98
+      },
+      {
+        "type": "paragraph",
+        "text": "Multi-level controllers that orchestrate other controllers (for example, JobSet\ncreating Jobs) coordinate a *group of groups*. For that layer, the API provides an\nanalogous set of primitives prefixed with `WorkloadCompositePodGroup...`\n(for example `WorkloadCompositePodGroupSchedulingPolicy`). They follow the same shapes as\nthe leaf-level blocks, except the composite gang policy uses `minGroupCount` (the minimum\nnumber of child groups that must be schedulable together) in place of the leaf's\n`minCount`. Keeping leaf and composite types distinct lets each hierarchy level evolve\nindependently.",
+        "heading_path": [
+          "Reusable building blocks",
+          "Composite building blocks"
+        ],
+        "start_line": 102,
+        "end_line": 109
+      },
+      {
+        "type": "paragraph",
+        "text": "The Job controller is the built-in example of these blocks in use. A user fills in a Job's\n`spec.scheduling`, and the controller compiles it into a Workload and PodGroup. See\n[Integrate with Workload APIs](/docs/concepts/workloads/controllers/job/#integrate-with-workload-apis)\nfor a complete Job manifest, the defaults that apply when `spec.scheduling` is omitted, and\nwhich fields you can change after creation.",
+        "heading_path": [
+          "Reusable building blocks",
+          "Example: the Job integration"
+        ],
+        "start_line": 113,
+        "end_line": 117
+      },
+      {
+        "type": "paragraph",
+        "text": "`workloadbuilder` is a shared Go library that turns a controller's scheduling intent into\nthe scheduler-facing Workload and its runtime PodGroup/CompositePodGroup objects, so each\ncontroller does not reimplement defaulting, validation, and template compilation. It is designed for both\nin-tree controllers (such as the Job controller) and out-of-tree controllers (such as\nJobSet or Kubeflow TrainJob), which vendor it like any other Go dependency. It ships from\n`k8s.io/component-helpers/scheduling/schedulingv1/workloadbuilder`.",
+        "heading_path": [
+          "The workloadbuilder library"
+        ],
+        "start_line": 121,
+        "end_line": 126
+      },
+      {
+        "type": "paragraph",
+        "text": "The library consumes the `scheduling.k8s.io/v1alpha3` building blocks and compiles them into\n`scheduling.k8s.io/v1beta1` Workload and PodGroup objects, while CompositePodGroup\nobjects remain `scheduling.k8s.io/v1alpha3`.",
+        "heading_path": [
+          "The workloadbuilder library"
+        ],
+        "start_line": 128,
+        "end_line": 130
+      },
+      {
+        "type": "paragraph",
+        "text": "A controller describes its workload as a tree of `WorkloadItem` nodes, one per logical\ncomponent. A node with no children becomes a single `PodGroupTemplate`, while a node with\nchildren becomes a `CompositePodGroupTemplate` over them, which is how a multi-level\ncontroller represents a group of groups. Each node carries:",
+        "heading_path": [
+          "The workloadbuilder library",
+          "How a controller uses it"
+        ],
+        "start_line": 134,
+        "end_line": 137
+      },
+      {
+        "type": "list_item",
+        "text": "a *default config*, the controller's own defaults for anything the user leaves unset. This\nis where a controller decides, for example, that an unconfigured Job stays on `basic`\nscheduling.",
+        "heading_path": [
+          "The workloadbuilder library",
+          "How a controller uses it"
+        ],
+        "start_line": 139,
+        "end_line": 141
+      },
+      {
+        "type": "list_item",
+        "text": "an *input*, the user's intent taken from the controller's API. The controller records each\nbuilding block together with the field path it lives at, so validation errors point at the\nexact field the user set.",
+        "heading_path": [
+          "The workloadbuilder library",
+          "How a controller uses it"
+        ],
+        "start_line": 142,
+        "end_line": 144
+      },
+      {
+        "type": "list_item",
+        "text": "optional *callbacks*, which adjust the merged configuration. This is how a controller\nsupplies a context-specific default, such as filling in an unset gang minimum count from\nthe Job's parallelism.",
+        "heading_path": [
+          "The workloadbuilder library",
+          "How a controller uses it"
+        ],
+        "start_line": 145,
+        "end_line": 147
+      },
+      {
+        "type": "paragraph",
+        "text": "The controller then hands that tree to a `Builder` and works through four calls:",
+        "heading_path": [
+          "The workloadbuilder library",
+          "How a controller uses it"
+        ],
+        "start_line": 149,
+        "end_line": 149
+      },
+      {
+        "type": "list_item",
+        "text": "`NewBuilder` constructs the builder from the tree, along with the name, namespace, and\nowner reference for the object to be produced. The owner becomes the Workload's\ncontroller reference, which is used for discovery and garbage collection.",
+        "heading_path": [
+          "The workloadbuilder library",
+          "How a controller uses it"
+        ],
+        "start_line": 151,
+        "end_line": 153
+      },
+      {
+        "type": "list_item",
+        "text": "`Validate` resolves the tree and reports any problems as a list of field errors, which a\ncontroller returns from its own API validation.",
+        "heading_path": [
+          "The workloadbuilder library",
+          "How a controller uses it"
+        ],
+        "start_line": 154,
+        "end_line": 155
+      },
+      {
+        "type": "list_item",
+        "text": "`BuildWorkload` compiles the tree into a Workload. The result is cached, so several\nPodGroups can be created from one compiled result.",
+        "heading_path": [
+          "The workloadbuilder library",
+          "How a controller uses it"
+        ],
+        "start_line": 156,
+        "end_line": 157
+      },
+      {
+        "type": "list_item",
+        "text": "`NewPodGroup` creates a runtime PodGroup from one of the compiled templates, naming the\ntemplate it should be built from.",
+        "heading_path": [
+          "The workloadbuilder library",
+          "How a controller uses it"
+        ],
+        "start_line": 158,
+        "end_line": 159
+      },
+      {
+        "type": "code_block",
+        "text": "builder := workloadbuilder.NewBuilder(item, opts)\nif errs := builder.Validate(ctx, workloadbuilder.ValidationInput{}); len(errs) > 0 {\n    // reject the request\n}\nworkload, err := builder.BuildWorkload()\npodGroup, err := builder.NewPodGroup(\"trainer-pg\", item.Name)\n",
+        "heading_path": [
+          "The workloadbuilder library",
+          "How a controller uses it"
+        ],
+        "info": "go",
+        "language": "go",
+        "start_line": 161,
+        "end_line": 168
+      },
+      {
+        "type": "paragraph",
+        "text": "For complete, runnable versions of this flow, including how the Job controller wires it up,\nsee the examples in the\n[package reference](https://pkg.go.dev/k8s.io/component-helpers/scheduling/schedulingv1/workloadbuilder).",
+        "heading_path": [
+          "The workloadbuilder library",
+          "How a controller uses it"
+        ],
+        "start_line": 170,
+        "end_line": 172
+      },
+      {
+        "type": "paragraph",
+        "text": "`Validate` checks a configuration in two layers:",
+        "heading_path": [
+          "The workloadbuilder library",
+          "Validating a scheduling configuration"
+        ],
+        "start_line": 176,
+        "end_line": 176
+      },
+      {
+        "type": "list_item",
+        "text": "**Structural validation** of the building blocks themselves: required fields, value ranges,\nthe rule that exactly one member of a union is set, and immutability. These checks come from\n[declarative validation](/docs/reference/using-api/declarative-validation/) rules generated\nfrom the API types.",
+        "heading_path": [
+          "The workloadbuilder library",
+          "Validating a scheduling configuration"
+        ],
+        "start_line": 178,
+        "end_line": 181
+      },
+      {
+        "type": "list_item",
+        "text": "**Controller-policy checks** that declarative validation cannot express: the allow-lists\ndescribed below, and cross-field rules such as rejecting the `all` disruption mode alongside\nthe `basic` policy.",
+        "heading_path": [
+          "The workloadbuilder library",
+          "Validating a scheduling configuration"
+        ],
+        "start_line": 182,
+        "end_line": 184
+      },
+      {
+        "type": "paragraph",
+        "text": "Validation also differs between creating and updating an object. On an update, the library\nadditionally enforces the fields that are frozen after creation, which means the controller\nhas to supply the previously stored configuration along with the new one. On a create there is\nnothing to compare against, so those checks do not apply.",
+        "heading_path": [
+          "The workloadbuilder library",
+          "Validating a scheduling configuration"
+        ],
+        "start_line": 186,
+        "end_line": 189
+      },
+      {
+        "type": "paragraph",
+        "text": "Whether you want the first layer depends on where your controller runs, and one option\ncontrols it:",
+        "heading_path": [
+          "The workloadbuilder library",
+          "Validating a scheduling configuration",
+          "Opting out of declarative validation"
+        ],
+        "start_line": 193,
+        "end_line": 194
+      },
+      {
+        "type": "list_item",
+        "text": "**Out-of-tree controllers** leave declarative validation enabled, which is the default.\nNothing else applies those structural rules to a custom resource, so a single `Validate`\ncall covers both layers.",
+        "heading_path": [
+          "The workloadbuilder library",
+          "Validating a scheduling configuration",
+          "Opting out of declarative validation"
+        ],
+        "start_line": 196,
+        "end_line": 198
+      },
+      {
+        "type": "list_item",
+        "text": "**In-tree controllers** set `DisableDeclarativeValidation`, because the API server already\nruns declarative validation on the embedded blocks while validating the parent object.\nSkipping the first layer avoids checking the same fields twice, leaving `Validate` to run\nonly the controller-policy checks.",
+        "heading_path": [
+          "The workloadbuilder library",
+          "Validating a scheduling configuration",
+          "Opting out of declarative validation"
+        ],
+        "start_line": 199,
+        "end_line": 202
+      },
+      {
+        "type": "paragraph",
+        "text": "Because the building-block types are shared across controllers, future releases may add\nscheduling options that do not make sense for every controller. To keep new options from\nsilently leaking in, `workloadbuilder` uses an allow-list model: a controller declares the\npolicies and disruption modes it supports, and `Validate` rejects anything outside that set,\nreporting the error at the offending block's field path.",
+        "heading_path": [
+          "The workloadbuilder library",
+          "Validating a scheduling configuration",
+          "Opting in to scheduling options"
+        ],
+        "start_line": 206,
+        "end_line": 210
+      },
+      {
+        "type": "paragraph",
+        "text": "Options are therefore denied by default. When a new policy is introduced, an existing\ncontroller keeps rejecting it until its maintainers extend the allow-list, which for an\nout-of-tree controller means updating its vendored copy of the library as well.",
+        "heading_path": [
+          "The workloadbuilder library",
+          "Validating a scheduling configuration",
+          "Opting in to scheduling options"
+        ],
+        "start_line": 212,
+        "end_line": 214
+      },
+      {
+        "type": "code_block",
+        "text": "builder := workloadbuilder.NewBuilder(item, workloadbuilder.BuildOptions{\n    Owner:                  owner,\n    AllowedPolicies:        []workloadbuilder.SchedulingPolicyOption{workloadbuilder.BasicPolicy, workloadbuilder.GangPolicy},\n    AllowedDisruptionModes: []workloadbuilder.DisruptionModeOption{workloadbuilder.SingleMode, workloadbuilder.AllMode},\n})\nallErrs := builder.Validate(ctx, workloadbuilder.ValidationInput{})\n",
+        "heading_path": [
+          "The workloadbuilder library",
+          "Validating a scheduling configuration",
+          "Opting in to scheduling options"
+        ],
+        "info": "go",
+        "language": "go",
+        "start_line": 216,
+        "end_line": 223
+      },
+      {
+        "type": "paragraph",
+        "text": "When the Workload already exists, whether compiled by a parent controller or created manually,\na child controller that only manages the runtime PodGroup uses `NewBuilderFromExistingWorkload`\ninstead. That builder creates PodGroup objects from the supplied Workload using its own owner\nreference. It does not validate or compile anything, so the existing Workload is never\nrecompiled.",
+        "heading_path": [
+          "The workloadbuilder library",
+          "Generating PodGroups from an existing Workload"
+        ],
+        "start_line": 227,
+        "end_line": 231
+      },
+      {
+        "type": "code_block",
+        "text": "builder := workloadbuilder.NewBuilderFromExistingWorkload(parentWorkload, workloadbuilder.BuildOptions{Owner: owner})\npodGroup, err := builder.NewPodGroup(\"trainer-pg\", \"trainer-pgt-0\")\n",
+        "heading_path": [
+          "The workloadbuilder library",
+          "Generating PodGroups from an existing Workload"
+        ],
+        "info": "go",
+        "language": "go",
+        "start_line": 233,
+        "end_line": 236
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about [PodGroup scheduling policies](/docs/concepts/workloads/workload-api/policies/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 240,
+        "end_line": 240
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about [Pod group disruption and priority](/docs/concepts/workloads/workload-api/disruption-and-priority/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 241,
+        "end_line": 241
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about [Topology-aware workload scheduling](/docs/concepts/workloads/workload-api/topology-aware-scheduling/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 242,
+        "end_line": 242
+      },
+      {
+        "type": "list_item",
+        "text": "See the [Workload API](/docs/concepts/workloads/workload-api/) overview.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 243,
+        "end_line": 243
+      },
+      {
+        "type": "list_item",
+        "text": "See how the Job controller [integrates with the Workload APIs](/docs/concepts/workloads/controllers/job/#integrate-with-workload-apis).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 244,
+        "end_line": 244
+      },
+      {
+        "type": "list_item",
+        "text": "Read the [`workloadbuilder` package reference](https://pkg.go.dev/k8s.io/component-helpers/scheduling/schedulingv1/workloadbuilder).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 245,
+        "end_line": 245
+      }
+    ]
+  }
+}

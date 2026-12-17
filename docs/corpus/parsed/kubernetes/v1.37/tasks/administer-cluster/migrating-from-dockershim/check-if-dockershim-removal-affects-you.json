@@ -1,0 +1,470 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-administer-cluster-migrating-from-dockershim-check-if-dockershim-removal-affects-you",
+  "topic": "check-if-dockershim-removal-affects-you",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/administer-cluster/migrating-from-dockershim/check-if-dockershim-removal-affects-you.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/administer-cluster/migrating-from-dockershim/check-if-dockershim-removal-affects-you.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/administer-cluster/migrating-from-dockershim/check-if-dockershim-removal-affects-you.md",
+  "git_blob_sha": "44cfcb2511fcdd8b3a2d298ae3400153983c9872",
+  "size_bytes": 7054,
+  "retrieved_at_utc": "2026-11-20T21:58:39+00:00",
+  "sha256": "f14e535bb66f6f759b82df4ef08da76143a12f3950b322149c804d7540f1b7e0",
+  "front_matter": {
+    "title": "Check whether dockershim removal affects you",
+    "content_type": "task",
+    "reviewers": [
+      "SergeyKanzhelev"
+    ],
+    "weight": 50
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 7
+  },
+  "title": "Check whether dockershim removal affects you",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Finding if your app has a dependencies on Docker",
+        "raw_text": "Finding if your app has a dependencies on Docker {#find-docker-dependencies}",
+        "heading_path": [
+          "Finding if your app has a dependencies on Docker"
+        ],
+        "anchor_id": "find-docker-dependencies",
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "level": 2,
+        "text": "Dependency on Docker explained",
+        "raw_text": "Dependency on Docker explained {#role-of-dockershim}",
+        "heading_path": [
+          "Dependency on Docker explained"
+        ],
+        "anchor_id": "role-of-dockershim",
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "level": 2,
+        "text": "Known issues",
+        "raw_text": "Known issues",
+        "heading_path": [
+          "Known issues"
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "level": 3,
+        "text": "Some filesystem metrics are missing and the metrics format is different",
+        "raw_text": "Some filesystem metrics are missing and the metrics format is different",
+        "heading_path": [
+          "Known issues",
+          "Some filesystem metrics are missing and the metrics format is different"
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "level": 4,
+        "text": "Workaround",
+        "raw_text": "Workaround",
+        "heading_path": [
+          "Known issues",
+          "Some filesystem metrics are missing and the metrics format is different",
+          "Workaround"
+        ],
+        "start_line": 119,
+        "end_line": 119
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 135,
+        "end_line": 135
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "The `dockershim` component of Kubernetes allows the use of Docker as a Kubernetes's\n{{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}}.\nKubernetes' built-in `dockershim` component was removed in release v1.24.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}}"
+          }
+        ],
+        "start_line": 11,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "This page explains how your cluster could be using Docker as a container runtime,\nprovides details on the role that `dockershim` plays when in use, and shows steps\nyou can take to check whether any workloads could be affected by `dockershim` removal.",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 17
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are using Docker for building your application containers, you can still\nrun these containers on any container runtime. This use of Docker does not count\nas a dependency on Docker as a container runtime.",
+        "heading_path": [
+          "Finding if your app has a dependencies on Docker"
+        ],
+        "start_line": 21,
+        "end_line": 23
+      },
+      {
+        "type": "paragraph",
+        "text": "When alternative container runtime is used, executing Docker commands may either\nnot work or yield unexpected output. This is how you can find whether you have a\ndependency on Docker:",
+        "heading_path": [
+          "Finding if your app has a dependencies on Docker"
+        ],
+        "start_line": 25,
+        "end_line": 27
+      },
+      {
+        "type": "list_item",
+        "text": "Make sure no privileged Pods execute Docker commands (like `docker ps`),\nrestart the Docker service (commands such as `systemctl restart docker.service`),\nor modify Docker-specific files such as `/etc/docker/daemon.json`.",
+        "heading_path": [
+          "Finding if your app has a dependencies on Docker"
+        ],
+        "start_line": 29,
+        "end_line": 31
+      },
+      {
+        "type": "list_item",
+        "text": "Check for any private registries or image mirror settings in the Docker\nconfiguration file (like `/etc/docker/daemon.json`). Those typically need to\nbe reconfigured for another container runtime.",
+        "heading_path": [
+          "Finding if your app has a dependencies on Docker"
+        ],
+        "start_line": 32,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "Check that scripts and apps running on nodes outside of your Kubernetes\ninfrastructure do not execute Docker commands. It might be:",
+        "heading_path": [
+          "Finding if your app has a dependencies on Docker"
+        ],
+        "start_line": 35,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "SSH to nodes to troubleshoot;",
+        "heading_path": [
+          "Finding if your app has a dependencies on Docker"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "list_item",
+        "text": "Node startup scripts;",
+        "heading_path": [
+          "Finding if your app has a dependencies on Docker"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "Monitoring and security agents installed on nodes directly.",
+        "heading_path": [
+          "Finding if your app has a dependencies on Docker"
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "type": "list_item",
+        "text": "Third-party tools that perform above mentioned privileged operations. See\n[Migrating telemetry and security agents from dockershim](/docs/tasks/administer-cluster/migrating-from-dockershim/migrating-telemetry-and-security-agents)\nfor more information.",
+        "heading_path": [
+          "Finding if your app has a dependencies on Docker"
+        ],
+        "start_line": 40,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "Make sure there are no indirect dependencies on dockershim behavior.\nThis is an edge case and unlikely to affect your application. Some tooling may be configured\nto react to Docker-specific behaviors, for example, raise alert on specific metrics or search for\na specific log message as part of troubleshooting instructions.\nIf you have such tooling configured, test the behavior on a test\ncluster before migration.",
+        "heading_path": [
+          "Finding if your app has a dependencies on Docker"
+        ],
+        "start_line": 43,
+        "end_line": 48
+      },
+      {
+        "type": "paragraph",
+        "text": "A [container runtime](/docs/concepts/containers/#container-runtimes) is software that can\nexecute the containers that make up a Kubernetes pod. Kubernetes is responsible for orchestration\nand scheduling of Pods; on each node, the {{< glossary_tooltip text=\"kubelet\" term_id=\"kubelet\" >}}\nuses the container runtime interface as an abstraction so that you can use any compatible\ncontainer runtime.",
+        "heading_path": [
+          "Dependency on Docker explained"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"kubelet\" term_id=\"kubelet\" >}}"
+          }
+        ],
+        "start_line": 52,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "In its earliest releases, Kubernetes offered compatibility with one container runtime: Docker.\nLater in the Kubernetes project's history, cluster operators wanted to adopt additional container runtimes.\nThe CRI was designed to allow this kind of flexibility - and the kubelet began supporting CRI. However,\nbecause Docker existed before the CRI specification was invented, the Kubernetes project created an\nadapter component, `dockershim`. The dockershim adapter allows the kubelet to interact with Docker as\nif Docker were a CRI compatible runtime.",
+        "heading_path": [
+          "Dependency on Docker explained"
+        ],
+        "start_line": 58,
+        "end_line": 63
+      },
+      {
+        "type": "paragraph",
+        "text": "You can read about it in [Kubernetes Containerd integration goes GA](/blog/2018/05/24/kubernetes-containerd-integration-goes-ga/) blog post.",
+        "heading_path": [
+          "Dependency on Docker explained"
+        ],
+        "start_line": 65,
+        "end_line": 65
+      },
+      {
+        "type": "paragraph",
+        "text": "![Dockershim vs. CRI with Containerd](/images/blog/2018-05-24-kubernetes-containerd-integration-goes-ga/cri-containerd.png)",
+        "heading_path": [
+          "Dependency on Docker explained"
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "type": "paragraph",
+        "text": "Switching to Containerd as a container runtime eliminates the middleman. All the\nsame containers can be run by container runtimes like Containerd as before. But\nnow, since containers schedule directly with the container runtime, they are not visible to Docker.\nSo any Docker tooling or fancy UI you might have used\nbefore to check on these containers is no longer available.",
+        "heading_path": [
+          "Dependency on Docker explained"
+        ],
+        "start_line": 69,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "You cannot get container information using `docker ps` or `docker inspect`\ncommands. As you cannot list containers, you cannot get logs, stop containers,\nor execute something inside a container using `docker exec`.",
+        "heading_path": [
+          "Dependency on Docker explained"
+        ],
+        "start_line": 75,
+        "end_line": 77
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}",
+        "heading_path": [
+          "Dependency on Docker explained"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "type": "paragraph",
+        "text": "If you're running workloads via Kubernetes, the best way to stop a container is through\nthe Kubernetes API rather than directly through the container runtime (this advice applies\nfor all container runtimes, not only Docker).",
+        "heading_path": [
+          "Dependency on Docker explained"
+        ],
+        "start_line": 81,
+        "end_line": 83
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /note >}}",
+        "heading_path": [
+          "Dependency on Docker explained"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 85,
+        "end_line": 85
+      },
+      {
+        "type": "paragraph",
+        "text": "You can still pull images or build them using `docker build` command. But images\nbuilt or pulled by Docker would not be visible to container runtime and\nKubernetes. They needed to be pushed to some registry to allow them to be used\nby Kubernetes.",
+        "heading_path": [
+          "Dependency on Docker explained"
+        ],
+        "start_line": 87,
+        "end_line": 90
+      },
+      {
+        "type": "paragraph",
+        "text": "The Kubelet `/metrics/cadvisor` endpoint provides Prometheus metrics,\nas documented in [Metrics for Kubernetes system components](/docs/concepts/cluster-administration/system-metrics/).\nIf you install a metrics collector that depends on that endpoint, you might see the following issues:",
+        "heading_path": [
+          "Known issues",
+          "Some filesystem metrics are missing and the metrics format is different"
+        ],
+        "start_line": 96,
+        "end_line": 98
+      },
+      {
+        "type": "list_item",
+        "text": "The metrics format on the Docker node is `k8s_<container-name>_<pod-name>_<namespace>_<pod-uid>_<restart-count>`\nbut the format on other runtime is different. For example, on containerd node it is `<container-id>`.",
+        "heading_path": [
+          "Known issues",
+          "Some filesystem metrics are missing and the metrics format is different"
+        ],
+        "start_line": 100,
+        "end_line": 101
+      },
+      {
+        "type": "list_item",
+        "text": "Some filesystem metrics are missing, as follows:",
+        "heading_path": [
+          "Known issues",
+          "Some filesystem metrics are missing and the metrics format is different"
+        ],
+        "start_line": 102,
+        "end_line": 102
+      },
+      {
+        "type": "code_block",
+        "text": "container_fs_inodes_free\ncontainer_fs_inodes_total\ncontainer_fs_io_current\ncontainer_fs_io_time_seconds_total\ncontainer_fs_io_time_weighted_seconds_total\ncontainer_fs_limit_bytes\ncontainer_fs_read_seconds_total\ncontainer_fs_reads_merged_total\ncontainer_fs_sector_reads_total\ncontainer_fs_sector_writes_total\ncontainer_fs_usage_bytes\ncontainer_fs_write_seconds_total\ncontainer_fs_writes_merged_total\n",
+        "heading_path": [
+          "Known issues",
+          "Some filesystem metrics are missing and the metrics format is different"
+        ],
+        "info": "",
+        "start_line": 103,
+        "end_line": 117
+      },
+      {
+        "type": "paragraph",
+        "text": "You can mitigate this issue by using [cAdvisor](https://github.com/google/cadvisor) as a standalone daemonset.",
+        "heading_path": [
+          "Known issues",
+          "Some filesystem metrics are missing and the metrics format is different",
+          "Workaround"
+        ],
+        "start_line": 121,
+        "end_line": 121
+      },
+      {
+        "type": "list_item",
+        "text": "Find the latest [cAdvisor release](https://github.com/google/cadvisor/releases)\nwith the name pattern `vX.Y.Z-containerd-cri` (for example, `v0.42.0-containerd-cri`).",
+        "heading_path": [
+          "Known issues",
+          "Some filesystem metrics are missing and the metrics format is different",
+          "Workaround"
+        ],
+        "start_line": 123,
+        "end_line": 124
+      },
+      {
+        "type": "list_item",
+        "text": "Follow the steps in [cAdvisor Kubernetes Daemonset](https://github.com/google/cadvisor/tree/master/deploy/kubernetes) to create the daemonset.",
+        "heading_path": [
+          "Known issues",
+          "Some filesystem metrics are missing and the metrics format is different",
+          "Workaround"
+        ],
+        "start_line": 125,
+        "end_line": 125
+      },
+      {
+        "type": "list_item",
+        "text": "Point the installed metrics collector to use the cAdvisor `/metrics` endpoint\nwhich provides the full set of\n[Prometheus container metrics](https://github.com/google/cadvisor/blob/master/docs/storage/prometheus.md).",
+        "heading_path": [
+          "Known issues",
+          "Some filesystem metrics are missing and the metrics format is different",
+          "Workaround"
+        ],
+        "start_line": 126,
+        "end_line": 128
+      },
+      {
+        "type": "paragraph",
+        "text": "Alternatives:",
+        "heading_path": [
+          "Known issues",
+          "Some filesystem metrics are missing and the metrics format is different",
+          "Workaround"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "type": "list_item",
+        "text": "Use alternative third party metrics collection solution.",
+        "heading_path": [
+          "Known issues",
+          "Some filesystem metrics are missing and the metrics format is different",
+          "Workaround"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "type": "list_item",
+        "text": "Collect metrics from the Kubelet summary API that is served at `/stats/summary`.",
+        "heading_path": [
+          "Known issues",
+          "Some filesystem metrics are missing and the metrics format is different",
+          "Workaround"
+        ],
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "type": "list_item",
+        "text": "Read [Migrating from dockershim](/docs/tasks/administer-cluster/migrating-from-dockershim/) to understand your next steps",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 137,
+        "end_line": 137
+      },
+      {
+        "type": "list_item",
+        "text": "Read the [dockershim deprecation FAQ](/blog/2020/12/02/dockershim-faq/) article for more information.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 138,
+        "end_line": 138
+      }
+    ]
+  }
+}

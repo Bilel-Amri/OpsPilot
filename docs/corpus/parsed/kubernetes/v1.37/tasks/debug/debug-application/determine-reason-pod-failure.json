@@ -1,0 +1,412 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-debug-debug-application-determine-reason-pod-failure",
+  "topic": "determine-reason-pod-failure",
+  "domain_ids": [
+    "monitoring-and-debugging"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/debug/debug-application/determine-reason-pod-failure.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/debug/debug-application/determine-reason-pod-failure.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/debug/debug-application/determine-reason-pod-failure.md",
+  "git_blob_sha": "c007fd9afe52ed4441c56939beaadc2ac5ebc15a",
+  "size_bytes": 4998,
+  "retrieved_at_utc": "2026-11-20T21:59:06+00:00",
+  "sha256": "b43a3dad47d2428042e5a5d2b32c586fa1b0504cdcdfd9513874b8bfce35f57d",
+  "front_matter": {
+    "title": "Determine the Reason for Pod Failure",
+    "content_type": "task",
+    "weight": 30
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Determine the Reason for Pod Failure",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "level": 2,
+        "text": "Writing and reading a termination message",
+        "raw_text": "Writing and reading a termination message",
+        "heading_path": [
+          "Writing and reading a termination message"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "level": 2,
+        "text": "Customizing the termination message",
+        "raw_text": "Customizing the termination message",
+        "heading_path": [
+          "Customizing the termination message"
+        ],
+        "start_line": 86,
+        "end_line": 86
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 126,
+        "end_line": 126
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to write and read a Container termination message.",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "Termination messages provide a way for containers to write\ninformation about fatal events to a location where it can\nbe easily retrieved and surfaced by tools like dashboards\nand monitoring software. In most cases, information that you\nput in a termination message should also be written to\nthe general\n[Kubernetes logs](/docs/concepts/cluster-administration/logging/).",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 17
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "paragraph",
+        "text": "In this exercise, you create a Pod that runs one container.\nThe manifest for that Pod specifies a command that runs when the container starts:",
+        "heading_path": [
+          "Writing and reading a termination message"
+        ],
+        "start_line": 27,
+        "end_line": 28
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"debug/termination.yaml\" %}}",
+        "heading_path": [
+          "Writing and reading a termination message"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"debug/termination.yaml\" %}}"
+          }
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "list_item",
+        "text": "Create a Pod based on the YAML configuration file:",
+        "heading_path": [
+          "Writing and reading a termination message"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/debug/termination.yaml\n",
+        "heading_path": [
+          "Writing and reading a termination message"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 34,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "In the YAML file, in the `command` and `args` fields, you can see that the\n container sleeps for 10 seconds and then writes \"Sleep expired\" to\n the `/dev/termination-log` file. After the container writes\n the \"Sleep expired\" message, it terminates.",
+        "heading_path": [
+          "Writing and reading a termination message"
+        ],
+        "start_line": 38,
+        "end_line": 41
+      },
+      {
+        "type": "list_item",
+        "text": "Display information about the Pod:",
+        "heading_path": [
+          "Writing and reading a termination message"
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod termination-demo\n",
+        "heading_path": [
+          "Writing and reading a termination message"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 45,
+        "end_line": 47
+      },
+      {
+        "type": "list_item",
+        "text": "Repeat the preceding command until the Pod is no longer running.",
+        "heading_path": [
+          "Writing and reading a termination message"
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "type": "list_item",
+        "text": "Display detailed information about the Pod:",
+        "heading_path": [
+          "Writing and reading a termination message"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod termination-demo --output=yaml\n",
+        "heading_path": [
+          "Writing and reading a termination message"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 53,
+        "end_line": 55
+      },
+      {
+        "type": "list_item",
+        "text": "The output includes the \"Sleep expired\" message:",
+        "heading_path": [
+          "Writing and reading a termination message"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Pod\n...\n    lastState:\n      terminated:\n        containerID: ...\n        exitCode: 0\n        finishedAt: ...\n        message: |\n          Sleep expired\n        ...\n",
+        "heading_path": [
+          "Writing and reading a termination message"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 59,
+        "end_line": 71
+      },
+      {
+        "type": "list_item",
+        "text": "Use a Go template to filter the output so that it includes only the termination message:",
+        "heading_path": [
+          "Writing and reading a termination message"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod termination-demo -o go-template=\"{{range .status.containerStatuses}}{{.lastState.terminated.message}}{{end}}\"\n",
+        "heading_path": [
+          "Writing and reading a termination message"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 75,
+        "end_line": 77
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are running a multi-container Pod, you can use a Go template to include the container's name.\nBy doing so, you can discover which of the containers is failing:",
+        "heading_path": [
+          "Writing and reading a termination message"
+        ],
+        "start_line": 79,
+        "end_line": 80
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod multi-container-pod -o go-template='{{range .status.containerStatuses}}{{printf \"%s:\\n%s\\n\\n\" .name .lastState.terminated.message}}{{end}}'\n",
+        "heading_path": [
+          "Writing and reading a termination message"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 82,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes retrieves termination messages from the termination message file\nspecified in the `terminationMessagePath` field of a Container, which has a default\nvalue of `/dev/termination-log`. By customizing this field, you can tell Kubernetes\nto use a different file. Kubernetes use the contents from the specified file to\npopulate the Container's status message on both success and failure.",
+        "heading_path": [
+          "Customizing the termination message"
+        ],
+        "start_line": 88,
+        "end_line": 92
+      },
+      {
+        "type": "paragraph",
+        "text": "The termination message is intended to be brief final status, such as an assertion failure message.\nThe kubelet truncates messages that are longer than 4096 bytes.",
+        "heading_path": [
+          "Customizing the termination message"
+        ],
+        "start_line": 94,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "The total message length across all containers is limited to 12KiB, divided equally among each container.\nFor example, if there are 12 containers (`initContainers` or `containers`), each has 1024 bytes of available termination message space.",
+        "heading_path": [
+          "Customizing the termination message"
+        ],
+        "start_line": 97,
+        "end_line": 98
+      },
+      {
+        "type": "paragraph",
+        "text": "The default termination message path is `/dev/termination-log`.\nYou cannot set the termination message path after a Pod is launched.",
+        "heading_path": [
+          "Customizing the termination message"
+        ],
+        "start_line": 100,
+        "end_line": 101
+      },
+      {
+        "type": "paragraph",
+        "text": "In the following example, the container writes termination messages to\n`/tmp/my-log` for Kubernetes to retrieve:",
+        "heading_path": [
+          "Customizing the termination message"
+        ],
+        "start_line": 103,
+        "end_line": 104
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: msg-path-demo\nspec:\n  containers:\n  - name: msg-path-demo-container\n    image: debian\n    terminationMessagePath: \"/tmp/my-log\"\n",
+        "heading_path": [
+          "Customizing the termination message"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 106,
+        "end_line": 116
+      },
+      {
+        "type": "paragraph",
+        "text": "Moreover, users can set the `terminationMessagePolicy` field of a Container for\nfurther customization. This field defaults to \"`File`\" which means the termination\nmessages are retrieved only from the termination message file. By setting the\n`terminationMessagePolicy` to \"`FallbackToLogsOnError`\", you can tell Kubernetes\nto use the last chunk of container log output if the termination message file\nis empty and the container exited with an error. The log output is limited to\n2048 bytes or 80 lines, whichever is smaller.",
+        "heading_path": [
+          "Customizing the termination message"
+        ],
+        "start_line": 118,
+        "end_line": 124
+      },
+      {
+        "type": "list_item",
+        "text": "See the `terminationMessagePath` field in\n[Container](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#container-v1-core).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 128,
+        "end_line": 129
+      },
+      {
+        "type": "list_item",
+        "text": "See [ImagePullBackOff](/docs/concepts/containers/images/#imagepullbackoff) in [Images](/docs/concepts/containers/images/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about [retrieving logs](/docs/concepts/cluster-administration/logging/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 131,
+        "end_line": 131
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about [Go templates](https://pkg.go.dev/text/template).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about [Pod status](/docs/tasks/debug/debug-application/debug-init-containers/#understanding-pod-status) and [Pod phase](/docs/concepts/workloads/pods/pod-lifecycle/#pod-phase).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about [container states](/docs/concepts/workloads/pods/pod-lifecycle/#container-states).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 134,
+        "end_line": 134
+      }
+    ]
+  }
+}

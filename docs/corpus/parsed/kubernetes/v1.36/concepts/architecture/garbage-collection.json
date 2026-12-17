@@ -1,0 +1,741 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-architecture-garbage-collection",
+  "topic": "garbage-collection",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/architecture/garbage-collection.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/architecture/garbage-collection.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/architecture/garbage-collection.md",
+  "git_blob_sha": "88788be25f119c8791795d1b1a112a67f7da21cc",
+  "size_bytes": 10747,
+  "retrieved_at_utc": "2026-11-20T21:53:57+00:00",
+  "sha256": "7a1a91dd737fa178e270f1178339951a98783d8deaf0865a76cb11f83bce81a2",
+  "front_matter": {
+    "title": "Garbage Collection",
+    "content_type": "concept",
+    "weight": 70
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Garbage Collection",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Owners and dependents",
+        "raw_text": "Owners and dependents {#owners-dependents}",
+        "heading_path": [
+          "Owners and dependents"
+        ],
+        "anchor_id": "owners-dependents",
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "level": 2,
+        "text": "Cascading deletion",
+        "raw_text": "Cascading deletion {#cascading-deletion}",
+        "heading_path": [
+          "Cascading deletion"
+        ],
+        "anchor_id": "cascading-deletion",
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "level": 3,
+        "text": "Foreground cascading deletion",
+        "raw_text": "Foreground cascading deletion {#foreground-deletion}",
+        "heading_path": [
+          "Cascading deletion",
+          "Foreground cascading deletion"
+        ],
+        "anchor_id": "foreground-deletion",
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "level": 3,
+        "text": "Background cascading deletion",
+        "raw_text": "Background cascading deletion {#background-deletion}",
+        "heading_path": [
+          "Cascading deletion",
+          "Background cascading deletion"
+        ],
+        "anchor_id": "background-deletion",
+        "start_line": 98,
+        "end_line": 98
+      },
+      {
+        "level": 3,
+        "text": "Orphaned dependents",
+        "raw_text": "Orphaned dependents",
+        "heading_path": [
+          "Cascading deletion",
+          "Orphaned dependents"
+        ],
+        "start_line": 110,
+        "end_line": 110
+      },
+      {
+        "level": 2,
+        "text": "Garbage collection of unused containers and images",
+        "raw_text": "Garbage collection of unused containers and images {#containers-images}",
+        "heading_path": [
+          "Garbage collection of unused containers and images"
+        ],
+        "anchor_id": "containers-images",
+        "start_line": 116,
+        "end_line": 116
+      },
+      {
+        "level": 3,
+        "text": "Container image lifecycle",
+        "raw_text": "Container image lifecycle",
+        "heading_path": [
+          "Garbage collection of unused containers and images",
+          "Container image lifecycle"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "level": 4,
+        "text": "Garbage collection for unused container images",
+        "raw_text": "Garbage collection for unused container images {#image-maximum-age-gc}",
+        "heading_path": [
+          "Garbage collection of unused containers and images",
+          "Container image lifecycle",
+          "Garbage collection for unused container images"
+        ],
+        "anchor_id": "image-maximum-age-gc",
+        "start_line": 145,
+        "end_line": 145
+      },
+      {
+        "level": 3,
+        "text": "Container garbage collection",
+        "raw_text": "Container garbage collection {#container-image-garbage-collection}",
+        "heading_path": [
+          "Garbage collection of unused containers and images",
+          "Container garbage collection"
+        ],
+        "anchor_id": "container-image-garbage-collection",
+        "start_line": 167,
+        "end_line": 167
+      },
+      {
+        "level": 2,
+        "text": "Configuring garbage collection",
+        "raw_text": "Configuring garbage collection {#configuring-gc}",
+        "heading_path": [
+          "Configuring garbage collection"
+        ],
+        "anchor_id": "configuring-gc",
+        "start_line": 195,
+        "end_line": 195
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 204,
+        "end_line": 204
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "{{<glossary_definition term_id=\"garbage-collection\" length=\"short\">}} This\nallows the clean up of resources like the following:",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_definition",
+            "syntax": "angle",
+            "raw": "{{<glossary_definition term_id=\"garbage-collection\" length=\"short\">}}"
+          }
+        ],
+        "start_line": 8,
+        "end_line": 9
+      },
+      {
+        "type": "list_item",
+        "text": "[Terminated pods](/docs/concepts/workloads/pods/pod-lifecycle/#pod-garbage-collection)",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "list_item",
+        "text": "[Completed Jobs](/docs/concepts/workloads/controllers/ttlafterfinished/)",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "list_item",
+        "text": "[Objects without owner references](#owners-dependents)",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "list_item",
+        "text": "[Unused containers and container images](#containers-images)",
+        "heading_path": [],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "list_item",
+        "text": "[Dynamically provisioned PersistentVolumes with a StorageClass reclaim policy of Delete](/docs/concepts/storage/persistent-volumes/#delete)",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "list_item",
+        "text": "[Stale or expired CertificateSigningRequests (CSRs)](/docs/reference/access-authn-authz/certificate-signing-requests/#request-signing-process)",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "type": "list_item",
+        "text": "{{<glossary_tooltip text=\"Nodes\" term_id=\"node\">}} deleted in the following scenarios:",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"Nodes\" term_id=\"node\">}}"
+          }
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "type": "list_item",
+        "text": "On a cloud when the cluster uses a [cloud controller manager](/docs/concepts/architecture/cloud-controller/)",
+        "heading_path": [],
+        "start_line": 18,
+        "end_line": 18
+      },
+      {
+        "type": "list_item",
+        "text": "On-premises when the cluster uses an addon similar to a cloud controller\nmanager",
+        "heading_path": [],
+        "start_line": 19,
+        "end_line": 20
+      },
+      {
+        "type": "list_item",
+        "text": "[Node Lease objects](/docs/concepts/architecture/nodes/#heartbeats)",
+        "heading_path": [],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "Many objects in Kubernetes link to each other through [*owner references*](/docs/concepts/overview/working-with-objects/owners-dependents/).\nOwner references tell the control plane which objects are dependent on others.\nKubernetes uses owner references to give the control plane, and other API\nclients, the opportunity to clean up related resources before deleting an\nobject. In most cases, Kubernetes manages owner references automatically.",
+        "heading_path": [
+          "Owners and dependents"
+        ],
+        "start_line": 25,
+        "end_line": 29
+      },
+      {
+        "type": "paragraph",
+        "text": "Ownership is different from the [labels and selectors](/docs/concepts/overview/working-with-objects/labels/)\nmechanism that some resources also use. For example, consider a\n{{<glossary_tooltip text=\"Service\" term_id=\"service\">}} that creates\n`EndpointSlice` objects. The Service uses *labels* to allow the control plane to\ndetermine which `EndpointSlice` objects are used for that Service. In addition\nto the labels, each `EndpointSlice` that is managed on behalf of a Service has\nan owner reference. Owner references help different parts of Kubernetes avoid\ninterfering with objects they don’t control.",
+        "heading_path": [
+          "Owners and dependents"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"Service\" term_id=\"service\">}}"
+          }
+        ],
+        "start_line": 31,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nCross-namespace owner references are disallowed by design.\nNamespaced dependents can specify cluster-scoped or namespaced owners.\nA namespaced owner **must** exist in the same namespace as the dependent.\nIf it does not, the owner reference is treated as absent, and the dependent\nis subject to deletion once all owners are verified absent.",
+        "heading_path": [
+          "Owners and dependents"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 40,
+        "end_line": 45
+      },
+      {
+        "type": "paragraph",
+        "text": "Cluster-scoped dependents can only specify cluster-scoped owners.\nIn v1.20+, if a cluster-scoped dependent specifies a namespaced kind as an owner,\nit is treated as having an unresolvable owner reference, and is not able to be garbage collected.",
+        "heading_path": [
+          "Owners and dependents"
+        ],
+        "start_line": 47,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "In v1.20+, if the garbage collector detects an invalid cross-namespace `ownerReference`,\nor a cluster-scoped dependent with an `ownerReference` referencing a namespaced kind, a warning Event\nwith a reason of `OwnerRefInvalidNamespace` and an `involvedObject` of the invalid dependent is reported.\nYou can check for that kind of Event by running\n`kubectl get events -A --field-selector=reason=OwnerRefInvalidNamespace`.\n{{< /note >}}",
+        "heading_path": [
+          "Owners and dependents"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 51,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes checks for and deletes objects that no longer have owner\nreferences, like the pods left behind when you delete a ReplicaSet. When you\ndelete an object, you can control whether Kubernetes deletes the object's\ndependents automatically, in a process called *cascading deletion*. There are\ntwo types of cascading deletion, as follows:",
+        "heading_path": [
+          "Cascading deletion"
+        ],
+        "start_line": 60,
+        "end_line": 64
+      },
+      {
+        "type": "list_item",
+        "text": "Foreground cascading deletion",
+        "heading_path": [
+          "Cascading deletion"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "list_item",
+        "text": "Background cascading deletion",
+        "heading_path": [
+          "Cascading deletion"
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also control how and when garbage collection deletes resources that have\nowner references using Kubernetes {{<glossary_tooltip text=\"finalizers\" term_id=\"finalizer\">}}.",
+        "heading_path": [
+          "Cascading deletion"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"finalizers\" term_id=\"finalizer\">}}"
+          }
+        ],
+        "start_line": 69,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "In foreground cascading deletion, the owner object you're deleting first enters\na *deletion in progress* state. In this state, the following happens to the\nowner object:",
+        "heading_path": [
+          "Cascading deletion",
+          "Foreground cascading deletion"
+        ],
+        "start_line": 74,
+        "end_line": 76
+      },
+      {
+        "type": "list_item",
+        "text": "The Kubernetes API server sets the object's `metadata.deletionTimestamp`\nfield to the time the object was marked for deletion.",
+        "heading_path": [
+          "Cascading deletion",
+          "Foreground cascading deletion"
+        ],
+        "start_line": 78,
+        "end_line": 79
+      },
+      {
+        "type": "list_item",
+        "text": "The Kubernetes API server also sets the `metadata.finalizers` field to\n`foregroundDeletion`.",
+        "heading_path": [
+          "Cascading deletion",
+          "Foreground cascading deletion"
+        ],
+        "start_line": 80,
+        "end_line": 81
+      },
+      {
+        "type": "list_item",
+        "text": "The object remains visible through the Kubernetes API until the deletion\nprocess is complete.",
+        "heading_path": [
+          "Cascading deletion",
+          "Foreground cascading deletion"
+        ],
+        "start_line": 82,
+        "end_line": 83
+      },
+      {
+        "type": "paragraph",
+        "text": "After the owner object enters the *deletion in progress* state, the controller\ndeletes dependents it knows about. After deleting all the dependent objects it knows about,\nthe controller deletes the owner object. At this point, the object is no longer visible in the\nKubernetes API.",
+        "heading_path": [
+          "Cascading deletion",
+          "Foreground cascading deletion"
+        ],
+        "start_line": 85,
+        "end_line": 88
+      },
+      {
+        "type": "paragraph",
+        "text": "During foreground cascading deletion, the only dependents that block owner\ndeletion are those that have the `ownerReference.blockOwnerDeletion=true` field\nand are in the garbage collection controller cache. The garbage collection controller\ncache may not contain objects whose resource type cannot be listed / watched successfully,\nor objects that are created concurrent with deletion of an owner object.\nSee [Use foreground cascading deletion](/docs/tasks/administer-cluster/use-cascading-deletion/#use-foreground-cascading-deletion)\nto learn more.",
+        "heading_path": [
+          "Cascading deletion",
+          "Foreground cascading deletion"
+        ],
+        "start_line": 90,
+        "end_line": 96
+      },
+      {
+        "type": "paragraph",
+        "text": "In background cascading deletion, the Kubernetes API server deletes the owner\nobject immediately and the garbage collector controller (custom or default)\ncleans up the dependent objects in the background.\nIf a finalizer exists, it ensures that objects are not deleted until all necessary clean-up tasks are completed.\nBy default, Kubernetes uses background cascading deletion unless\nyou manually use foreground deletion or choose to orphan the dependent objects.",
+        "heading_path": [
+          "Cascading deletion",
+          "Background cascading deletion"
+        ],
+        "start_line": 100,
+        "end_line": 105
+      },
+      {
+        "type": "paragraph",
+        "text": "See [Use background cascading deletion](/docs/tasks/administer-cluster/use-cascading-deletion/#use-background-cascading-deletion)\nto learn more.",
+        "heading_path": [
+          "Cascading deletion",
+          "Background cascading deletion"
+        ],
+        "start_line": 107,
+        "end_line": 108
+      },
+      {
+        "type": "paragraph",
+        "text": "When Kubernetes deletes an owner object, the dependents left behind are called\n*orphan* objects. By default, Kubernetes deletes dependent objects. To learn how\nto override this behaviour, see [Delete owner objects and orphan dependents](/docs/tasks/administer-cluster/use-cascading-deletion/#set-orphan-deletion-policy).",
+        "heading_path": [
+          "Cascading deletion",
+          "Orphaned dependents"
+        ],
+        "start_line": 112,
+        "end_line": 114
+      },
+      {
+        "type": "paragraph",
+        "text": "The {{<glossary_tooltip text=\"kubelet\" term_id=\"kubelet\">}} performs garbage\ncollection on unused images every five minutes and on unused containers every\nminute. You should avoid using external garbage collection tools, as these can\nbreak the kubelet behavior and remove containers that should exist.",
+        "heading_path": [
+          "Garbage collection of unused containers and images"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"kubelet\" term_id=\"kubelet\">}}"
+          }
+        ],
+        "start_line": 118,
+        "end_line": 121
+      },
+      {
+        "type": "paragraph",
+        "text": "To configure options for unused container and image garbage collection, tune the\nkubelet using a [configuration file](/docs/tasks/administer-cluster/kubelet-config-file/)\nand change the parameters related to garbage collection using the\n[`KubeletConfiguration`](/docs/reference/config-api/kubelet-config.v1beta1/)\nresource type.",
+        "heading_path": [
+          "Garbage collection of unused containers and images"
+        ],
+        "start_line": 123,
+        "end_line": 127
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes manages the lifecycle of all images through its *image manager*,\nwhich is part of the kubelet, with the cooperation of\n{{< glossary_tooltip text=\"cadvisor\" term_id=\"cadvisor\" >}}. The kubelet\nconsiders the following disk usage limits when making garbage collection\ndecisions:",
+        "heading_path": [
+          "Garbage collection of unused containers and images",
+          "Container image lifecycle"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"cadvisor\" term_id=\"cadvisor\" >}}"
+          }
+        ],
+        "start_line": 131,
+        "end_line": 135
+      },
+      {
+        "type": "list_item",
+        "text": "`HighThresholdPercent`",
+        "heading_path": [
+          "Garbage collection of unused containers and images",
+          "Container image lifecycle"
+        ],
+        "start_line": 137,
+        "end_line": 137
+      },
+      {
+        "type": "list_item",
+        "text": "`LowThresholdPercent`",
+        "heading_path": [
+          "Garbage collection of unused containers and images",
+          "Container image lifecycle"
+        ],
+        "start_line": 138,
+        "end_line": 138
+      },
+      {
+        "type": "paragraph",
+        "text": "Disk usage above the configured `HighThresholdPercent` value triggers garbage\ncollection, which deletes images in order based on the last time they were used,\nstarting with the oldest first. The kubelet deletes images\nuntil disk usage reaches the `LowThresholdPercent` value.",
+        "heading_path": [
+          "Garbage collection of unused containers and images",
+          "Container image lifecycle"
+        ],
+        "start_line": 140,
+        "end_line": 143
+      },
+      {
+        "type": "paragraph",
+        "text": "You can specify the maximum time a local image can be unused for,\nregardless of disk usage. This is a kubelet setting that you configure for each node.",
+        "heading_path": [
+          "Garbage collection of unused containers and images",
+          "Container image lifecycle",
+          "Garbage collection for unused container images"
+        ],
+        "start_line": 147,
+        "end_line": 148
+      },
+      {
+        "type": "paragraph",
+        "text": "To configure the setting, you need to set a value for the `imageMaximumGCAge`\nfield in the kubelet configuration file.",
+        "heading_path": [
+          "Garbage collection of unused containers and images",
+          "Container image lifecycle",
+          "Garbage collection for unused container images"
+        ],
+        "start_line": 150,
+        "end_line": 151
+      },
+      {
+        "type": "paragraph",
+        "text": "The value is specified as a Kubernetes {{< glossary_tooltip text=\"duration\" term_id=\"duration\" >}}.\nSee [duration](/docs/reference/glossary/?all=true#term-duration) in the glossary\nfor more details.",
+        "heading_path": [
+          "Garbage collection of unused containers and images",
+          "Container image lifecycle",
+          "Garbage collection for unused container images"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"duration\" term_id=\"duration\" >}}"
+          }
+        ],
+        "start_line": 153,
+        "end_line": 155
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, you can set the configuration field to `12h45m`,\nwhich means 12 hours and 45 minutes.",
+        "heading_path": [
+          "Garbage collection of unused containers and images",
+          "Container image lifecycle",
+          "Garbage collection for unused container images"
+        ],
+        "start_line": 157,
+        "end_line": 158
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThis feature does not track image usage across kubelet restarts. If the kubelet\nis restarted, the tracked image age is reset, causing the kubelet to wait the full\n`imageMaximumGCAge` duration before qualifying images for garbage collection\nbased on image age.\n{{< /note>}}",
+        "heading_path": [
+          "Garbage collection of unused containers and images",
+          "Container image lifecycle",
+          "Garbage collection for unused container images"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note>}}"
+          }
+        ],
+        "start_line": 160,
+        "end_line": 165
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet garbage collects unused containers based on the following variables,\nwhich you can define:",
+        "heading_path": [
+          "Garbage collection of unused containers and images",
+          "Container garbage collection"
+        ],
+        "start_line": 169,
+        "end_line": 170
+      },
+      {
+        "type": "list_item",
+        "text": "`MinAge`: the minimum age at which the kubelet can garbage collect a\ncontainer. Disable by setting to `0`.",
+        "heading_path": [
+          "Garbage collection of unused containers and images",
+          "Container garbage collection"
+        ],
+        "start_line": 172,
+        "end_line": 173
+      },
+      {
+        "type": "list_item",
+        "text": "`MaxPerPodContainer`: the maximum number of dead containers each Pod \ncan have. Disable by setting to less than `0`.",
+        "heading_path": [
+          "Garbage collection of unused containers and images",
+          "Container garbage collection"
+        ],
+        "start_line": 174,
+        "end_line": 175
+      },
+      {
+        "type": "list_item",
+        "text": "`MaxContainers`: the maximum number of dead containers the cluster can have.\nDisable by setting to less than `0`.",
+        "heading_path": [
+          "Garbage collection of unused containers and images",
+          "Container garbage collection"
+        ],
+        "start_line": 176,
+        "end_line": 177
+      },
+      {
+        "type": "paragraph",
+        "text": "In addition to these variables, the kubelet garbage collects unidentified and\ndeleted containers, typically starting with the oldest first.",
+        "heading_path": [
+          "Garbage collection of unused containers and images",
+          "Container garbage collection"
+        ],
+        "start_line": 179,
+        "end_line": 180
+      },
+      {
+        "type": "paragraph",
+        "text": "`MaxPerPodContainer` and `MaxContainers` may potentially conflict with each other\nin situations where retaining the maximum number of containers per Pod\n(`MaxPerPodContainer`) would go outside the allowable total of global dead\ncontainers (`MaxContainers`). In this situation, the kubelet adjusts\n`MaxPerPodContainer` to address the conflict. A worst-case scenario would be to\ndowngrade `MaxPerPodContainer` to `1` and evict the oldest containers.\nAdditionally, containers owned by pods that have been deleted are removed once\nthey are older than `MinAge`.",
+        "heading_path": [
+          "Garbage collection of unused containers and images",
+          "Container garbage collection"
+        ],
+        "start_line": 182,
+        "end_line": 189
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{<note>}}\nThe kubelet only garbage collects the containers it manages.\n{{</note>}}",
+        "heading_path": [
+          "Garbage collection of unused containers and images",
+          "Container garbage collection"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{<note>}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{</note>}}"
+          }
+        ],
+        "start_line": 191,
+        "end_line": 193
+      },
+      {
+        "type": "paragraph",
+        "text": "You can tune garbage collection of resources by configuring options specific to\nthe controllers managing those resources. The following pages show you how to\nconfigure garbage collection:",
+        "heading_path": [
+          "Configuring garbage collection"
+        ],
+        "start_line": 197,
+        "end_line": 199
+      },
+      {
+        "type": "list_item",
+        "text": "[Configuring cascading deletion of Kubernetes objects](/docs/tasks/administer-cluster/use-cascading-deletion/)",
+        "heading_path": [
+          "Configuring garbage collection"
+        ],
+        "start_line": 201,
+        "end_line": 201
+      },
+      {
+        "type": "list_item",
+        "text": "[Configuring cleanup of finished Jobs](/docs/concepts/workloads/controllers/ttlafterfinished/)",
+        "heading_path": [
+          "Configuring garbage collection"
+        ],
+        "start_line": 202,
+        "end_line": 202
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [ownership of Kubernetes objects](/docs/concepts/overview/working-with-objects/owners-dependents/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 206,
+        "end_line": 206
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about Kubernetes [finalizers](/docs/concepts/overview/working-with-objects/finalizers/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 207,
+        "end_line": 207
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about the [TTL controller](/docs/concepts/workloads/controllers/ttlafterfinished/) that cleans up finished Jobs.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 208,
+        "end_line": 208
+      }
+    ]
+  }
+}

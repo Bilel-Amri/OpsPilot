@@ -1,0 +1,1016 @@
+{
+  "document_id": "kubernetes-v1.37-tutorials-stateful-application-cassandra",
+  "topic": "cassandra",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "supplementary-tutorials",
+  "priority": "supplementary",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tutorials/stateful-application/cassandra.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tutorials/stateful-application/cassandra.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tutorials/stateful-application/cassandra.md",
+  "git_blob_sha": "f7d4396857fe502b150b9713386d457452e43f8d",
+  "size_bytes": 10280,
+  "retrieved_at_utc": "2026-11-20T21:59:46+00:00",
+  "sha256": "88d886ae4ddeda7be8eaf78757572073e2b2eeb77b4af834ba23e0333975f4c4",
+  "front_matter": {
+    "title": "Example: Deploying Cassandra with a StatefulSet",
+    "reviewers": [
+      "ahmetb"
+    ],
+    "content_type": "tutorial",
+    "weight": 30
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 7
+  },
+  "title": "Example: Deploying Cassandra with a StatefulSet",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"objectives\" %}}",
+        "raw_text": "{{% heading \"objectives\" %}}",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "level": 3,
+        "text": "Additional Minikube setup instructions",
+        "raw_text": "Additional Minikube setup instructions",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Additional Minikube setup instructions"
+        ],
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "level": 2,
+        "text": "Creating a headless Service for Cassandra",
+        "raw_text": "Creating a headless Service for Cassandra {#creating-a-cassandra-headless-service}",
+        "heading_path": [
+          "Creating a headless Service for Cassandra"
+        ],
+        "anchor_id": "creating-a-cassandra-headless-service",
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "level": 3,
+        "text": "Validating (optional)",
+        "raw_text": "Validating (optional) {#validating}",
+        "heading_path": [
+          "Creating a headless Service for Cassandra",
+          "Validating (optional)"
+        ],
+        "anchor_id": "validating",
+        "start_line": 80,
+        "end_line": 80
+      },
+      {
+        "level": 2,
+        "text": "Using a StatefulSet to create a Cassandra ring",
+        "raw_text": "Using a StatefulSet to create a Cassandra ring",
+        "heading_path": [
+          "Using a StatefulSet to create a Cassandra ring"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "level": 2,
+        "text": "Validating the Cassandra StatefulSet",
+        "raw_text": "Validating the Cassandra StatefulSet",
+        "heading_path": [
+          "Validating the Cassandra StatefulSet"
+        ],
+        "start_line": 126,
+        "end_line": 126
+      },
+      {
+        "level": 2,
+        "text": "Modifying the Cassandra StatefulSet",
+        "raw_text": "Modifying the Cassandra StatefulSet",
+        "heading_path": [
+          "Modifying the Cassandra StatefulSet"
+        ],
+        "start_line": 187,
+        "end_line": 187
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"cleanup\" %}}",
+        "raw_text": "{{% heading \"cleanup\" %}}",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 239,
+        "end_line": 239
+      },
+      {
+        "level": 2,
+        "text": "Cassandra container environment variables",
+        "raw_text": "Cassandra container environment variables",
+        "heading_path": [
+          "Cassandra container environment variables"
+        ],
+        "start_line": 265,
+        "end_line": 265
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 283,
+        "end_line": 283
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "This tutorial shows you how to run [Apache Cassandra](https://cassandra.apache.org/) on Kubernetes.\nCassandra, a database, needs persistent storage to provide data durability (application _state_).\nIn this example, a custom Cassandra seed provider lets the database discover new Cassandra instances as they join the Cassandra cluster.",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "*StatefulSets* make it easier to deploy stateful applications into your Kubernetes cluster.\nFor more information on the features used in this tutorial, see\n[StatefulSet](/docs/concepts/workloads/controllers/statefulset/).",
+        "heading_path": [],
+        "start_line": 14,
+        "end_line": 16
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< alert color=\"info\" title=\"Note\" >}}\nCassandra and Kubernetes both use the term _node_ to mean a member of a cluster. In this\ntutorial, the Pods that belong to the StatefulSet are Cassandra nodes and are members\nof the Cassandra cluster (called a _ring_). When those Pods run in your Kubernetes cluster,\nthe Kubernetes control plane schedules those Pods onto Kubernetes\n{{< glossary_tooltip text=\"Nodes\" term_id=\"node\" >}}.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "alert",
+            "syntax": "angle",
+            "raw": "{{< alert color=\"info\" title=\"Note\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Nodes\" term_id=\"node\" >}}"
+          }
+        ],
+        "start_line": 18,
+        "end_line": 23
+      },
+      {
+        "type": "paragraph",
+        "text": "When a Cassandra node starts, it uses a _seed list_ to bootstrap discovery of other\nnodes in the ring.\nThis tutorial deploys a custom Cassandra seed provider that lets the database discover\nnew Cassandra Pods as they appear inside your Kubernetes cluster.\n{{< /alert >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "/alert",
+            "syntax": "angle",
+            "raw": "{{< /alert >}}"
+          }
+        ],
+        "start_line": 25,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "Create and validate a Cassandra headless {{< glossary_tooltip text=\"Service\" term_id=\"service\" >}}.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Service\" term_id=\"service\" >}}"
+          }
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "Use a {{< glossary_tooltip term_id=\"StatefulSet\" >}} to create a Cassandra ring.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"StatefulSet\" >}}"
+          }
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "list_item",
+        "text": "Validate the StatefulSet.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "Modify the StatefulSet.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "list_item",
+        "text": "Delete the StatefulSet and its {{< glossary_tooltip text=\"Pods\" term_id=\"pod\" >}}.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Pods\" term_id=\"pod\" >}}"
+          }
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "type": "paragraph",
+        "text": "To complete this tutorial, you should already have a basic familiarity with\n{{< glossary_tooltip text=\"Pods\" term_id=\"pod\" >}},\n{{< glossary_tooltip text=\"Services\" term_id=\"service\" >}}, and\n{{< glossary_tooltip text=\"StatefulSets\" term_id=\"StatefulSet\" >}}.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Pods\" term_id=\"pod\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Services\" term_id=\"service\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"StatefulSets\" term_id=\"StatefulSet\" >}}"
+          }
+        ],
+        "start_line": 45,
+        "end_line": 48
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< alert color=\"caution\" title=\"Caution\" >}}\n[Minikube](https://minikube.sigs.k8s.io/docs/) defaults to 2048MB of memory and 2 CPU.\nRunning Minikube with the default resource configuration results in insufficient resource\nerrors during this tutorial. To avoid these errors, start Minikube with the following settings:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Additional Minikube setup instructions"
+        ],
+        "shortcodes": [
+          {
+            "name": "alert",
+            "syntax": "angle",
+            "raw": "{{< alert color=\"caution\" title=\"Caution\" >}}"
+          }
+        ],
+        "start_line": 52,
+        "end_line": 55
+      },
+      {
+        "type": "code_block",
+        "text": "minikube start --memory 5120 --cpus=4\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Additional Minikube setup instructions"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 57,
+        "end_line": 59
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /alert >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Additional Minikube setup instructions"
+        ],
+        "shortcodes": [
+          {
+            "name": "/alert",
+            "syntax": "angle",
+            "raw": "{{< /alert >}}"
+          }
+        ],
+        "start_line": 60,
+        "end_line": 60
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- lessoncontent -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Additional Minikube setup instructions"
+        ],
+        "start_line": 63,
+        "end_line": 63
+      },
+      {
+        "type": "paragraph",
+        "text": "In Kubernetes, a {{< glossary_tooltip text=\"Service\" term_id=\"service\" >}} describes a set of\n{{< glossary_tooltip text=\"Pods\" term_id=\"pod\" >}} that perform the same task.",
+        "heading_path": [
+          "Creating a headless Service for Cassandra"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Service\" term_id=\"service\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Pods\" term_id=\"pod\" >}}"
+          }
+        ],
+        "start_line": 66,
+        "end_line": 67
+      },
+      {
+        "type": "paragraph",
+        "text": "The following Service is used for DNS lookups between Cassandra Pods and clients within your cluster:",
+        "heading_path": [
+          "Creating a headless Service for Cassandra"
+        ],
+        "start_line": 69,
+        "end_line": 69
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/cassandra/cassandra-service.yaml\" %}}",
+        "heading_path": [
+          "Creating a headless Service for Cassandra"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/cassandra/cassandra-service.yaml\" %}}"
+          }
+        ],
+        "start_line": 71,
+        "end_line": 71
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a Service to track all Cassandra StatefulSet members from the `cassandra-service.yaml` file:",
+        "heading_path": [
+          "Creating a headless Service for Cassandra"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/cassandra/cassandra-service.yaml\n",
+        "heading_path": [
+          "Creating a headless Service for Cassandra"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 75,
+        "end_line": 77
+      },
+      {
+        "type": "paragraph",
+        "text": "Get the Cassandra Service.",
+        "heading_path": [
+          "Creating a headless Service for Cassandra",
+          "Validating (optional)"
+        ],
+        "start_line": 82,
+        "end_line": 82
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get svc cassandra\n",
+        "heading_path": [
+          "Creating a headless Service for Cassandra",
+          "Validating (optional)"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 84,
+        "end_line": 86
+      },
+      {
+        "type": "paragraph",
+        "text": "The response is",
+        "heading_path": [
+          "Creating a headless Service for Cassandra",
+          "Validating (optional)"
+        ],
+        "start_line": 88,
+        "end_line": 88
+      },
+      {
+        "type": "code_block",
+        "text": "NAME        TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)    AGE\ncassandra   ClusterIP   None         <none>        9042/TCP   45s\n",
+        "heading_path": [
+          "Creating a headless Service for Cassandra",
+          "Validating (optional)"
+        ],
+        "info": "",
+        "start_line": 90,
+        "end_line": 93
+      },
+      {
+        "type": "paragraph",
+        "text": "If you don't see a Service named `cassandra`, that means creation failed. Read\n[Debug Services](/docs/tasks/debug/debug-application/debug-service/)\nfor help troubleshooting common issues.",
+        "heading_path": [
+          "Creating a headless Service for Cassandra",
+          "Validating (optional)"
+        ],
+        "start_line": 95,
+        "end_line": 97
+      },
+      {
+        "type": "paragraph",
+        "text": "The StatefulSet manifest, included below, creates a Cassandra ring that consists of three Pods.",
+        "heading_path": [
+          "Using a StatefulSet to create a Cassandra ring"
+        ],
+        "start_line": 101,
+        "end_line": 101
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< alert color=\"info\" title=\"Note\" >}}\nThis example uses the default provisioner for Minikube.\nPlease update the following StatefulSet for the cloud you are working with.\n{{< /alert >}}",
+        "heading_path": [
+          "Using a StatefulSet to create a Cassandra ring"
+        ],
+        "shortcodes": [
+          {
+            "name": "alert",
+            "syntax": "angle",
+            "raw": "{{< alert color=\"info\" title=\"Note\" >}}"
+          },
+          {
+            "name": "/alert",
+            "syntax": "angle",
+            "raw": "{{< /alert >}}"
+          }
+        ],
+        "start_line": 103,
+        "end_line": 106
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/cassandra/cassandra-statefulset.yaml\" %}}",
+        "heading_path": [
+          "Using a StatefulSet to create a Cassandra ring"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/cassandra/cassandra-statefulset.yaml\" %}}"
+          }
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Cassandra StatefulSet from the `cassandra-statefulset.yaml` file:",
+        "heading_path": [
+          "Using a StatefulSet to create a Cassandra ring"
+        ],
+        "start_line": 110,
+        "end_line": 110
+      },
+      {
+        "type": "code_block",
+        "text": "# Use this if you are able to apply cassandra-statefulset.yaml unmodified\nkubectl apply -f https://k8s.io/examples/application/cassandra/cassandra-statefulset.yaml\n",
+        "heading_path": [
+          "Using a StatefulSet to create a Cassandra ring"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 112,
+        "end_line": 115
+      },
+      {
+        "type": "paragraph",
+        "text": "If you need to modify `cassandra-statefulset.yaml` to suit your cluster, download\nhttps://k8s.io/examples/application/cassandra/cassandra-statefulset.yaml and then apply\nthat manifest, from the folder you saved the modified version into:",
+        "heading_path": [
+          "Using a StatefulSet to create a Cassandra ring"
+        ],
+        "start_line": 117,
+        "end_line": 119
+      },
+      {
+        "type": "code_block",
+        "text": "# Use this if you needed to modify cassandra-statefulset.yaml locally\nkubectl apply -f cassandra-statefulset.yaml\n",
+        "heading_path": [
+          "Using a StatefulSet to create a Cassandra ring"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 120,
+        "end_line": 123
+      },
+      {
+        "type": "list_item",
+        "text": "Get the Cassandra StatefulSet:",
+        "heading_path": [
+          "Validating the Cassandra StatefulSet"
+        ],
+        "start_line": 128,
+        "end_line": 128
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get statefulset cassandra\n",
+        "heading_path": [
+          "Validating the Cassandra StatefulSet"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 130,
+        "end_line": 132
+      },
+      {
+        "type": "list_item",
+        "text": "The response should be similar to:",
+        "heading_path": [
+          "Validating the Cassandra StatefulSet"
+        ],
+        "start_line": 134,
+        "end_line": 134
+      },
+      {
+        "type": "code_block",
+        "text": "NAME        DESIRED   CURRENT   AGE\ncassandra   3         0         13s\n",
+        "heading_path": [
+          "Validating the Cassandra StatefulSet"
+        ],
+        "info": "",
+        "start_line": 136,
+        "end_line": 139
+      },
+      {
+        "type": "list_item",
+        "text": "The `StatefulSet` resource deploys Pods sequentially.",
+        "heading_path": [
+          "Validating the Cassandra StatefulSet"
+        ],
+        "start_line": 141,
+        "end_line": 141
+      },
+      {
+        "type": "list_item",
+        "text": "Get the Pods to see the ordered creation status:",
+        "heading_path": [
+          "Validating the Cassandra StatefulSet"
+        ],
+        "start_line": 143,
+        "end_line": 143
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l=\"app=cassandra\"\n",
+        "heading_path": [
+          "Validating the Cassandra StatefulSet"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 145,
+        "end_line": 147
+      },
+      {
+        "type": "list_item",
+        "text": "The response should be similar to:",
+        "heading_path": [
+          "Validating the Cassandra StatefulSet"
+        ],
+        "start_line": 149,
+        "end_line": 149
+      },
+      {
+        "type": "code_block",
+        "text": "NAME          READY     STATUS              RESTARTS   AGE\ncassandra-0   1/1       Running             0          1m\ncassandra-1   0/1       ContainerCreating   0          8s\n",
+        "heading_path": [
+          "Validating the Cassandra StatefulSet"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 151,
+        "end_line": 155
+      },
+      {
+        "type": "list_item",
+        "text": "It can take several minutes for all three Pods to deploy. Once they are deployed, the same command\n returns output similar to:",
+        "heading_path": [
+          "Validating the Cassandra StatefulSet"
+        ],
+        "start_line": 157,
+        "end_line": 158
+      },
+      {
+        "type": "code_block",
+        "text": "NAME          READY     STATUS    RESTARTS   AGE\ncassandra-0   1/1       Running   0          10m\ncassandra-1   1/1       Running   0          9m\ncassandra-2   1/1       Running   0          8m\n",
+        "heading_path": [
+          "Validating the Cassandra StatefulSet"
+        ],
+        "info": "",
+        "start_line": 160,
+        "end_line": 165
+      },
+      {
+        "type": "list_item",
+        "text": "Run the Cassandra [nodetool](https://cwiki.apache.org/confluence/display/CASSANDRA2/NodeTool) inside the first Pod, to\ndisplay the status of the ring.",
+        "heading_path": [
+          "Validating the Cassandra StatefulSet"
+        ],
+        "start_line": 167,
+        "end_line": 168
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -it cassandra-0 -- nodetool status\n",
+        "heading_path": [
+          "Validating the Cassandra StatefulSet"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 170,
+        "end_line": 172
+      },
+      {
+        "type": "list_item",
+        "text": "The response should look something like:",
+        "heading_path": [
+          "Validating the Cassandra StatefulSet"
+        ],
+        "start_line": 174,
+        "end_line": 174
+      },
+      {
+        "type": "code_block",
+        "text": "Datacenter: DC1-K8Demo\n======================\nStatus=Up/Down\n|/ State=Normal/Leaving/Joining/Moving\n--  Address     Load       Tokens       Owns (effective)  Host ID                               Rack\nUN  172.17.0.5  83.57 KiB  32           74.0%             e2dd09e6-d9d3-477e-96c5-45094c08db0f  Rack1-K8Demo\nUN  172.17.0.4  101.04 KiB  32           58.8%             f89d6835-3a42-4419-92b3-0e62cae1479c  Rack1-K8Demo\nUN  172.17.0.6  84.74 KiB  32           67.1%             a6a1e8c2-3dc5-4417-b1a0-26507af2aaad  Rack1-K8Demo\n",
+        "heading_path": [
+          "Validating the Cassandra StatefulSet"
+        ],
+        "info": "",
+        "start_line": 176,
+        "end_line": 185
+      },
+      {
+        "type": "paragraph",
+        "text": "Use `kubectl edit` to modify the size of a Cassandra StatefulSet.",
+        "heading_path": [
+          "Modifying the Cassandra StatefulSet"
+        ],
+        "start_line": 189,
+        "end_line": 189
+      },
+      {
+        "type": "list_item",
+        "text": "Run the following command:",
+        "heading_path": [
+          "Modifying the Cassandra StatefulSet"
+        ],
+        "start_line": 191,
+        "end_line": 191
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl edit statefulset cassandra\n",
+        "heading_path": [
+          "Modifying the Cassandra StatefulSet"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 193,
+        "end_line": 195
+      },
+      {
+        "type": "list_item",
+        "text": "This command opens an editor in your terminal. The line you need to change is the `replicas` field.\n The following sample is an excerpt of the StatefulSet file:",
+        "heading_path": [
+          "Modifying the Cassandra StatefulSet"
+        ],
+        "start_line": 197,
+        "end_line": 198
+      },
+      {
+        "type": "code_block",
+        "text": "# Please edit the object below. Lines beginning with a '#' will be ignored,\n# and an empty file will abort the edit. If an error occurs while saving this file will be\n# reopened with the relevant failures.\n#\napiVersion: apps/v1\nkind: StatefulSet\nmetadata:\n  creationTimestamp: 2016-08-13T18:40:58Z\n  generation: 1\n  labels:\n  app: cassandra\n  name: cassandra\n  namespace: default\n  resourceVersion: \"323\"\n  uid: 7a219483-6185-11e6-a910-42010a8a0fc0\nspec:\n  replicas: 3\n",
+        "heading_path": [
+          "Modifying the Cassandra StatefulSet"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 200,
+        "end_line": 218
+      },
+      {
+        "type": "list_item",
+        "text": "Change the number of replicas to 4, and then save the manifest.",
+        "heading_path": [
+          "Modifying the Cassandra StatefulSet"
+        ],
+        "start_line": 220,
+        "end_line": 220
+      },
+      {
+        "type": "list_item",
+        "text": "The StatefulSet now scales to run with 4 Pods.",
+        "heading_path": [
+          "Modifying the Cassandra StatefulSet"
+        ],
+        "start_line": 222,
+        "end_line": 222
+      },
+      {
+        "type": "list_item",
+        "text": "Get the Cassandra StatefulSet to verify your change:",
+        "heading_path": [
+          "Modifying the Cassandra StatefulSet"
+        ],
+        "start_line": 224,
+        "end_line": 224
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get statefulset cassandra\n",
+        "heading_path": [
+          "Modifying the Cassandra StatefulSet"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 226,
+        "end_line": 228
+      },
+      {
+        "type": "list_item",
+        "text": "The response should be similar to:",
+        "heading_path": [
+          "Modifying the Cassandra StatefulSet"
+        ],
+        "start_line": 230,
+        "end_line": 230
+      },
+      {
+        "type": "code_block",
+        "text": "NAME        DESIRED   CURRENT   AGE\ncassandra   4         4         36m\n",
+        "heading_path": [
+          "Modifying the Cassandra StatefulSet"
+        ],
+        "info": "",
+        "start_line": 232,
+        "end_line": 235
+      },
+      {
+        "type": "paragraph",
+        "text": "Deleting or scaling a StatefulSet down does not delete the volumes associated with the StatefulSet.\nThis setting is for your safety because your data is more valuable than automatically purging all related StatefulSet resources.",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 241,
+        "end_line": 242
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< alert color=\"danger\" title=\"Warning\" >}}\nDepending on the storage class and reclaim policy, deleting the *PersistentVolumeClaims* may cause the associated volumes\nto also be deleted. Never assume you'll be able to access data if its volume claims are deleted.\n{{< /alert >}}",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "alert",
+            "syntax": "angle",
+            "raw": "{{< alert color=\"danger\" title=\"Warning\" >}}"
+          },
+          {
+            "name": "/alert",
+            "syntax": "angle",
+            "raw": "{{< /alert >}}"
+          }
+        ],
+        "start_line": 244,
+        "end_line": 247
+      },
+      {
+        "type": "list_item",
+        "text": "Run the following commands (chained together into a single command) to delete everything in the Cassandra StatefulSet:",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 249,
+        "end_line": 249
+      },
+      {
+        "type": "code_block",
+        "text": "grace=$(kubectl get pod cassandra-0 -o=jsonpath='{.spec.terminationGracePeriodSeconds}') \\\n  && kubectl delete statefulset -l app=cassandra \\\n  && echo \"Sleeping ${grace} seconds\" 1>&2 \\\n  && sleep $grace \\\n  && kubectl delete persistentvolumeclaim -l app=cassandra\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 251,
+        "end_line": 257
+      },
+      {
+        "type": "list_item",
+        "text": "Run the following command to delete the Service you set up for Cassandra:",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 259,
+        "end_line": 259
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete service -l app=cassandra\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 261,
+        "end_line": 263
+      },
+      {
+        "type": "paragraph",
+        "text": "The Pods in this tutorial use the [`gcr.io/google-samples/cassandra:v13`](https://github.com/kubernetes/examples/blob/master/cassandra/image/Dockerfile)\nimage from Google's [container registry](https://cloud.google.com/container-registry/docs/).\nThe Docker image above is based on [debian-base](https://github.com/kubernetes/release/tree/master/images/build/debian-base)\nand includes OpenJDK 8.",
+        "heading_path": [
+          "Cassandra container environment variables"
+        ],
+        "start_line": 267,
+        "end_line": 270
+      },
+      {
+        "type": "paragraph",
+        "text": "This image includes a standard Cassandra installation from the Apache Debian repo.\nBy using environment variables you can change values that are inserted into `cassandra.yaml`.",
+        "heading_path": [
+          "Cassandra container environment variables"
+        ],
+        "start_line": 272,
+        "end_line": 273
+      },
+      {
+        "type": "table_cell",
+        "text": "Environment variable",
+        "heading_path": [
+          "Cassandra container environment variables"
+        ],
+        "start_line": 275,
+        "end_line": 275
+      },
+      {
+        "type": "table_cell",
+        "text": "Default value",
+        "heading_path": [
+          "Cassandra container environment variables"
+        ],
+        "start_line": 275,
+        "end_line": 275
+      },
+      {
+        "type": "table_cell",
+        "text": "`CASSANDRA_CLUSTER_NAME`",
+        "heading_path": [
+          "Cassandra container environment variables"
+        ],
+        "start_line": 277,
+        "end_line": 277
+      },
+      {
+        "type": "table_cell",
+        "text": "`'Test Cluster'`",
+        "heading_path": [
+          "Cassandra container environment variables"
+        ],
+        "start_line": 277,
+        "end_line": 277
+      },
+      {
+        "type": "table_cell",
+        "text": "`CASSANDRA_NUM_TOKENS`",
+        "heading_path": [
+          "Cassandra container environment variables"
+        ],
+        "start_line": 278,
+        "end_line": 278
+      },
+      {
+        "type": "table_cell",
+        "text": "`32`",
+        "heading_path": [
+          "Cassandra container environment variables"
+        ],
+        "start_line": 278,
+        "end_line": 278
+      },
+      {
+        "type": "table_cell",
+        "text": "`CASSANDRA_RPC_ADDRESS`",
+        "heading_path": [
+          "Cassandra container environment variables"
+        ],
+        "start_line": 279,
+        "end_line": 279
+      },
+      {
+        "type": "table_cell",
+        "text": "`0.0.0.0`",
+        "heading_path": [
+          "Cassandra container environment variables"
+        ],
+        "start_line": 279,
+        "end_line": 279
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how to [Scale a StatefulSet](/docs/tasks/run-application/scale-stateful-set/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 286,
+        "end_line": 286
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about the [*KubernetesSeedProvider*](https://github.com/kubernetes/examples/blob/master/cassandra/java/src/main/java/io/k8s/cassandra/KubernetesSeedProvider.java)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 287,
+        "end_line": 287
+      },
+      {
+        "type": "list_item",
+        "text": "See more custom [Seed Provider Configurations](https://git.k8s.io/examples/cassandra/java/README.md)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 288,
+        "end_line": 288
+      }
+    ]
+  }
+}

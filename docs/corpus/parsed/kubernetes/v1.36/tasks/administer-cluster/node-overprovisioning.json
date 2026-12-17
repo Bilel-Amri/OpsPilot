@@ -1,0 +1,524 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-administer-cluster-node-overprovisioning",
+  "topic": "node-overprovisioning",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/administer-cluster/node-overprovisioning.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/administer-cluster/node-overprovisioning.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/administer-cluster/node-overprovisioning.md",
+  "git_blob_sha": "bbfc431846fb348b3a985ba4da27f58a71acc169",
+  "size_bytes": 5588,
+  "retrieved_at_utc": "2026-11-20T21:55:52+00:00",
+  "sha256": "7518609bae6460008d5ed83d559ffd203a24aaa32b405a43d66089be596755d6",
+  "front_matter": {
+    "title": "Overprovision Node Capacity For A Cluster",
+    "content_type": "task",
+    "weight": 10
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Overprovision Node Capacity For A Cluster",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "level": 2,
+        "text": "Create a PriorityClass",
+        "raw_text": "Create a PriorityClass",
+        "heading_path": [
+          "Create a PriorityClass"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "level": 2,
+        "text": "Run Pods that request node capacity",
+        "raw_text": "Run Pods that request node capacity",
+        "heading_path": [
+          "Run Pods that request node capacity"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "level": 3,
+        "text": "Pick a namespace for the placeholder pods",
+        "raw_text": "Pick a namespace for the placeholder pods",
+        "heading_path": [
+          "Run Pods that request node capacity",
+          "Pick a namespace for the placeholder pods"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "level": 3,
+        "text": "Create the placeholder deployment",
+        "raw_text": "Create the placeholder deployment",
+        "heading_path": [
+          "Run Pods that request node capacity",
+          "Create the placeholder deployment"
+        ],
+        "start_line": 62,
+        "end_line": 62
+      },
+      {
+        "level": 2,
+        "text": "Adjust placeholder resource requests",
+        "raw_text": "Adjust placeholder resource requests",
+        "heading_path": [
+          "Adjust placeholder resource requests"
+        ],
+        "start_line": 71,
+        "end_line": 71
+      },
+      {
+        "level": 2,
+        "text": "Set the desired replica count",
+        "raw_text": "Set the desired replica count",
+        "heading_path": [
+          "Set the desired replica count"
+        ],
+        "start_line": 97,
+        "end_line": 97
+      },
+      {
+        "level": 3,
+        "text": "Calculate the total reserved resources",
+        "raw_text": "Calculate the total reserved resources",
+        "heading_path": [
+          "Set the desired replica count",
+          "Calculate the total reserved resources"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "paragraph",
+        "text": "This page guides you through configuring {{< glossary_tooltip text=\"Node\" term_id=\"node\" >}}\noverprovisioning in your Kubernetes cluster. Node overprovisioning is a strategy that proactively\nreserves a portion of your cluster's compute resources. This reservation helps reduce the time\nrequired to schedule new pods during scaling events, enhancing your cluster's responsiveness\nto sudden spikes in traffic or workload demands.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Node\" term_id=\"node\" >}}"
+          }
+        ],
+        "start_line": 10,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "By maintaining some unused capacity, you ensure that resources are immediately available when\nnew pods are created, preventing them from entering a pending state while the cluster scales up.",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 17
+      },
+      {
+        "type": "list_item",
+        "text": "You need to have a Kubernetes cluster, and the kubectl command-line tool must be configured to communicate with\nyour cluster.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 21,
+        "end_line": 22
+      },
+      {
+        "type": "list_item",
+        "text": "You should already have a basic understanding of\n[Deployments](/docs/concepts/workloads/controllers/deployment/),\nPod {{< glossary_tooltip text=\"priority\" term_id=\"pod-priority\" >}},\nand {{< glossary_tooltip text=\"PriorityClasses\" term_id=\"priority-class\" >}}.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"priority\" term_id=\"pod-priority\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"PriorityClasses\" term_id=\"priority-class\" >}}"
+          }
+        ],
+        "start_line": 23,
+        "end_line": 26
+      },
+      {
+        "type": "list_item",
+        "text": "Your cluster must be set up with an [autoscaler](/docs/concepts/cluster-administration/cluster-autoscaling/)\nthat manages nodes based on demand.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 27,
+        "end_line": 28
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "paragraph",
+        "text": "Begin by defining a PriorityClass for the placeholder Pods. First, create a PriorityClass with a\nnegative priority value, that you will shortly assign to the placeholder pods.\nLater, you will set up a Deployment that uses this PriorityClass",
+        "heading_path": [
+          "Create a PriorityClass"
+        ],
+        "start_line": 34,
+        "end_line": 36
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample language=\"yaml\" file=\"priorityclass/low-priority-class.yaml\" %}}",
+        "heading_path": [
+          "Create a PriorityClass"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample language=\"yaml\" file=\"priorityclass/low-priority-class.yaml\" %}}"
+          }
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "Then create the PriorityClass:",
+        "heading_path": [
+          "Create a PriorityClass"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/priorityclass/low-priority-class.yaml\n",
+        "heading_path": [
+          "Create a PriorityClass"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 42,
+        "end_line": 44
+      },
+      {
+        "type": "paragraph",
+        "text": "You will next define a Deployment that uses the negative-priority PriorityClass and runs a minimal container.\nWhen you add this to your cluster, Kubernetes runs those placeholder pods to reserve capacity. Any time there\nis a capacity shortage, the control plane will pick one these placeholder pods as the first candidate to\n{{< glossary_tooltip text=\"preempt\" term_id=\"preemption\" >}}.",
+        "heading_path": [
+          "Create a PriorityClass"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"preempt\" term_id=\"preemption\" >}}"
+          }
+        ],
+        "start_line": 46,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "Review the sample manifest:",
+        "heading_path": [
+          "Run Pods that request node capacity"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample language=\"yaml\" file=\"deployments/deployment-with-capacity-reservation.yaml\" %}}",
+        "heading_path": [
+          "Run Pods that request node capacity"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample language=\"yaml\" file=\"deployments/deployment-with-capacity-reservation.yaml\" %}}"
+          }
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "You should select, or create, a {{< glossary_tooltip term_id=\"namespace\" text=\"namespace\">}}\nthat the placeholder Pods will go into.",
+        "heading_path": [
+          "Run Pods that request node capacity",
+          "Pick a namespace for the placeholder pods"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"namespace\" text=\"namespace\">}}"
+          }
+        ],
+        "start_line": 59,
+        "end_line": 60
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a Deployment based on that manifest:",
+        "heading_path": [
+          "Run Pods that request node capacity",
+          "Create the placeholder deployment"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "type": "code_block",
+        "text": "# Change the namespace name \"example\"\nkubectl --namespace example apply -f https://k8s.io/examples/deployments/deployment-with-capacity-reservation.yaml\n",
+        "heading_path": [
+          "Run Pods that request node capacity",
+          "Create the placeholder deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 66,
+        "end_line": 69
+      },
+      {
+        "type": "paragraph",
+        "text": "Configure the resource requests and limits for the placeholder pods to define the amount of overprovisioned resources you want to maintain. This reservation ensures that a specific amount of CPU and memory is kept available for new pods.",
+        "heading_path": [
+          "Adjust placeholder resource requests"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "To edit the Deployment, modify the `resources` section in the Deployment manifest file\nto set appropriate requests and limits. You can download that file locally and then edit it\nwith whichever text editor you prefer.",
+        "heading_path": [
+          "Adjust placeholder resource requests"
+        ],
+        "start_line": 75,
+        "end_line": 77
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also edit the Deployment using kubectl:",
+        "heading_path": [
+          "Adjust placeholder resource requests"
+        ],
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl edit deployment capacity-reservation\n",
+        "heading_path": [
+          "Adjust placeholder resource requests"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 81,
+        "end_line": 83
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, to reserve a total of a 0.5 CPU and 1GiB of memory across 5 placeholder pods,\ndefine the resource requests and limits for a single placeholder pod as follows:",
+        "heading_path": [
+          "Adjust placeholder resource requests"
+        ],
+        "start_line": 85,
+        "end_line": 86
+      },
+      {
+        "type": "code_block",
+        "text": "  resources:\n    requests:\n      cpu: \"100m\"\n      memory: \"200Mi\"\n    limits:\n      cpu: \"100m\"\n",
+        "heading_path": [
+          "Adjust placeholder resource requests"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 88,
+        "end_line": 95
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- trailing whitespace in next paragraph is significant -->\n",
+        "heading_path": [
+          "Set the desired replica count",
+          "Calculate the total reserved resources"
+        ],
+        "start_line": 101,
+        "end_line": 101
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, with 5 replicas each reserving 0.1 CPU and 200MiB of memory:  \nTotal CPU reserved: 5 × 0.1 = 0.5 (in the Pod specification, you'll write the quantity `500m`)  \nTotal memory reserved: 5 × 200MiB = 1GiB (in the Pod specification, you'll write `1 Gi`)",
+        "heading_path": [
+          "Set the desired replica count",
+          "Calculate the total reserved resources"
+        ],
+        "start_line": 102,
+        "end_line": 104
+      },
+      {
+        "type": "paragraph",
+        "text": "To scale the Deployment, adjust the number of replicas based on your cluster's size and expected workload:",
+        "heading_path": [
+          "Set the desired replica count",
+          "Calculate the total reserved resources"
+        ],
+        "start_line": 106,
+        "end_line": 106
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl scale deployment capacity-reservation --replicas=5\n",
+        "heading_path": [
+          "Set the desired replica count",
+          "Calculate the total reserved resources"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 108,
+        "end_line": 110
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify the scaling:",
+        "heading_path": [
+          "Set the desired replica count",
+          "Calculate the total reserved resources"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deployment capacity-reservation\n",
+        "heading_path": [
+          "Set the desired replica count",
+          "Calculate the total reserved resources"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 114,
+        "end_line": 116
+      },
+      {
+        "type": "paragraph",
+        "text": "The output should reflect the updated number of replicas:",
+        "heading_path": [
+          "Set the desired replica count",
+          "Calculate the total reserved resources"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                   READY   UP-TO-DATE   AVAILABLE   AGE\ncapacity-reservation   5/5     5            5           2m\n",
+        "heading_path": [
+          "Set the desired replica count",
+          "Calculate the total reserved resources"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 120,
+        "end_line": 123
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nSome autoscalers, notably [Karpenter](/docs/concepts/cluster-administration/cluster-autoscaling/#autoscaler-karpenter),\ntreat preferred affinity rules as hard rules when considering node scaling.\nIf you use Karpenter or another node autoscaler that uses the same heuristic,\nthe replica count you set here  also sets a minimum node count for your cluster.\n{{< /note >}}",
+        "heading_path": [
+          "Set the desired replica count",
+          "Calculate the total reserved resources"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 125,
+        "end_line": 130
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [PriorityClasses](/docs/concepts/scheduling-eviction/pod-priority-preemption/#priorityclass) and how they affect pod scheduling.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 134,
+        "end_line": 134
+      },
+      {
+        "type": "list_item",
+        "text": "Explore [node autoscaling](/docs/concepts/cluster-administration/cluster-autoscaling/) to dynamically adjust your cluster's size based on workload demands.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 135,
+        "end_line": 135
+      },
+      {
+        "type": "list_item",
+        "text": "Understand [Pod preemption](/docs/concepts/scheduling-eviction/pod-priority-preemption/), a\nkey mechanism for Kubernetes to handle resource contention. The same page covers _eviction_,\nwhich is less relevant to the placeholder Pod approach, but is also a mechanism for Kubernetes\nto react when resources are contended.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 136,
+        "end_line": 139
+      }
+    ]
+  }
+}

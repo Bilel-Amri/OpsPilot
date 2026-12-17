@@ -1,0 +1,162 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-configure-pod-container-enforce-standards-admission-controller",
+  "topic": "enforce-standards-admission-controller",
+  "domain_ids": [
+    "configuration"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/configure-pod-container/enforce-standards-admission-controller.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/configure-pod-container/enforce-standards-admission-controller.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/configure-pod-container/enforce-standards-admission-controller.md",
+  "git_blob_sha": "207d589d3535ce7dcd224b0ef12ee0c062ea6b8d",
+  "size_bytes": 2469,
+  "retrieved_at_utc": "2026-11-20T21:56:08+00:00",
+  "sha256": "b4c7794b4b0ecd34b5f69b36b4a473347e05bb2bc977f7e9730f48b352283cfa",
+  "front_matter": {
+    "title": "Enforce Pod Security Standards by Configuring the Built-in Admission Controller",
+    "reviewers": [
+      "tallclair",
+      "liggitt"
+    ],
+    "content_type": "task",
+    "weight": 240
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 8
+  },
+  "title": "Enforce Pod Security Standards by Configuring the Built-in Admission Controller",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "level": 2,
+        "text": "Configure the Admission Controller",
+        "raw_text": "Configure the Admission Controller",
+        "heading_path": [
+          "Configure the Admission Controller"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      }
+    ],
+    "blocks": [
+      {
+        "type": "paragraph",
+        "text": "Kubernetes provides a built-in [admission controller](/docs/reference/access-authn-authz/admission-controllers/#podsecurity)\nto enforce the [Pod Security Standards](/docs/concepts/security/pod-security-standards).\nYou can configure this admission controller to set cluster-wide defaults and [exemptions](/docs/concepts/security/pod-security-admission/#exemptions).",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "Following an alpha release in Kubernetes v1.22,\nPod Security Admission became available by default in Kubernetes v1.23, as\na beta. From version 1.25 onwards, Pod Security Admission is generally\navailable.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 16,
+        "end_line": 19
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% version-check %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "version-check",
+            "syntax": "percent",
+            "raw": "{{% version-check %}}"
+          }
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are not running Kubernetes {{< skew currentVersion >}}, you can switch\nto viewing this page in the documentation for the Kubernetes version that you\nare running.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 23,
+        "end_line": 25
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\n`pod-security.admission.config.k8s.io/v1` configuration requires v1.25+.\nFor v1.23 and v1.24, use [v1beta1](https://v1-24.docs.kubernetes.io/docs/tasks/configure-pod-container/enforce-standards-admission-controller/).\nFor v1.22, use [v1alpha1](https://v1-22.docs.kubernetes.io/docs/tasks/configure-pod-container/enforce-standards-admission-controller/).\n{{< /note >}}",
+        "heading_path": [
+          "Configure the Admission Controller"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 29,
+        "end_line": 33
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: apiserver.config.k8s.io/v1\nkind: AdmissionConfiguration\nplugins:\n- name: PodSecurity\n  configuration:\n    apiVersion: pod-security.admission.config.k8s.io/v1 # see compatibility note\n    kind: PodSecurityConfiguration\n    # Defaults applied when a mode label is not set.\n    #\n    # Level label values must be one of:\n    # - \"privileged\" (default)\n    # - \"baseline\"\n    # - \"restricted\"\n    #\n    # Version label values must be one of:\n    # - \"latest\" (default) \n    # - specific version like \"v{{< skew currentVersion >}}\"\n    defaults:\n      enforce: \"privileged\"\n      enforce-version: \"latest\"\n      audit: \"privileged\"\n      audit-version: \"latest\"\n      warn: \"privileged\"\n      warn-version: \"latest\"\n    exemptions:\n      # Array of authenticated usernames to exempt.\n      usernames: []\n      # Array of runtime class names to exempt.\n      runtimeClasses: []\n      # Array of namespaces to exempt.\n      namespaces: []\n",
+        "heading_path": [
+          "Configure the Admission Controller"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 35,
+        "end_line": 67
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe above manifest needs to be specified via the `--admission-control-config-file` to kube-apiserver.\n{{< /note >}}",
+        "heading_path": [
+          "Configure the Admission Controller"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 69,
+        "end_line": 71
+      }
+    ]
+  }
+}

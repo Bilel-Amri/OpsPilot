@@ -1,0 +1,292 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-workloads-compositepodgroup-api-lifecycle",
+  "topic": "lifecycle",
+  "domain_ids": [
+    "workloads-and-containers"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/workloads/compositepodgroup-api/lifecycle.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/workloads/compositepodgroup-api/lifecycle.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/workloads/compositepodgroup-api/lifecycle.md",
+  "git_blob_sha": "1529ad667c8c906e351be4920f86250e2944f3de",
+  "size_bytes": 4013,
+  "retrieved_at_utc": "2026-11-20T21:57:55+00:00",
+  "sha256": "0eeca4835aef9d01b7094569bb5a2547a9e9bdb32faa01702b8cc1d74fd611bf",
+  "front_matter": {
+    "title": "CompositePodGroup Lifecycle",
+    "content_type": "concept",
+    "weight": 10
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "CompositePodGroup Lifecycle",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Ownership and garbage collection",
+        "raw_text": "Ownership and garbage collection",
+        "heading_path": [
+          "Ownership and garbage collection"
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "level": 2,
+        "text": "Creation ordering",
+        "raw_text": "Creation ordering",
+        "heading_path": [
+          "Creation ordering"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "level": 2,
+        "text": "Limitations and validation rules",
+        "raw_text": "Limitations and validation rules",
+        "heading_path": [
+          "Limitations and validation rules"
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"CompositePodGroup\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"CompositePodGroup\" >}}"
+          }
+        ],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "paragraph",
+        "text": "A [CompositePodGroup](/docs/concepts/workloads/compositepodgroup-api/) represents a non-leaf node\nin a multi-level `PodGroup` hierarchy. Unlike `PodGroup` resources, `CompositePodGroup` resources do\nnot directly contain Pods. Instead, they maintain a hierarchy of descendant `CompositePodGroup` and\n`PodGroup` objects and carry scheduling policies that apply to its children groups.",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 13
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "A `CompositePodGroup` object, together with its descendant `CompositePodGroup` and `PodGroup`\nresources, is owned by the workload controller that created it via Kubernetes `ownerReferences`.\nWhen the owning workload object gets deleted, cascading garbage collection automatically deletes the\nassociated group hierarchy.",
+        "heading_path": [
+          "Ownership and garbage collection"
+        ],
+        "start_line": 19,
+        "end_line": 22
+      },
+      {
+        "type": "paragraph",
+        "text": "`CompositePodGroup` names must be unique within a namespace and must be valid\n[DNS subdomains](/docs/concepts/overview/working-with-objects/names#dns-subdomain-names).",
+        "heading_path": [
+          "Ownership and garbage collection"
+        ],
+        "start_line": 24,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "To ensure proper hierarchy resolution and scheduling, workload controllers create resources in a\ntop-down order:",
+        "heading_path": [
+          "Creation ordering"
+        ],
+        "start_line": 29,
+        "end_line": 30
+      },
+      {
+        "type": "list_item",
+        "text": "**`Workload`**: Defines static templates (`CompositePodGroupTemplates` and `PodGroupTemplates`).",
+        "heading_path": [
+          "Creation ordering"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "**Root `CompositePodGroup`**: Created with `spec.workloadRef` pointing to the root template in\nthe `Workload`.",
+        "heading_path": [
+          "Creation ordering"
+        ],
+        "start_line": 33,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "**Descendant `CompositePodGroups` and `PodGroups`**: Created top-down. Each child group specifies\nits parent by using `spec.parentCompositePodGroupName` and its template using `spec.workloadRef`.",
+        "heading_path": [
+          "Creation ordering"
+        ],
+        "start_line": 35,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "**`Pods`**: Created with `spec.schedulingGroup.podGroupName` pointing to their leaf `PodGroup`.",
+        "heading_path": [
+          "Creation ordering"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "paragraph",
+        "text": "If a group references a parent `CompositePodGroup` that does not exist, or if a Pod references\na `PodGroup` that has not yet been created, the scheduler holds off scheduling until all parent\nresources in the hierarchy exist.",
+        "heading_path": [
+          "Creation ordering"
+        ],
+        "start_line": 39,
+        "end_line": 41
+      },
+      {
+        "type": "list_item",
+        "text": "**Consistent scheduler name**: All Pods across an entire `CompositePodGroup` hierarchy must use\nthe same `spec.schedulerName`. If a mismatch is detected, the scheduler rejects the hierarchy as\nunschedulable.",
+        "heading_path": [
+          "Limitations and validation rules"
+        ],
+        "start_line": 45,
+        "end_line": 47
+      },
+      {
+        "type": "list_item",
+        "text": "**Consistent priority**: All Pods across an entire `CompositePodGroup` hierarchy must specify the\nsame value of `spec.priority` which must be equal to the priority specified by the root group. If\na mismatch is detected, the scheduler rejects the hierarchy as unschedulable.",
+        "heading_path": [
+          "Limitations and validation rules"
+        ],
+        "start_line": 48,
+        "end_line": 50
+      },
+      {
+        "type": "list_item",
+        "text": "**Consistent preemption policy**: All Pods across an entire `CompositePodGroup` hierarchy must use\nthe same `spec.preemptionPolicy`. In addition, when the\n[PodGroupPreemptionPolicy](/docs/reference/command-line-tools-reference/feature-gates/podgroup-preemption-policy/)\nfeature gate is enabled, the root group's preemption policy must be equal to the one specified by\nthe Pods. If a mismatch is detected, the scheduler rejects the hierarchy as unschedulable.",
+        "heading_path": [
+          "Limitations and validation rules"
+        ],
+        "start_line": 51,
+        "end_line": 55
+      },
+      {
+        "type": "list_item",
+        "text": "**Maximum nesting depth**: The group-template hierarchy supports a maximum depth of 4 levels.",
+        "heading_path": [
+          "Limitations and validation rules"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "list_item",
+        "text": "**List item limit**: The maximum number of child `CompositePodGroupTemplates` and\n`PodGroupTemplates` at any level of a `Workload` is 8.",
+        "heading_path": [
+          "Limitations and validation rules"
+        ],
+        "start_line": 57,
+        "end_line": 58
+      },
+      {
+        "type": "list_item",
+        "text": "**Immutable gang group count**: The `spec.schedulingPolicy.gang.minGroupCount` field on a\n`CompositePodGroup` is immutable after creation.",
+        "heading_path": [
+          "Limitations and validation rules"
+        ],
+        "start_line": 59,
+        "end_line": 60
+      },
+      {
+        "type": "list_item",
+        "text": "**Immutable hierarchy references**: `spec.parentCompositePodGroupName` on groups and\n`spec.schedulingGroup` on Pods are immutable once set.",
+        "heading_path": [
+          "Limitations and validation rules"
+        ],
+        "start_line": 61,
+        "end_line": 62
+      },
+      {
+        "type": "list_item",
+        "text": "Read the [CompositePodGroup API](/docs/concepts/workloads/compositepodgroup-api/) overview.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about the [Workload API](/docs/concepts/workloads/workload-api/) and template definitions.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "type": "list_item",
+        "text": "See how leaf groups are structured in the [PodGroup API](/docs/concepts/workloads/podgroup-api/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [PodGroup scheduling policies](/docs/concepts/workloads/workload-api/policies/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 69,
+        "end_line": 69
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about [Workload-aware preemption](/docs/concepts/scheduling-eviction/workload-aware-preemption/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 70,
+        "end_line": 70
+      }
+    ]
+  }
+}

@@ -1,0 +1,349 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-security-hardening-guide-scheduler",
+  "topic": "scheduler",
+  "domain_ids": [
+    "security-and-permissions"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/security/hardening-guide/scheduler.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/security/hardening-guide/scheduler.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/security/hardening-guide/scheduler.md",
+  "git_blob_sha": "7ee279b752345b2580f27069d915264f8b28415e",
+  "size_bytes": 6266,
+  "retrieved_at_utc": "2026-11-20T21:57:36+00:00",
+  "sha256": "b95553a92c5a0077986ebc0df465a53aa05e081c0288dbef8e1158d3ef6aa377",
+  "front_matter": {
+    "title": "Hardening Guide - Scheduler Configuration",
+    "description": "Information about how to make the Kubernetes scheduler more secure.\n",
+    "content_type": "concept",
+    "weight": 90
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 7
+  },
+  "title": "Hardening Guide - Scheduler Configuration",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "kube-scheduler configuration",
+        "raw_text": "kube-scheduler configuration",
+        "heading_path": [
+          "kube-scheduler configuration"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "level": 3,
+        "text": "Scheduler authentication & authorization command line options",
+        "raw_text": "Scheduler authentication & authorization command line options",
+        "heading_path": [
+          "kube-scheduler configuration",
+          "Scheduler authentication & authorization command line options"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "level": 3,
+        "text": "Scheduler networking command line options",
+        "raw_text": "Scheduler networking command line options",
+        "heading_path": [
+          "kube-scheduler configuration",
+          "Scheduler networking command line options"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "level": 3,
+        "text": "Scheduler TLS command line options",
+        "raw_text": "Scheduler TLS command line options",
+        "heading_path": [
+          "kube-scheduler configuration",
+          "Scheduler TLS command line options"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "level": 2,
+        "text": "Scheduling configurations for custom schedulers",
+        "raw_text": "Scheduling configurations for custom schedulers",
+        "heading_path": [
+          "Scheduling configurations for custom schedulers"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "level": 3,
+        "text": "Key considerations",
+        "raw_text": "Key considerations",
+        "heading_path": [
+          "Scheduling configurations for custom schedulers",
+          "Key considerations"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "level": 2,
+        "text": "Disallow labeling nodes",
+        "raw_text": "Disallow labeling nodes",
+        "heading_path": [
+          "Disallow labeling nodes"
+        ],
+        "start_line": 109,
+        "end_line": 109
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "The Kubernetes {{< glossary_tooltip text=\"scheduler\" term_id=\"kube-scheduler\" >}} is\none of the critical components of the\n{{< glossary_tooltip text=\"control plane\" term_id=\"control-plane\" >}}.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"scheduler\" term_id=\"kube-scheduler\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"control plane\" term_id=\"control-plane\" >}}"
+          }
+        ],
+        "start_line": 10,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "This document covers how to improve the security posture of the Scheduler.",
+        "heading_path": [],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "A misconfigured scheduler can have security implications. \nSuch a scheduler can target specific nodes and evict the workloads or applications that are sharing the node and its resources. \nThis can aid an attacker with a [Yo-Yo attack](https://arxiv.org/abs/2105.00542): an attack on a vulnerable autoscaler.",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 18
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "paragraph",
+        "text": "When setting up authentication configuration, it should be made sure that\nkube-scheduler's authentication remains consistent with kube-api-server's authentication. \nIf any request has missing authentication headers, the authentication should happen through the kube-api-server\n[allowing all authentication to be consistent in the cluster](/docs/tasks/extend-kubernetes/configure-aggregation-layer/#original-request-username-and-group).",
+        "heading_path": [
+          "kube-scheduler configuration",
+          "Scheduler authentication & authorization command line options"
+        ],
+        "start_line": 25,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "`authentication-kubeconfig`: Make sure to provide a proper kubeconfig so that\nthe scheduler can retrieve authentication configuration options from the API Server.\nThis kubeconfig file should be protected with strict file permissions.",
+        "heading_path": [
+          "kube-scheduler configuration",
+          "Scheduler authentication & authorization command line options"
+        ],
+        "start_line": 30,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "`authentication-tolerate-lookup-failure`: Set this to `false` to make sure\nthe scheduler _always_ looks up its authentication configuration from the API server.",
+        "heading_path": [
+          "kube-scheduler configuration",
+          "Scheduler authentication & authorization command line options"
+        ],
+        "start_line": 33,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "`authentication-skip-lookup`: Set this to `false` to make sure\nthe scheduler _always_ looks up its authentication configuration from the API server.",
+        "heading_path": [
+          "kube-scheduler configuration",
+          "Scheduler authentication & authorization command line options"
+        ],
+        "start_line": 35,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "`authorization-always-allow-paths`: These paths should respond with data that is appropriate\nfor anonymous authorization. Defaults to `/healthz,/readyz,/livez`.",
+        "heading_path": [
+          "kube-scheduler configuration",
+          "Scheduler authentication & authorization command line options"
+        ],
+        "start_line": 37,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "`profiling`: Set to `false` to disable the profiling endpoints which are provide debugging information\nbut which should not be enabled on production clusters as they present a risk of denial of service\nor information leakage. The `--profiling` argument is deprecated and can now be provided through the\n[KubeScheduler DebuggingConfiguration](/docs/reference/config-api/kube-scheduler-config.v1/#DebuggingConfiguration).\nProfiling can be disabled through the kube-scheduler config by setting `enableProfiling` to `false`.",
+        "heading_path": [
+          "kube-scheduler configuration",
+          "Scheduler authentication & authorization command line options"
+        ],
+        "start_line": 39,
+        "end_line": 43
+      },
+      {
+        "type": "list_item",
+        "text": "`requestheader-client-ca-file`: Avoid passing this argument.",
+        "heading_path": [
+          "kube-scheduler configuration",
+          "Scheduler authentication & authorization command line options"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "list_item",
+        "text": "`bind-address`: In most cases, the kube-scheduler does not need to be externally accessible.\nSetting the bind address to `localhost` is a secure practice.",
+        "heading_path": [
+          "kube-scheduler configuration",
+          "Scheduler networking command line options"
+        ],
+        "start_line": 48,
+        "end_line": 49
+      },
+      {
+        "type": "list_item",
+        "text": "`permit-address-sharing`: Set this to `false` to  disable connection sharing through `SO_REUSEADDR`.\n`SO_REUSEADDR` can lead to reuse of terminated connections that are in `TIME_WAIT` state.",
+        "heading_path": [
+          "kube-scheduler configuration",
+          "Scheduler networking command line options"
+        ],
+        "start_line": 50,
+        "end_line": 51
+      },
+      {
+        "type": "list_item",
+        "text": "`permit-port-sharing`: Default `false`. Use the default unless you are confident you understand the security implications.",
+        "heading_path": [
+          "kube-scheduler configuration",
+          "Scheduler networking command line options"
+        ],
+        "start_line": 52,
+        "end_line": 52
+      },
+      {
+        "type": "list_item",
+        "text": "`tls-cipher-suites`: Always provide a list of preferred cipher suites.\nThis ensures encryption never happens with insecure cipher suites.",
+        "heading_path": [
+          "kube-scheduler configuration",
+          "Scheduler TLS command line options"
+        ],
+        "start_line": 56,
+        "end_line": 57
+      },
+      {
+        "type": "paragraph",
+        "text": "When using custom schedulers based on the Kubernetes scheduling code, cluster administrators need to be careful with\nplugins that use the `queueSort`, `prefilter`, `filter`, or `permit` [extension points](/docs/reference/scheduling/config/#extension-points).\nThese extension points control various stages of a scheduling process,\nand the wrong configuration can impact the kube-scheduler's behavior in your cluster.",
+        "heading_path": [
+          "Scheduling configurations for custom schedulers"
+        ],
+        "start_line": 61,
+        "end_line": 64
+      },
+      {
+        "type": "list_item",
+        "text": "Exactly one plugin that uses the `queueSort` extension point can be enabled at a time.\nAny plugins that use `queueSort` should be scrutinized.",
+        "heading_path": [
+          "Scheduling configurations for custom schedulers",
+          "Key considerations"
+        ],
+        "start_line": 68,
+        "end_line": 69
+      },
+      {
+        "type": "list_item",
+        "text": "Plugins that implement the `prefilter` or `filter` extension point can potentially mark all nodes as unschedulable.\nThis can bring scheduling of new pods to a halt.",
+        "heading_path": [
+          "Scheduling configurations for custom schedulers",
+          "Key considerations"
+        ],
+        "start_line": 70,
+        "end_line": 71
+      },
+      {
+        "type": "list_item",
+        "text": "Plugins that implement the `permit` extension point can prevent or delay the binding of a Pod.\nSuch plugins should be thoroughly reviewed by the cluster administrator.",
+        "heading_path": [
+          "Scheduling configurations for custom schedulers",
+          "Key considerations"
+        ],
+        "start_line": 72,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "When using a plugin that is not one of the [default plugins](/docs/reference/scheduling/config/#scheduling-plugins),\nconsider disabling the `queueSort`, `filter` and `permit` extension points as follows:",
+        "heading_path": [
+          "Scheduling configurations for custom schedulers",
+          "Key considerations"
+        ],
+        "start_line": 75,
+        "end_line": 76
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: kubescheduler.config.k8s.io/v1\nkind: KubeSchedulerConfiguration\nprofiles:\n  - schedulerName: my-scheduler\n    plugins:\n      # Disable specific plugins for different extension points\n      # You can disable all plugins for an extension point using \"*\"\n      queueSort:\n        disabled:\n        - name: \"*\"             # Disable all queueSort plugins\n      # - name: \"PrioritySort\"  # Disable specific queueSort plugin\n      filter:\n        disabled:\n        - name: \"*\"                 # Disable all filter plugins\n      # - name: \"NodeResourcesFit\"  # Disable specific filter plugin\n      permit:\n        disabled:\n        - name: \"*\"               # Disables all permit plugins\n      # - name: \"TaintToleration\" # Disable specific permit plugin\n",
+        "heading_path": [
+          "Scheduling configurations for custom schedulers",
+          "Key considerations"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 78,
+        "end_line": 98
+      },
+      {
+        "type": "paragraph",
+        "text": "This creates a scheduler profile ` my-scheduler`.\nWhenever the `.spec` of a Pod does not have a value for `.spec.schedulerName`, the kube-scheduler runs for that Pod, \nusing its main configuration, and default plugins.\nIf you define a Pod with `.spec.schedulerName` set to `my-scheduler`, the kube-scheduler runs\nbut with a custom configuration; in that custom configuration,\nthe  `queueSort`, `filter` and `permit` extension points are disabled.\nIf you use this KubeSchedulerConfiguration, and don't run any custom scheduler, \nand you then define a Pod with  `.spec.schedulerName` set to `nonexistent-scheduler` \n(or any other scheduler name that doesn't exist in your cluster), no events would be generated for a pod.",
+        "heading_path": [
+          "Scheduling configurations for custom schedulers",
+          "Key considerations"
+        ],
+        "start_line": 99,
+        "end_line": 107
+      },
+      {
+        "type": "paragraph",
+        "text": "A cluster administrator should ensure that cluster users cannot label the nodes. \nA malicious actor can use `nodeSelector` to schedule workloads on nodes where those workloads should not be present.",
+        "heading_path": [
+          "Disallow labeling nodes"
+        ],
+        "start_line": 111,
+        "end_line": 112
+      }
+    ]
+  }
+}

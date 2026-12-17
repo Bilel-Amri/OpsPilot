@@ -1,0 +1,266 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-scheduling-eviction-node-declared-features",
+  "topic": "node-declared-features",
+  "domain_ids": [
+    "scheduling-and-resources"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/scheduling-eviction/node-declared-features.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/scheduling-eviction/node-declared-features.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/scheduling-eviction/node-declared-features.md",
+  "git_blob_sha": "9ff05ae9a26e610a387c069b892f8f8f82afecb1",
+  "size_bytes": 5702,
+  "retrieved_at_utc": "2026-11-20T21:57:29+00:00",
+  "sha256": "55dac3b1af872c4a45e97de3e832288e0ed4f9226be3d1243adc702028a7fad6",
+  "front_matter": {
+    "title": "Node Declared Features",
+    "content_type": "concept",
+    "weight": 160
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Node Declared Features",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "How it works",
+        "raw_text": "How it works",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "level": 2,
+        "text": "Example of a declared feature",
+        "raw_text": "Example of a declared feature",
+        "heading_path": [
+          "Example of a declared feature"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 119,
+        "end_line": 119
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"NodeDeclaredFeatures\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"NodeDeclaredFeatures\" >}}"
+          }
+        ],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes nodes use _declared features_ to report the availability of specific\nfeatures that are new or feature-gated. Control plane components\nuse this information to make better decisions. The kube-scheduler, via the\n`NodeDeclaredFeatures` plugin, ensures Pods are only placed on nodes that\nexplicitly support the features the Pod requires. Additionally, the\n`NodeDeclaredFeatureValidator` admission controller validates Pod updates\nagainst a node's declared features.",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 17
+      },
+      {
+        "type": "paragraph",
+        "text": "This mechanism helps manage version skew and improve cluster stability,\nespecially during cluster upgrades or in mixed-version environments where nodes\nmight not all have the same features enabled. This is intended for Kubernetes\nfeature developers introducing new node-level features and works in the\nbackground; application developers deploying Pods do not need to interact with\nthis framework directly.",
+        "heading_path": [],
+        "start_line": 19,
+        "end_line": 24
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "A declared feature is a string that a node lists in the\n`.status.declaredFeatures` field of the Node object. Each declarable feature\nidentifies a node-level feature that is still graduating through the\nKubernetes feature stages.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 30,
+        "end_line": 33
+      },
+      {
+        "type": "list_item",
+        "text": "**Kubelet Feature Reporting:** At startup, the kubelet on each node detects\nwhich managed Kubernetes features are currently enabled and reports them\nin the `.status.declaredFeatures` field of the Node. Only features\nunder active development are included in this field.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 35,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "**Scheduler Filtering:** The default kube-scheduler uses the\n`NodeDeclaredFeatures` plugin. This plugin:",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 39,
+        "end_line": 40
+      },
+      {
+        "type": "list_item",
+        "text": "In the `PreFilter` stage, checks the `PodSpec` to infer the set of node\nfeatures required by the Pod.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 41,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "In the `Filter` stage, checks if the features listed in the node's\n`.status.declaredFeatures` satisfy the requirements inferred for the Pod.\nPods are not scheduled onto nodes that lack the required features.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 43,
+        "end_line": 45
+      },
+      {
+        "type": "list_item",
+        "text": "Custom schedulers can also use the\n`.status.declaredFeatures` field to enforce similar constraints.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 47,
+        "end_line": 48
+      },
+      {
+        "type": "list_item",
+        "text": "**Admission Control:** The\n[`NodeDeclaredFeatureValidator`](/docs/reference/access-authn-authz/admission-controllers/#nodedeclaredfeaturevalidator)\nadmission controller can reject Pods that require features not declared by\nthe node they are bound to, preventing issues during Pod updates.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 49,
+        "end_line": 52
+      },
+      {
+        "type": "list_item",
+        "text": "**Kubelet Admission:** As a final safeguard, the kubelet re-checks a Pod's\nfeature requirements against the features available on its node before\nrunning the Pod, and rejects the Pod if a required feature is missing.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 53,
+        "end_line": 55
+      },
+      {
+        "type": "list_item",
+        "text": "**Post-GA Cleanup:** Once a feature is available on all nodes of a\ncluster (after the feature graduates to GA and the supported version skew\nbetween the control plane and nodes has passed), nodes stop declaring the\nfeature. This is achieved by setting a maximum version (`MaxVersion`) for\neach declared feature: kubelets newer than this version stop listing\nthe feature in `.status.declaredFeatures`, and the scheduler and the\nadmission controller treat the feature as universally available and stop\nchecking for it. The feature is eventually removed from the set of declared\nfeatures as part of the standard post-GA feature cleanup.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 56,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "The `RestartAllContainersOnContainerExits` declared feature indicates that a\nnode supports\n[in-place restarts of all containers in a Pod](/docs/concepts/workloads/pods/pod-lifecycle/#restart-all-containers).\nWhen the\n[`RestartAllContainersOnContainerExits`](/docs/reference/command-line-tools-reference/feature-gates/#RestartAllContainersOnContainerExits)\nfeature gate is enabled for the kubelet, the kubelet declares this feature in\nthe status of its Node:",
+        "heading_path": [
+          "Example of a declared feature"
+        ],
+        "start_line": 68,
+        "end_line": 74
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Node\nmetadata:\n  name: example-node\nstatus:\n  declaredFeatures:\n  - RestartAllContainersOnContainerExits\n",
+        "heading_path": [
+          "Example of a declared feature"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 76,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "A Pod requires this feature if one of its containers specifies a restart rule\nwith the `RestartAllContainers` action:",
+        "heading_path": [
+          "Example of a declared feature"
+        ],
+        "start_line": 86,
+        "end_line": 87
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: example-pod\nspec:\n  containers:\n  - name: main\n    image: registry.k8s.io/busybox:1.27.2\n    restartPolicy: Never     # Container restart policy must be specified if rules are specified\n    restartPolicyRules:      # Restart the whole Pod in place on exit code 42\n    - action: RestartAllContainers\n      exitCodes:\n        operator: In\n        values: [42]\n",
+        "heading_path": [
+          "Example of a declared feature"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 89,
+        "end_line": 104
+      },
+      {
+        "type": "paragraph",
+        "text": "When scheduling this Pod, the kube-scheduler only considers nodes that list\n`RestartAllContainersOnContainerExits` in their `.status.declaredFeatures`.\nIn a cluster where only some nodes have that feature gate enabled (for\nexample, part way through a cluster upgrade), this prevents the Pod from being\nassigned to a node whose kubelet would ignore the restart rule.",
+        "heading_path": [
+          "Example of a declared feature"
+        ],
+        "start_line": 106,
+        "end_line": 110
+      },
+      {
+        "type": "paragraph",
+        "text": "Declared features also gate updates to running Pods. For example, the\n`InPlacePodVerticalScalingInitContainers` declared feature indicates that a\nnode supports resizing the resources of init containers in place. \nIf there is an attempt to resize an init container in a running Pod, the\n`NodeDeclaredFeatureValidator` admission controller rejects the update unless\nthe node running that Pod declares this feature.",
+        "heading_path": [
+          "Example of a declared feature"
+        ],
+        "start_line": 112,
+        "end_line": 117
+      },
+      {
+        "type": "list_item",
+        "text": "Read about the [`NodeDeclaredFeatureValidator` admission controller](/docs/reference/access-authn-authz/admission-controllers/#nodedeclaredfeaturevalidator).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 121,
+        "end_line": 121
+      },
+      {
+        "type": "list_item",
+        "text": "Read the KEP for more details:\n  [KEP-5328: Node Declared Features](https://github.com/kubernetes/enhancements/blob/6d3210f7dd5d547c8f7f6a33af6a09eb45193cd7/keps/sig-node/5328-node-declared-features/README.md)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 122,
+        "end_line": 123
+      }
+    ]
+  }
+}

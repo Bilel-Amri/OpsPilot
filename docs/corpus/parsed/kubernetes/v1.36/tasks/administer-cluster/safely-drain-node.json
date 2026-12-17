@@ -1,0 +1,383 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-administer-cluster-safely-drain-node",
+  "topic": "safely-drain-node",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/administer-cluster/safely-drain-node.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/administer-cluster/safely-drain-node.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/administer-cluster/safely-drain-node.md",
+  "git_blob_sha": "0663aaf9ec11c3f3d2d32d82995e94605a701759",
+  "size_bytes": 5925,
+  "retrieved_at_utc": "2026-11-20T21:55:54+00:00",
+  "sha256": "1f53a4ee6c6180d3764a82d52d1861531d664e2774118b813787419287f97c69",
+  "front_matter": {
+    "reviewers": [
+      "davidopp",
+      "mml",
+      "foxish",
+      "kow3ns"
+    ],
+    "title": "Safely Drain a Node",
+    "content_type": "task",
+    "weight": 310
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 10
+  },
+  "title": "Safely Drain a Node",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "level": 2,
+        "text": "(Optional) Configure a disruption budget",
+        "raw_text": "(Optional) Configure a disruption budget {#configure-poddisruptionbudget}",
+        "heading_path": [
+          "(Optional) Configure a disruption budget"
+        ],
+        "anchor_id": "configure-poddisruptionbudget",
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "level": 2,
+        "text": "Use `kubectl drain` to remove a node from service",
+        "raw_text": "Use `kubectl drain` to remove a node from service",
+        "heading_path": [
+          "Use `kubectl drain` to remove a node from service"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "level": 2,
+        "text": "Draining multiple nodes in parallel",
+        "raw_text": "Draining multiple nodes in parallel",
+        "heading_path": [
+          "Draining multiple nodes in parallel"
+        ],
+        "start_line": 101,
+        "end_line": 101
+      },
+      {
+        "level": 2,
+        "text": "The Eviction API",
+        "raw_text": "The Eviction API {#eviction-api}",
+        "heading_path": [
+          "The Eviction API"
+        ],
+        "anchor_id": "eviction-api",
+        "start_line": 119,
+        "end_line": 119
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 128,
+        "end_line": 128
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to safely drain a {{< glossary_tooltip text=\"node\" term_id=\"node\" >}},\noptionally respecting the PodDisruptionBudget you have defined.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"node\" term_id=\"node\" >}}"
+          }
+        ],
+        "start_line": 13,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "This task assumes that you have met the following prerequisites:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 18,
+        "end_line": 18
+      },
+      {
+        "type": "list_item",
+        "text": "You do not require your applications to be highly available during the\nnode drain, or",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 19,
+        "end_line": 20
+      },
+      {
+        "type": "list_item",
+        "text": "You have read about the [PodDisruptionBudget](/docs/concepts/workloads/pods/disruptions/) concept,\nand have [configured PodDisruptionBudgets](/docs/tasks/run-application/configure-pdb/) for\napplications that need them.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 21,
+        "end_line": 23
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "To ensure that your workloads remain available during maintenance, you can\nconfigure a [PodDisruptionBudget](/docs/concepts/workloads/pods/disruptions/).",
+        "heading_path": [
+          "(Optional) Configure a disruption budget"
+        ],
+        "start_line": 29,
+        "end_line": 30
+      },
+      {
+        "type": "paragraph",
+        "text": "If availability is important for any applications that run or could run on the node(s)\nthat you are draining, [configure a PodDisruptionBudgets](/docs/tasks/run-application/configure-pdb/)\nfirst and then continue following this guide.",
+        "heading_path": [
+          "(Optional) Configure a disruption budget"
+        ],
+        "start_line": 32,
+        "end_line": 34
+      },
+      {
+        "type": "paragraph",
+        "text": "It is recommended to set `AlwaysAllow` [Unhealthy Pod Eviction Policy](/docs/tasks/run-application/configure-pdb/#unhealthy-pod-eviction-policy)\nto your PodDisruptionBudgets to support eviction of misbehaving applications during a node drain.\nThe default behavior is to wait for the application pods to become [healthy](/docs/tasks/run-application/configure-pdb/#healthiness-of-a-pod)\nbefore the drain can proceed.",
+        "heading_path": [
+          "(Optional) Configure a disruption budget"
+        ],
+        "start_line": 36,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "You can use `kubectl drain` to safely evict all of your pods from a\nnode before you perform maintenance on the node (e.g. kernel upgrade,\nhardware maintenance, etc.). Safe evictions allow the pod's containers\nto [gracefully terminate](/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination)\nand will respect the PodDisruptionBudgets you have specified.",
+        "heading_path": [
+          "Use `kubectl drain` to remove a node from service"
+        ],
+        "start_line": 43,
+        "end_line": 47
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nBy default `kubectl drain` ignores certain system pods on the node\nthat cannot be killed; see\nthe [kubectl drain](/docs/reference/generated/kubectl/kubectl-commands/#drain)\ndocumentation for more details.\n{{< /note >}}",
+        "heading_path": [
+          "Use `kubectl drain` to remove a node from service"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 49,
+        "end_line": 54
+      },
+      {
+        "type": "paragraph",
+        "text": "When `kubectl drain` returns successfully, that indicates that all of\nthe pods (except the ones excluded as described in the previous paragraph)\nhave been safely evicted (respecting the desired graceful termination period,\nand respecting the PodDisruptionBudget you have defined). It is then safe to\nbring down the node by powering down its physical machine or, if running on a\ncloud platform, deleting its virtual machine.",
+        "heading_path": [
+          "Use `kubectl drain` to remove a node from service"
+        ],
+        "start_line": 56,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nIf any new Pods tolerate the `node.kubernetes.io/unschedulable` taint, then those Pods\nmight be scheduled to the node you have drained. Avoid tolerating that taint other than\nfor DaemonSets.",
+        "heading_path": [
+          "Use `kubectl drain` to remove a node from service"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 63,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "If you or another API user directly set the [`nodeName`](/docs/concepts/scheduling-eviction/assign-pod-node/#nodename)\nfield for a Pod (bypassing the scheduler), then the Pod is bound to the specified node\nand will run there, even though you have drained that node and marked it unschedulable.\n{{< /note >}}",
+        "heading_path": [
+          "Use `kubectl drain` to remove a node from service"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 68,
+        "end_line": 71
+      },
+      {
+        "type": "paragraph",
+        "text": "First, identify the name of the node you wish to drain. You can list all of the nodes in your cluster with",
+        "heading_path": [
+          "Use `kubectl drain` to remove a node from service"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get nodes\n",
+        "heading_path": [
+          "Use `kubectl drain` to remove a node from service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 75,
+        "end_line": 77
+      },
+      {
+        "type": "paragraph",
+        "text": "Next, tell Kubernetes to drain the node:",
+        "heading_path": [
+          "Use `kubectl drain` to remove a node from service"
+        ],
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl drain --ignore-daemonsets <node name>\n",
+        "heading_path": [
+          "Use `kubectl drain` to remove a node from service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 81,
+        "end_line": 83
+      },
+      {
+        "type": "paragraph",
+        "text": "If there are pods managed by a DaemonSet, you will need to specify\n`--ignore-daemonsets` with `kubectl` to successfully drain the node. The `kubectl drain` subcommand on its own does not actually drain\na node of its DaemonSet pods:\nthe DaemonSet controller (part of the control plane) immediately replaces missing Pods with\nnew equivalent Pods. The DaemonSet controller also creates Pods that ignore unschedulable\ntaints, which allows the new Pods to launch onto a node that you are draining.",
+        "heading_path": [
+          "Use `kubectl drain` to remove a node from service"
+        ],
+        "start_line": 85,
+        "end_line": 90
+      },
+      {
+        "type": "paragraph",
+        "text": "Once it returns (without giving an error), you can power down the node\n(or equivalently, if on a cloud platform, delete the virtual machine backing the node).\nIf you leave the node in the cluster during the maintenance operation, you need to run",
+        "heading_path": [
+          "Use `kubectl drain` to remove a node from service"
+        ],
+        "start_line": 92,
+        "end_line": 94
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl uncordon <node name>\n",
+        "heading_path": [
+          "Use `kubectl drain` to remove a node from service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 96,
+        "end_line": 98
+      },
+      {
+        "type": "paragraph",
+        "text": "afterwards to tell Kubernetes that it can resume scheduling new pods onto the node.",
+        "heading_path": [
+          "Use `kubectl drain` to remove a node from service"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "type": "paragraph",
+        "text": "The `kubectl drain` command should only be issued to a single node at a\ntime. However, you can run multiple `kubectl drain` commands for\ndifferent nodes in parallel, in different terminals or in the\nbackground. Multiple drain commands running concurrently will still\nrespect the PodDisruptionBudget you specify.",
+        "heading_path": [
+          "Draining multiple nodes in parallel"
+        ],
+        "start_line": 103,
+        "end_line": 107
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, if you have a StatefulSet with three replicas and have\nset a PodDisruptionBudget for that set specifying `minAvailable: 2`,\n`kubectl drain` only evicts a pod from the StatefulSet if all three\nreplicas pods are [healthy](/docs/tasks/run-application/configure-pdb/#healthiness-of-a-pod);\nif then you issue multiple drain commands in parallel,\nKubernetes respects the PodDisruptionBudget and ensures that\nonly 1 (calculated as `replicas - minAvailable`) Pod is unavailable\nat any given time. Any drains that would cause the number of [healthy](/docs/tasks/run-application/configure-pdb/#healthiness-of-a-pod)\nreplicas to fall below the specified budget are blocked.",
+        "heading_path": [
+          "Draining multiple nodes in parallel"
+        ],
+        "start_line": 109,
+        "end_line": 117
+      },
+      {
+        "type": "paragraph",
+        "text": "If you prefer not to use [kubectl drain](/docs/reference/generated/kubectl/kubectl-commands/#drain) (such as\nto avoid calling to an external command, or to get finer control over the pod\neviction process), you can also programmatically cause evictions using the\neviction API.",
+        "heading_path": [
+          "The Eviction API"
+        ],
+        "start_line": 121,
+        "end_line": 124
+      },
+      {
+        "type": "paragraph",
+        "text": "For more information, see [API-initiated eviction](/docs/concepts/scheduling-eviction/api-eviction/).",
+        "heading_path": [
+          "The Eviction API"
+        ],
+        "start_line": 126,
+        "end_line": 126
+      },
+      {
+        "type": "list_item",
+        "text": "Follow steps to protect your application by [configuring a Pod Disruption Budget](/docs/tasks/run-application/configure-pdb/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      }
+    ]
+  }
+}

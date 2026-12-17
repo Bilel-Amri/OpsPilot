@@ -1,0 +1,374 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-administer-cluster-kubeadm-upgrading-windows-nodes",
+  "topic": "upgrading-windows-nodes",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/administer-cluster/kubeadm/upgrading-windows-nodes.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/administer-cluster/kubeadm/upgrading-windows-nodes.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/administer-cluster/kubeadm/upgrading-windows-nodes.md",
+  "git_blob_sha": "9eff4d0ac0dc7d60a3fdf5de661dca80709a8c4d",
+  "size_bytes": 2736,
+  "retrieved_at_utc": "2026-11-20T21:55:42+00:00",
+  "sha256": "6fd97762557ee6fa9e34377cbec25c56aea925b5d636e2fbe5be8e1fe034e842",
+  "front_matter": {
+    "title": "Upgrading Windows nodes",
+    "min-kubernetes-server-version": 1.17,
+    "content_type": "task",
+    "weight": 41
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 6
+  },
+  "title": "Upgrading Windows nodes",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "level": 2,
+        "text": "Upgrading worker nodes",
+        "raw_text": "Upgrading worker nodes",
+        "heading_path": [
+          "Upgrading worker nodes"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "level": 3,
+        "text": "Upgrade kubeadm",
+        "raw_text": "Upgrade kubeadm",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubeadm"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "level": 3,
+        "text": "Drain the node",
+        "raw_text": "Drain the node",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Drain the node"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "level": 3,
+        "text": "Upgrade the kubelet configuration",
+        "raw_text": "Upgrade the kubelet configuration",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade the kubelet configuration"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "level": 3,
+        "text": "Upgrade kubelet and kube-proxy",
+        "raw_text": "Upgrade kubelet and kube-proxy",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubelet and kube-proxy"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "level": 3,
+        "text": "Uncordon the node",
+        "raw_text": "Uncordon the node",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Uncordon the node"
+        ],
+        "start_line": 82,
+        "end_line": 82
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 91,
+        "end_line": 91
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.18\" state=\"beta\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.18\" state=\"beta\" >}}"
+          }
+        ],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "This page explains how to upgrade a Windows node created with kubeadm.",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs-node-upgrade.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs-node-upgrade.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "type": "list_item",
+        "text": "Familiarize yourself with [the process for upgrading the rest of your kubeadm\ncluster](/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade). You will want to\nupgrade the control plane nodes before upgrading your Windows nodes.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 17,
+        "end_line": 19
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "list_item",
+        "text": "From the Windows node, upgrade kubeadm:",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubeadm"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "code_block",
+        "text": "# replace {{< skew currentPatchVersion >}} with your desired version\ncurl.exe -Lo <path-to-kubeadm.exe>  \"https://dl.k8s.io/v{{< skew currentPatchVersion >}}/bin/windows/amd64/kubeadm.exe\"\n",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubeadm"
+        ],
+        "info": "powershell",
+        "language": "powershell",
+        "start_line": 29,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "From a machine with access to the Kubernetes API,\nprepare the node for maintenance by marking it unschedulable and evicting the workloads:",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Drain the node"
+        ],
+        "start_line": 36,
+        "end_line": 37
+      },
+      {
+        "type": "code_block",
+        "text": "# replace <node-to-drain> with the name of your node you are draining\nkubectl drain <node-to-drain> --ignore-daemonsets\n",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Drain the node"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 39,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "You should see output similar to this:",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Drain the node"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "code_block",
+        "text": "node/ip-172-31-85-18 cordoned\nnode/ip-172-31-85-18 drained\n",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Drain the node"
+        ],
+        "info": "",
+        "start_line": 46,
+        "end_line": 49
+      },
+      {
+        "type": "list_item",
+        "text": "From the Windows node, call the following command to sync new kubelet configuration:",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade the kubelet configuration"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "type": "code_block",
+        "text": "kubeadm upgrade node\n",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade the kubelet configuration"
+        ],
+        "info": "powershell",
+        "language": "powershell",
+        "start_line": 55,
+        "end_line": 57
+      },
+      {
+        "type": "list_item",
+        "text": "From the Windows node, upgrade and restart the kubelet:",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubelet and kube-proxy"
+        ],
+        "start_line": 61,
+        "end_line": 61
+      },
+      {
+        "type": "code_block",
+        "text": "stop-service kubelet\ncurl.exe -Lo <path-to-kubelet.exe> \"https://dl.k8s.io/v{{< skew currentPatchVersion >}}/bin/windows/amd64/kubelet.exe\"\nrestart-service kubelet\n",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubelet and kube-proxy"
+        ],
+        "info": "powershell",
+        "language": "powershell",
+        "start_line": 63,
+        "end_line": 67
+      },
+      {
+        "type": "list_item",
+        "text": "From the Windows node, upgrade and restart the kube-proxy.",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubelet and kube-proxy"
+        ],
+        "start_line": 69,
+        "end_line": 69
+      },
+      {
+        "type": "code_block",
+        "text": "stop-service kube-proxy\ncurl.exe -Lo <path-to-kube-proxy.exe> \"https://dl.k8s.io/v{{< skew currentPatchVersion >}}/bin/windows/amd64/kube-proxy.exe\"\nrestart-service kube-proxy\n",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubelet and kube-proxy"
+        ],
+        "info": "powershell",
+        "language": "powershell",
+        "start_line": 71,
+        "end_line": 75
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIf you are running kube-proxy in a HostProcess container within a Pod, and not as a Windows Service,\nyou can upgrade kube-proxy by applying a newer version of your kube-proxy manifests.\n{{< /note >}}",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Upgrade kubelet and kube-proxy"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 77,
+        "end_line": 80
+      },
+      {
+        "type": "list_item",
+        "text": "From a machine with access to the Kubernetes API,\nbring the node back online by marking it schedulable:",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Uncordon the node"
+        ],
+        "start_line": 84,
+        "end_line": 85
+      },
+      {
+        "type": "code_block",
+        "text": "# replace <node-to-drain> with the name of your node\nkubectl uncordon <node-to-drain>\n",
+        "heading_path": [
+          "Upgrading worker nodes",
+          "Uncordon the node"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 87,
+        "end_line": 90
+      },
+      {
+        "type": "list_item",
+        "text": "See how to [Upgrade Linux nodes](/docs/tasks/administer-cluster/kubeadm/upgrading-linux-nodes/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 93,
+        "end_line": 93
+      }
+    ]
+  }
+}

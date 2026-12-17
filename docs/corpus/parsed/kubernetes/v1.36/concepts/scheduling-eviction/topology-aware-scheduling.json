@@ -1,0 +1,191 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-scheduling-eviction-topology-aware-scheduling",
+  "topic": "topology-aware-scheduling",
+  "domain_ids": [
+    "scheduling-and-resources"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/scheduling-eviction/topology-aware-scheduling.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/scheduling-eviction/topology-aware-scheduling.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/scheduling-eviction/topology-aware-scheduling.md",
+  "git_blob_sha": "9c95ed9769eb11f3b3e7cb27fcc048c4cdb4ef76",
+  "size_bytes": 3467,
+  "retrieved_at_utc": "2026-11-20T21:54:41+00:00",
+  "sha256": "45cf9303ca6ca43acfba12351a6311d23436e70164c1ac48ff163e5c9547ff0d",
+  "front_matter": {
+    "title": "Topology-Aware Workload Scheduling",
+    "content_type": "concept",
+    "weight": 10
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Topology-Aware Workload Scheduling",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Scheduling framework: TAS plugins configuration",
+        "raw_text": "Scheduling framework: TAS plugins configuration",
+        "heading_path": [
+          "Scheduling framework: TAS plugins configuration"
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "level": 3,
+        "text": "Customizing plugin weights and bin-packing resource weights",
+        "raw_text": "Customizing plugin weights and bin-packing resource weights",
+        "heading_path": [
+          "Scheduling framework: TAS plugins configuration",
+          "Customizing plugin weights and bin-packing resource weights"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"TopologyAwareWorkloadScheduling\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"TopologyAwareWorkloadScheduling\" >}}"
+          }
+        ],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "paragraph",
+        "text": "*Topology-Aware Scheduling* (TAS) is a [placement scheduling algorithm](/docs/concepts/scheduling-eviction/podgroup-scheduling/#placement-scheduling-algorithm)\nthat allows to find the optimal placement for the considered PodGroup, guaranteeing that all pods\nwill be collocated within the same topology domain. Users can accomodate TAS to their specific\nneeds by changing TAS plugins configuration.",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "The scheduler includes new and extended in-tree plugins that implement the TAS extension points:",
+        "heading_path": [
+          "Scheduling framework: TAS plugins configuration"
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "type": "list_item",
+        "text": "`TopologyPlacement`: Implements the `PlacementGeneratePlugin` interface. It generates candidate\nplacements by grouping nodes based on the distinct values of the requested topology `key` (defined\nin the PodGroup).",
+        "heading_path": [
+          "Scheduling framework: TAS plugins configuration"
+        ],
+        "start_line": 19,
+        "end_line": 21
+      },
+      {
+        "type": "list_item",
+        "text": "`NodeResourcesFit`: Extended to implement the `PlacementScorePlugin` interface. Following\nsimilar logic to standard pod bin-packing, it scores placements based on the allocation ratio\nacross all nodes within the placement. It uses the `MostAllocated` strategy to maximize resource\nutilization within a placement, and it inherits resource weights from the standard pod-by-pod\nplugin settings.",
+        "heading_path": [
+          "Scheduling framework: TAS plugins configuration"
+        ],
+        "start_line": 23,
+        "end_line": 27
+      },
+      {
+        "type": "list_item",
+        "text": "`PodGroupPodsCount`: Implements the `PlacementScorePlugin` interface. It scores candidate\nplacements based on the total number of pods in the PodGroup that you can successfully schedule.",
+        "heading_path": [
+          "Scheduling framework: TAS plugins configuration"
+        ],
+        "start_line": 29,
+        "end_line": 30
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, the `NodeResourcesFit` and `PodGroupPodsCount` plugins are configured with equal\nweights (both default to 1) to maintain a good balance between bin-packing logic and scheduling as\nmany pods as possible.",
+        "heading_path": [
+          "Scheduling framework: TAS plugins configuration",
+          "Customizing plugin weights and bin-packing resource weights"
+        ],
+        "start_line": 34,
+        "end_line": 36
+      },
+      {
+        "type": "paragraph",
+        "text": "You can adjust these weights, or the resource weights in the bin-packing strategy in your\nKubeSchedulerConfiguration. Here is an example snippet showing how to change the weights for both\nplugins, and how to override the `NodeResourcesFit` resource weights. The latter change will apply\nboth to pod-by-pod and placement scoring algorithms:",
+        "heading_path": [
+          "Scheduling framework: TAS plugins configuration",
+          "Customizing plugin weights and bin-packing resource weights"
+        ],
+        "start_line": 38,
+        "end_line": 41
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: kubescheduler.config.k8s.io/v1\nkind: KubeSchedulerConfiguration\nprofiles:\n  - schedulerName: default-scheduler\n    plugins:\n      placementScore:\n        enabled:\n          # 1) Change the default weights of the placement score plugins\n          - name: NodeResourcesFit\n            weight: 2\n          - name: PodGroupPodsCount\n            weight: 5\n    pluginConfig:\n      - name: NodeResourcesFit\n        args:\n          # 2) Changing the scoring resource weights for both pod-by-pod and placement scoring\n          # algorithms\n          scoringStrategy:\n            # The type will only be considered in pod-by-pod scheduling. Placement scoring always\n            # uses MostAllocated strategy\n            type: LeastAllocated\n            # Resource weights will be used in both pod-by-pod and placement scoring algorithms\n            resources:\n              - name: cpu\n                weight: 2\n              - name: memory\n                weight: 3\n",
+        "heading_path": [
+          "Scheduling framework: TAS plugins configuration",
+          "Customizing plugin weights and bin-packing resource weights"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 43,
+        "end_line": 71
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [Topology-aware scheduling API](/docs/concepts/workloads/workload-api/topology-aware-scheduling/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [pod group scheduling](/docs/concepts/scheduling-eviction/podgroup-scheduling/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [pod group policies](/docs/concepts/workloads/workload-api/policies/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 77,
+        "end_line": 77
+      }
+    ]
+  }
+}

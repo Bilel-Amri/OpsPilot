@@ -1,21 +1,9 @@
+
 # OpsPilot demo application — incident generator for the S1 laboratory.
 #
-# IMPORTANT (docs/architecture/ARCHITECTURE.md §5): this is a throwaway probe app
-# deployed ONLY inside the Kind lab to produce controlled incidents. It is NOT the
-# project backend — the real FastAPI backend (S5) will be a separate service that
-# never runs inside this workload. Keeping both clearly distinct was an explicit
-# requirement of the project setup.
-#
-# Behaviors are selected with the SCENARIO env var:
-#   healthy    - serve /healthz and /info (use for lab self-tests and reset checks)
-#   crashloop  - print a startup log line then exit non-zero => the Pod enters
-#                CrashLoopBackOff (SC-01). Each attempt logs its number so that
-#                `kubectl logs --previous` differs from current logs (FR-04).
-#   oom        - allocate memory beyond the container limit => the container is
-#                OOMKilled (SC-04). The exit code is whatever Kubernetes reports;
-#                it is never fabricated here (spec §10.6: "exit code 137 ne doit
-#                pas être supposé" — it must be OBSERVED from a real run).
-# ImagePullBackOff (SC-02) is produced by the manifest, not by this app.
+# IMPORTANT: This is a throwaway probe app deployed ONLY inside the Kind lab.
+# It is NOT the real OpsPilot backend and it is not the project backend.
+
 import os
 import sys
 import time
@@ -26,35 +14,65 @@ VALID_SCENARIOS = ("healthy", "crashloop", "oom")
 
 
 def _log_startup() -> None:
-    attempt = os.environ.get("HOSTNAME", "unknown-host")
-    print(f"demo-app: starting; scenario={SCENARIO}; pod={attempt}", flush=True)
+    pod_name = os.environ.get("HOSTNAME", "unknown-host")
+    print(
+        f"demo-app: starting; scenario={SCENARIO}; pod={pod_name}",
+        flush=True,
+    )
 
 
 if SCENARIO == "crashloop":
     _log_startup()
-    # Small delay so logs accumulate before the process exits; restartPolicy: Always
-    # on the manifest makes Kubernetes restart the container -> CrashLoopBackOff.
     time.sleep(3)
-    print("demo-app: simulating application error; exiting 1 (SC-01)", flush=True)
+    print(
+        "demo-app: simulating application error; exiting 1 (SC-01)",
+        flush=True,
+    )
     sys.exit(1)
+
 
 if SCENARIO == "oom":
     _log_startup()
-    # Keep allocating past the container limit (limits are set in the SC-04
-    # manifest, e.g. 64Mi). The kernel kills the process; we do not pretend to
-    # know the exit code here (spec §10.6).
-    blocks: list[bytes] = []
-    print("demo-app: allocating memory beyond the container limit (SC-04)", flush=True)
+
+    print(
+        "demo-app: allocating and touching memory pages (SC-04)",
+        flush=True,
+    )
+
+    # Keep references to all allocated blocks so Python cannot release them.
+    blocks: list[bytearray] = []
+
+    # Ask the operating system for its actual memory page size.
+    page_size = os.sysconf("SC_PAGE_SIZE")
+
     while True:
-        blocks.append(bytes(8 * 1024 * 1024))  # 8 MiB per block
+        # Allocate 8 MiB.
+        block = bytearray(8 * 1024 * 1024)
+
+        # Write one byte on every memory page.
+        # This forces the operating system to back the pages with real memory.
+        for offset in range(0, len(block), page_size):
+            block[offset] = 1
+
+        # Keep the allocation alive.
+        blocks.append(block)
+
+        # Small delay between allocations.
         time.sleep(0.05)
 
+
 if SCENARIO != "healthy":
-    print(f"demo-app: unknown SCENARIO={SCENARIO!r}; expected one of {VALID_SCENARIOS}", file=sys.stderr, flush=True)
+    print(
+        f"demo-app: unknown SCENARIO={SCENARIO!r}; "
+        f"expected one of {VALID_SCENARIOS}",
+        file=sys.stderr,
+        flush=True,
+    )
     sys.exit(2)
 
-# --- healthy mode: minimal FastAPI service for lab self-tests -----------------
-from fastapi import FastAPI  # noqa: E402  (import after early exits on purpose)
+
+# Healthy mode: minimal FastAPI service for lab self-tests.
+from fastapi import FastAPI  # noqa: E402
 
 app = FastAPI(title="OpsPilot demo app", version="s1")
 
@@ -69,7 +87,7 @@ def info() -> Dict[str, Any]:
     return {
         "app": "opspilot-demo",
         "scenario": SCENARIO,
-        "purpose": "incident generator for the S1 laboratory (not the project backend)",
+        "purpose": "incident generator for the S1 laboratory",
     }
 
 

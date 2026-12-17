@@ -1,0 +1,503 @@
+{
+  "document_id": "kubernetes-v1.36-tutorials-security-ns-level-pss",
+  "topic": "ns-level-pss",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "supplementary-tutorials",
+  "priority": "supplementary",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tutorials/security/ns-level-pss.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tutorials/security/ns-level-pss.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tutorials/security/ns-level-pss.md",
+  "git_blob_sha": "bcfd0ec28078b52437590e9588b5b532f3a63ee6",
+  "size_bytes": 5402,
+  "retrieved_at_utc": "2026-11-20T21:56:55+00:00",
+  "sha256": "fc96a62bd46eb5b5ab796e7193863d52263fbc6e9d2858bb26653988934838dd",
+  "front_matter": {
+    "title": "Apply Pod Security Standards at the Namespace Level",
+    "content_type": "tutorial",
+    "weight": 20
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Apply Pod Security Standards at the Namespace Level",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "level": 2,
+        "text": "Create cluster",
+        "raw_text": "Create cluster",
+        "heading_path": [
+          "Create cluster"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "level": 2,
+        "text": "Create a namespace",
+        "raw_text": "Create a namespace",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "level": 2,
+        "text": "Enable Pod Security Standards checking for that namespace",
+        "raw_text": "Enable Pod Security Standards checking for that namespace",
+        "heading_path": [
+          "Enable Pod Security Standards checking for that namespace"
+        ],
+        "start_line": 82,
+        "end_line": 82
+      },
+      {
+        "level": 2,
+        "text": "Verify the Pod Security Standard enforcement",
+        "raw_text": "Verify the Pod Security Standard enforcement",
+        "heading_path": [
+          "Verify the Pod Security Standard enforcement"
+        ],
+        "start_line": 110,
+        "end_line": 110
+      },
+      {
+        "level": 2,
+        "text": "Clean up",
+        "raw_text": "Clean up",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 139,
+        "end_line": 139
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 147,
+        "end_line": 147
+      }
+    ],
+    "blocks": [
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% alert title=\"Note\" %}}\nThis tutorial applies only for new clusters.\n{{% /alert %}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "alert",
+            "syntax": "percent",
+            "raw": "{{% alert title=\"Note\" %}}"
+          },
+          {
+            "name": "/alert",
+            "syntax": "percent",
+            "raw": "{{% /alert %}}"
+          }
+        ],
+        "start_line": 7,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "Pod Security Admission is an admission controller that applies \n[Pod Security Standards](/docs/concepts/security/pod-security-standards/) \nwhen pods are created.  It is a feature GA'ed in v1.25.\nIn this tutorial, you will enforce the `baseline` Pod Security Standard,\none namespace at a time.",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also apply Pod Security Standards to multiple namespaces at once at the cluster\nlevel. For instructions, refer to\n[Apply Pod Security Standards at the cluster level](/docs/tutorials/security/cluster-level-pss/).",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "Install the following on your workstation:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "list_item",
+        "text": "[kind](https://kind.sigs.k8s.io/docs/user/quick-start/#installation)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "list_item",
+        "text": "[kubectl](/docs/tasks/tools/)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "list_item",
+        "text": "Create a `kind` cluster as follows:",
+        "heading_path": [
+          "Create cluster"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "code_block",
+        "text": "kind create cluster --name psa-ns-level\n",
+        "heading_path": [
+          "Create cluster"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 32,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Create cluster"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "type": "code_block",
+        "text": "Creating cluster \"psa-ns-level\" ...\n ✓ Ensuring node image (kindest/node:v{{< skew currentPatchVersion >}}) 🖼 \n ✓ Preparing nodes 📦  \n ✓ Writing configuration 📜 \n ✓ Starting control-plane 🕹️ \n ✓ Installing CNI 🔌 \n ✓ Installing StorageClass 💾 \nSet kubectl context to \"kind-psa-ns-level\"\nYou can now use your cluster with:\n \nkubectl cluster-info --context kind-psa-ns-level\n \nNot sure what to do next? 😅  Check out https://kind.sigs.k8s.io/docs/user/quick-start/\n",
+        "heading_path": [
+          "Create cluster"
+        ],
+        "info": "",
+        "start_line": 38,
+        "end_line": 52
+      },
+      {
+        "type": "list_item",
+        "text": "Set the kubectl context to the new cluster:",
+        "heading_path": [
+          "Create cluster"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl cluster-info --context kind-psa-ns-level\n",
+        "heading_path": [
+          "Create cluster"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 56,
+        "end_line": 58
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Create cluster"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "type": "code_block",
+        "text": "Kubernetes control plane is running at https://127.0.0.1:50996\nCoreDNS is running at https://127.0.0.1:50996/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy\n \nTo further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.\n",
+        "heading_path": [
+          "Create cluster"
+        ],
+        "info": "",
+        "start_line": 61,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a new namespace called `example`:",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "start_line": 70,
+        "end_line": 70
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create ns example\n",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 72,
+        "end_line": 74
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "type": "code_block",
+        "text": "namespace/example created\n",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "info": "",
+        "start_line": 78,
+        "end_line": 80
+      },
+      {
+        "type": "list_item",
+        "text": "Enable Pod Security Standards on this namespace using labels supported by\nbuilt-in Pod Security Admission. In this step you will configure a check to\nwarn on Pods that don't meet the latest version of the _baseline_ pod\nsecurity standard.",
+        "heading_path": [
+          "Enable Pod Security Standards checking for that namespace"
+        ],
+        "start_line": 84,
+        "end_line": 87
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl label --overwrite ns example \\\n   pod-security.kubernetes.io/warn=baseline \\\n   pod-security.kubernetes.io/warn-version=latest\n",
+        "heading_path": [
+          "Enable Pod Security Standards checking for that namespace"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 89,
+        "end_line": 93
+      },
+      {
+        "type": "list_item",
+        "text": "You can configure multiple pod security standard checks on any namespace, using labels.\nThe following command will `enforce` the `baseline` Pod Security Standard, but\n`warn` and `audit` for `restricted` Pod Security Standards as per the latest\nversion (default value)",
+        "heading_path": [
+          "Enable Pod Security Standards checking for that namespace"
+        ],
+        "start_line": 95,
+        "end_line": 98
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl label --overwrite ns example \\\n  pod-security.kubernetes.io/enforce=baseline \\\n  pod-security.kubernetes.io/enforce-version=latest \\\n  pod-security.kubernetes.io/warn=restricted \\\n  pod-security.kubernetes.io/warn-version=latest \\\n  pod-security.kubernetes.io/audit=restricted \\\n  pod-security.kubernetes.io/audit-version=latest\n",
+        "heading_path": [
+          "Enable Pod Security Standards checking for that namespace"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 100,
+        "end_line": 108
+      },
+      {
+        "type": "list_item",
+        "text": "Create a baseline Pod in the `example` namespace:",
+        "heading_path": [
+          "Verify the Pod Security Standard enforcement"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -n example -f https://k8s.io/examples/security/example-baseline-pod.yaml\n",
+        "heading_path": [
+          "Verify the Pod Security Standard enforcement"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 114,
+        "end_line": 116
+      },
+      {
+        "type": "list_item",
+        "text": "The Pod does start OK; the output includes a warning. For example:",
+        "heading_path": [
+          "Verify the Pod Security Standard enforcement"
+        ],
+        "start_line": 117,
+        "end_line": 117
+      },
+      {
+        "type": "code_block",
+        "text": "Warning: would violate PodSecurity \"restricted:latest\": allowPrivilegeEscalation != false (container \"nginx\" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container \"nginx\" must set securityContext.capabilities.drop=[\"ALL\"]), runAsNonRoot != true (pod or container \"nginx\" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container \"nginx\" must set securityContext.seccompProfile.type to \"RuntimeDefault\" or \"Localhost\")\npod/nginx created\n",
+        "heading_path": [
+          "Verify the Pod Security Standard enforcement"
+        ],
+        "info": "",
+        "start_line": 119,
+        "end_line": 122
+      },
+      {
+        "type": "list_item",
+        "text": "Create a baseline Pod in the `default` namespace:",
+        "heading_path": [
+          "Verify the Pod Security Standard enforcement"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -n default -f https://k8s.io/examples/security/example-baseline-pod.yaml\n",
+        "heading_path": [
+          "Verify the Pod Security Standard enforcement"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 126,
+        "end_line": 128
+      },
+      {
+        "type": "list_item",
+        "text": "Output is similar to this:",
+        "heading_path": [
+          "Verify the Pod Security Standard enforcement"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "type": "code_block",
+        "text": "pod/nginx created\n",
+        "heading_path": [
+          "Verify the Pod Security Standard enforcement"
+        ],
+        "info": "",
+        "start_line": 131,
+        "end_line": 133
+      },
+      {
+        "type": "paragraph",
+        "text": "The Pod Security Standards enforcement and warning settings were applied only\nto the `example` namespace. You could create the same Pod in the `default`\nnamespace with no warnings.",
+        "heading_path": [
+          "Verify the Pod Security Standard enforcement"
+        ],
+        "start_line": 135,
+        "end_line": 137
+      },
+      {
+        "type": "paragraph",
+        "text": "Now delete the cluster which you created above by running the following command:",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 141,
+        "end_line": 141
+      },
+      {
+        "type": "code_block",
+        "text": "kind delete cluster --name psa-ns-level\n",
+        "heading_path": [
+          "Clean up"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 143,
+        "end_line": 145
+      },
+      {
+        "type": "list_item",
+        "text": "Run a\n[shell script](/examples/security/kind-with-namespace-level-baseline-pod-security.sh)\nto perform all the preceding steps all at once.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 149,
+        "end_line": 151
+      },
+      {
+        "type": "list_item",
+        "text": "Create kind cluster",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 153,
+        "end_line": 153
+      },
+      {
+        "type": "list_item",
+        "text": "Create new namespace",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 154,
+        "end_line": 154
+      },
+      {
+        "type": "list_item",
+        "text": "Apply `baseline` Pod Security Standard in `enforce` mode while applying\n`restricted` Pod Security Standard also in `warn` and `audit` mode.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 155,
+        "end_line": 156
+      },
+      {
+        "type": "list_item",
+        "text": "Create a new pod with the following pod security standards applied",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 157,
+        "end_line": 157
+      },
+      {
+        "type": "list_item",
+        "text": "[Pod Security Admission](/docs/concepts/security/pod-security-admission/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 159,
+        "end_line": 159
+      },
+      {
+        "type": "list_item",
+        "text": "[Pod Security Standards](/docs/concepts/security/pod-security-standards/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 160,
+        "end_line": 160
+      },
+      {
+        "type": "list_item",
+        "text": "[Apply Pod Security Standards at the cluster level](/docs/tutorials/security/cluster-level-pss/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 161,
+        "end_line": 161
+      }
+    ]
+  }
+}

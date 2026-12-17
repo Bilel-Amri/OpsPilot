@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "report_id": "RPT-15e4013beafd4346ae671e485e071716",
+  "incident": {
+    "incident_id": "INC-12b2632524a54c1f9409e6e412f33f8c",
+    "snapshot_id": "SNAP-40281f946a5d4f5581a4b28051afa219",
+    "scenario_id": "SC-01",
+    "kubernetes_version": "1.36",
+    "namespace": "opspilot-lab",
+    "resource_kind": "Pod",
+    "resource_name": "demo-sc01-crashloop-68b5cf4485-mk7tg",
+    "resource_uid": "1abf0249-4129-475b-bfad-1eefab02bcda"
+  },
+  "eqg": {
+    "decision": "SUFFICIENT",
+    "permission": "confirmed_diagnosis_allowed_subject_to_claim_validation"
+  },
+  "diagnosis": {
+    "assessment_type": "candidate_diagnosis",
+    "summary": "The pod `demo-sc01-crashloop-68b5cf4485-mk7tg` is in a CrashLoopBackOff state due to the container `api` exiting with code 1. The application intentionally simulates an error and exits, which triggers Kubernetes to restart the container with back‑off. No resource constraints or liveness probe failures are observed. The root cause is the deliberate exit in the application code.",
+    "summary_evidence_ids": [
+      "E-1e0574a59dca4a5f8d70545cde6f81ea",
+      "E-a1c7c4f3bdca48fda25e5249739e5c63"
+    ],
+    "summary_documentation_chunk_ids": [],
+    "observed_facts": [
+      {
+        "claim": "Pod is in Running phase but containers are not ready and have restart_count > 0",
+        "evidence_ids": [
+          "E-25626db840ba40ddbb453a82f0b5aee0"
+        ]
+      },
+      {
+        "claim": "Container `api` has restart_count 5 and has not started successfully",
+        "evidence_ids": [
+          "E-25626db840ba40ddbb453a82f0b5aee0"
+        ]
+      },
+      {
+        "claim": "Events show back‑off restarting container `api`",
+        "evidence_ids": [
+          "E-27d3ca9312174bd1b34405c2d5809005"
+        ]
+      },
+      {
+        "claim": "Logs show container started then simulated error and exit with code 1",
+        "evidence_ids": [
+          "E-1e0574a59dca4a5f8d70545cde6f81ea",
+          "E-a1c7c4f3bdca48fda25e5249739e5c63"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "claim": "Application deliberately exits with code 1 to simulate an error, causing CrashLoopBackOff",
+        "confidence": "high",
+        "documentation_chunk_ids": [],
+        "evidence_ids": [
+          "E-1e0574a59dca4a5f8d70545cde6f81ea",
+          "E-a1c7c4f3bdca48fda25e5249739e5c63"
+        ],
+        "rationale": "Pod logs explicitly show the application prints “simulating application error; exiting 1 (SC-01)” and exits with code 1. Kubernetes back‑off events confirm the container restart cycle. No other failure mode is indicated."
+      }
+    ],
+    "recommendations": [
+      {
+        "action": "Verify application code to ensure exiting behavior is intentional",
+        "category": "investigation",
+        "evidence_ids": [
+          "E-1e0574a59dca4a5f8d70545cde6f81ea"
+        ],
+        "documentation_chunk_ids": [],
+        "rationale": "Logs confirm intentional exit; check code or configuration to confirm it is desired.",
+        "requires_human_approval": true
+      },
+      {
+        "action": "If the exit is unintended, modify application or deployment to handle errors gracefully",
+        "category": "remediation",
+        "evidence_ids": [
+          "E-1e0574a59dca4a5f8d70545cde6f81ea"
+        ],
+        "documentation_chunk_ids": [],
+        "rationale": "An unhandled error causing exit will perpetually trigger CrashLoopBackOff.",
+        "requires_human_approval": true
+      },
+      {
+        "action": "Consider adding a readiness or liveness probe to detect failure earlier",
+        "category": "investigation",
+        "evidence_ids": [],
+        "documentation_chunk_ids": [
+          "kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle::chunk-00015"
+        ],
+        "rationale": "Probes could surface errors before container restarts, aiding debugging.",
+        "requires_human_approval": true
+      }
+    ],
+    "unknowns": [
+      "Exact cause of application error within code not determined from logs"
+    ]
+  }
+}

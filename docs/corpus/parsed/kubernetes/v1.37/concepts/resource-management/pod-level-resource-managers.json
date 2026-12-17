@@ -1,0 +1,703 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-resource-management-pod-level-resource-managers",
+  "topic": "pod-level-resource-managers",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/resource-management/pod-level-resource-managers.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/resource-management/pod-level-resource-managers.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/resource-management/pod-level-resource-managers.md",
+  "git_blob_sha": "84b19e8e99f44cf6ef289511ff3fcabaa3f2b1a5",
+  "size_bytes": 13211,
+  "retrieved_at_utc": "2026-11-20T21:57:26+00:00",
+  "sha256": "d4be0650f46d7b07d6a782317b3280178d15d58f0a8e260e59d1f29af7edf99c",
+  "front_matter": {
+    "title": "Pod-level resource managers",
+    "content_type": "concept",
+    "weight": 40,
+    "min-kubernetes-server-version": "v1.36"
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 6
+  },
+  "title": "Pod-level resource managers",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Glossary",
+        "raw_text": "Glossary",
+        "heading_path": [
+          "Glossary"
+        ],
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "level": 2,
+        "text": "How pod-level resource managers work",
+        "raw_text": "How pod-level resource managers work",
+        "heading_path": [
+          "How pod-level resource managers work"
+        ],
+        "start_line": 82,
+        "end_line": 82
+      },
+      {
+        "level": 3,
+        "text": "Topology manager's pod scope and pod-level resources",
+        "raw_text": "Topology manager's pod scope and pod-level resources",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's pod scope and pod-level resources"
+        ],
+        "start_line": 87,
+        "end_line": 87
+      },
+      {
+        "level": 3,
+        "text": "Topology manager's container scope and pod-level resources",
+        "raw_text": "Topology manager's container scope and pod-level resources",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's container scope and pod-level resources"
+        ],
+        "start_line": 155,
+        "end_line": 155
+      },
+      {
+        "level": 3,
+        "text": "CPU quota (CFS)",
+        "raw_text": "CPU quota (CFS)",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "CPU quota (CFS)"
+        ],
+        "start_line": 185,
+        "end_line": 185
+      },
+      {
+        "level": 3,
+        "text": "Persistent pool and restarts",
+        "raw_text": "Persistent pool and restarts",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Persistent pool and restarts"
+        ],
+        "start_line": 198,
+        "end_line": 198
+      },
+      {
+        "level": 3,
+        "text": "`kubelet` downgrades and state checkpoints",
+        "raw_text": "`kubelet` downgrades and state checkpoints",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "`kubelet` downgrades and state checkpoints"
+        ],
+        "start_line": 206,
+        "end_line": 206
+      },
+      {
+        "level": 2,
+        "text": "Observability and metrics",
+        "raw_text": "Observability and metrics",
+        "heading_path": [
+          "Observability and metrics"
+        ],
+        "start_line": 221,
+        "end_line": 221
+      },
+      {
+        "level": 3,
+        "text": "PodResources API",
+        "raw_text": "PodResources API {#podresources-api}",
+        "heading_path": [
+          "Observability and metrics",
+          "PodResources API"
+        ],
+        "anchor_id": "podresources-api",
+        "start_line": 240,
+        "end_line": 240
+      },
+      {
+        "level": 2,
+        "text": "Limitations and caveats",
+        "raw_text": "Limitations and caveats",
+        "heading_path": [
+          "Limitations and caveats"
+        ],
+        "start_line": 252,
+        "end_line": 252
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 260,
+        "end_line": 260
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"PodLevelResourceManagers\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"PodLevelResourceManagers\" >}}"
+          }
+        ],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "Pod-level resource support for the existing resource managers (Topology, CPU,\nand Memory) extends them to handle pod-level resource specifications. When\nenabled (via the `PodLevelResources` and `PodLevelResourceManagers` feature\ngates), the resource managers can use `.spec.resources` directly as the basis\nfor their allocation decisions, evolving from a strictly per-container\nallocation model to a\n{{< glossary_tooltip term_id=\"pod\" >}}-centric one. This partitioning scheme\nintroduces a more flexible and powerful resource management model, particularly\nfor performance-sensitive workloads. It allows you to define hybrid allocation\nmodels where some containers in a Pod receive exclusive, NUMA-aligned resources,\nwhile others share the remaining resources from a pod-level shared pool.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"pod\" >}}"
+          }
+        ],
+        "start_line": 12,
+        "end_line": 22
+      },
+      {
+        "type": "paragraph",
+        "text": "To practice setting up `kubelet` resource managers with pod-level resources and\nobserve allocation behaviors hands-on, follow the\n[Use pod-level resources with `kubelet` resource managers](/docs/tutorials/cluster-management/use-pod-level-resource-managers/)\ntutorial.",
+        "heading_path": [],
+        "start_line": 24,
+        "end_line": 27
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "paragraph",
+        "text": "To understand pod-level resource managers, it is helpful to contrast them with\nthe traditional container-focused model. Previously, `kubelet` resource\nallocations were strictly all or nothing: to receive exclusive NUMA-aligned\nresources for your workload, every container in the Pod had to be Guaranteed\n(specifying requests equal to limits for both CPU and memory).",
+        "heading_path": [],
+        "start_line": 31,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "Pod-level resource managers use `.spec.resources` to enable flexible\npartitioning based on the configured Topology Manager scope:",
+        "heading_path": [],
+        "start_line": 37,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "**`pod` scope:** The `kubelet` allocates and NUMA-aligns a single Pod\nbubble for the entire Pod based on `.spec.resources`. Containers requesting\nexclusive allocations carve out dedicated slices from within this Pod\nbubble, while all other containers share the remaining bubble capacity in a\npod-isolated shared pool.",
+        "heading_path": [],
+        "start_line": 40,
+        "end_line": 44
+      },
+      {
+        "type": "list_item",
+        "text": "**`container` scope:** Enables a hybrid allocation model. The `kubelet`\nallows individual containers to receive exclusive, NUMA-aligned resources\ndirectly from the Node's allocatable pool, while using the Pod's\n`.spec.resources` ceiling to cap collective consumption—allowing sidecars\nto run in the general Node shared pool without requiring every container\nin the Pod to be Guaranteed.",
+        "heading_path": [],
+        "start_line": 45,
+        "end_line": 50
+      },
+      {
+        "type": "paragraph",
+        "text": "Both standard init containers and restartable init containers (sidecars) are\nfully supported. They can receive exclusive resource slices or use the Pod's\nshared pool, and the pod-level resource managers respect their lifecycle rules\n(for example, reusable resources for standard init containers vs. persistent\nreservations for sidecars).",
+        "heading_path": [],
+        "start_line": 52,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "Pod level resources specification\n:   The resource budget defined at the Pod level in `.spec.resources`, that\n    specifies the collective requests and limits for the entire Pod.",
+        "heading_path": [
+          "Glossary"
+        ],
+        "start_line": 60,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "Guaranteed container\n:   A container that specifies resource requests equal to its limits for both\n    CPU (exclusive CPU allocation requires a positive integer value) and Memory.\n    Consistent with existing `kubelet` behavior, this makes the container\n    eligible for exclusive resource allocation from the resource managers.",
+        "heading_path": [
+          "Glossary"
+        ],
+        "start_line": 64,
+        "end_line": 68
+      },
+      {
+        "type": "paragraph",
+        "text": "Exclusive slice\n:   A dedicated portion of resources (for example: specific CPUs or memory\n    pages) allocated solely to a single container, ensuring isolation from other\n    containers.",
+        "heading_path": [
+          "Glossary"
+        ],
+        "start_line": 70,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "Pod shared pool\n:   The subset of a Pod's allocated resources that remains after all exclusive\n    slices have been reserved. These resources are shared by all containers in\n    the Pod that do not receive an exclusive allocation. While containers in\n    this pool share resources with each other, they are strictly isolated from\n    the exclusive slices and the general node-wide shared pool.",
+        "heading_path": [
+          "Glossary"
+        ],
+        "start_line": 75,
+        "end_line": 80
+      },
+      {
+        "type": "paragraph",
+        "text": "The CPU and Memory resource managers operate differently depending on the\nconfigured Topology Manager scope.",
+        "heading_path": [
+          "How pod-level resource managers work"
+        ],
+        "start_line": 84,
+        "end_line": 85
+      },
+      {
+        "type": "paragraph",
+        "text": "When the Topology Manager scope is set to `pod`, the `kubelet` performs a\nsingle NUMA alignment for the entire Pod based on the resource budget defined\nin `.spec.resources`.",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's pod scope and pod-level resources"
+        ],
+        "start_line": 89,
+        "end_line": 91
+      },
+      {
+        "type": "paragraph",
+        "text": "The resulting NUMA-aligned resource pool is then partitioned:",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's pod scope and pod-level resources"
+        ],
+        "start_line": 93,
+        "end_line": 93
+      },
+      {
+        "type": "list_item",
+        "text": "**Exclusive slices:** Containers that specify `Guaranteed` resources\n(requests equal to limits for both CPU and memory, and the CPU request is\na positive integer) receive exclusive slices from the Pod's total\nallocation.",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's pod scope and pod-level resources"
+        ],
+        "start_line": 95,
+        "end_line": 98
+      },
+      {
+        "type": "list_item",
+        "text": "**Pod shared pool:** The remaining resources form a shared pool for all\nother containers in the Pod that do not receive an exclusive allocation.\nWhile containers in this pool share resources with each other, they are\nstrictly isolated from the exclusive slices and the general node-wide\nshared pool.",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's pod scope and pod-level resources"
+        ],
+        "start_line": 99,
+        "end_line": 103
+      },
+      {
+        "type": "paragraph",
+        "text": "Note that when standard init containers run to completion, their resources\nenter a per-Pod reusable set rather than returning to the Node's resource\npool. Because they run sequentially, subsequent app containers can reuse\nthese resources (either for their own exclusive slices or for the shared\npool).",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's pod scope and pod-level resources"
+        ],
+        "start_line": 105,
+        "end_line": 109
+      },
+      {
+        "type": "paragraph",
+        "text": "This allows you to co-locate containers that require exclusive resources\n(for example, a high-performance primary application) with those that do not\n(for example, sidecars for logging or monitoring), all within a single\nNUMA-aligned Pod.",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's pod scope and pod-level resources"
+        ],
+        "start_line": 111,
+        "end_line": 114
+      },
+      {
+        "type": "paragraph",
+        "text": "Consider the containers in the following Pod spec, where the Topology Manager\nscope is `pod` and the Pod has a total budget of 4 CPUs. `main-app` requests\nan exclusive 2 CPU slice, while the sidecars share the remaining 2 CPUs in\nthe Pod's shared pool:",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's pod scope and pod-level resources"
+        ],
+        "start_line": 116,
+        "end_line": 119
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/resource/pod-level-resource-managers-pod-scope-mixed.yaml\" %}}",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's pod scope and pod-level resources"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/resource/pod-level-resource-managers-pod-scope-mixed.yaml\" %}}"
+          }
+        ],
+        "start_line": 121,
+        "end_line": 121
+      },
+      {
+        "type": "paragraph",
+        "text": "**Important considerations:**",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's pod scope and pod-level resources"
+        ],
+        "start_line": 123,
+        "end_line": 123
+      },
+      {
+        "type": "paragraph",
+        "text": "When using pod-level resources with the Topology manager's `pod` scope, there\nare some important considerations:",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's pod scope and pod-level resources"
+        ],
+        "start_line": 125,
+        "end_line": 126
+      },
+      {
+        "type": "list_item",
+        "text": "**Empty shared pool restriction:** This configuration does not allow Pod\nspecifications that would produce an empty Pod shared pool if there are\ncontainers that require one. If the sum of resource requests from all\ncontainers that are `Guaranteed` exactly equals the total resource budget,\nand there is at least one other container that requires a shared pool,\nthe `kubelet` rejects the Pod at admission.",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's pod scope and pod-level resources"
+        ],
+        "start_line": 128,
+        "end_line": 133
+      },
+      {
+        "type": "list_item",
+        "text": "For example, the following Pod asks for a pod-level budget of 4 CPUs.\n`main-app` requires an exclusive 3 CPUs and `metrics-sidecar` requires\nan exclusive 1 CPU. Because there are 0 CPUs left in the shared pool\nfor `logging-sidecar`, the `kubelet` rejects this Pod (the same\nvalidation applies for memory):",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's pod scope and pod-level resources"
+        ],
+        "start_line": 135,
+        "end_line": 139
+      },
+      {
+        "type": "list_item",
+        "text": "{{% code_sample file=\"pods/resource/pod-level-resource-managers-empty-shared-pool.yaml\" %}}",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's pod scope and pod-level resources"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/resource/pod-level-resource-managers-empty-shared-pool.yaml\" %}}"
+          }
+        ],
+        "start_line": 141,
+        "end_line": 141
+      },
+      {
+        "type": "list_item",
+        "text": "**Wasted resources:** Any resources overallocated when using the `pod`\nscope (the total container requests sum to less than the pod-level budget\nand there are no shared pool containers, or the shared pool containers\ndon't fully use the remaining amount) remain assigned and reserved for\nthe Pod, effectively going to waste during the entire Pod execution.",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's pod scope and pod-level resources"
+        ],
+        "start_line": 143,
+        "end_line": 147
+      },
+      {
+        "type": "list_item",
+        "text": "**Persistent pool:** The Pod's total resource pool (the NUMA alignment\nand total reserved capacity) is persistent. If a shared-pool container\ncrashes and restarts, the Pod's overall resource reservation remains\nsafely anchored on the Node. The Node releases the resources back to\nits general pool only when the entire Pod terminates.",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's pod scope and pod-level resources"
+        ],
+        "start_line": 149,
+        "end_line": 153
+      },
+      {
+        "type": "paragraph",
+        "text": "When the Topology Manager scope is set to `container`, the `kubelet` evaluates\neach container individually for exclusive allocation.",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's container scope and pod-level resources"
+        ],
+        "start_line": 157,
+        "end_line": 158
+      },
+      {
+        "type": "paragraph",
+        "text": "If the overall Pod achieves a `Guaranteed`\n{{< glossary_tooltip text=\"QoS class\" term_id=\"qos-class\" >}} (by specifying\nappropriate values in the Pod-level `.spec.resources`), you can mix and match\ncontainers:",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's container scope and pod-level resources"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"QoS class\" term_id=\"qos-class\" >}}"
+          }
+        ],
+        "start_line": 160,
+        "end_line": 163
+      },
+      {
+        "type": "list_item",
+        "text": "Containers with their own `Guaranteed` requests receive exclusive\nNUMA-aligned resources.",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's container scope and pod-level resources"
+        ],
+        "start_line": 165,
+        "end_line": 166
+      },
+      {
+        "type": "list_item",
+        "text": "Other containers in the Pod that do not specify `Guaranteed` requests\nrun in the Node's shared pool.",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's container scope and pod-level resources"
+        ],
+        "start_line": 167,
+        "end_line": 168
+      },
+      {
+        "type": "list_item",
+        "text": "The collective resource consumption of all containers is still enforced\nby the Pod's `.spec.resources` limits.",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's container scope and pod-level resources"
+        ],
+        "start_line": 169,
+        "end_line": 170
+      },
+      {
+        "type": "paragraph",
+        "text": "This scope is useful when you have an infrastructure sidecar that needs to\nbe aligned to a specific NUMA Node for device access, while the main\nworkload can run in the general Node shared pool.",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's container scope and pod-level resources"
+        ],
+        "start_line": 172,
+        "end_line": 174
+      },
+      {
+        "type": "paragraph",
+        "text": "Consider the containers in the following Pod spec, where the Topology\nManager scope is `container` and the Pod represents a workload with an\ninfrastructure sidecar and two application workers, with a total budget of\n4 CPUs. The `infrastructure-sidecar` gets an exclusive, NUMA-aligned 2 CPU\nslice. The two application workers (`worker-1` and `worker-2`) run in the\ngeneral, node-wide shared pool:",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's container scope and pod-level resources"
+        ],
+        "start_line": 176,
+        "end_line": 181
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/resource/pod-level-resource-managers-container-scope-mixed.yaml\" %}}",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Topology manager's container scope and pod-level resources"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/resource/pod-level-resource-managers-container-scope-mixed.yaml\" %}}"
+          }
+        ],
+        "start_line": 183,
+        "end_line": 183
+      },
+      {
+        "type": "paragraph",
+        "text": "When running mixed workloads within a Pod, the `kubelet` enforces isolation\ndifferently depending on the allocation:",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "CPU quota (CFS)"
+        ],
+        "start_line": 187,
+        "end_line": 188
+      },
+      {
+        "type": "list_item",
+        "text": "**Exclusive containers:** Containers with exclusive CPU slices have their\nCPU CFS quota enforcement disabled, allowing them to run without\nthrottling by the Linux scheduler.",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "CPU quota (CFS)"
+        ],
+        "start_line": 190,
+        "end_line": 192
+      },
+      {
+        "type": "list_item",
+        "text": "**Pod shared pool containers:** Containers in the Pod shared pool have\nCPU CFS quotas enabled, ensuring they do not consume more than the\nleftover Pod budget and preventing them from interfering with the\nexclusive containers.",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "CPU quota (CFS)"
+        ],
+        "start_line": 193,
+        "end_line": 196
+      },
+      {
+        "type": "paragraph",
+        "text": "The Pod's total resource pool (the NUMA alignment and total reserved\ncapacity) is persistent. If a container in the Pod's shared pool crashes\nand restarts, the Pod's overall resource reservation remains safely\nanchored on the Node. The Node releases the resources back to its general\npool only when the entire Pod terminates.",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "Persistent pool and restarts"
+        ],
+        "start_line": 200,
+        "end_line": 204
+      },
+      {
+        "type": "paragraph",
+        "text": "In Kubernetes 1.36, enabling `PodLevelResourceManagers` updated internal\n`kubelet` state checkpoint files (`cpu_manager_state` and\n`memory_manager_state`) to a format that older `kubelet` versions cannot\nload. If you downgrade a 1.36 `kubelet` after active use, the older\n`kubelet` fails to start; you must drain the Node, delete these checkpoint\nfiles, and restart the `kubelet`.",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "`kubelet` downgrades and state checkpoints"
+        ],
+        "start_line": 208,
+        "end_line": 213
+      },
+      {
+        "type": "paragraph",
+        "text": "In Kubernetes 1.37, checkpoint files use a forward-compatible format to\nprevent start-up failures during downgrades, though 1.36 `kubelet`\nversions do not restore active pod-level resource assignments. For\ncomplete details on checkpoint formats and recovery, see the\n[Pod-level resource managers reference](/docs/reference/node/pod-level-resource-managers/#state-checkpoints).",
+        "heading_path": [
+          "How pod-level resource managers work",
+          "`kubelet` downgrades and state checkpoints"
+        ],
+        "start_line": 215,
+        "end_line": 219
+      },
+      {
+        "type": "paragraph",
+        "text": "You can monitor the behavior and health of the resource managers across both\ncontainer-level and pod-level allocations using the following `kubelet`\nmetrics (enabled via the `PodLevelResourceManagers` feature gate):",
+        "heading_path": [
+          "Observability and metrics"
+        ],
+        "start_line": 223,
+        "end_line": 225
+      },
+      {
+        "type": "list_item",
+        "text": "`resource_manager_allocations_total`: Counts the total number of exclusive\nresource allocations performed by a manager. The `source` label (\"pod\" or\n\"node\") distinguishes between allocations drawn from the node-level pool\nversus a pre-allocated pod-level pool.",
+        "heading_path": [
+          "Observability and metrics"
+        ],
+        "start_line": 227,
+        "end_line": 230
+      },
+      {
+        "type": "list_item",
+        "text": "`resource_manager_allocation_errors_total`: Counts errors encountered during\nexclusive resource allocation, distinguished by the intended allocation\n`source` (\"pod\" or \"node\").",
+        "heading_path": [
+          "Observability and metrics"
+        ],
+        "start_line": 231,
+        "end_line": 233
+      },
+      {
+        "type": "list_item",
+        "text": "`resource_manager_container_assignments`: Tracks the cumulative number of\ncontainers that will be granted a specific type of resource assignment. The\n`assignment_type` label (\"node_exclusive\", \"pod_exclusive\", \"pod_shared\")\nprovides visibility into how many containers are running with exclusive\nresources (from the node or pod pool) versus the pod-level shared pool.",
+        "heading_path": [
+          "Observability and metrics"
+        ],
+        "start_line": 234,
+        "end_line": 238
+      },
+      {
+        "type": "paragraph",
+        "text": "In Kubernetes 1.37, the `kubelet`'s node-local `PodResources` gRPC API\nincludes pod-level resource allocations when `PodLevelResourceManagers` is\nenabled. Node-local monitoring agents and device plugins can query\ntop-level Pod assignments (`cpu_ids` and `memory`) while avoiding\ndouble-counting container-level allocations.",
+        "heading_path": [
+          "Observability and metrics",
+          "PodResources API"
+        ],
+        "start_line": 242,
+        "end_line": 246
+      },
+      {
+        "type": "paragraph",
+        "text": "For complete API schemas, field masks, and scope-by-scope reporting tables, see\nthe\n[Pod-level resource managers reference](/docs/reference/node/pod-level-resource-managers/#podresources-api).",
+        "heading_path": [
+          "Observability and metrics",
+          "PodResources API"
+        ],
+        "start_line": 248,
+        "end_line": 250
+      },
+      {
+        "type": "list_item",
+        "text": "The functionality is only implemented for the `static` CPU Manager policy\nand the `Static` Memory Manager policy. Note that the `BestEffort` policy is\nnot supported for the Memory Manager.",
+        "heading_path": [
+          "Limitations and caveats"
+        ],
+        "start_line": 254,
+        "end_line": 256
+      },
+      {
+        "type": "list_item",
+        "text": "This feature is only supported on Linux nodes. On Windows nodes, the\nresource managers will act as a no-op for pod-level allocations.",
+        "heading_path": [
+          "Limitations and caveats"
+        ],
+        "start_line": 257,
+        "end_line": 258
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how to\n[Assign Pod-level CPU and memory resources](/docs/tasks/configure-pod-container/assign-pod-level-resources/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 262,
+        "end_line": 263
+      },
+      {
+        "type": "list_item",
+        "text": "Follow the\n[Use pod-level resources with `kubelet` resource managers](/docs/tutorials/cluster-management/use-pod-level-resource-managers/)\ntutorial.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 264,
+        "end_line": 266
+      },
+      {
+        "type": "list_item",
+        "text": "Read about\n[Node Resource Managers](/docs/concepts/policy/node-resource-managers/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 267,
+        "end_line": 268
+      }
+    ]
+  }
+}

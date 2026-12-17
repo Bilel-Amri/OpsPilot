@@ -1,0 +1,605 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-scheduling-eviction-podgroup-scheduling",
+  "topic": "podgroup-scheduling",
+  "domain_ids": [
+    "scheduling-and-resources"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/scheduling-eviction/podgroup-scheduling.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/scheduling-eviction/podgroup-scheduling.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/scheduling-eviction/podgroup-scheduling.md",
+  "git_blob_sha": "29dc64087d483668c208fccde4a054bd901de291",
+  "size_bytes": 8884,
+  "retrieved_at_utc": "2026-11-20T21:54:39+00:00",
+  "sha256": "716f024746badec9368433975eae9d9c429822a002e27410ed44027527f21f9a",
+  "front_matter": {
+    "title": "PodGroup Scheduling",
+    "content_type": "concept",
+    "weight": 80
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "PodGroup Scheduling",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "PodGroup scheduling cycle",
+        "raw_text": "PodGroup scheduling cycle",
+        "heading_path": [
+          "PodGroup scheduling cycle"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "level": 2,
+        "text": "PodGroup scheduling algorithm",
+        "raw_text": "PodGroup scheduling algorithm",
+        "heading_path": [
+          "PodGroup scheduling algorithm"
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "level": 2,
+        "text": "Placement scheduling algorithm",
+        "raw_text": "Placement scheduling algorithm",
+        "heading_path": [
+          "Placement scheduling algorithm"
+        ],
+        "start_line": 82,
+        "end_line": 82
+      },
+      {
+        "level": 3,
+        "text": "Phase 1: Candidate placement generation",
+        "raw_text": "Phase 1: Candidate placement generation",
+        "heading_path": [
+          "Placement scheduling algorithm",
+          "Phase 1: Candidate placement generation"
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "level": 3,
+        "text": "Phase 2: Pod-level filtering and feasibility check",
+        "raw_text": "Phase 2: Pod-level filtering and feasibility check",
+        "heading_path": [
+          "Placement scheduling algorithm",
+          "Phase 2: Pod-level filtering and feasibility check"
+        ],
+        "start_line": 100,
+        "end_line": 100
+      },
+      {
+        "level": 3,
+        "text": "Phase 3:  Placement scoring and selection",
+        "raw_text": "Phase 3:  Placement scoring and selection",
+        "heading_path": [
+          "Placement scheduling algorithm",
+          "Phase 3:  Placement scoring and selection"
+        ],
+        "start_line": 105,
+        "end_line": 105
+      },
+      {
+        "level": 3,
+        "text": "Limitations",
+        "raw_text": "Limitations",
+        "heading_path": [
+          "Placement scheduling algorithm",
+          "Limitations"
+        ],
+        "start_line": 111,
+        "end_line": 111
+      },
+      {
+        "level": 2,
+        "text": "PodGroup conditions",
+        "raw_text": "PodGroup conditions",
+        "heading_path": [
+          "PodGroup conditions"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "level": 3,
+        "text": "`PodGroupScheduled`",
+        "raw_text": "`PodGroupScheduled`",
+        "heading_path": [
+          "PodGroup conditions",
+          "`PodGroupScheduled`"
+        ],
+        "start_line": 141,
+        "end_line": 141
+      },
+      {
+        "level": 3,
+        "text": "`DisruptionTarget`",
+        "raw_text": "`DisruptionTarget`",
+        "heading_path": [
+          "PodGroup conditions",
+          "`DisruptionTarget`"
+        ],
+        "start_line": 155,
+        "end_line": 155
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 166,
+        "end_line": 166
+      }
+    ],
+    "blocks": [
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"GenericWorkload\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"GenericWorkload\" >}}"
+          }
+        ],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "The standard Kubernetes scheduler evaluates Pods sequentially. When multiple workloads, such as machine learning training jobs,\nare submitted concurrently, this sequential evaluation can lead to resource deadlocks.\nFor example, two competing workloads might each schedule a subset of their Pods,\nconsuming cluster capacity but leaving neither workload with enough resources to fully start.",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "The PodGroup scheduling cycle evaluates a group of Pods as a single unit.\nThe scheduler attempts to find placements for all Pods in the group simultaneously.\nIf it cannot find sufficient resources to satisfy the entire group's requirements, none of the Pods are bound.",
+        "heading_path": [],
+        "start_line": 14,
+        "end_line": 16
+      },
+      {
+        "type": "paragraph",
+        "text": "Additionally, treating the group as a unified entity establishes a foundational architecture\nthat simplifies the implementation of other group-based scheduling features.",
+        "heading_path": [],
+        "start_line": 18,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "This feature depends on the [Workload API](/docs/concepts/workloads/workload-api/).\nEnsure the [`GenericWorkload`](/docs/reference/command-line-tools-reference/feature-gates/#GenericWorkload)\nfeature gate and the `scheduling.k8s.io/v1alpha1`\n{{< glossary_tooltip text=\"API group\" term_id=\"api-group\" >}} are enabled in the cluster.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"API group\" term_id=\"api-group\" >}}"
+          }
+        ],
+        "start_line": 21,
+        "end_line": 24
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "To support scheduling a group of Pods together, the kube-scheduler uses the **PodGroup scheduling cycle**.\nInstead of processing Pods individually and holding them at a `WaitOnPermit` gate,\nthe scheduler evaluates the entire group of pending Pods belonging to a specific PodGroup collectively.\nRather than executing separate scheduling cycles for each Pod,\nit evaluates feasibility for the entire group and moves directly to the binding phase afterwards.",
+        "heading_path": [
+          "PodGroup scheduling cycle"
+        ],
+        "start_line": 30,
+        "end_line": 34
+      },
+      {
+        "type": "paragraph",
+        "text": "When the scheduler pops a Pod belonging to a PodGroup, it retrieves all other queued Pods in that group.\nIt then sorts them deterministically based on priority and the time they were initially observed by the scheduler,\nand initiates the PodGroup scheduling cycle as follows:",
+        "heading_path": [
+          "PodGroup scheduling cycle"
+        ],
+        "start_line": 36,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "**Snapshotting the cluster state:** When the scheduler begins evaluating a PodGroup,\nit takes a single snapshot of the cluster state that lasts for the entire duration of the cycle.\nThis ensures the evaluation remains consistent for the whole group and prevents race conditions with other events.",
+        "heading_path": [
+          "PodGroup scheduling cycle"
+        ],
+        "start_line": 40,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "**Finding feasible placements:** The scheduler runs the [PodGroup scheduling algorithm](#podgroup-scheduling-algorithm)\nto find valid Node placements for the Pods in the group.",
+        "heading_path": [
+          "PodGroup scheduling cycle"
+        ],
+        "start_line": 44,
+        "end_line": 45
+      },
+      {
+        "type": "list_item",
+        "text": "**Atomic decision:** Depending on the algorithm's outcome, the scheduling decision\nis applied atomically for the entire PodGroup.",
+        "heading_path": [
+          "PodGroup scheduling cycle"
+        ],
+        "start_line": 47,
+        "end_line": 48
+      },
+      {
+        "type": "list_item",
+        "text": "**Success:** If the scheduler finds sufficient resources and valid placements for the Pods\n(e.g., satisfying the `minCount` constraint for [gang scheduling](/docs/concepts/scheduling-eviction/gang-scheduling/)),\nthose Pods proceed directly to the binding cycle with their selected nodes.\nAny remaining unschedulable Pods are returned to the scheduling queue to wait for available resources\nso they can join the already scheduled Pods.",
+        "heading_path": [
+          "PodGroup scheduling cycle"
+        ],
+        "start_line": 50,
+        "end_line": 54
+      },
+      {
+        "type": "list_item",
+        "text": "Furthermore, if new Pods are added to a PodGroup after others have already been scheduled,\nthe cycle evaluates the new Pods while accounting for the existing ones.",
+        "heading_path": [
+          "PodGroup scheduling cycle"
+        ],
+        "start_line": 56,
+        "end_line": 57
+      },
+      {
+        "type": "list_item",
+        "text": "**Failure:** If the scheduler cannot find enough resources to make the PodGroup feasible\n(e.g., failing to meet the `minCount` constraint), the entire PodGroup is considered unschedulable.\nNo Pods are bound, but instead, all are returned to the scheduling queue.\nStandard scheduling backoff logic applies, allowing the PodGroup to be retried later.",
+        "heading_path": [
+          "PodGroup scheduling cycle"
+        ],
+        "start_line": 59,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "By using this single-cycle approach, the scheduler avoids inefficient bottlenecks\nwhere partially scheduled groups reserve cluster capacity while waiting indefinitely for the rest of their group to fit.",
+        "heading_path": [
+          "PodGroup scheduling cycle"
+        ],
+        "start_line": 64,
+        "end_line": 65
+      },
+      {
+        "type": "paragraph",
+        "text": "The default PodGroup scheduling algorithm relies heavily on the baseline Pod-based scheduling algorithm.\nIt iterates over the Pods and performs the following for each:",
+        "heading_path": [
+          "PodGroup scheduling algorithm"
+        ],
+        "start_line": 69,
+        "end_line": 70
+      },
+      {
+        "type": "list_item",
+        "text": "Finds a feasible node using the standard per-Pod filtering and scoring phases.",
+        "heading_path": [
+          "PodGroup scheduling algorithm"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "type": "list_item",
+        "text": "If the Pod fits, it is temporarily assumed and reserved on the selected node until the end of the scheduling algorithm.",
+        "heading_path": [
+          "PodGroup scheduling algorithm"
+        ],
+        "start_line": 74,
+        "end_line": 74
+      },
+      {
+        "type": "list_item",
+        "text": "If the Pod cannot fit, the scheduler attempts preemption by running the `PostFilter` extension point.",
+        "heading_path": [
+          "PodGroup scheduling algorithm"
+        ],
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "type": "list_item",
+        "text": "Checks whether the schedulable Pods meet the group's scheduling criteria\n(e.g., the `minCount` for [gang scheduling](/docs/concepts/scheduling-eviction/gang-scheduling/)) using the `Permit` extension point.\nIf it returns a `Success` status for any Pod, the PodGroup is deemed feasible.\nIf the algorithm processes all Pods without achieving a `Success` status, the PodGroup is considered unschedulable.",
+        "heading_path": [
+          "PodGroup scheduling algorithm"
+        ],
+        "start_line": 77,
+        "end_line": 80
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"TopologyAwareWorkloadScheduling\" >}}",
+        "heading_path": [
+          "Placement scheduling algorithm"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"TopologyAwareWorkloadScheduling\" >}}"
+          }
+        ],
+        "start_line": 83,
+        "end_line": 83
+      },
+      {
+        "type": "paragraph",
+        "text": "Placement scheduling algorithm is an alternative PodGroup scheduling algorithm, which uses\n[scheduling plugins](/docs/reference/scheduling/config/#scheduling-plugins) to find the optimal\nplacement for the considered PodGroup. Users can accomodate the algorithm to their specific needs\nby using and configuring plugins.",
+        "heading_path": [
+          "Placement scheduling algorithm"
+        ],
+        "start_line": 85,
+        "end_line": 88
+      },
+      {
+        "type": "paragraph",
+        "text": "The algorithm proceeds in three main phases for a given PodGroup:",
+        "heading_path": [
+          "Placement scheduling algorithm"
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "type": "paragraph",
+        "text": "Generates candidate *placements* (subsets of nodes, that are theoretically feasible for PodGroup\nassignment), for example based on the PodGroup's scheduling constraints (which can be defined\nin the PodGroup object).",
+        "heading_path": [
+          "Placement scheduling algorithm",
+          "Phase 1: Candidate placement generation"
+        ],
+        "start_line": 94,
+        "end_line": 96
+      },
+      {
+        "type": "paragraph",
+        "text": "This phase executes as extension point: `PlacementGeneratePlugin`.",
+        "heading_path": [
+          "Placement scheduling algorithm",
+          "Phase 1: Candidate placement generation"
+        ],
+        "start_line": 98,
+        "end_line": 98
+      },
+      {
+        "type": "paragraph",
+        "text": "Validates each proposed placement, by running a default PodGroup scheduling algorithm, to see if\nthe required number of Pods from the PodGroup can fit. If they can, the placement is marked as feasible.",
+        "heading_path": [
+          "Placement scheduling algorithm",
+          "Phase 2: Pod-level filtering and feasibility check"
+        ],
+        "start_line": 102,
+        "end_line": 103
+      },
+      {
+        "type": "paragraph",
+        "text": "Scores all feasible placements to select the optimal domain for the PodGroup.",
+        "heading_path": [
+          "Placement scheduling algorithm",
+          "Phase 3:  Placement scoring and selection"
+        ],
+        "start_line": 107,
+        "end_line": 107
+      },
+      {
+        "type": "paragraph",
+        "text": "This phase executes as extension point: `PlacementScorePlugin`.",
+        "heading_path": [
+          "Placement scheduling algorithm",
+          "Phase 3:  Placement scoring and selection"
+        ],
+        "start_line": 109,
+        "end_line": 109
+      },
+      {
+        "type": "paragraph",
+        "text": "The PodGroup scheduling algorithm relies on specific Pod sorting and may fail to find a valid placement\nthat could have been discovered by processing the group's Pods in a different order. In particular:",
+        "heading_path": [
+          "Placement scheduling algorithm",
+          "Limitations"
+        ],
+        "start_line": 113,
+        "end_line": 114
+      },
+      {
+        "type": "list_item",
+        "text": "For basic **homogeneous** Pod groups (i.e., those where all Pods have identical scheduling requirements\nand lack inter-Pod dependencies like affinity, anti-affinity, or topology spread constraints),\nthe algorithm is expected to find a placement if one exists.",
+        "heading_path": [
+          "Placement scheduling algorithm",
+          "Limitations"
+        ],
+        "start_line": 116,
+        "end_line": 118
+      },
+      {
+        "type": "list_item",
+        "text": "For **heterogeneous** Pod groups, finding a valid placement is not guaranteed.",
+        "heading_path": [
+          "Placement scheduling algorithm",
+          "Limitations"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "list_item",
+        "text": "For Pod groups with **inter-Pod dependencies**, finding a valid placement is not guaranteed.",
+        "heading_path": [
+          "Placement scheduling algorithm",
+          "Limitations"
+        ],
+        "start_line": 122,
+        "end_line": 122
+      },
+      {
+        "type": "paragraph",
+        "text": "In addition to the above, for cases involving **intra-group dependencies**\n(e.g., when the schedulability of one Pod depends on another group member via inter-Pod affinity),\nthis algorithm may fail to find a placement regardless of cluster state due to its deterministic processing order.",
+        "heading_path": [
+          "Placement scheduling algorithm",
+          "Limitations"
+        ],
+        "start_line": 124,
+        "end_line": 126
+      },
+      {
+        "type": "paragraph",
+        "text": "For consistent behavior throughout the entire cycle, the algorithm requires that all Pods belonging to a single PodGroup\nshare the same `.spec.schedulerName`. This requirement is validated before the cycle starts,\nand the PodGroup is rejected if the constraint is not met.",
+        "heading_path": [
+          "Placement scheduling algorithm",
+          "Limitations"
+        ],
+        "start_line": 128,
+        "end_line": 130
+      },
+      {
+        "type": "paragraph",
+        "text": "After a PodGroup scheduling cycle completes, the scheduler updates conditions on the\nPodGroup's `status.conditions`:",
+        "heading_path": [
+          "PodGroup conditions"
+        ],
+        "start_line": 134,
+        "end_line": 135
+      },
+      {
+        "type": "list_item",
+        "text": "`PodGroupScheduled`: reports whether the PodGroup has been successfully scheduled.",
+        "heading_path": [
+          "PodGroup conditions"
+        ],
+        "start_line": 137,
+        "end_line": 137
+      },
+      {
+        "type": "list_item",
+        "text": "`DisruptionTarget`: indicates the PodGroup is about to be terminated due to a\ndisruption such as preemption.",
+        "heading_path": [
+          "PodGroup conditions"
+        ],
+        "start_line": 138,
+        "end_line": 139
+      },
+      {
+        "type": "paragraph",
+        "text": "When the scheduling cycle succeeds, the condition is set to `True` with reason\n`Scheduled`. For `gang` policy PodGroups, this means at least `minCount` Pods were\nplaced.",
+        "heading_path": [
+          "PodGroup conditions",
+          "`PodGroupScheduled`"
+        ],
+        "start_line": 143,
+        "end_line": 145
+      },
+      {
+        "type": "paragraph",
+        "text": "When scheduling fails, the condition is set to `False` with one of the following\nreasons:",
+        "heading_path": [
+          "PodGroup conditions",
+          "`PodGroupScheduled`"
+        ],
+        "start_line": 147,
+        "end_line": 148
+      },
+      {
+        "type": "list_item",
+        "text": "`Unschedulable` — the group could not be placed due to resource constraints,\naffinity or anti-affinity rules, or insufficient capacity for the gang.",
+        "heading_path": [
+          "PodGroup conditions",
+          "`PodGroupScheduled`"
+        ],
+        "start_line": 150,
+        "end_line": 151
+      },
+      {
+        "type": "list_item",
+        "text": "`SchedulerError` — scheduling failed because of an internal scheduler error\n(for example, while parsing scheduling constraints such as `nodeAffinity`).",
+        "heading_path": [
+          "PodGroup conditions",
+          "`PodGroupScheduled`"
+        ],
+        "start_line": 152,
+        "end_line": 153
+      },
+      {
+        "type": "paragraph",
+        "text": "When the scheduler preempts a PodGroup to make room for higher-priority PodGroups or\nPods, it sets this condition to `True` with reason `PreemptionByScheduler`.",
+        "heading_path": [
+          "PodGroup conditions",
+          "`DisruptionTarget`"
+        ],
+        "start_line": 157,
+        "end_line": 158
+      },
+      {
+        "type": "paragraph",
+        "text": "You can check conditions with:",
+        "heading_path": [
+          "PodGroup conditions",
+          "`DisruptionTarget`"
+        ],
+        "start_line": 160,
+        "end_line": 160
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get podgroup <name> -o jsonpath='{.status.conditions}'\n",
+        "heading_path": [
+          "PodGroup conditions",
+          "`DisruptionTarget`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 162,
+        "end_line": 164
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about the [Workload API](/docs/concepts/workloads/workload-api/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 168,
+        "end_line": 168
+      },
+      {
+        "type": "list_item",
+        "text": "See how to [reference a Workload](/docs/concepts/workloads/pods/workload-reference/) in a Pod.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 169,
+        "end_line": 169
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [gang scheduling](/docs/concepts/scheduling-eviction/gang-scheduling/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 170,
+        "end_line": 170
+      }
+    ]
+  }
+}

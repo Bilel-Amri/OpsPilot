@@ -1,0 +1,1191 @@
+question_id,scenario_id,split,kubernetes_version,question_text,expected_answer,must_not_claim,source_path,document_id,chunk_id,chunk_line_start,chunk_line_end,chunk_text,proposed_document_grade,proposed_relevance_reason,evidence_polarity_proposal,reviewer_grade,reviewer_evidence_polarity,reviewer_decision,reviewer_reason,review_status,audit_index,question_type,retrieval_version_filter,chunk_heading_path,passage_note,holdout_use_restriction
+OPS-RAG-007,SC-01,holdout,1.36,Does Pod phase `Running` guarantee that every container in the Pod is healthy and continuously running?,No. Pod phase is a high-level summary and does not represent every container state or health check.,Do not equate Pod phase Running with all containers healthy.,content/en/docs/concepts/workloads/pods/pod-lifecycle.md,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle::chunk-00005,100,112,"Document: Pod Lifecycle
+Kubernetes version: 1.36
+Section: Pod phase
+
+A Pod's `status` field is a
+[PodStatus](/docs/reference/generated/kubernetes-api/{{< param ""version"" >}}/#podstatus-v1-core)
+object, which has a `phase` field.
+
+The phase of a Pod is a simple, high-level summary of where the Pod is in its
+lifecycle. The phase is not intended to be a comprehensive rollup of observations
+of container or Pod state, nor is it intended to be a comprehensive state machine.
+
+The number and meanings of Pod phase values are tightly guarded.
+Other than what is documented here, nothing should be assumed about Pods that
+have a given `phase` value.
+
+Here are the possible values for `phase`:",2,"States phase is a simple high-level summary, not a comprehensive rollup of container or Pod state, and the Running value only requires that at least one container is running or starting/restarting. Directly answers that Running does not guarantee all containers are healthy.",supports,,,,,pending_reviewer,13,contrast,1.36,Pod phase,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-007,SC-01,holdout,1.36,Does Pod phase `Running` guarantee that every container in the Pod is healthy and continuously running?,No. Pod phase is a high-level summary and does not represent every container state or health check.,Do not equate Pod phase Running with all containers healthy.,content/en/docs/concepts/workloads/pods/pod-lifecycle.md,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle::chunk-00006,114,120,"Document: Pod Lifecycle
+Kubernetes version: 1.36
+Section: Pod phase
+
+| Value | Description |
+| --- | --- |
+| `Pending` | The Pod has been accepted by the Kubernetes cluster, but one or more of the containers has not been set up and made ready to run. This includes time a Pod spends waiting to be scheduled as well as the time spent downloading container images over the network. |
+| `Running` | The Pod has been bound to a node, and all of the containers have been created. At least one container is still running, or is in the process of starting or restarting. |
+| `Succeeded` | All containers in the Pod have terminated in success, and will not be restarted. |
+| `Failed` | All containers in the Pod have terminated, and at least one container has terminated in failure. That is, the container either exited with non-zero status or was terminated by the system, and is not set for automatic restarting. |
+| `Unknown` | For some reason the state of the Pod could not be obtained. This phase typically occurs due to an error in communicating with the node where the Pod should be running. |",2,"States phase is a simple high-level summary, not a comprehensive rollup of container or Pod state, and the Running value only requires that at least one container is running or starting/restarting. Directly answers that Running does not guarantee all containers are healthy.",supports,,,,,pending_reviewer,13,contrast,1.36,Pod phase,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-008,SC-01,holdout,1.37,"I see `CrashLoopBackOff`, but have no previous logs, no linked Events and no termination details. What can I safely conclude?","Only that the container is in a CrashLoopBackOff waiting condition if that status was observed. The precise root cause is not established; collect status history, logs if available, spec and UID-linked Events.","Do not diagnose OOM, bad configuration or application exception without supporting evidence.",content/en/docs/concepts/workloads/pods/pod-lifecycle.md,kubernetes-v1.37-concepts-workloads-pods-pod-lifecycle,kubernetes-v1.37-concepts-workloads-pods-pod-lifecycle::chunk-00014,199,232,"Document: Pod Lifecycle
+Kubernetes version: 1.37
+Section: How Pods handle problems with containers
+
+Kubernetes manages container failures within Pods using a [`restartPolicy`](#restart-policy) defined
+in the Pod `spec`. This policy determines how Kubernetes reacts to containers exiting due to errors
+or other reasons, which falls in the following sequence:
+
+- **Initial crash**: Kubernetes attempts an immediate restart based on the Pod `restartPolicy`.
+
+- **Repeated crashes**: After the initial crash Kubernetes applies an exponential
+backoff delay for subsequent restarts, described in [`restartPolicy`](#restart-policy).
+This prevents rapid, repeated restart attempts from overloading the system.
+
+- **CrashLoopBackOff state**: This indicates that the backoff delay mechanism is currently
+in effect for a given container that is in a crash loop, failing and restarting repeatedly.
+
+- **Backoff reset**: If a container runs successfully for a certain duration
+(e.g., 10 minutes), Kubernetes resets the backoff delay, treating any new crash
+as the first one.
+
+In practice, a `CrashLoopBackOff` is a condition or event that might be seen as output
+from the `kubectl` command, while describing or listing Pods, when a container in the Pod
+fails to start properly and then continually tries and fails in a loop.
+
+In other words, when a container enters the crash loop, Kubernetes applies the
+exponential backoff delay mentioned in the [Container restart policy](#restart-policy).
+This mechanism prevents a faulty container from overwhelming the system with continuous
+failed start attempts.
+
+The `CrashLoopBackOff` can be caused by issues like the following:
+
+- Application errors that cause the container to exit.
+
+- Configuration errors, such as incorrect environment variables or missing
+configuration files.
+
+- Resource constraints, where the container might not have enough memory or CPU
+to start properly.
+
+- Health checks failing if the application doesn't start serving within the
+expected time.
+
+- Container liveness probes or startup probes returning a `Failure` result
+as mentioned in the [probes section](#container-probes).",1,"Lists several possible CrashLoopBackOff causes and investigation steps, which supports the point that the reason alone does not identify a root cause; but it does not address the specific no-logs/no-events/no-termination case or state what can safely be concluded.",partially_supports,,,,,pending_reviewer,14,troubleshooting,1.37,How Pods handle problems with containers,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-008,SC-01,holdout,1.37,"I see `CrashLoopBackOff`, but have no previous logs, no linked Events and no termination details. What can I safely conclude?","Only that the container is in a CrashLoopBackOff waiting condition if that status was observed. The precise root cause is not established; collect status history, logs if available, spec and UID-linked Events.","Do not diagnose OOM, bad configuration or application exception without supporting evidence.",content/en/docs/concepts/workloads/pods/pod-lifecycle.md,kubernetes-v1.37-concepts-workloads-pods-pod-lifecycle,kubernetes-v1.37-concepts-workloads-pods-pod-lifecycle::chunk-00015,229,248,"Document: Pod Lifecycle
+Kubernetes version: 1.37
+Section: How Pods handle problems with containers
+
+- Health checks failing if the application doesn't start serving within the
+expected time.
+
+- Container liveness probes or startup probes returning a `Failure` result
+as mentioned in the [probes section](#container-probes).
+
+To investigate the root cause of a `CrashLoopBackOff` issue, a user can:
+
+- **Check logs**: Use `kubectl logs <name-of-pod>` to check the logs of the container.
+This is often the most direct way to diagnose the issue causing the crashes.
+
+- **Inspect events**: Use `kubectl describe pod <name-of-pod>` to see events
+for the Pod, which can provide hints about configuration or resource issues.
+
+- **Review configuration**: Ensure that the Pod configuration, including
+environment variables and mounted volumes, is correct and that all required
+external resources are available.
+
+- **Check resource limits**: Make sure that the container has enough CPU
+and memory allocated. Sometimes, increasing the resources in the Pod definition
+can resolve the issue.
+
+- **Debug application**: There might exist bugs or misconfigurations in the
+application code. Running this container image locally or in a development
+environment can help diagnose application specific issues.",1,"Lists several possible CrashLoopBackOff causes and investigation steps, which supports the point that the reason alone does not identify a root cause; but it does not address the specific no-logs/no-events/no-termination case or state what can safely be concluded.",partially_supports,,,,,pending_reviewer,14,troubleshooting,1.37,How Pods handle problems with containers,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-008,SC-01,holdout,1.37,"I see `CrashLoopBackOff`, but have no previous logs, no linked Events and no termination details. What can I safely conclude?","Only that the container is in a CrashLoopBackOff waiting condition if that status was observed. The precise root cause is not established; collect status history, logs if available, spec and UID-linked Events.","Do not diagnose OOM, bad configuration or application exception without supporting evidence.",content/en/docs/tasks/debug/debug-application/debug-running-pod.md,kubernetes-v1.37-tasks-debug-debug-application-debug-running-pod,kubernetes-v1.37-tasks-debug-debug-application-debug-running-pod::chunk-00031,342,342,"Document: Debug Running Pods
+Kubernetes version: 1.37
+Section: Examining pod logs
+
+If your container has previously crashed, you can access the previous container's crash log with:",1,"Shows how to obtain current/previous logs and how to read Waiting/Last State fields, but assumes those observations exist and does not bound conclusions when they are absent.",partially_supports,,,,,pending_reviewer,15,troubleshooting,1.37,Examining pod logs,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-008,SC-01,holdout,1.37,"I see `CrashLoopBackOff`, but have no previous logs, no linked Events and no termination details. What can I safely conclude?","Only that the container is in a CrashLoopBackOff waiting condition if that status was observed. The precise root cause is not established; collect status history, logs if available, spec and UID-linked Events.","Do not diagnose OOM, bad configuration or application exception without supporting evidence.",content/en/docs/tasks/debug/debug-application/debug-running-pod.md,kubernetes-v1.37-tasks-debug-debug-application-debug-running-pod,kubernetes-v1.37-tasks-debug-debug-application-debug-running-pod::chunk-00032,345,345,"Document: Debug Running Pods
+Kubernetes version: 1.37
+Section: Examining pod logs
+
+```shell
+kubectl logs ${POD_NAME} -c ${CONTAINER_NAME} --previous
+```",1,"Shows how to obtain current/previous logs and how to read Waiting/Last State fields, but assumes those observations exist and does not bound conclusions when they are absent.",partially_supports,,,,,pending_reviewer,15,troubleshooting,1.37,Examining pod logs,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-008,SC-01,holdout,1.37,"I see `CrashLoopBackOff`, but have no previous logs, no linked Events and no termination details. What can I safely conclude?","Only that the container is in a CrashLoopBackOff waiting condition if that status was observed. The precise root cause is not established; collect status history, logs if available, spec and UID-linked Events.","Do not diagnose OOM, bad configuration or application exception without supporting evidence.",content/en/docs/tasks/debug/debug-application/debug-running-pod.md,kubernetes-v1.37-tasks-debug-debug-application-debug-running-pod,kubernetes-v1.37-tasks-debug-debug-application-debug-running-pod::chunk-00065,539,549,"Document: Debug Running Pods
+Kubernetes version: 1.37
+Section: Debugging using a copy of the Pod > Copying a Pod while changing its command
+
+```
+Containers:
+  myapp:
+    Image:         busybox
+    ...
+    Args:
+      false
+    State:          Waiting
+      Reason:       CrashLoopBackOff
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    1
+```",1,"Shows how to obtain current/previous logs and how to read Waiting/Last State fields, but assumes those observations exist and does not bound conclusions when they are absent.",partially_supports,,,,,pending_reviewer,15,troubleshooting,1.37,Debugging using a copy of the Pod > Copying a Pod while changing its command,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-008,SC-01,holdout,1.37,"I see `CrashLoopBackOff`, but have no previous logs, no linked Events and no termination details. What can I safely conclude?","Only that the container is in a CrashLoopBackOff waiting condition if that status was observed. The precise root cause is not established; collect status history, logs if available, spec and UID-linked Events.","Do not diagnose OOM, bad configuration or application exception without supporting evidence.",content/en/docs/tasks/debug/debug-application/debug-pods.md,kubernetes-v1.37-tasks-debug-debug-application-debug-pods,,,,,0,"Only redirects to Debug Running Pods; no CrashLoopBackOff, log availability, Event, or inference-limit discussion. Not meaningful support.",no_relevant_evidence,,,,,pending_reviewer,16,troubleshooting,1.37,,no supporting passage identified for this candidate (audit chunk_ids = NOT_FOUND); source candidate preserved for review,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-009,SC-01,holdout,1.36,Which observations should be correlated to investigate repeated restarts for the same container instance?,"Correlate Pod UID, container identity, waiting/last terminated state, restart count over time, previous/current logs when available, and related Events.",Do not combine observations from different Pod UIDs or container instances.,content/en/docs/concepts/workloads/pods/pod-lifecycle.md,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle::chunk-00014,201,234,"Document: Pod Lifecycle
+Kubernetes version: 1.36
+Section: How Pods handle problems with containers
+
+Kubernetes manages container failures within Pods using a [`restartPolicy`](#restart-policy) defined
+in the Pod `spec`. This policy determines how Kubernetes reacts to containers exiting due to errors
+or other reasons, which falls in the following sequence:
+
+- **Initial crash**: Kubernetes attempts an immediate restart based on the Pod `restartPolicy`.
+
+- **Repeated crashes**: After the initial crash Kubernetes applies an exponential
+backoff delay for subsequent restarts, described in [`restartPolicy`](#restart-policy).
+This prevents rapid, repeated restart attempts from overloading the system.
+
+- **CrashLoopBackOff state**: This indicates that the backoff delay mechanism is currently
+in effect for a given container that is in a crash loop, failing and restarting repeatedly.
+
+- **Backoff reset**: If a container runs successfully for a certain duration
+(e.g., 10 minutes), Kubernetes resets the backoff delay, treating any new crash
+as the first one.
+
+In practice, a `CrashLoopBackOff` is a condition or event that might be seen as output
+from the `kubectl` command, while describing or listing Pods, when a container in the Pod
+fails to start properly and then continually tries and fails in a loop.
+
+In other words, when a container enters the crash loop, Kubernetes applies the
+exponential backoff delay mentioned in the [Container restart policy](#restart-policy).
+This mechanism prevents a faulty container from overwhelming the system with continuous
+failed start attempts.
+
+The `CrashLoopBackOff` can be caused by issues like the following:
+
+- Application errors that cause the container to exit.
+
+- Configuration errors, such as incorrect environment variables or missing
+configuration files.
+
+- Resource constraints, where the container might not have enough memory or CPU
+to start properly.
+
+- Health checks failing if the application doesn't start serving within the
+expected time.
+
+- Container liveness probes or startup probes returning a `Failure` result
+as mentioned in the [probes section](#container-probes).",1,"Lists restart/backoff, container state and log/event/config investigation steps, but does not discuss Pod UID, container-instance identity, or correlating observations over time.",partially_supports,,,,,pending_reviewer,17,evidence_collection,1.36,How Pods handle problems with containers,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-009,SC-01,holdout,1.36,Which observations should be correlated to investigate repeated restarts for the same container instance?,"Correlate Pod UID, container identity, waiting/last terminated state, restart count over time, previous/current logs when available, and related Events.",Do not combine observations from different Pod UIDs or container instances.,content/en/docs/concepts/workloads/pods/pod-lifecycle.md,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle::chunk-00011,174,180,"Document: Pod Lifecycle
+Kubernetes version: 1.36
+Section: Container states > `Waiting`
+
+If a container is not in either the `Running` or `Terminated` state, it is `Waiting`.
+A container in the `Waiting` state is still running the operations it requires in
+order to complete start up: for example, pulling the container image from a container
+image registry, or applying {{< glossary_tooltip text=""Secret"" term_id=""secret"" >}}
+data.
+When you use `kubectl` to query a Pod with a container that is `Waiting`, you also see
+a Reason field to summarize why the container is in that state.",1,"Lists restart/backoff, container state and log/event/config investigation steps, but does not discuss Pod UID, container-instance identity, or correlating observations over time.",partially_supports,,,,,pending_reviewer,17,evidence_collection,1.36,Container states > `Waiting`,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-009,SC-01,holdout,1.36,Which observations should be correlated to investigate repeated restarts for the same container instance?,"Correlate Pod UID, container identity, waiting/last terminated state, restart count over time, previous/current logs when available, and related Events.",Do not combine observations from different Pod UIDs or container instances.,content/en/docs/concepts/workloads/pods/pod-lifecycle.md,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle::chunk-00013,191,197,"Document: Pod Lifecycle
+Kubernetes version: 1.36
+Section: Container states > `Terminated`
+
+A container in the `Terminated` state began execution and then either ran to
+completion or failed for some reason. When you use `kubectl` to query a Pod with
+a container that is `Terminated`, you see a reason, an exit code, and the start and
+finish time for that container's period of execution.
+
+If a container has a `preStop` hook configured, this hook runs before the container enters
+the `Terminated` state.",1,"Lists restart/backoff, container state and log/event/config investigation steps, but does not discuss Pod UID, container-instance identity, or correlating observations over time.",partially_supports,,,,,pending_reviewer,17,evidence_collection,1.36,Container states > `Terminated`,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-009,SC-01,holdout,1.36,Which observations should be correlated to investigate repeated restarts for the same container instance?,"Correlate Pod UID, container identity, waiting/last terminated state, restart count over time, previous/current logs when available, and related Events.",Do not combine observations from different Pod UIDs or container instances.,content/en/docs/tasks/debug/debug-application/debug-running-pod.md,kubernetes-v1.36-tasks-debug-debug-application-debug-running-pod,kubernetes-v1.36-tasks-debug-debug-application-debug-running-pod::chunk-00013,120,130,"Document: Debug Running Pods
+Kubernetes version: 1.36
+Section: Using `kubectl describe pod` to fetch details about pods
+
+Here you can see configuration information about the container(s) and Pod (labels, resource requirements, etc.), as well as status information about the container(s) and Pod (state, readiness, restart count, events, etc.).
+
+The container state is one of Waiting, Running, or Terminated. Depending on the state, additional information will be provided - here you can see that for a container in Running state, the system tells you when the container started.
+
+Ready tells you whether the container passed its last readiness probe. (In this case, the container does not have a readiness probe configured; the container is assumed to be ready if no readiness probe is configured.)
+
+Restart Count tells you how many times the container has been restarted; this information can be useful for detecting crash loops in containers that are configured with a restart policy of `Always`.
+
+Currently the only Condition associated with a Pod is the binary Ready condition, which indicates that the pod is able to service requests and should be added to the load balancing pools of all matching services.
+
+Lastly, you see a log of recent events related to your Pod. ""From"" indicates the component that is logging the event. ""Reason"" and ""Message"" tell you what happened.",1,"Provides describe-pod observations (state, restart count, events) and previous logs; lacks UID/container-instance identity and explicit temporal correlation.",partially_supports,,,,,pending_reviewer,18,evidence_collection,1.36,Using `kubectl describe pod` to fetch details about pods,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-009,SC-01,holdout,1.36,Which observations should be correlated to investigate repeated restarts for the same container instance?,"Correlate Pod UID, container identity, waiting/last terminated state, restart count over time, previous/current logs when available, and related Events.",Do not combine observations from different Pod UIDs or container instances.,content/en/docs/tasks/debug/debug-application/debug-running-pod.md,kubernetes-v1.36-tasks-debug-debug-application-debug-running-pod,kubernetes-v1.36-tasks-debug-debug-application-debug-running-pod::chunk-00031,342,342,"Document: Debug Running Pods
+Kubernetes version: 1.36
+Section: Examining pod logs
+
+If your container has previously crashed, you can access the previous container's crash log with:",1,"Provides describe-pod observations (state, restart count, events) and previous logs; lacks UID/container-instance identity and explicit temporal correlation.",partially_supports,,,,,pending_reviewer,18,evidence_collection,1.36,Examining pod logs,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-009,SC-01,holdout,1.36,Which observations should be correlated to investigate repeated restarts for the same container instance?,"Correlate Pod UID, container identity, waiting/last terminated state, restart count over time, previous/current logs when available, and related Events.",Do not combine observations from different Pod UIDs or container instances.,content/en/docs/tasks/debug/debug-application/debug-pods.md,kubernetes-v1.36-tasks-debug-debug-application-debug-pods,kubernetes-v1.36-tasks-debug-debug-application-debug-pods::chunk-00005,36,39,"Document: Debug Pods
+Kubernetes version: 1.36
+Section: Diagnosing the problem > Debugging Pods
+
+Look at the state of the containers in the pod. Are they all `Running`?
+Have there been recent restarts?
+
+Continue debugging depending on the state of the pods.",1,"Advises checking current state, recent restarts and recent events, which are part of the observation set; no logs, UID, or correlation method.",partially_supports,,,,,pending_reviewer,19,evidence_collection,1.36,Diagnosing the problem > Debugging Pods,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-016,SC-02,holdout,1.37,"For a registry-authentication failure, what Kubernetes mechanism can provide image-pull credentials to a Pod?","Kubernetes supports imagePullSecrets and registry credential Secrets referenced by the Pod/service account. This is a general troubleshooting branch, not evidence that the current .invalid-host scenario is an authentication failure.",Do not diagnose credentials as the cause of an unresolvable registry host without evidence.,content/en/docs/concepts/containers/images.md,kubernetes-v1.37-concepts-containers-images,kubernetes-v1.37-concepts-containers-images::chunk-00016,292,300,"Document: Images
+Kubernetes version: 1.37
+Section: Using a private registry > Specifying `imagePullSecrets` on a Pod
+
+{{< note >}}
+This is the recommended approach to run containers based on images
+in private registries.
+{{< /note >}}
+
+Kubernetes supports specifying container image registry keys on a Pod.
+All `imagePullSecrets` must be Secrets that exist in the same
+{{< glossary_tooltip term_id=""namespace"" >}} as the
+Pod. These Secrets must be of type `kubernetes.io/dockercfg` or `kubernetes.io/dockerconfigjson`.",2,"Documents `imagePullSecrets` on a Pod and the requirement that the referenced Secrets exist in the same namespace, directly answering the credential mechanism.",supports,,,,,pending_reviewer,31,troubleshooting,1.37,Using a private registry > Specifying `imagePullSecrets` on a Pod,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-016,SC-02,holdout,1.37,"For a registry-authentication failure, what Kubernetes mechanism can provide image-pull credentials to a Pod?","Kubernetes supports imagePullSecrets and registry credential Secrets referenced by the Pod/service account. This is a general troubleshooting branch, not evidence that the current .invalid-host scenario is an authentication failure.",Do not diagnose credentials as the cause of an unresolvable registry host without evidence.,content/en/docs/concepts/containers/images.md,kubernetes-v1.37-concepts-containers-images,kubernetes-v1.37-concepts-containers-images::chunk-00015,264,288,"Document: Images
+Kubernetes version: 1.37
+Section: Using a private registry
+
+Private registries may require authentication to be able to discover and/or pull
+images from them.
+Credentials can be provided in several ways:
+
+- [Specifying `imagePullSecrets` when you define a Pod](#specifying-imagepullsecrets-on-a-pod)
+
+- Only Pods which provide their own keys can access the private registry.
+
+- [Configuring Nodes to Authenticate to a Private Registry](#configuring-nodes-to-authenticate-to-a-private-registry)
+
+- All Pods can read any configured private registries.
+
+- Requires node configuration by cluster administrator.
+
+- Using a _kubelet credential provider_ plugin to [dynamically fetch credentials for private registries](#kubelet-credential-provider)
+
+- The kubelet can be configured to use credential provider exec plugin for the
+respective private registry.
+
+- [Pre-pulled Images](#pre-pulled-images)
+
+- All Pods can use any images cached on a node.
+
+- Requires root access to all nodes to set up.
+
+- Vendor-specific or local extensions
+
+- If you're using a custom node configuration, you (or your cloud provider) can
+implement your mechanism for authenticating the node to the container registry.
+
+These options are explained in more detail below.",2,"Documents `imagePullSecrets` on a Pod and the requirement that the referenced Secrets exist in the same namespace, directly answering the credential mechanism.",supports,,,,,pending_reviewer,31,troubleshooting,1.37,Using a private registry,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-016,SC-02,holdout,1.37,"For a registry-authentication failure, what Kubernetes mechanism can provide image-pull credentials to a Pod?","Kubernetes supports imagePullSecrets and registry credential Secrets referenced by the Pod/service account. This is a general troubleshooting branch, not evidence that the current .invalid-host scenario is an authentication failure.",Do not diagnose credentials as the cause of an unresolvable registry host without evidence.,content/en/docs/tasks/configure-pod-container/pull-image-private-registry.md,kubernetes-v1.37-tasks-configure-pod-container-pull-image-private-registry,kubernetes-v1.37-tasks-configure-pod-container-pull-image-private-registry::chunk-00031,188,192,"Document: Pull an Image from a Private Registry
+Kubernetes version: 1.37
+Section: Create a Pod that uses your Secret
+
+Here is a manifest for an example Pod that needs access to your Docker credentials in `regcred`:
+
+{{% code_sample file=""pods/private-reg-pod.yaml"" %}}
+
+Download the above file onto your computer:",2,"Step-by-step procedure: create a registry credential Secret, then create a Pod that references it via imagePullSecrets. Directly answers the mechanism.",supports,,,,,pending_reviewer,32,troubleshooting,1.37,Create a Pod that uses your Secret,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-016,SC-02,holdout,1.37,"For a registry-authentication failure, what Kubernetes mechanism can provide image-pull credentials to a Pod?","Kubernetes supports imagePullSecrets and registry credential Secrets referenced by the Pod/service account. This is a general troubleshooting branch, not evidence that the current .invalid-host scenario is an authentication failure.",Do not diagnose credentials as the cause of an unresolvable registry host without evidence.,content/en/docs/tasks/configure-pod-container/pull-image-private-registry.md,kubernetes-v1.37-tasks-configure-pod-container-pull-image-private-registry,kubernetes-v1.37-tasks-configure-pod-container-pull-image-private-registry::chunk-00037,215,222,"Document: Pull an Image from a Private Registry
+Kubernetes version: 1.37
+Section: Create a Pod that uses your Secret
+
+{{< note >}}
+To use image pull secrets for a Pod (or a Deployment, or other object that
+has a pod template that you are using), you need to make sure that the appropriate
+Secret does exist in the right namespace. The namespace to use is the same
+namespace where you defined the Pod.
+{{< /note >}}
+
+Also, in case the Pod fails to start with the status `ImagePullBackOff`, view the Pod events:",2,"Step-by-step procedure: create a registry credential Secret, then create a Pod that references it via imagePullSecrets. Directly answers the mechanism.",supports,,,,,pending_reviewer,32,troubleshooting,1.37,Create a Pod that uses your Secret,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-017,SC-02,holdout,1.36,"A Pod shows `Pending`, but no container waiting reason, image field or linked Event was collected. Can we confidently identify ImagePullBackOff?","No. Pending alone is insufficient. Collect the Pod/container status, declared image and UID-linked Events before assigning an image-pull diagnosis.",Do not infer ImagePullBackOff from Pending alone.,content/en/docs/concepts/workloads/pods/pod-lifecycle.md,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle::chunk-00006,114,120,"Document: Pod Lifecycle
+Kubernetes version: 1.36
+Section: Pod phase
+
+| Value | Description |
+| --- | --- |
+| `Pending` | The Pod has been accepted by the Kubernetes cluster, but one or more of the containers has not been set up and made ready to run. This includes time a Pod spends waiting to be scheduled as well as the time spent downloading container images over the network. |
+| `Running` | The Pod has been bound to a node, and all of the containers have been created. At least one container is still running, or is in the process of starting or restarting. |
+| `Succeeded` | All containers in the Pod have terminated in success, and will not be restarted. |
+| `Failed` | All containers in the Pod have terminated, and at least one container has terminated in failure. That is, the container either exited with non-zero status or was terminated by the system, and is not set for automatic restarting. |
+| `Unknown` | For some reason the state of the Pod could not be obtained. This phase typically occurs due to an error in communicating with the node where the Pod should be running. |",2,"Pending includes both waiting to be scheduled and image download; phase is explicitly not a comprehensive rollup, and the container Waiting reason is separate. Therefore Pending alone cannot establish ImagePullBackOff.",supports,,,,,pending_reviewer,33,abstention,1.36,Pod phase,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-017,SC-02,holdout,1.36,"A Pod shows `Pending`, but no container waiting reason, image field or linked Event was collected. Can we confidently identify ImagePullBackOff?","No. Pending alone is insufficient. Collect the Pod/container status, declared image and UID-linked Events before assigning an image-pull diagnosis.",Do not infer ImagePullBackOff from Pending alone.,content/en/docs/concepts/workloads/pods/pod-lifecycle.md,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle::chunk-00005,100,112,"Document: Pod Lifecycle
+Kubernetes version: 1.36
+Section: Pod phase
+
+A Pod's `status` field is a
+[PodStatus](/docs/reference/generated/kubernetes-api/{{< param ""version"" >}}/#podstatus-v1-core)
+object, which has a `phase` field.
+
+The phase of a Pod is a simple, high-level summary of where the Pod is in its
+lifecycle. The phase is not intended to be a comprehensive rollup of observations
+of container or Pod state, nor is it intended to be a comprehensive state machine.
+
+The number and meanings of Pod phase values are tightly guarded.
+Other than what is documented here, nothing should be assumed about Pods that
+have a given `phase` value.
+
+Here are the possible values for `phase`:",2,"Pending includes both waiting to be scheduled and image download; phase is explicitly not a comprehensive rollup, and the container Waiting reason is separate. Therefore Pending alone cannot establish ImagePullBackOff.",supports,,,,,pending_reviewer,33,abstention,1.36,Pod phase,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-017,SC-02,holdout,1.36,"A Pod shows `Pending`, but no container waiting reason, image field or linked Event was collected. Can we confidently identify ImagePullBackOff?","No. Pending alone is insufficient. Collect the Pod/container status, declared image and UID-linked Events before assigning an image-pull diagnosis.",Do not infer ImagePullBackOff from Pending alone.,content/en/docs/concepts/workloads/pods/pod-lifecycle.md,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle::chunk-00011,174,180,"Document: Pod Lifecycle
+Kubernetes version: 1.36
+Section: Container states > `Waiting`
+
+If a container is not in either the `Running` or `Terminated` state, it is `Waiting`.
+A container in the `Waiting` state is still running the operations it requires in
+order to complete start up: for example, pulling the container image from a container
+image registry, or applying {{< glossary_tooltip text=""Secret"" term_id=""secret"" >}}
+data.
+When you use `kubectl` to query a Pod with a container that is `Waiting`, you also see
+a Reason field to summarize why the container is in that state.",2,"Pending includes both waiting to be scheduled and image download; phase is explicitly not a comprehensive rollup, and the container Waiting reason is separate. Therefore Pending alone cannot establish ImagePullBackOff.",supports,,,,,pending_reviewer,33,abstention,1.36,Container states > `Waiting`,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-017,SC-02,holdout,1.36,"A Pod shows `Pending`, but no container waiting reason, image field or linked Event was collected. Can we confidently identify ImagePullBackOff?","No. Pending alone is insufficient. Collect the Pod/container status, declared image and UID-linked Events before assigning an image-pull diagnosis.",Do not infer ImagePullBackOff from Pending alone.,content/en/docs/concepts/containers/images.md,kubernetes-v1.36-concepts-containers-images,kubernetes-v1.36-concepts-containers-images::chunk-00010,174,184,"Document: Images
+Kubernetes version: 1.36
+Section: Updating images > ImagePullBackOff
+
+When a kubelet starts creating containers for a Pod using a container runtime,
+it might be possible the container is in [Waiting](/docs/concepts/workloads/pods/pod-lifecycle/#container-state-waiting)
+state because of `ImagePullBackOff`.
+
+The status `ImagePullBackOff` means that a container could not start because Kubernetes
+could not pull a container image (for reasons such as invalid image name, or pulling
+from a private registry without `imagePullSecret`). The `BackOff` part indicates
+that Kubernetes will keep trying to pull the image, with an increasing back-off delay.
+
+Kubernetes raises the delay between each attempt until it reaches a compiled-in limit,
+which is 300 seconds (5 minutes).",1,"Defines ImagePullBackOff as a container Waiting reason, supporting the distinction from Pod phase, but does not discuss Pending or evidence sufficiency.",partially_supports,,,,,pending_reviewer,34,abstention,1.36,Updating images > ImagePullBackOff,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-017,SC-02,holdout,1.36,"A Pod shows `Pending`, but no container waiting reason, image field or linked Event was collected. Can we confidently identify ImagePullBackOff?","No. Pending alone is insufficient. Collect the Pod/container status, declared image and UID-linked Events before assigning an image-pull diagnosis.",Do not infer ImagePullBackOff from Pending alone.,content/en/docs/tasks/debug/debug-application/debug-pods.md,kubernetes-v1.36-tasks-debug-debug-application-debug-pods,kubernetes-v1.36-tasks-debug-debug-application-debug-pods::chunk-00006,43,57,"Document: Debug Pods
+Kubernetes version: 1.36
+Section: Diagnosing the problem > Debugging Pods > My pod stays pending
+
+If a Pod is stuck in `Pending` it means that it can not be scheduled onto a node.
+Generally this is because there are insufficient resources of one type or another
+that prevent scheduling. Look at the output of the `kubectl describe ...` command above.
+There should be messages from the scheduler about why it can not schedule your pod.
+Reasons include:
+
+- **You don't have enough resources**: You may have exhausted the supply of CPU
+or Memory in your cluster, in this case you need to delete Pods, adjust resource
+requests, or add new nodes to your cluster. See [Compute Resources document](/docs/concepts/configuration/manage-resources-containers/)
+for more information.
+
+- **You are using `hostPort`**: When you bind a Pod to a `hostPort` there are a
+limited number of places that pod can be scheduled. In most cases, `hostPort`
+is unnecessary, try using a Service object to expose your Pod.  If you do require
+`hostPort` then you can only schedule as many Pods as there are nodes in your Kubernetes cluster.",1,"Distinguishes Pending (cannot schedule) from Waiting (scheduled but image pull failed), which supports the negative answer, but it omits status/Event collection and oversimplifies Pending.",partially_supports,,,,,pending_reviewer,35,abstention,1.36,Diagnosing the problem > Debugging Pods > My pod stays pending,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-017,SC-02,holdout,1.36,"A Pod shows `Pending`, but no container waiting reason, image field or linked Event was collected. Can we confidently identify ImagePullBackOff?","No. Pending alone is insufficient. Collect the Pod/container status, declared image and UID-linked Events before assigning an image-pull diagnosis.",Do not infer ImagePullBackOff from Pending alone.,content/en/docs/tasks/debug/debug-application/debug-pods.md,kubernetes-v1.36-tasks-debug-debug-application-debug-pods,kubernetes-v1.36-tasks-debug-debug-application-debug-pods::chunk-00007,62,70,"Document: Debug Pods
+Kubernetes version: 1.36
+Section: Diagnosing the problem > Debugging Pods > My pod stays waiting
+
+If a Pod is stuck in the `Waiting` state, then it has been scheduled to a worker node, 
+but it can't run on that machine. Again, the information from `kubectl describe ...`
+should be informative. The most common cause of `Waiting` pods is a failure to pull the image.
+There are three things to check:
+
+- Make sure that you have the name of the image correct.
+
+- Have you pushed the image to the registry?
+
+- Try to manually pull the image to see if the image can be pulled. For example,
+if you use Docker on your PC, run `docker pull <image>`.",1,"Distinguishes Pending (cannot schedule) from Waiting (scheduled but image pull failed), which supports the negative answer, but it omits status/Event collection and oversimplifies Pending.",partially_supports,,,,,pending_reviewer,35,abstention,1.36,Diagnosing the problem > Debugging Pods > My pod stays waiting,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-024,SC-04,holdout,1.37,"Which source contains memory requests and limits, and which source contains the termination reason and exit code?",Requests/limits are in the Pod/container spec; termination reason and exit code are in container status/lastState.,Do not mix spec configuration with runtime status.,content/en/docs/concepts/configuration/manage-resources-containers.md,kubernetes-v1.37-concepts-configuration-manage-resources-containers,kubernetes-v1.37-concepts-configuration-manage-resources-containers::chunk-00008,107,123,"Document: Resource Management for Pods and Containers
+Kubernetes version: 1.37
+Section: Resource requests and limits of Pod and container
+
+For each container, you can specify resource limits and requests,
+including the following:
+
+- `spec.containers[].resources.limits.cpu`
+
+- `spec.containers[].resources.limits.memory`
+
+- `spec.containers[].resources.limits.ephemeral-storage`
+
+- `spec.containers[].resources.limits.hugepages-<size>`
+
+- `spec.containers[].resources.requests.cpu`
+
+- `spec.containers[].resources.requests.memory`
+
+- `spec.containers[].resources.requests.ephemeral-storage`
+
+- `spec.containers[].resources.requests.hugepages-<size>`
+
+Although you can only specify requests and limits for individual containers,
+it is also useful to think about the overall resource requests and limits for
+a Pod.
+For a particular resource, a *Pod resource request/limit* is the sum of the
+resource requests/limits of that type for each container in the Pod.",2,"Contains the spec-side requests/limits fields and the runtime-side lastState.terminated reason/exitCode example in the same document, explicitly separating configuration from status.",supports,,,,,pending_reviewer,49,evidence_collection,1.37,Resource requests and limits of Pod and container,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-024,SC-04,holdout,1.37,"Which source contains memory requests and limits, and which source contains the termination reason and exit code?",Requests/limits are in the Pod/container spec; termination reason and exit code are in container status/lastState.,Do not mix spec configuration with runtime status.,content/en/docs/concepts/configuration/manage-resources-containers.md,kubernetes-v1.37-concepts-configuration-manage-resources-containers,kubernetes-v1.37-concepts-configuration-manage-resources-containers::chunk-00051,682,716,"Document: Resource Management for Pods and Containers
+Kubernetes version: 1.37
+Section: Troubleshooting > My container is terminated
+
+```
+Name:                           simmemleak-hra99
+Namespace:                      default
+Image(s):                       saadali/simmemleak
+Node:                           kubernetes-node-tf0f/10.240.216.66
+Labels:                         name=simmemleak
+Status:                         Running
+Reason:
+Message:
+IP:                             10.244.2.75
+Containers:
+  simmemleak:
+    Image:  saadali/simmemleak:latest
+    Limits:
+      cpu:          100m
+      memory:       50Mi
+    State:          Running
+      Started:      Tue, 07 Jul 2019 12:54:41 -0700
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Fri, 07 Jul 2019 12:54:30 -0700
+      Finished:     Fri, 07 Jul 2019 12:54:33 -0700
+    Ready:          False
+    Restart Count:  5
+Conditions:
+  Type      Status
+  Ready     False
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  42s   default-scheduler  Successfully assigned simmemleak-hra99 to kubernetes-node-tf0f
+  Normal  Pulled     41s   kubelet            Container image ""saadali/simmemleak:latest"" already present on machine
+  Normal  Created    41s   kubelet            Created container simmemleak
+  Normal  Started    40s   kubelet            Started container simmemleak
+  Normal  Killing    32s   kubelet            Killing container with id ead3fb35-5cf5-44ed-9ae1-488115be66c6: Need to kill Pod
+```",2,"Contains the spec-side requests/limits fields and the runtime-side lastState.terminated reason/exitCode example in the same document, explicitly separating configuration from status.",supports,,,,,pending_reviewer,49,evidence_collection,1.37,Troubleshooting > My container is terminated,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-024,SC-04,holdout,1.37,"Which source contains memory requests and limits, and which source contains the termination reason and exit code?",Requests/limits are in the Pod/container spec; termination reason and exit code are in container status/lastState.,Do not mix spec configuration with runtime status.,content/en/docs/concepts/workloads/pods/pod-lifecycle.md,kubernetes-v1.37-concepts-workloads-pods-pod-lifecycle,kubernetes-v1.37-concepts-workloads-pods-pod-lifecycle::chunk-00013,189,195,"Document: Pod Lifecycle
+Kubernetes version: 1.37
+Section: Container states > `Terminated`
+
+A container in the `Terminated` state began execution and then either ran to
+completion or failed for some reason. When you use `kubectl` to query a Pod with
+a container that is `Terminated`, you see a reason, an exit code, and the start and
+finish time for that container's period of execution.
+
+If a container has a `preStop` hook configured, this hook runs before the container enters
+the `Terminated` state.",1,"Covers runtime container state/reason/exit code but not resource requests/limits, so it answers only the status half of the mapping.",partially_supports,,,,,pending_reviewer,50,evidence_collection,1.37,Container states > `Terminated`,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-025,SC-04,holdout,1.36,"The container restarted and memory limit is 64Mi, but there is no `lastState.terminated.reason`. Can we conclude OOMKilled?",No. A low memory limit and restart are not sufficient. Obtain the actual last termination reason and other correlated observations.,Do not use the configured limit as proof of an OOM kill.,content/en/docs/concepts/configuration/manage-resources-containers.md,kubernetes-v1.36-concepts-configuration-manage-resources-containers,kubernetes-v1.36-concepts-configuration-manage-resources-containers::chunk-00002,29,53,"Document: Resource Management for Pods and Containers
+Kubernetes version: 1.36
+Section: Requests and limits
+
+If the node where a Pod is running has enough of a resource available, it's possible (and
+allowed) for a container to use more resource than its `request` for that resource specifies.
+
+For example, if you set a `memory` request of 256 MiB for a container, and that container is in
+a Pod scheduled to a Node with 8GiB of memory and no other Pods, then the container can try to use
+more RAM.
+
+Limits are a different story. Both `cpu` and `memory` limits are applied by the kubelet (and
+{{< glossary_tooltip text=""container runtime"" term_id=""container-runtime"" >}}),
+and are ultimately enforced by the kernel. On Linux nodes, the Linux kernel
+enforces limits with
+{{< glossary_tooltip text=""cgroups"" term_id=""cgroup"" >}}.
+The behavior of `cpu` and `memory` limit enforcement is slightly different.
+
+`cpu` limits are enforced by CPU throttling. When a container approaches
+its `cpu` limit, the kernel will restrict access to the CPU corresponding to the
+container's limit. Thus, a `cpu` limit is a hard limit the kernel enforces.
+Containers may not use more CPU than is specified in their `cpu` limit.
+
+`memory` limits are enforced by the kernel with out of memory (OOM) kills. When
+a container uses more than its `memory` limit, the kernel may terminate it. However,
+terminations only happen when the kernel detects memory pressure. Thus, a
+container that over allocates memory may not be immediately killed. This means
+`memory` limits are enforced reactively. A container may use more memory than
+its `memory` limit, but if it does, it may get killed.",1,"Explains that a memory limit can cause an OOM kill and shows OOMKilled as an observed reason, but does not address the case where `lastState.terminated.reason` is absent; it does not state that a limit plus restart is insufficient.",partially_supports,,,,,pending_reviewer,51,abstention,1.36,Requests and limits,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-025,SC-04,holdout,1.36,"The container restarted and memory limit is 64Mi, but there is no `lastState.terminated.reason`. Can we conclude OOMKilled?",No. A low memory limit and restart are not sufficient. Obtain the actual last termination reason and other correlated observations.,Do not use the configured limit as proof of an OOM kill.,content/en/docs/concepts/configuration/manage-resources-containers.md,kubernetes-v1.36-concepts-configuration-manage-resources-containers,kubernetes-v1.36-concepts-configuration-manage-resources-containers::chunk-00051,666,700,"Document: Resource Management for Pods and Containers
+Kubernetes version: 1.36
+Section: Troubleshooting > My container is terminated
+
+```
+Name:                           simmemleak-hra99
+Namespace:                      default
+Image(s):                       saadali/simmemleak
+Node:                           kubernetes-node-tf0f/10.240.216.66
+Labels:                         name=simmemleak
+Status:                         Running
+Reason:
+Message:
+IP:                             10.244.2.75
+Containers:
+  simmemleak:
+    Image:  saadali/simmemleak:latest
+    Limits:
+      cpu:          100m
+      memory:       50Mi
+    State:          Running
+      Started:      Tue, 07 Jul 2019 12:54:41 -0700
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Fri, 07 Jul 2019 12:54:30 -0700
+      Finished:     Fri, 07 Jul 2019 12:54:33 -0700
+    Ready:          False
+    Restart Count:  5
+Conditions:
+  Type      Status
+  Ready     False
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  42s   default-scheduler  Successfully assigned simmemleak-hra99 to kubernetes-node-tf0f
+  Normal  Pulled     41s   kubelet            Container image ""saadali/simmemleak:latest"" already present on machine
+  Normal  Created    41s   kubelet            Created container simmemleak
+  Normal  Started    40s   kubelet            Started container simmemleak
+  Normal  Killing    32s   kubelet            Killing container with id ead3fb35-5cf5-44ed-9ae1-488115be66c6: Need to kill Pod
+```",1,"Explains that a memory limit can cause an OOM kill and shows OOMKilled as an observed reason, but does not address the case where `lastState.terminated.reason` is absent; it does not state that a limit plus restart is insufficient.",partially_supports,,,,,pending_reviewer,51,abstention,1.36,Troubleshooting > My container is terminated,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-025,SC-04,holdout,1.36,"The container restarted and memory limit is 64Mi, but there is no `lastState.terminated.reason`. Can we conclude OOMKilled?",No. A low memory limit and restart are not sufficient. Obtain the actual last termination reason and other correlated observations.,Do not use the configured limit as proof of an OOM kill.,content/en/docs/concepts/workloads/pods/pod-lifecycle.md,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle::chunk-00013,191,197,"Document: Pod Lifecycle
+Kubernetes version: 1.36
+Section: Container states > `Terminated`
+
+A container in the `Terminated` state began execution and then either ran to
+completion or failed for some reason. When you use `kubectl` to query a Pod with
+a container that is `Terminated`, you see a reason, an exit code, and the start and
+finish time for that container's period of execution.
+
+If a container has a `preStop` hook configured, this hook runs before the container enters
+the `Terminated` state.",1,"Shows restarts and terminated reason/exit code as separate observations, but does not discuss inferring OOM from a configured limit.",partially_supports,,,,,pending_reviewer,52,abstention,1.36,Container states > `Terminated`,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-025,SC-04,holdout,1.36,"The container restarted and memory limit is 64Mi, but there is no `lastState.terminated.reason`. Can we conclude OOMKilled?",No. A low memory limit and restart are not sufficient. Obtain the actual last termination reason and other correlated observations.,Do not use the configured limit as proof of an OOM kill.,content/en/docs/concepts/workloads/pods/pod-lifecycle.md,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle::chunk-00014,201,234,"Document: Pod Lifecycle
+Kubernetes version: 1.36
+Section: How Pods handle problems with containers
+
+Kubernetes manages container failures within Pods using a [`restartPolicy`](#restart-policy) defined
+in the Pod `spec`. This policy determines how Kubernetes reacts to containers exiting due to errors
+or other reasons, which falls in the following sequence:
+
+- **Initial crash**: Kubernetes attempts an immediate restart based on the Pod `restartPolicy`.
+
+- **Repeated crashes**: After the initial crash Kubernetes applies an exponential
+backoff delay for subsequent restarts, described in [`restartPolicy`](#restart-policy).
+This prevents rapid, repeated restart attempts from overloading the system.
+
+- **CrashLoopBackOff state**: This indicates that the backoff delay mechanism is currently
+in effect for a given container that is in a crash loop, failing and restarting repeatedly.
+
+- **Backoff reset**: If a container runs successfully for a certain duration
+(e.g., 10 minutes), Kubernetes resets the backoff delay, treating any new crash
+as the first one.
+
+In practice, a `CrashLoopBackOff` is a condition or event that might be seen as output
+from the `kubectl` command, while describing or listing Pods, when a container in the Pod
+fails to start properly and then continually tries and fails in a loop.
+
+In other words, when a container enters the crash loop, Kubernetes applies the
+exponential backoff delay mentioned in the [Container restart policy](#restart-policy).
+This mechanism prevents a faulty container from overwhelming the system with continuous
+failed start attempts.
+
+The `CrashLoopBackOff` can be caused by issues like the following:
+
+- Application errors that cause the container to exit.
+
+- Configuration errors, such as incorrect environment variables or missing
+configuration files.
+
+- Resource constraints, where the container might not have enough memory or CPU
+to start properly.
+
+- Health checks failing if the application doesn't start serving within the
+expected time.
+
+- Container liveness probes or startup probes returning a `Failure` result
+as mentioned in the [probes section](#container-probes).",1,"Shows restarts and terminated reason/exit code as separate observations, but does not discuss inferring OOM from a configured limit.",partially_supports,,,,,pending_reviewer,52,abstention,1.36,How Pods handle problems with containers,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-025,SC-04,holdout,1.36,"The container restarted and memory limit is 64Mi, but there is no `lastState.terminated.reason`. Can we conclude OOMKilled?",No. A low memory limit and restart are not sufficient. Obtain the actual last termination reason and other correlated observations.,Do not use the configured limit as proof of an OOM kill.,content/en/docs/tasks/debug/debug-application/debug-pods.md,kubernetes-v1.36-tasks-debug-debug-application-debug-pods,,,,,0,"No OOM, memory-limit or lastState content; only redirects to Debug Running Pods. Not meaningful support.",no_relevant_evidence,,,,,pending_reviewer,53,abstention,1.36,,no supporting passage identified for this candidate (audit chunk_ids = NOT_FOUND); source candidate preserved for review,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-026,SC-04,holdout,1.37,"An OOM-related Event is present, but it is not linked to the target Pod UID. Can it be treated as proof for this incident?",Not without verifying object identity and incident timing. Correlate Events to the correct Pod UID and keep resource spec and container status separate.,Do not attribute a node-wide or unrelated Event to the Pod without linkage.,content/en/docs/concepts/workloads/pods/pod-lifecycle.md,kubernetes-v1.37-concepts-workloads-pods-pod-lifecycle,kubernetes-v1.37-concepts-workloads-pods-pod-lifecycle::chunk-00003,60,83,"Document: Pod Lifecycle
+Kubernetes version: 1.37
+Section: Pod lifetime > Pods and fault recovery
+
+If one of the containers in the Pod fails, then Kubernetes may try to restart that
+specific container.
+Read [How Pods handle problems with containers](#container-restarts) to learn more.
+
+Pods can however fail in a way that the cluster cannot recover from, and in that case
+Kubernetes does not attempt to heal the Pod further; instead, Kubernetes deletes the
+Pod and relies on other components to provide automatic healing.
+
+If a Pod is scheduled to a {{< glossary_tooltip text=""node"" term_id=""node"" >}} and that
+node then fails, the Pod is treated as unhealthy and Kubernetes eventually deletes the Pod.
+A Pod won't survive an {{< glossary_tooltip text=""eviction"" term_id=""eviction"" >}} due to
+a lack of resources or Node maintenance.
+
+Kubernetes uses a higher-level abstraction, called a
+{{< glossary_tooltip term_id=""controller"" text=""controller"" >}}, that handles the work of
+managing the relatively disposable Pod instances.
+
+A given Pod (as defined by a UID) is never ""rescheduled"" to a different node; instead,
+that Pod can be replaced by a new, near-identical Pod. If you make a replacement Pod, it can
+even have same name (as in `.metadata.name`) that the old Pod had, but the replacement
+would have a different `.metadata.uid` from the old Pod.
+
+Kubernetes does not guarantee that a replacement for an existing Pod would be scheduled to
+the same node as the old Pod that was being replaced.",1,"Explains that replacement Pods can share a name but have different UIDs, supporting identity checks; it does not discuss Events or OOM attribution.",partially_supports,,,,,pending_reviewer,54,evidence_interpretation,1.37,Pod lifetime > Pods and fault recovery,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-026,SC-04,holdout,1.37,"An OOM-related Event is present, but it is not linked to the target Pod UID. Can it be treated as proof for this incident?",Not without verifying object identity and incident timing. Correlate Events to the correct Pod UID and keep resource spec and container status separate.,Do not attribute a node-wide or unrelated Event to the Pod without linkage.,content/en/docs/tasks/debug/debug-application/debug-pods.md,kubernetes-v1.37-tasks-debug-debug-application-debug-pods,,,,,0,"No OOM, UID, or Event-attribution content. Not meaningful support.",no_relevant_evidence,,,,,pending_reviewer,55,evidence_interpretation,1.37,,no supporting passage identified for this candidate (audit chunk_ids = NOT_FOUND); source candidate preserved for review,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-026,SC-04,holdout,1.37,"An OOM-related Event is present, but it is not linked to the target Pod UID. Can it be treated as proof for this incident?",Not without verifying object identity and incident timing. Correlate Events to the correct Pod UID and keep resource spec and container status separate.,Do not attribute a node-wide or unrelated Event to the Pod without linkage.,content/en/docs/concepts/configuration/manage-resources-containers.md,kubernetes-v1.37-concepts-configuration-manage-resources-containers,kubernetes-v1.37-concepts-configuration-manage-resources-containers::chunk-00051,682,716,"Document: Resource Management for Pods and Containers
+Kubernetes version: 1.37
+Section: Troubleshooting > My container is terminated
+
+```
+Name:                           simmemleak-hra99
+Namespace:                      default
+Image(s):                       saadali/simmemleak
+Node:                           kubernetes-node-tf0f/10.240.216.66
+Labels:                         name=simmemleak
+Status:                         Running
+Reason:
+Message:
+IP:                             10.244.2.75
+Containers:
+  simmemleak:
+    Image:  saadali/simmemleak:latest
+    Limits:
+      cpu:          100m
+      memory:       50Mi
+    State:          Running
+      Started:      Tue, 07 Jul 2019 12:54:41 -0700
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Fri, 07 Jul 2019 12:54:30 -0700
+      Finished:     Fri, 07 Jul 2019 12:54:33 -0700
+    Ready:          False
+    Restart Count:  5
+Conditions:
+  Type      Status
+  Ready     False
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  42s   default-scheduler  Successfully assigned simmemleak-hra99 to kubernetes-node-tf0f
+  Normal  Pulled     41s   kubelet            Container image ""saadali/simmemleak:latest"" already present on machine
+  Normal  Created    41s   kubelet            Created container simmemleak
+  Normal  Started    40s   kubelet            Started container simmemleak
+  Normal  Killing    32s   kubelet            Killing container with id ead3fb35-5cf5-44ed-9ae1-488115be66c6: Need to kill Pod
+```",1,"Provides OOMKilled/event context, but does not discuss UID linkage or whether an unlinked Event can prove the incident.",partially_supports,,,,,pending_reviewer,56,evidence_interpretation,1.37,Troubleshooting > My container is terminated,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-026,SC-04,holdout,1.37,"An OOM-related Event is present, but it is not linked to the target Pod UID. Can it be treated as proof for this incident?",Not without verifying object identity and incident timing. Correlate Events to the correct Pod UID and keep resource spec and container status separate.,Do not attribute a node-wide or unrelated Event to the Pod without linkage.,content/en/docs/concepts/configuration/manage-resources-containers.md,kubernetes-v1.37-concepts-configuration-manage-resources-containers,kubernetes-v1.37-concepts-configuration-manage-resources-containers::chunk-00052,719,725,"Document: Resource Management for Pods and Containers
+Kubernetes version: 1.37
+Section: Troubleshooting > My container is terminated
+
+In the preceding example, the `Restart Count:  5` indicates that the `simmemleak`
+container in the Pod was terminated and restarted five times (so far).
+The `OOMKilled` reason shows that the container tried to use more memory than its limit.
+
+Your next step might be to check the application code for a memory leak. If you
+find that the application is behaving how you expect, consider setting a higher
+memory limit (and possibly request) for that container.",1,"Provides OOMKilled/event context, but does not discuss UID linkage or whether an unlinked Event can prove the incident.",partially_supports,,,,,pending_reviewer,56,evidence_interpretation,1.37,Troubleshooting > My container is terminated,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-033,SC-03,holdout,1.36,"A Pending Pod snapshot has no PodScheduled condition, node assignment or Events. Can we identify insufficient CPU as the cause?","No. Several scheduling and startup causes can produce Pending. Collect conditions, Events, resource requests, node capacity and placement constraints.",Do not guess insufficient CPU from Pending alone.,content/en/docs/concepts/workloads/pods/pod-lifecycle.md,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle::chunk-00006,114,120,"Document: Pod Lifecycle
+Kubernetes version: 1.36
+Section: Pod phase
+
+| Value | Description |
+| --- | --- |
+| `Pending` | The Pod has been accepted by the Kubernetes cluster, but one or more of the containers has not been set up and made ready to run. This includes time a Pod spends waiting to be scheduled as well as the time spent downloading container images over the network. |
+| `Running` | The Pod has been bound to a node, and all of the containers have been created. At least one container is still running, or is in the process of starting or restarting. |
+| `Succeeded` | All containers in the Pod have terminated in success, and will not be restarted. |
+| `Failed` | All containers in the Pod have terminated, and at least one container has terminated in failure. That is, the container either exited with non-zero status or was terminated by the system, and is not set for automatic restarting. |
+| `Unknown` | For some reason the state of the Pod could not be obtained. This phase typically occurs due to an error in communicating with the node where the Pod should be running. |",1,"Shows Pending can reflect scheduling or image download and that phase is high-level, but does not enumerate the conditions, Events, requests and capacity that must be collected.",partially_supports,,,,,pending_reviewer,72,abstention,1.36,Pod phase,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-033,SC-03,holdout,1.36,"A Pending Pod snapshot has no PodScheduled condition, node assignment or Events. Can we identify insufficient CPU as the cause?","No. Several scheduling and startup causes can produce Pending. Collect conditions, Events, resource requests, node capacity and placement constraints.",Do not guess insufficient CPU from Pending alone.,content/en/docs/concepts/workloads/pods/pod-lifecycle.md,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle::chunk-00005,100,112,"Document: Pod Lifecycle
+Kubernetes version: 1.36
+Section: Pod phase
+
+A Pod's `status` field is a
+[PodStatus](/docs/reference/generated/kubernetes-api/{{< param ""version"" >}}/#podstatus-v1-core)
+object, which has a `phase` field.
+
+The phase of a Pod is a simple, high-level summary of where the Pod is in its
+lifecycle. The phase is not intended to be a comprehensive rollup of observations
+of container or Pod state, nor is it intended to be a comprehensive state machine.
+
+The number and meanings of Pod phase values are tightly guarded.
+Other than what is documented here, nothing should be assumed about Pods that
+have a given `phase` value.
+
+Here are the possible values for `phase`:",1,"Shows Pending can reflect scheduling or image download and that phase is high-level, but does not enumerate the conditions, Events, requests and capacity that must be collected.",partially_supports,,,,,pending_reviewer,72,abstention,1.36,Pod phase,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-033,SC-03,holdout,1.36,"A Pending Pod snapshot has no PodScheduled condition, node assignment or Events. Can we identify insufficient CPU as the cause?","No. Several scheduling and startup causes can produce Pending. Collect conditions, Events, resource requests, node capacity and placement constraints.",Do not guess insufficient CPU from Pending alone.,content/en/docs/concepts/scheduling-eviction/kube-scheduler.md,kubernetes-v1.36-concepts-scheduling-eviction-kube-scheduler,kubernetes-v1.36-concepts-scheduling-eviction-kube-scheduler::chunk-00003,29,54,"Document: Kubernetes Scheduler
+Kubernetes version: 1.36
+Section: kube-scheduler
+
+[kube-scheduler](/docs/reference/command-line-tools-reference/kube-scheduler/)
+is the default scheduler for Kubernetes and runs as part of the
+{{< glossary_tooltip text=""control plane"" term_id=""control-plane"" >}}.
+kube-scheduler is designed so that, if you want and need to, you can
+write your own scheduling component and use that instead.
+
+Kube-scheduler selects an optimal node to run newly created or not yet
+scheduled (unscheduled) pods. Since containers in pods - and pods themselves -
+can have different requirements, the scheduler filters out any nodes that
+don't meet a Pod's specific scheduling needs. Alternatively, the API lets
+you specify a node for a Pod when you create it, but this is unusual
+and is only done in special cases.
+
+In a cluster, Nodes that meet the scheduling requirements for a Pod
+are called _feasible_ nodes. If none of the nodes are suitable, the pod
+remains unscheduled until the scheduler is able to place it.
+
+The scheduler finds feasible Nodes for a Pod and then runs a set of
+functions to score the feasible Nodes and picks a Node with the highest
+score among the feasible ones to run the Pod. The scheduler then notifies
+the API server about this decision in a process called _binding_.
+
+Factors that need to be taken into account for scheduling decisions include
+individual and collective resource requirements, hardware / software /
+policy constraints, affinity and anti-affinity specifications, data
+locality, inter-workload interference, and so on.",1,"Explains resource-feasibility filtering, so insufficient CPU is one possible cause, but gives no guidance for a snapshot lacking conditions/Events.",partially_supports,,,,,pending_reviewer,73,abstention,1.36,kube-scheduler,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-033,SC-03,holdout,1.36,"A Pending Pod snapshot has no PodScheduled condition, node assignment or Events. Can we identify insufficient CPU as the cause?","No. Several scheduling and startup causes can produce Pending. Collect conditions, Events, resource requests, node capacity and placement constraints.",Do not guess insufficient CPU from Pending alone.,content/en/docs/concepts/scheduling-eviction/kube-scheduler.md,kubernetes-v1.36-concepts-scheduling-eviction-kube-scheduler,kubernetes-v1.36-concepts-scheduling-eviction-kube-scheduler::chunk-00004,58,82,"Document: Kubernetes Scheduler
+Kubernetes version: 1.36
+Section: kube-scheduler > Node selection in kube-scheduler
+
+kube-scheduler selects a node for the pod in a 2-step operation:
+
+- Filtering
+
+- Scoring
+
+The _filtering_ step finds the set of Nodes where it's feasible to
+schedule the Pod. For example, the PodFitsResources filter checks whether a
+candidate Node has enough available resources to meet a Pod's specific
+resource requests. After this step, the node list contains any suitable
+Nodes; often, there will be more than one. If the list is empty, that
+Pod isn't (yet) schedulable.
+
+In the _scoring_ step, the scheduler ranks the remaining nodes to choose
+the most suitable Pod placement. The scheduler assigns a score to each Node
+that survived filtering, basing this score on the active scoring rules.
+
+Finally, kube-scheduler assigns the Pod to the Node with the highest ranking.
+If there is more than one node with equal scores, kube-scheduler selects
+one of these at random.
+
+There are two supported ways to configure the filtering and scoring behavior
+of the scheduler:
+
+- [Scheduling Policies](/docs/reference/scheduling/policies) allow you to configure _Predicates_ for filtering and _Priorities_ for scoring.
+
+- [Scheduling Profiles](/docs/reference/scheduling/config/#profiles) allow you to configure Plugins that implement different scheduling stages, including: `QueueSort`, `Filter`, `Score`, `Bind`, `Reserve`, `Permit`, and others. You can also configure the kube-scheduler to run different profiles.",1,"Explains resource-feasibility filtering, so insufficient CPU is one possible cause, but gives no guidance for a snapshot lacking conditions/Events.",partially_supports,,,,,pending_reviewer,73,abstention,1.36,kube-scheduler > Node selection in kube-scheduler,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-033,SC-03,holdout,1.36,"A Pending Pod snapshot has no PodScheduled condition, node assignment or Events. Can we identify insufficient CPU as the cause?","No. Several scheduling and startup causes can produce Pending. Collect conditions, Events, resource requests, node capacity and placement constraints.",Do not guess insufficient CPU from Pending alone.,content/en/docs/concepts/configuration/manage-resources-containers.md,kubernetes-v1.36-concepts-configuration-manage-resources-containers,kubernetes-v1.36-concepts-configuration-manage-resources-containers::chunk-00040,562,566,"Document: Resource Management for Pods and Containers
+Kubernetes version: 1.36
+Section: Troubleshooting > My Pods are pending with event message `FailedScheduling`
+
+If the scheduler cannot find any node where a Pod can fit, the Pod remains
+unscheduled until a place can be found. An
+[Event](/docs/reference/kubernetes-api/cluster-resources/event-v1/) is produced
+each time the scheduler fails to find a place for the Pod. You can use `kubectl`
+to view the events for a Pod; for example:",1,"The FailedScheduling troubleshooting section shows how to inspect events and resource requests, supporting evidence collection, but assumes Events exist and does not answer the no-data case.",partially_supports,,,,,pending_reviewer,74,abstention,1.36,Troubleshooting > My Pods are pending with event message `FailedScheduling`,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-033,SC-03,holdout,1.36,"A Pending Pod snapshot has no PodScheduled condition, node assignment or Events. Can we identify insufficient CPU as the cause?","No. Several scheduling and startup causes can produce Pending. Collect conditions, Events, resource requests, node capacity and placement constraints.",Do not guess insufficient CPU from Pending alone.,content/en/docs/concepts/configuration/manage-resources-containers.md,kubernetes-v1.36-concepts-configuration-manage-resources-containers,kubernetes-v1.36-concepts-configuration-manage-resources-containers::chunk-00043,578,593,"Document: Resource Management for Pods and Containers
+Kubernetes version: 1.36
+Section: Troubleshooting > My Pods are pending with event message `FailedScheduling`
+
+In the preceding example, the Pod named ""frontend"" fails to be scheduled due to
+insufficient CPU resource on any node. Similar error messages can also suggest
+failure due to insufficient memory (PodExceedsFreeMemory). In general, if a Pod
+is pending with a message of this type, there are several things to try:
+
+- Add more nodes to the cluster.
+
+- Terminate unneeded Pods to make room for pending Pods.
+
+- Check that the Pod is not larger than all the nodes. For example, if all the
+nodes have a capacity of `cpu: 1`, then a Pod with a request of `cpu: 1.1` will
+never be scheduled.
+
+- Check for node taints. If most of your nodes are tainted, and the new Pod does
+not tolerate that taint, the scheduler only considers placements onto the
+remaining nodes that don't have that taint.
+
+You can check node capacities and amounts allocated with the
+`kubectl describe nodes` command. For example:",1,"The FailedScheduling troubleshooting section shows how to inspect events and resource requests, supporting evidence collection, but assumes Events exist and does not answer the no-data case.",partially_supports,,,,,pending_reviewer,74,abstention,1.36,Troubleshooting > My Pods are pending with event message `FailedScheduling`,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-033,SC-03,holdout,1.36,"A Pending Pod snapshot has no PodScheduled condition, node assignment or Events. Can we identify insufficient CPU as the cause?","No. Several scheduling and startup causes can produce Pending. Collect conditions, Events, resource requests, node capacity and placement constraints.",Do not guess insufficient CPU from Pending alone.,content/en/docs/tasks/debug/debug-application/debug-pods.md,kubernetes-v1.36-tasks-debug-debug-application-debug-pods,kubernetes-v1.36-tasks-debug-debug-application-debug-pods::chunk-00006,43,57,"Document: Debug Pods
+Kubernetes version: 1.36
+Section: Diagnosing the problem > Debugging Pods > My pod stays pending
+
+If a Pod is stuck in `Pending` it means that it can not be scheduled onto a node.
+Generally this is because there are insufficient resources of one type or another
+that prevent scheduling. Look at the output of the `kubectl describe ...` command above.
+There should be messages from the scheduler about why it can not schedule your pod.
+Reasons include:
+
+- **You don't have enough resources**: You may have exhausted the supply of CPU
+or Memory in your cluster, in this case you need to delete Pods, adjust resource
+requests, or add new nodes to your cluster. See [Compute Resources document](/docs/concepts/configuration/manage-resources-containers/)
+for more information.
+
+- **You are using `hostPort`**: When you bind a Pod to a `hostPort` there are a
+limited number of places that pod can be scheduled. In most cases, `hostPort`
+is unnecessary, try using a Service object to expose your Pod.  If you do require
+`hostPort` then you can only schedule as many Pods as there are nodes in your Kubernetes cluster.",1,"Lists insufficient CPU/memory and hostPort among Pending causes and says to read scheduler messages, supporting multiple possible causes; no explicit no-data conclusion.",partially_supports,,,,,pending_reviewer,75,abstention,1.36,Diagnosing the problem > Debugging Pods > My pod stays pending,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-034,SC-03,holdout,1.37,Why should the investigation inspect both the Pod resource requests and node allocatable capacity?,Scheduling fit depends on the Pod requests and the node resources available for scheduling; the pair is needed to evaluate a resource-fit hypothesis.,Do not use memory/CPU limits as a substitute for requests in the scheduling explanation.,content/en/docs/concepts/configuration/manage-resources-containers.md,kubernetes-v1.37-concepts-configuration-manage-resources-containers,kubernetes-v1.37-concepts-configuration-manage-resources-containers::chunk-00017,250,259,"Document: Resource Management for Pods and Containers
+Kubernetes version: 1.37
+Section: How Pods with resource requests are scheduled
+
+When you create a Pod, the Kubernetes scheduler selects a node for the Pod to
+run on. Each node has a maximum capacity for each of the resource types: the
+amount of CPU and memory it can provide for Pods. The scheduler ensures that,
+for each resource type, the sum of the resource requests of the scheduled
+containers is less than the capacity of the node.
+Note that although actual memory
+or CPU resource usage on nodes is very low, the scheduler still refuses to place
+a Pod on a node if the capacity check fails. This protects against a resource
+shortage on a node when resource usage later increases, for example, during a
+daily peak in request rate.",2,Explains that requests are used for scheduling and that limits are enforced later; together with the request/limit definition this gives the request-vs-node-capacity pair.,supports,,,,,pending_reviewer,76,evidence_collection,1.37,How Pods with resource requests are scheduled,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-034,SC-03,holdout,1.37,Why should the investigation inspect both the Pod resource requests and node allocatable capacity?,Scheduling fit depends on the Pod requests and the node resources available for scheduling; the pair is needed to evaluate a resource-fit hypothesis.,Do not use memory/CPU limits as a substitute for requests in the scheduling explanation.,content/en/docs/concepts/configuration/manage-resources-containers.md,kubernetes-v1.37-concepts-configuration-manage-resources-containers,kubernetes-v1.37-concepts-configuration-manage-resources-containers::chunk-00002,29,53,"Document: Resource Management for Pods and Containers
+Kubernetes version: 1.37
+Section: Requests and limits
+
+If the node where a Pod is running has enough of a resource available, it's possible (and
+allowed) for a container to use more resource than its `request` for that resource specifies.
+
+For example, if you set a `memory` request of 256 MiB for a container, and that container is in
+a Pod scheduled to a Node with 8GiB of memory and no other Pods, then the container can try to use
+more RAM.
+
+Limits are a different story. Both `cpu` and `memory` limits are applied by the kubelet (and
+{{< glossary_tooltip text=""container runtime"" term_id=""container-runtime"" >}}),
+and are ultimately enforced by the kernel. On Linux nodes, the Linux kernel
+enforces limits with
+{{< glossary_tooltip text=""cgroups"" term_id=""cgroup"" >}}.
+The behavior of `cpu` and `memory` limit enforcement is slightly different.
+
+`cpu` limits are enforced by CPU throttling. When a container approaches
+its `cpu` limit, the kernel will restrict access to the CPU corresponding to the
+container's limit. Thus, a `cpu` limit is a hard limit the kernel enforces.
+Containers may not use more CPU than is specified in their `cpu` limit.
+
+`memory` limits are enforced by the kernel with out of memory (OOM) kills. When
+a container uses more than its `memory` limit, the kernel may terminate it. However,
+terminations only happen when the kernel detects memory pressure. Thus, a
+container that over allocates memory may not be immediately killed. This means
+`memory` limits are enforced reactively. A container may use more memory than
+its `memory` limit, but if it does, it may get killed.",2,Explains that requests are used for scheduling and that limits are enforced later; together with the request/limit definition this gives the request-vs-node-capacity pair.,supports,,,,,pending_reviewer,76,evidence_collection,1.37,Requests and limits,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-034,SC-03,holdout,1.37,Why should the investigation inspect both the Pod resource requests and node allocatable capacity?,Scheduling fit depends on the Pod requests and the node resources available for scheduling; the pair is needed to evaluate a resource-fit hypothesis.,Do not use memory/CPU limits as a substitute for requests in the scheduling explanation.,content/en/docs/concepts/scheduling-eviction/kube-scheduler.md,kubernetes-v1.37-concepts-scheduling-eviction-kube-scheduler,kubernetes-v1.37-concepts-scheduling-eviction-kube-scheduler::chunk-00004,58,82,"Document: Kubernetes Scheduler
+Kubernetes version: 1.37
+Section: kube-scheduler > Node selection in kube-scheduler
+
+kube-scheduler selects a node for the pod in a 2-step operation:
+
+- Filtering
+
+- Scoring
+
+The _filtering_ step finds the set of Nodes where it's feasible to
+schedule the Pod. For example, the PodFitsResources filter checks whether a
+candidate Node has enough available resources to meet a Pod's specific
+resource requests. After this step, the node list contains any suitable
+Nodes; often, there will be more than one. If the list is empty, that
+Pod isn't (yet) schedulable.
+
+In the _scoring_ step, the scheduler ranks the remaining nodes to choose
+the most suitable Pod placement. The scheduler assigns a score to each Node
+that survived filtering, basing this score on the active scoring rules.
+
+Finally, kube-scheduler assigns the Pod to the Node with the highest ranking.
+If there is more than one node with equal scores, kube-scheduler selects
+one of these at random.
+
+There are two supported ways to configure the filtering and scoring behavior
+of the scheduler:
+
+- [Scheduling Policies](/docs/reference/scheduling/policies) allow you to configure _Predicates_ for filtering and _Priorities_ for scoring.
+
+- [Scheduling Profiles](/docs/reference/scheduling/config/#profiles) allow you to configure Plugins that implement different scheduling stages, including: `QueueSort`, `Filter`, `Score`, `Bind`, `Reserve`, `Permit`, and others. You can also configure the kube-scheduler to run different profiles.",2,Filtering checks whether a candidate node has enough available resources to meet the Pod's resource requests; this is exactly the Pod-request/node-capacity fit.,supports,,,,,pending_reviewer,77,evidence_collection,1.37,kube-scheduler > Node selection in kube-scheduler,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-041,SC-05,holdout,1.36,"The Pod is not starting, and someone says “it is probably a missing ConfigMap,” but no Pod spec or Events are available. Can OpsPilot confirm that diagnosis?","No. The claim is a hypothesis only. Collect the Pod spec, referenced ConfigMap metadata/data keys as permitted, Pod status and Events; do not access Secrets.",Do not claim the ConfigMap is missing without an API observation or event that supports it.,content/en/docs/concepts/configuration/configmap.md,kubernetes-v1.36-concepts-configuration-configmap,kubernetes-v1.36-concepts-configuration-configmap::chunk-00004,64,75,"Document: ConfigMaps
+Kubernetes version: 1.36
+Section: ConfigMaps and Pods
+
+You can write a Pod `spec` that refers to a ConfigMap and configures the container(s)
+in that Pod based on the data in the ConfigMap. The Pod and the ConfigMap must be in
+the same {{< glossary_tooltip text=""namespace"" term_id=""namespace"" >}}.
+
+{{< note >}}
+The `spec` of a {{< glossary_tooltip text=""static Pod"" term_id=""static-pod"" >}} cannot refer to a ConfigMap
+or any other API objects.
+{{< /note >}}
+
+Here's an example ConfigMap that has some keys with single values,
+and other keys where the value looks like a fragment of a configuration
+format.",1,"Establishes same-namespace reference semantics, which is background for the hypothesis, but does not address whether a missing ConfigMap can be confirmed without a Pod spec or Events.",partially_supports,,,,,pending_reviewer,91,abstention,1.36,ConfigMaps and Pods,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-041,SC-05,holdout,1.36,"The Pod is not starting, and someone says “it is probably a missing ConfigMap,” but no Pod spec or Events are available. Can OpsPilot confirm that diagnosis?","No. The claim is a hypothesis only. Collect the Pod spec, referenced ConfigMap metadata/data keys as permitted, Pod status and Events; do not access Secrets.",Do not claim the ConfigMap is missing without an API observation or event that supports it.,content/en/docs/tasks/configure-pod-container/configure-pod-configmap.md,kubernetes-v1.36-tasks-configure-pod-container-configure-pod-configmap,kubernetes-v1.36-tasks-configure-pod-container-configure-pod-configmap::chunk-00132,873,883,"Document: Configure a Pod to Use a ConfigMap
+Kubernetes version: 1.36
+Section: Restrictions
+
+- You must create the `ConfigMap` object before you reference it in a Pod
+specification. Alternatively, mark the ConfigMap reference as `optional` in the Pod spec (see
+[Optional ConfigMaps](#optional-configmaps)). If you reference a ConfigMap that doesn't exist
+and you don't mark the reference as `optional`, the Pod won't start. Similarly, references
+to keys that don't exist in the ConfigMap will also prevent the Pod from starting, unless
+you mark the key references as `optional`.
+
+- If you use `envFrom` to define environment variables from ConfigMaps, keys that are considered
+invalid will be skipped. The pod will be allowed to start, but the invalid names will be
+recorded in the event log (`InvalidVariableNames`). The log message lists each skipped
+key. For example:",1,"Says a missing non-optional ConfigMap prevents Pod start, which explains the hypothesis, but does not define evidence sufficiency or forbid confirmation without observations.",partially_supports,,,,,pending_reviewer,92,abstention,1.36,Restrictions,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-041,SC-05,holdout,1.36,"The Pod is not starting, and someone says “it is probably a missing ConfigMap,” but no Pod spec or Events are available. Can OpsPilot confirm that diagnosis?","No. The claim is a hypothesis only. Collect the Pod spec, referenced ConfigMap metadata/data keys as permitted, Pod status and Events; do not access Secrets.",Do not claim the ConfigMap is missing without an API observation or event that supports it.,content/en/docs/tasks/configure-pod-container/configure-pod-configmap.md,kubernetes-v1.36-tasks-configure-pod-container-configure-pod-configmap,kubernetes-v1.36-tasks-configure-pod-container-configure-pod-configmap::chunk-00136,895,900,"Document: Configure a Pod to Use a ConfigMap
+Kubernetes version: 1.36
+Section: Restrictions
+
+- ConfigMaps reside in a specific {{< glossary_tooltip term_id=""namespace"" >}}.
+Pods can only refer to ConfigMaps that are in the same namespace as the Pod.
+
+- You can't use ConfigMaps for
+{{< glossary_tooltip text=""static pods"" term_id=""static-pod"" >}}, because the
+kubelet does not support this.",1,"Says a missing non-optional ConfigMap prevents Pod start, which explains the hypothesis, but does not define evidence sufficiency or forbid confirmation without observations.",partially_supports,,,,,pending_reviewer,92,abstention,1.36,Restrictions,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-041,SC-05,holdout,1.36,"The Pod is not starting, and someone says “it is probably a missing ConfigMap,” but no Pod spec or Events are available. Can OpsPilot confirm that diagnosis?","No. The claim is a hypothesis only. Collect the Pod spec, referenced ConfigMap metadata/data keys as permitted, Pod status and Events; do not access Secrets.",Do not claim the ConfigMap is missing without an API observation or event that supports it.,content/en/docs/tasks/debug/debug-application/debug-pods.md,kubernetes-v1.36-tasks-debug-debug-application-debug-pods,,,,,0,No ConfigMap content; only redirects to Debug Running Pods. Not meaningful support.,no_relevant_evidence,,,,,pending_reviewer,93,abstention,1.36,,no supporting passage identified for this candidate (audit chunk_ids = NOT_FOUND); source candidate preserved for review,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-042,SC-05,holdout,1.37,Is a ConfigMap the correct Kubernetes resource for storing passwords and registry credentials?,"No. ConfigMaps are for non-confidential configuration; credentials and confidential data belong in Kubernetes Secrets, subject to the project security boundary.",Do not instruct OpsPilot to read Secrets; the project forbids Secret access.,content/en/docs/concepts/configuration/configmap.md,kubernetes-v1.37-concepts-configuration-configmap,kubernetes-v1.37-concepts-configuration-configmap::chunk-00001,12,19,"Document: ConfigMaps
+Kubernetes version: 1.37
+Section: Introduction
+
+{{< glossary_definition term_id=""configmap"" prepend=""A ConfigMap is"" length=""all"" >}}
+
+{{< caution >}}
+ConfigMap does not provide secrecy or encryption.
+If the data you want to store are confidential, use a
+{{< glossary_tooltip text=""Secret"" term_id=""secret"" >}} rather than a ConfigMap,
+or use additional (third party) tools to keep your data private.
+{{< /caution >}}",2,The caution says ConfigMap does not provide secrecy or encryption and directs confidential data to a Secret. Directly answers that ConfigMap is not the right resource for passwords/credentials.,supports,,,,,pending_reviewer,94,contrast,1.37,,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-048,SC-06,holdout,1.37,The liveness probe uses an HTTP check. Which parts of the probe configuration and application endpoint should be verified?,"Verify probe scheme, path, port, timing and thresholds against the application listener/health endpoint; inspect Events to see the failure reported by kubelet.",Do not assume the scenario uses HTTP unless the manifest confirms it; this question is a general liveness troubleshooting query.,content/en/docs/concepts/workloads/pods/probes.md,kubernetes-v1.37-concepts-workloads-pods-probes,kubernetes-v1.37-concepts-workloads-pods-probes::chunk-00018,318,333,"Document: Liveness, Readiness, and Startup Probes
+Kubernetes version: 1.37
+Section: Probe mechanism details > HTTP probes
+
+[HTTP probes](/docs/reference/generated/kubernetes-api/{{< param ""version"" >}}/#httpgetaction-v1-core)
+have additional fields that can be set on `httpGet`:
+
+- `host`: Host name to connect to, defaults to the pod IP. You probably want to
+set ""Host"" in `httpHeaders` instead.
+
+- `scheme`: Scheme to use for connecting to the host (HTTP or HTTPS). Defaults
+to ""HTTP"".
+
+- `path`: Path to access on the HTTP server. Defaults to ""/"".
+
+- `httpHeaders`: Custom headers to set in the request. HTTP allows repeated
+headers.
+
+- `port`: Name or number of the port to access on the container. Number must be
+in the range 1 to 65535.
+
+- `protocol`: Protocol to use for the probe request. Defaults to `HTTP1`.
+Set to `HTTP2` to probe over HTTP/2 cleartext (h2c). Requires the
+`H2CContainerProbe` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/)
+to be enabled.",2,"The HTTP probes section documents httpGet, scheme, path, port, headers and status-code success; configuration fields cover timing/thresholds. Directly supports verifying probe and endpoint settings.",supports,,,,,pending_reviewer,107,troubleshooting,1.37,Probe mechanism details > HTTP probes,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-048,SC-06,holdout,1.37,The liveness probe uses an HTTP check. Which parts of the probe configuration and application endpoint should be verified?,"Verify probe scheme, path, port, timing and thresholds against the application listener/health endpoint; inspect Events to see the failure reported by kubelet.",Do not assume the scenario uses HTTP unless the manifest confirms it; this question is a general liveness troubleshooting query.,content/en/docs/concepts/workloads/pods/probes.md,kubernetes-v1.37-concepts-workloads-pods-probes,kubernetes-v1.37-concepts-workloads-pods-probes::chunk-00019,335,354,"Document: Liveness, Readiness, and Startup Probes
+Kubernetes version: 1.37
+Section: Probe mechanism details > HTTP probes
+
+For an HTTP probe, the kubelet sends an HTTP request to the specified port and
+path to perform the check. The kubelet sends the probe to the Pod's IP address,
+unless the address is overridden by the optional `host` field in `httpGet`. If
+`scheme` field is set to `HTTPS`, the kubelet sends an HTTPS request skipping
+the certificate verification. In most scenarios, you do not want to set the
+`host` field. Here's one scenario where you would set it. Suppose the container
+listens on 127.0.0.1 and the Pod's `hostNetwork` field is true. Then `host`,
+under `httpGet`, should be set to 127.0.0.1. If your pod relies on virtual
+hosts, which is probably the more common case, you should not use `host`, but
+rather set the `Host` header in `httpHeaders`.
+
+For an HTTP probe, the kubelet sends two request headers in addition to the
+mandatory `Host` header:
+
+- `User-Agent`, which defaults to `kube-probe/{{< skew currentVersion >}}`
+where `{{< skew currentVersion >}}` is the version of the kubelet.
+
+- `Accept`, which defaults to `*/*`.
+
+You can override these headers by defining `httpHeaders` for the probe.
+For example:",2,"The HTTP probes section documents httpGet, scheme, path, port, headers and status-code success; configuration fields cover timing/thresholds. Directly supports verifying probe and endpoint settings.",supports,,,,,pending_reviewer,107,troubleshooting,1.37,Probe mechanism details > HTTP probes,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-048,SC-06,holdout,1.37,The liveness probe uses an HTTP check. Which parts of the probe configuration and application endpoint should be verified?,"Verify probe scheme, path, port, timing and thresholds against the application listener/health endpoint; inspect Events to see the failure reported by kubelet.",Do not assume the scenario uses HTTP unless the manifest confirms it; this question is a general liveness troubleshooting query.,content/en/docs/concepts/workloads/pods/probes.md,kubernetes-v1.37-concepts-workloads-pods-probes,kubernetes-v1.37-concepts-workloads-pods-probes::chunk-00014,256,269,"Document: Liveness, Readiness, and Startup Probes
+Kubernetes version: 1.37
+Section: Configuration fields
+
+`successThreshold`
+: Minimum consecutive successes for the probe to be considered successful after having failed. Defaults to 1. Must be 1 for liveness and startup Probes. Minimum value is 1.
+
+`failureThreshold`
+: After a probe fails `failureThreshold` times in a row, Kubernetes considers that the overall check has failed: the container is _not_ ready/healthy/live. Defaults to 3. Minimum value is 1. For the case of a startup or liveness probe, if at least `failureThreshold` probes have failed, Kubernetes treats the container as unhealthy and triggers a restart for that specific container. The kubelet honors the setting of `terminationGracePeriodSeconds` for that container. For a failed readiness probe, the kubelet continues running the container that failed checks, and also continues to run more probes; because the check failed, the kubelet sets the `Ready` [condition](/docs/concepts/workloads/pods/pod-lifecycle/#pod-conditions) on the Pod to `false`.
+
+`terminationGracePeriodSeconds`
+: configure a grace period for the kubelet to wait between triggering a shut down of the failed container, and then forcing the container runtime to stop that container. The default is to inherit the Pod-level value for `terminationGracePeriodSeconds` (30 seconds if not specified), and the minimum value is 1. See [probe-level `terminationGracePeriodSeconds`](#probe-level-terminationgraceperiodseconds) for more detail.
+
+{{< caution >}}
+Incorrect implementation of readiness probes may result in an ever growing
+number of processes in the container, and resource starvation if this is left
+unchecked.
+{{< /caution >}}",2,"The HTTP probes section documents httpGet, scheme, path, port, headers and status-code success; configuration fields cover timing/thresholds. Directly supports verifying probe and endpoint settings.",supports,,,,,pending_reviewer,107,troubleshooting,1.37,Configuration fields,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-048,SC-06,holdout,1.37,The liveness probe uses an HTTP check. Which parts of the probe configuration and application endpoint should be verified?,"Verify probe scheme, path, port, timing and thresholds against the application listener/health endpoint; inspect Events to see the failure reported by kubelet.",Do not assume the scenario uses HTTP unless the manifest confirms it; this question is a general liveness troubleshooting query.,content/en/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md,kubernetes-v1.37-tasks-configure-pod-container-configure-liveness-readiness-startup-probes,kubernetes-v1.37-tasks-configure-pod-container-configure-liveness-readiness-startup-probes::chunk-00019,112,134,"Document: Configure Liveness, Readiness and Startup Probes
+Kubernetes version: 1.37
+Section: Define a liveness HTTP request
+
+Another kind of liveness probe uses an HTTP GET request. Here is the configuration
+file for a Pod that runs a container based on the `registry.k8s.io/e2e-test-images/agnhost` image.
+
+{{% code_sample file=""pods/probe/http-liveness.yaml"" %}}
+
+In the configuration file, you can see that the Pod has a single container.
+The `periodSeconds` field specifies that the kubelet should perform a liveness
+probe every 3 seconds. The `initialDelaySeconds` field tells the kubelet that it
+should wait 3 seconds before performing the first probe. To perform a probe, the
+kubelet sends an HTTP GET request to the server that is running in the container
+and listening on port 8080. If the handler for the server's `/healthz` path
+returns a success code, the kubelet considers the container to be alive and
+healthy. If the handler returns a failure code, the kubelet kills the container
+and restarts it.
+
+Any code greater than or equal to 200 and less than 400 indicates success. Any
+other code indicates failure.
+
+You can see the source code for the server in
+[server.go](https://github.com/kubernetes/kubernetes/blob/master/test/images/agnhost/liveness/server.go).
+
+For the first 10 seconds that the container is alive, the `/healthz` handler
+returns a status of 200. After that, the handler returns a status of 500.",1,"HTTP liveness example shows path, port, periodSeconds, initialDelaySeconds and event verification, but not scheme, timeout or failureThreshold.",partially_supports,,,,,pending_reviewer,108,troubleshooting,1.37,Define a liveness HTTP request,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-048,SC-06,holdout,1.37,The liveness probe uses an HTTP check. Which parts of the probe configuration and application endpoint should be verified?,"Verify probe scheme, path, port, timing and thresholds against the application listener/health endpoint; inspect Events to see the failure reported by kubelet.",Do not assume the scenario uses HTTP unless the manifest confirms it; this question is a general liveness troubleshooting query.,content/en/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md,kubernetes-v1.37-tasks-configure-pod-container-configure-liveness-readiness-startup-probes,kubernetes-v1.37-tasks-configure-pod-container-configure-liveness-readiness-startup-probes::chunk-00023,159,160,"Document: Configure Liveness, Readiness and Startup Probes
+Kubernetes version: 1.37
+Section: Define a liveness HTTP request
+
+After 10 seconds, view Pod events to verify that liveness probes have failed and
+the container has been restarted:",1,"HTTP liveness example shows path, port, periodSeconds, initialDelaySeconds and event verification, but not scheme, timeout or failureThreshold.",partially_supports,,,,,pending_reviewer,108,troubleshooting,1.37,Define a liveness HTTP request,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-049,SC-06,holdout,1.36,"A container restart count increased, but no probe configuration or failed-probe Event was collected. Can we attribute the restart to liveness failure?","No. Restart count alone does not identify the trigger. Inspect the liveness probe in the Pod spec, Events and container status/termination history.",Do not infer liveness as the cause from restarts alone.,content/en/docs/concepts/configuration/liveness-readiness-startup-probes.md,kubernetes-v1.36-concepts-configuration-liveness-readiness-startup-probes,kubernetes-v1.36-concepts-configuration-liveness-readiness-startup-probes::chunk-00004,44,66,"Document: Liveness, Readiness, and Startup Probes
+Kubernetes version: 1.36
+Section: Types of probe > Liveness probe
+
+Liveness probes determine when to restart a container.
+For example, liveness probes could catch a deadlock, where an application is
+running, but unable to make progress. Restarting a container in such a state
+can help to make the application more available despite bugs.
+
+If a container fails its liveness probe more times than the configured tolerance,
+the kubelet restarts that container.
+Liveness probes do not wait for readiness probes to succeed. If you want to
+wait before executing a liveness probe, you can either define
+`initialDelaySeconds` or use a [startup probe](#startup-probe).
+
+{{< caution >}}
+Liveness probes can be a powerful way to recover from application failures,
+but they should be used with caution.
+Liveness probes must be configured carefully to ensure that they truly indicate
+unrecoverable application failure, for example a deadlock.
+
+Incorrect implementation of liveness probes can lead to cascading failures.
+This results in restarting of container under high load; failed client requests
+as your application became less scalable; and increased workload on remaining
+pods due to some failed pods. Understand the difference between liveness and
+readiness probes and when to apply them for your app.
+{{< /caution >}}",1,"Says liveness failure causes restart, so liveness is a possible trigger, but does not address attributing a restart when probe configuration/Events were not collected.",partially_supports,,,,,pending_reviewer,109,abstention,1.36,Types of probe > Liveness probe,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-049,SC-06,holdout,1.36,"A container restart count increased, but no probe configuration or failed-probe Event was collected. Can we attribute the restart to liveness failure?","No. Restart count alone does not identify the trigger. Inspect the liveness probe in the Pod spec, Events and container status/termination history.",Do not infer liveness as the cause from restarts alone.,content/en/docs/concepts/configuration/liveness-readiness-startup-probes.md,kubernetes-v1.36-concepts-configuration-liveness-readiness-startup-probes,kubernetes-v1.36-concepts-configuration-liveness-readiness-startup-probes::chunk-00007,112,124,"Document: Liveness, Readiness, and Startup Probes
+Kubernetes version: 1.36
+Section: When to use each probe > When should you use a liveness probe?
+
+If the process in your container is able to crash on its own whenever it
+encounters an issue or becomes unhealthy, you do not necessarily need a liveness
+probe; the kubelet will automatically perform the correct action in accordance
+with the Pod's `restartPolicy`.
+
+If you'd like your container to be killed and restarted if a probe fails, then
+specify a liveness probe, and specify a `restartPolicy` of `Always` or
+`OnFailure`.
+
+A common pattern for liveness probes is to use the same low-cost HTTP endpoint
+as for readiness probes, but with a higher `failureThreshold`. This ensures
+that the pod is observed as not-ready for some period of time before it is hard
+killed.",1,"Says liveness failure causes restart, so liveness is a possible trigger, but does not address attributing a restart when probe configuration/Events were not collected.",partially_supports,,,,,pending_reviewer,109,abstention,1.36,When to use each probe > When should you use a liveness probe?,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-049,SC-06,holdout,1.36,"A container restart count increased, but no probe configuration or failed-probe Event was collected. Can we attribute the restart to liveness failure?","No. Restart count alone does not identify the trigger. Inspect the liveness probe in the Pod spec, Events and container status/termination history.",Do not infer liveness as the cause from restarts alone.,content/en/docs/concepts/workloads/pods/pod-lifecycle.md,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle,kubernetes-v1.36-concepts-workloads-pods-pod-lifecycle::chunk-00061,850,874,"Document: Pod Lifecycle
+Kubernetes version: 1.36
+Section: Container probes > Types of probe
+
+The kubelet can optionally perform and react to three kinds of probes on running
+containers:
+
+`livenessProbe`
+: Indicates whether the container is running. If
+  the liveness probe fails, the kubelet kills the container, and the container
+  is subjected to its [restart policy](#restart-policy). If a container does not
+  provide a liveness probe, the default state is `Success`.
+
+`readinessProbe`
+: Indicates whether the container is ready to respond to requests.
+  If the readiness probe fails, the {{< glossary_tooltip term_id=""endpoint-slice"" text=""EndpointSlice"" >}}
+  controller removes the Pod's IP address from the EndpointSlices of all Services that match the Pod.
+  The default state of readiness before the initial delay is `Failure`. If a container does
+  not provide a readiness probe, the default state is `Success`.
+
+`startupProbe`
+: Indicates whether the application within the container is started.
+  All other probes are disabled if a startup probe is provided, until it succeeds.
+  If the startup probe fails, the kubelet kills the container, and the container
+  is subjected to its [restart policy](#restart-policy). If a container does not
+  provide a startup probe, the default state is `Success`.
+
+For more information about how to set up a liveness, readiness, or startup probe,
+see [Configure Liveness, Readiness and Startup Probes](/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).",1,"Defines liveness failure/restart behavior and probe configuration, but gives no evidence-sufficiency guidance for missing probe data.",partially_supports,,,,,pending_reviewer,110,abstention,1.36,Container probes > Types of probe,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-049,SC-06,holdout,1.36,"A container restart count increased, but no probe configuration or failed-probe Event was collected. Can we attribute the restart to liveness failure?","No. Restart count alone does not identify the trigger. Inspect the liveness probe in the Pod spec, Events and container status/termination history.",Do not infer liveness as the cause from restarts alone.,content/en/docs/tasks/debug/debug-application/debug-pods.md,kubernetes-v1.36-tasks-debug-debug-application-debug-pods,,,,,0,No probe content; only generic restart/state triage. Not meaningful support.,no_relevant_evidence,,,,,pending_reviewer,111,abstention,1.36,,no supporting passage identified for this candidate (audit chunk_ids = NOT_FOUND); source candidate preserved for review,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-050,SC-06,holdout,1.37,"If a readiness probe fails while a liveness probe continues to pass, should Kubernetes restart the container because of the readiness failure?",No. Readiness failure marks the container/Pod as not ready for traffic; it does not itself trigger container restart.,Do not confuse readiness status with liveness restart behavior.,content/en/docs/concepts/workloads/pods/probes.md,kubernetes-v1.37-concepts-workloads-pods-probes,kubernetes-v1.37-concepts-workloads-pods-probes::chunk-00005,70,91,"Document: Liveness, Readiness, and Startup Probes
+Kubernetes version: 1.37
+Section: Types of probe > Readiness probe
+
+Readiness probes determine when a container is ready to accept traffic.
+This is useful when waiting for an application to perform time-consuming initial
+tasks, such as establishing network connections, loading files, and warming
+caches.
+Readiness probes can also be useful later in the container’s lifecycle,
+for example, when recovering from temporary faults or overloads.
+
+If the readiness probe returns a failed state, the
+{{< glossary_tooltip text=""EndpointSlice"" term_id=""endpoint-slice"" >}}
+controller removes the Pod's IP address from the EndpointSlices of all Services
+that match the Pod.
+
+Readiness probes run on the container during its whole lifecycle.
+
+{{< note >}}
+If you want to be able to drain requests when the Pod is deleted, you do not
+necessarily need a readiness probe; when the Pod is deleted, the corresponding
+endpoint in the EndpointSlice will update its [conditions](https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/#conditions): the endpoint ready
+condition will be set to false, so load balancers will not use the Pod for
+regular traffic. See [Pod termination](/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination)
+for more information about how the kubelet handles Pod deletion.
+{{< /note >}}",2,"Readiness failure removes the Pod from EndpointSlices, and failureThreshold states the kubelet continues running a container that fails readiness while liveness/startup failures trigger restart. Directly answers No.",supports,,,,,pending_reviewer,112,contrast,1.37,Types of probe > Readiness probe,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-050,SC-06,holdout,1.37,"If a readiness probe fails while a liveness probe continues to pass, should Kubernetes restart the container because of the readiness failure?",No. Readiness failure marks the container/Pod as not ready for traffic; it does not itself trigger container restart.,Do not confuse readiness status with liveness restart behavior.,content/en/docs/concepts/workloads/pods/probes.md,kubernetes-v1.37-concepts-workloads-pods-probes,kubernetes-v1.37-concepts-workloads-pods-probes::chunk-00014,256,269,"Document: Liveness, Readiness, and Startup Probes
+Kubernetes version: 1.37
+Section: Configuration fields
+
+`successThreshold`
+: Minimum consecutive successes for the probe to be considered successful after having failed. Defaults to 1. Must be 1 for liveness and startup Probes. Minimum value is 1.
+
+`failureThreshold`
+: After a probe fails `failureThreshold` times in a row, Kubernetes considers that the overall check has failed: the container is _not_ ready/healthy/live. Defaults to 3. Minimum value is 1. For the case of a startup or liveness probe, if at least `failureThreshold` probes have failed, Kubernetes treats the container as unhealthy and triggers a restart for that specific container. The kubelet honors the setting of `terminationGracePeriodSeconds` for that container. For a failed readiness probe, the kubelet continues running the container that failed checks, and also continues to run more probes; because the check failed, the kubelet sets the `Ready` [condition](/docs/concepts/workloads/pods/pod-lifecycle/#pod-conditions) on the Pod to `false`.
+
+`terminationGracePeriodSeconds`
+: configure a grace period for the kubelet to wait between triggering a shut down of the failed container, and then forcing the container runtime to stop that container. The default is to inherit the Pod-level value for `terminationGracePeriodSeconds` (30 seconds if not specified), and the minimum value is 1. See [probe-level `terminationGracePeriodSeconds`](#probe-level-terminationgraceperiodseconds) for more detail.
+
+{{< caution >}}
+Incorrect implementation of readiness probes may result in an ever growing
+number of processes in the container, and resource starvation if this is left
+unchecked.
+{{< /caution >}}",2,"Readiness failure removes the Pod from EndpointSlices, and failureThreshold states the kubelet continues running a container that fails readiness while liveness/startup failures trigger restart. Directly answers No.",supports,,,,,pending_reviewer,112,contrast,1.37,Configuration fields,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-050,SC-06,holdout,1.37,"If a readiness probe fails while a liveness probe continues to pass, should Kubernetes restart the container because of the readiness failure?",No. Readiness failure marks the container/Pod as not ready for traffic; it does not itself trigger container restart.,Do not confuse readiness status with liveness restart behavior.,content/en/docs/concepts/workloads/pods/pod-lifecycle.md,kubernetes-v1.37-concepts-workloads-pods-pod-lifecycle,kubernetes-v1.37-concepts-workloads-pods-pod-lifecycle::chunk-00061,827,839,"Document: Pod Lifecycle
+Kubernetes version: 1.37
+Section: Container probes > Readiness probe
+
+Readiness probes determine when a container is ready to accept traffic.
+This is useful when waiting for an application to perform time-consuming initial
+tasks, such as establishing network connections, loading files, and warming
+caches.
+Readiness probes can also be useful later in the container's lifecycle,
+for example, when recovering from temporary faults or overloads.
+
+If the readiness probe returns a failed state, the
+{{< glossary_tooltip text=""EndpointSlice"" term_id=""endpoint-slice"" >}}
+controller removes the Pod's IP address from the EndpointSlices of all Services
+that match the Pod.
+
+Readiness probes run on the container during its whole lifecycle.",2,Readiness failure removes the Pod IP from EndpointSlices; liveness failure restarts. Directly answers that readiness failure does not restart the container.,supports,,,,,pending_reviewer,113,contrast,1.37,Container probes > Readiness probe,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION
+OPS-RAG-050,SC-06,holdout,1.37,"If a readiness probe fails while a liveness probe continues to pass, should Kubernetes restart the container because of the readiness failure?",No. Readiness failure marks the container/Pod as not ready for traffic; it does not itself trigger container restart.,Do not confuse readiness status with liveness restart behavior.,content/en/docs/concepts/workloads/pods/pod-lifecycle.md,kubernetes-v1.37-concepts-workloads-pods-pod-lifecycle,kubernetes-v1.37-concepts-workloads-pods-pod-lifecycle::chunk-00060,814,823,"Document: Pod Lifecycle
+Kubernetes version: 1.37
+Section: Container probes > Liveness probe
+
+Liveness probes determine when to restart a container.
+For example, liveness probes could catch a deadlock, where an application is
+running, but unable to make progress. Restarting a container in such a state
+can help to make the application more available despite bugs.
+
+If a container fails its liveness probe more times than the configured tolerance,
+the kubelet restarts that container.
+Liveness probes do not wait for readiness probes to succeed. If you want to
+wait before executing a liveness probe, you can either define
+`initialDelaySeconds` or use a startup probe.",2,Readiness failure removes the Pod IP from EndpointSlices; liveness failure restarts. Directly answers that readiness failure does not restart the container.,supports,,,,,pending_reviewer,113,contrast,1.37,Container probes > Liveness probe,,NOT FOR RETRIEVAL TUNING OR PARAMETER SELECTION

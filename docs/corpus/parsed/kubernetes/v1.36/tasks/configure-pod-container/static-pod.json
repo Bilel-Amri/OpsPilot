@@ -1,0 +1,868 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-configure-pod-container-static-pod",
+  "topic": "static-pod",
+  "domain_ids": [
+    "configuration"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/configure-pod-container/static-pod.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/configure-pod-container/static-pod.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/configure-pod-container/static-pod.md",
+  "git_blob_sha": "3a8491282b4068220571ca701f7bf2d78bd6f451",
+  "size_bytes": 10796,
+  "retrieved_at_utc": "2026-11-20T21:56:12+00:00",
+  "sha256": "8ce92cfa4a56f732ec6cd48367e70cab764ee022ac16b0915dad6ec1db69d57c",
+  "front_matter": {
+    "reviewers": [
+      "jsafrane"
+    ],
+    "title": "Create static Pods",
+    "weight": 220,
+    "content_type": "task"
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 7
+  },
+  "title": "Create static Pods",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "level": 2,
+        "text": "Create a static pod",
+        "raw_text": "Create a static pod {#static-pod-creation}",
+        "heading_path": [
+          "Create a static pod"
+        ],
+        "anchor_id": "static-pod-creation",
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "level": 3,
+        "text": "Filesystem-hosted static Pod manifest",
+        "raw_text": "Filesystem-hosted static Pod manifest {#configuration-files}",
+        "heading_path": [
+          "Create a static pod",
+          "Filesystem-hosted static Pod manifest"
+        ],
+        "anchor_id": "configuration-files",
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "level": 3,
+        "text": "Web-hosted static pod manifest",
+        "raw_text": "Web-hosted static pod manifest {#pods-created-via-http}",
+        "heading_path": [
+          "Create a static pod",
+          "Web-hosted static pod manifest"
+        ],
+        "anchor_id": "pods-created-via-http",
+        "start_line": 127,
+        "end_line": 127
+      },
+      {
+        "level": 2,
+        "text": "Observe static pod behavior",
+        "raw_text": "Observe static pod behavior {#behavior-of-static-pods}",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "anchor_id": "behavior-of-static-pods",
+        "start_line": 171,
+        "end_line": 171
+      },
+      {
+        "level": 2,
+        "text": "Dynamic addition and removal of static pods",
+        "raw_text": "Dynamic addition and removal of static pods",
+        "heading_path": [
+          "Dynamic addition and removal of static pods"
+        ],
+        "start_line": 263,
+        "end_line": 263
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 285,
+        "end_line": 285
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "*Static Pods* are managed directly by the kubelet daemon on a specific node,\nwithout the {{< glossary_tooltip text=\"API server\" term_id=\"kube-apiserver\" >}}\nobserving them.\nUnlike Pods that are managed by the control plane (for example, a\n{{< glossary_tooltip text=\"Deployment\" term_id=\"deployment\" >}});\ninstead, the kubelet watches each static Pod (and restarts it if it fails).",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"API server\" term_id=\"kube-apiserver\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Deployment\" term_id=\"deployment\" >}}"
+          }
+        ],
+        "start_line": 12,
+        "end_line": 17
+      },
+      {
+        "type": "paragraph",
+        "text": "Static Pods are always bound to one {{< glossary_tooltip term_id=\"kubelet\" >}} on a specific node.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"kubelet\" >}}"
+          }
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet automatically tries to create a {{< glossary_tooltip text=\"mirror Pod\" term_id=\"mirror-pod\" >}}\non the Kubernetes API server for each static Pod.\nThis means that the Pods running on a node are visible on the API server,\nbut cannot be controlled from there.\nThe Pod names will be suffixed with the node hostname with a leading hyphen.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"mirror Pod\" term_id=\"mirror-pod\" >}}"
+          }
+        ],
+        "start_line": 21,
+        "end_line": 25
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIf you are running clustered Kubernetes and are using static\nPods to run a Pod on every node, you should probably be using a\n{{< glossary_tooltip text=\"DaemonSet\" term_id=\"daemonset\" >}} instead.\n{{< /note >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"DaemonSet\" term_id=\"daemonset\" >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 27,
+        "end_line": 31
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe `spec` of a static Pod cannot refer to other API objects\n(e.g., {{< glossary_tooltip text=\"ServiceAccount\" term_id=\"service-account\" >}},\n{{< glossary_tooltip text=\"ConfigMap\" term_id=\"configmap\" >}},\n{{< glossary_tooltip text=\"Secret\" term_id=\"secret\" >}}, etc).\n{{< /note >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"ServiceAccount\" term_id=\"service-account\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"ConfigMap\" term_id=\"configmap\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Secret\" term_id=\"secret\" >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 33,
+        "end_line": 38
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nStatic pods do not support [ephemeral containers](/docs/concepts/workloads/pods/ephemeral-containers/).\n{{< /note >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 40,
+        "end_line": 42
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "type": "paragraph",
+        "text": "This page assumes you're using {{< glossary_tooltip term_id=\"cri-o\" >}} to run Pods,\nand that your nodes are running the Fedora operating system.\nInstructions for other distributions or Kubernetes installations may vary.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"cri-o\" >}}"
+          }
+        ],
+        "start_line": 48,
+        "end_line": 50
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 52,
+        "end_line": 52
+      },
+      {
+        "type": "paragraph",
+        "text": "You can configure a static Pod with either a [file system hosted configuration file](#configuration-files)\nor a [web hosted configuration file](#pods-created-via-http).",
+        "heading_path": [
+          "Create a static pod"
+        ],
+        "start_line": 56,
+        "end_line": 57
+      },
+      {
+        "type": "paragraph",
+        "text": "Manifests are standard Pod definitions in JSON or YAML format in a specific directory.\nUse the `staticPodPath: <the directory>` field in the\n[kubelet configuration file](/docs/reference/config-api/kubelet-config.v1beta1/),\nwhich periodically scans the directory and creates/deletes static Pods as YAML/JSON files appear/disappear there.\nNote that the kubelet will ignore files starting with dots when scanning the specified directory.",
+        "heading_path": [
+          "Create a static pod",
+          "Filesystem-hosted static Pod manifest"
+        ],
+        "start_line": 61,
+        "end_line": 65
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< caution >}}\nThe kubelet processes **all files not starting with a dot** in the static Pod directory\n— there is no filtering by file extension. For example, if you create a backup of a\nmanifest by running `cp kube-apiserver.yaml kube-apiserver.yaml.backup`, the kubelet\nwill read **both** files and attempt to create a static Pod from each. When two files\ndefine a Pod with the same name, the resulting behavior is undefined and can cause the\nbackup's outdated spec to silently take effect instead of the current manifest. If you\ndo create a backup, store it **outside** the static Pod directory (for example, in\n`/etc/kubernetes/backup/`).\n{{< /caution >}}",
+        "heading_path": [
+          "Create a static pod",
+          "Filesystem-hosted static Pod manifest"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          },
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 67,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, this is how to start a simple web server as a static Pod:",
+        "heading_path": [
+          "Create a static pod",
+          "Filesystem-hosted static Pod manifest"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "type": "list_item",
+        "text": "Choose a node where you want to run the static Pod. In this example, it's `my-node1`.",
+        "heading_path": [
+          "Create a static pod",
+          "Filesystem-hosted static Pod manifest"
+        ],
+        "start_line": 80,
+        "end_line": 80
+      },
+      {
+        "type": "code_block",
+        "text": "ssh my-node1\n",
+        "heading_path": [
+          "Create a static pod",
+          "Filesystem-hosted static Pod manifest"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 82,
+        "end_line": 84
+      },
+      {
+        "type": "list_item",
+        "text": "Choose a directory, say `/etc/kubernetes/manifests` and place a web server\nPod definition there, for example `/etc/kubernetes/manifests/static-web.yaml`:",
+        "heading_path": [
+          "Create a static pod",
+          "Filesystem-hosted static Pod manifest"
+        ],
+        "start_line": 86,
+        "end_line": 87
+      },
+      {
+        "type": "code_block",
+        "text": "# Run this command on the node where kubelet is running\nmkdir -p /etc/kubernetes/manifests/\ncat <<EOF >/etc/kubernetes/manifests/static-web.yaml\napiVersion: v1\nkind: Pod\nmetadata:\n  name: static-web\n  labels:\n    role: myrole\nspec:\n  containers:\n    - name: web\n      image: nginx\n      ports:\n        - name: web\n          containerPort: 80\n          protocol: TCP\nEOF\n",
+        "heading_path": [
+          "Create a static pod",
+          "Filesystem-hosted static Pod manifest"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 89,
+        "end_line": 108
+      },
+      {
+        "type": "list_item",
+        "text": "Configure the kubelet on that node to set a `staticPodPath` value in the\n[kubelet configuration file](/docs/reference/config-api/kubelet-config.v1beta1/).  \nSee [Set Kubelet Parameters Via A Configuration File](/docs/tasks/administer-cluster/kubelet-config-file/)\nfor more information.",
+        "heading_path": [
+          "Create a static pod",
+          "Filesystem-hosted static Pod manifest"
+        ],
+        "start_line": 110,
+        "end_line": 113
+      },
+      {
+        "type": "list_item",
+        "text": "An alternative and deprecated method is to configure the kubelet on that node\nto look for static Pod manifests locally, using a command line argument.\nTo use the deprecated approach, start the kubelet with the  \n`--pod-manifest-path=/etc/kubernetes/manifests/` argument.",
+        "heading_path": [
+          "Create a static pod",
+          "Filesystem-hosted static Pod manifest"
+        ],
+        "start_line": 115,
+        "end_line": 118
+      },
+      {
+        "type": "list_item",
+        "text": "Restart the kubelet. On Fedora, you would run:",
+        "heading_path": [
+          "Create a static pod",
+          "Filesystem-hosted static Pod manifest"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "code_block",
+        "text": "# Run this command on the node where the kubelet is running\nsystemctl restart kubelet\n",
+        "heading_path": [
+          "Create a static pod",
+          "Filesystem-hosted static Pod manifest"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 122,
+        "end_line": 125
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubelet periodically downloads a file specified by `--manifest-url=<URL>` argument\nand interprets it as a JSON/YAML file that contains Pod definitions.\nSimilar to how [filesystem-hosted manifests](#configuration-files) work, the kubelet\nrefetches the manifest on a schedule. If there are changes to the list of static\nPods, the kubelet applies them.",
+        "heading_path": [
+          "Create a static pod",
+          "Web-hosted static pod manifest"
+        ],
+        "start_line": 129,
+        "end_line": 133
+      },
+      {
+        "type": "paragraph",
+        "text": "To use this approach:",
+        "heading_path": [
+          "Create a static pod",
+          "Web-hosted static pod manifest"
+        ],
+        "start_line": 135,
+        "end_line": 135
+      },
+      {
+        "type": "list_item",
+        "text": "Create a YAML file and store it on a web server so that you can pass the URL of that file to the kubelet.",
+        "heading_path": [
+          "Create a static pod",
+          "Web-hosted static pod manifest"
+        ],
+        "start_line": 137,
+        "end_line": 137
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: static-web\n  labels:\n    role: myrole\nspec:\n  containers:\n    - name: web\n      image: nginx\n      ports:\n        - name: web\n          containerPort: 80\n          protocol: TCP\n",
+        "heading_path": [
+          "Create a static pod",
+          "Web-hosted static pod manifest"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 139,
+        "end_line": 154
+      },
+      {
+        "type": "list_item",
+        "text": "Configure the kubelet on your selected node to use this web manifest by\nrunning it with `--manifest-url=<manifest-url>`.\nOn Fedora, edit `/etc/kubernetes/kubelet` to include this line:",
+        "heading_path": [
+          "Create a static pod",
+          "Web-hosted static pod manifest"
+        ],
+        "start_line": 156,
+        "end_line": 158
+      },
+      {
+        "type": "code_block",
+        "text": "KUBELET_ARGS=\"--cluster-dns=10.254.0.10 --cluster-domain=kube.local --manifest-url=<manifest-url>\"\n",
+        "heading_path": [
+          "Create a static pod",
+          "Web-hosted static pod manifest"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 160,
+        "end_line": 162
+      },
+      {
+        "type": "list_item",
+        "text": "Restart the kubelet. On Fedora, you would run:",
+        "heading_path": [
+          "Create a static pod",
+          "Web-hosted static pod manifest"
+        ],
+        "start_line": 164,
+        "end_line": 164
+      },
+      {
+        "type": "code_block",
+        "text": "# Run this command on the node where the kubelet is running\nsystemctl restart kubelet\n",
+        "heading_path": [
+          "Create a static pod",
+          "Web-hosted static pod manifest"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 166,
+        "end_line": 169
+      },
+      {
+        "type": "paragraph",
+        "text": "When the kubelet starts, it automatically starts all defined static Pods. As you have\ndefined a static Pod and restarted the kubelet, the new static Pod should\nalready be running.",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "start_line": 173,
+        "end_line": 175
+      },
+      {
+        "type": "paragraph",
+        "text": "You can view running containers (including static Pods) by running (on the node):",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "start_line": 177,
+        "end_line": 177
+      },
+      {
+        "type": "code_block",
+        "text": "# Run this command on the node where the kubelet is running\ncrictl ps\n",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 178,
+        "end_line": 181
+      },
+      {
+        "type": "paragraph",
+        "text": "The output might be something like:",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "start_line": 183,
+        "end_line": 183
+      },
+      {
+        "type": "code_block",
+        "text": "CONTAINER       IMAGE                                 CREATED           STATE      NAME    ATTEMPT    POD ID\n129fd7d382018   docker.io/library/nginx@sha256:...    11 minutes ago    Running    web     0          34533c6729106\n",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 185,
+        "end_line": 188
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\n`crictl` outputs the image URI and SHA-256 checksum. `NAME` will look more like:\n`docker.io/library/nginx@sha256:0d17b565c37bcbd895e9d92315a05c1c3c9a29f762b011a10c54a66cd53c9b31`.\n{{< /note >}}",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 190,
+        "end_line": 193
+      },
+      {
+        "type": "paragraph",
+        "text": "You can see the mirror Pod on the API server:",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "start_line": 195,
+        "end_line": 195
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods\n",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 197,
+        "end_line": 199
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                  READY   STATUS    RESTARTS        AGE\nstatic-web-my-node1   1/1     Running   0               2m\n",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 200,
+        "end_line": 203
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nMake sure the kubelet has permission to create the mirror Pod in the API server.\nIf not, the creation request is rejected by the API server.\n{{< /note >}}",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 205,
+        "end_line": 208
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< glossary_tooltip term_id=\"label\" text=\"Labels\" >}} from the static Pod are\npropagated into the mirror Pod. You can use those labels as normal via\n{{< glossary_tooltip term_id=\"selector\" text=\"selectors\" >}}, etc.",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"label\" text=\"Labels\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"selector\" text=\"selectors\" >}}"
+          }
+        ],
+        "start_line": 210,
+        "end_line": 212
+      },
+      {
+        "type": "paragraph",
+        "text": "If you try to use `kubectl` to delete the mirror Pod from the API server,\nthe kubelet _doesn't_ remove the static Pod:",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "start_line": 214,
+        "end_line": 215
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pod static-web-my-node1\n",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 217,
+        "end_line": 219
+      },
+      {
+        "type": "code_block",
+        "text": "pod \"static-web-my-node1\" deleted\n",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 220,
+        "end_line": 222
+      },
+      {
+        "type": "paragraph",
+        "text": "You can see that the Pod is still running:",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "start_line": 223,
+        "end_line": 223
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods\n",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 224,
+        "end_line": 226
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                  READY   STATUS    RESTARTS   AGE\nstatic-web-my-node1   1/1     Running   0          4s\n",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 227,
+        "end_line": 230
+      },
+      {
+        "type": "paragraph",
+        "text": "Back on your node where the kubelet is running, you can try to stop the container manually.\nYou'll see that, after a time, the kubelet will notice and will restart the Pod\nautomatically:",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "start_line": 232,
+        "end_line": 234
+      },
+      {
+        "type": "code_block",
+        "text": "# Run these commands on the node where the kubelet is running\ncrictl stop 129fd7d382018 # replace with the ID of your container\nsleep 20\ncrictl ps\n",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 236,
+        "end_line": 241
+      },
+      {
+        "type": "code_block",
+        "text": "CONTAINER       IMAGE                                 CREATED           STATE      NAME    ATTEMPT    POD ID\n89db4553e1eeb   docker.io/library/nginx@sha256:...    19 seconds ago    Running    web     1          34533c6729106\n",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 243,
+        "end_line": 246
+      },
+      {
+        "type": "paragraph",
+        "text": "Once you identify the right container, you can get the logs for that container with `crictl`:",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "start_line": 247,
+        "end_line": 247
+      },
+      {
+        "type": "code_block",
+        "text": "# Run these commands on the node where the container is running\ncrictl logs <container_id>\n",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 249,
+        "end_line": 252
+      },
+      {
+        "type": "code_block",
+        "text": "10.240.0.48 - - [16/Nov/2022:12:45:49 +0000] \"GET / HTTP/1.1\" 200 612 \"-\" \"curl/7.47.0\" \"-\"\n10.240.0.48 - - [16/Nov/2022:12:45:50 +0000] \"GET / HTTP/1.1\" 200 612 \"-\" \"curl/7.47.0\" \"-\"\n10.240.0.48 - - [16/Nove/2022:12:45:51 +0000] \"GET / HTTP/1.1\" 200 612 \"-\" \"curl/7.47.0\" \"-\"\n",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 254,
+        "end_line": 258
+      },
+      {
+        "type": "paragraph",
+        "text": "To find more about how to debug using `crictl`, please visit\n[_Debugging Kubernetes nodes with crictl_](/docs/tasks/debug/debug-cluster/crictl/).",
+        "heading_path": [
+          "Observe static pod behavior"
+        ],
+        "start_line": 260,
+        "end_line": 261
+      },
+      {
+        "type": "paragraph",
+        "text": "The running kubelet periodically scans the configured directory\n(`/etc/kubernetes/manifests` in our example) for changes and\nadds/removes Pods as files appear/disappear in this directory.",
+        "heading_path": [
+          "Dynamic addition and removal of static pods"
+        ],
+        "start_line": 265,
+        "end_line": 267
+      },
+      {
+        "type": "code_block",
+        "text": "# This assumes you are using filesystem-hosted static Pod configuration\n# Run these commands on the node where the container is running\n#\nmv /etc/kubernetes/manifests/static-web.yaml /tmp\nsleep 20\ncrictl ps\n# You see that no nginx container is running\nmv /tmp/static-web.yaml  /etc/kubernetes/manifests/\nsleep 20\ncrictl ps\n",
+        "heading_path": [
+          "Dynamic addition and removal of static pods"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 269,
+        "end_line": 280
+      },
+      {
+        "type": "code_block",
+        "text": "CONTAINER       IMAGE                                 CREATED           STATE      NAME    ATTEMPT    POD ID\nf427638871c35   docker.io/library/nginx@sha256:...    19 seconds ago    Running    web     1          34533c6729106\n",
+        "heading_path": [
+          "Dynamic addition and removal of static pods"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 281,
+        "end_line": 284
+      },
+      {
+        "type": "list_item",
+        "text": "[Generate static Pod manifests for control plane components](/docs/reference/setup-tools/kubeadm/implementation-details/#generate-static-pod-manifests-for-control-plane-components)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 287,
+        "end_line": 287
+      },
+      {
+        "type": "list_item",
+        "text": "[Generate static Pod manifest for local etcd](/docs/reference/setup-tools/kubeadm/implementation-details/#generate-static-pod-manifest-for-local-etcd)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 288,
+        "end_line": 288
+      },
+      {
+        "type": "list_item",
+        "text": "[Debugging Kubernetes nodes with `crictl`](/docs/tasks/debug/debug-cluster/crictl/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 289,
+        "end_line": 289
+      },
+      {
+        "type": "list_item",
+        "text": "[Learn more about `crictl`](https://github.com/kubernetes-sigs/cri-tools)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 290,
+        "end_line": 290
+      },
+      {
+        "type": "list_item",
+        "text": "[Set up etcd instances as static pods managed by a kubelet](/docs/setup/production-environment/tools/kubeadm/setup-ha-etcd-with-kubeadm/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 291,
+        "end_line": 291
+      }
+    ]
+  }
+}

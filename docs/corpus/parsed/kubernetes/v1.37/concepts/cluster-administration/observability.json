@@ -1,0 +1,895 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-cluster-administration-observability",
+  "topic": "observability",
+  "domain_ids": [
+    "monitoring-and-debugging",
+    "nodes-and-cluster"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/cluster-administration/observability.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/cluster-administration/observability.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/cluster-administration/observability.md",
+  "git_blob_sha": "45608c522e8f5fe84de9d741e3d9a3db361538a5",
+  "size_bytes": 10045,
+  "retrieved_at_utc": "2026-11-20T21:57:08+00:00",
+  "sha256": "db119b398242239af59416f9f8fcbb73ebf0e11222f5ea34b2154315e954ff91",
+  "front_matter": {
+    "title": "Observability",
+    "reviewers": null,
+    "weight": 55,
+    "content_type": "concept",
+    "description": "Understand how to gain end-to-end visibility of a Kubernetes cluster through the collection of metrics, logs, and traces.\n",
+    "no_list": true,
+    "card": {
+      "name": "setup",
+      "weight": 60,
+      "anchors": [
+        {
+          "anchor": "#metrics",
+          "title": "Metrics"
+        },
+        {
+          "anchor": "#logs",
+          "title": "Logs"
+        },
+        {
+          "anchor": "#traces",
+          "title": "Traces"
+        }
+      ]
+    }
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 19
+  },
+  "title": "Observability",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Metrics",
+        "raw_text": "Metrics",
+        "heading_path": [
+          "Metrics"
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "level": 4,
+        "text": "{{% heading \"seealso\" %}}",
+        "raw_text": "{{% heading \"seealso\" %}}",
+        "heading_path": [
+          "Metrics",
+          "{{% heading \"seealso\" %}}"
+        ],
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "level": 2,
+        "text": "Logs",
+        "raw_text": "Logs",
+        "heading_path": [
+          "Logs"
+        ],
+        "start_line": 82,
+        "end_line": 82
+      },
+      {
+        "level": 4,
+        "text": "{{% heading \"seealso\" %}}",
+        "raw_text": "{{% heading \"seealso\" %}}",
+        "heading_path": [
+          "Logs",
+          "{{% heading \"seealso\" %}}"
+        ],
+        "start_line": 121,
+        "end_line": 121
+      },
+      {
+        "level": 2,
+        "text": "Traces",
+        "raw_text": "Traces",
+        "heading_path": [
+          "Traces"
+        ],
+        "start_line": 128,
+        "end_line": 128
+      },
+      {
+        "level": 4,
+        "text": "{{% heading \"seealso\" %}}",
+        "raw_text": "{{% heading \"seealso\" %}}",
+        "heading_path": [
+          "Traces",
+          "{{% heading \"seealso\" %}}"
+        ],
+        "start_line": 155,
+        "end_line": 155
+      },
+      {
+        "level": 2,
+        "text": "Common observability tools",
+        "raw_text": "Common observability tools",
+        "heading_path": [
+          "Common observability tools"
+        ],
+        "start_line": 161,
+        "end_line": 161
+      },
+      {
+        "level": 3,
+        "text": "Metrics tools",
+        "raw_text": "Metrics tools",
+        "heading_path": [
+          "Common observability tools",
+          "Metrics tools"
+        ],
+        "start_line": 169,
+        "end_line": 169
+      },
+      {
+        "level": 3,
+        "text": "Logging tools",
+        "raw_text": "Logging tools",
+        "heading_path": [
+          "Common observability tools",
+          "Logging tools"
+        ],
+        "start_line": 176,
+        "end_line": 176
+      },
+      {
+        "level": 3,
+        "text": "Tracing tools",
+        "raw_text": "Tracing tools",
+        "heading_path": [
+          "Common observability tools",
+          "Tracing tools"
+        ],
+        "start_line": 184,
+        "end_line": 184
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 191,
+        "end_line": 191
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "In Kubernetes, observability is the process of collecting and analyzing metrics, logs, and traces—often referred to as the three pillars of observability—in order to obtain a better understanding of the internal state, performance, and health of the cluster.",
+        "heading_path": [],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes control plane components, as well as many add-ons, generate and emit these signals. By aggregating and correlating them, you can gain a unified picture of the control plane, add-ons, and applications across the cluster.",
+        "heading_path": [],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "Figure 1 outlines how cluster components emit the three primary signal types.",
+        "heading_path": [],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< mermaid >}}\nflowchart LR\n    A[Cluster components] --> M[Metrics pipeline]\n    A --> L[Log pipeline]\n    A --> T[Trace pipeline]\n    M --> S[(Storage and analysis)]\n    L --> S\n    T --> S\n    S --> O[Operators and automation]\n{{< /mermaid >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "mermaid",
+            "syntax": "angle",
+            "raw": "{{< mermaid >}}"
+          },
+          {
+            "name": "/mermaid",
+            "syntax": "angle",
+            "raw": "{{< /mermaid >}}"
+          }
+        ],
+        "start_line": 29,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "*Figure 1. High-level signals emitted by cluster components and their consumers.*",
+        "heading_path": [],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes components emit metrics in [Prometheus format](https://prometheus.io/docs/instrumenting/exposition_formats/) from their `/metrics` endpoints, including:",
+        "heading_path": [
+          "Metrics"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "type": "list_item",
+        "text": "kube-controller-manager",
+        "heading_path": [
+          "Metrics"
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "type": "list_item",
+        "text": "kube-proxy",
+        "heading_path": [
+          "Metrics"
+        ],
+        "start_line": 48,
+        "end_line": 48
+      },
+      {
+        "type": "list_item",
+        "text": "kube-apiserver",
+        "heading_path": [
+          "Metrics"
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "type": "list_item",
+        "text": "kube-scheduler",
+        "heading_path": [
+          "Metrics"
+        ],
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "type": "list_item",
+        "text": "kubelet",
+        "heading_path": [
+          "Metrics"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet also exposes metrics at `/metrics/cadvisor`, `/metrics/resource`, and `/metrics/probes`, and add-ons such as [kube-state-metrics](/docs/concepts/cluster-administration/kube-state-metrics/) enrich those control plane signals with Kubernetes object status.",
+        "heading_path": [
+          "Metrics"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "type": "paragraph",
+        "text": "A typical Kubernetes metrics pipeline periodically scrapes these endpoints and stores the samples in a time series database (for example with Prometheus).",
+        "heading_path": [
+          "Metrics"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "See the [system metrics guide](/docs/concepts/cluster-administration/system-metrics/) for details and configuration options.",
+        "heading_path": [
+          "Metrics"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "type": "paragraph",
+        "text": "Figure 2 outlines a common Kubernetes metrics pipeline.",
+        "heading_path": [
+          "Metrics"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< mermaid >}}\nflowchart LR\n    C[Cluster components] --> P[Prometheus scraper]\n    P --> TS[(Time series storage)]\n    TS --> D[Dashboards and alerts]\n    TS --> A[Automated actions]\n{{< /mermaid >}}",
+        "heading_path": [
+          "Metrics"
+        ],
+        "shortcodes": [
+          {
+            "name": "mermaid",
+            "syntax": "angle",
+            "raw": "{{< mermaid >}}"
+          },
+          {
+            "name": "/mermaid",
+            "syntax": "angle",
+            "raw": "{{< /mermaid >}}"
+          }
+        ],
+        "start_line": 61,
+        "end_line": 67
+      },
+      {
+        "type": "paragraph",
+        "text": "*Figure 2. Components of a typical Kubernetes metrics pipeline.*",
+        "heading_path": [
+          "Metrics"
+        ],
+        "start_line": 69,
+        "end_line": 69
+      },
+      {
+        "type": "paragraph",
+        "text": "For multi-cluster or multi-cloud visibility, distributed time series databases (for example Thanos or Cortex) can complement Prometheus.",
+        "heading_path": [
+          "Metrics"
+        ],
+        "start_line": 71,
+        "end_line": 71
+      },
+      {
+        "type": "paragraph",
+        "text": "See [Common observability tools - metrics tools](#metrics-tools) for metrics scrapers and time series databases.",
+        "heading_path": [
+          "Metrics"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "type": "list_item",
+        "text": "[System metrics for Kubernetes components](/docs/concepts/cluster-administration/system-metrics/)",
+        "heading_path": [
+          "Metrics",
+          "{{% heading \"seealso\" %}}"
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "type": "list_item",
+        "text": "[Resource usage monitoring with metrics-server](/docs/tasks/debug/debug-cluster/resource-usage-monitoring/)",
+        "heading_path": [
+          "Metrics",
+          "{{% heading \"seealso\" %}}"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "type": "list_item",
+        "text": "[kube-state-metrics concept](/docs/concepts/cluster-administration/kube-state-metrics/)",
+        "heading_path": [
+          "Metrics",
+          "{{% heading \"seealso\" %}}"
+        ],
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "type": "list_item",
+        "text": "[Resource metrics pipeline overview](/docs/tasks/debug/debug-cluster/resource-metrics-pipeline/)",
+        "heading_path": [
+          "Metrics",
+          "{{% heading \"seealso\" %}}"
+        ],
+        "start_line": 80,
+        "end_line": 80
+      },
+      {
+        "type": "paragraph",
+        "text": "Logs provide a chronological record of events inside applications, Kubernetes system components, and security-related activities such as audit logging.",
+        "heading_path": [
+          "Logs"
+        ],
+        "start_line": 84,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "Container runtimes capture a containerized application’s output from standard output (`stdout`) and standard error (`stderr`) streams. While runtimes implement this differently, the integration with the kubelet is standardized through the _CRI logging format_, and the kubelet makes these logs available through `kubectl logs`.",
+        "heading_path": [
+          "Logs"
+        ],
+        "start_line": 86,
+        "end_line": 86
+      },
+      {
+        "type": "paragraph",
+        "text": "![Node-level logging](/images/docs/user-guide/logging/logging-node-level.png)",
+        "heading_path": [
+          "Logs"
+        ],
+        "start_line": 88,
+        "end_line": 88
+      },
+      {
+        "type": "paragraph",
+        "text": "*Figure 3a. Node-level logging architecture.*",
+        "heading_path": [
+          "Logs"
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "type": "paragraph",
+        "text": "System component logs capture events from the cluster and are often useful for debugging and troubleshooting. These components are classified in two different ways: those that run in a container and those that do not. For example, the `kube-scheduler` and `kube-proxy` usually run in containers, whereas the `kubelet` and the container runtime run directly on the host.",
+        "heading_path": [
+          "Logs"
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "type": "list_item",
+        "text": "On machines with `systemd`, the kubelet and container runtime write to journald. Otherwise, they write to `.log` files in the `/var/log` directory.",
+        "heading_path": [
+          "Logs"
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "type": "list_item",
+        "text": "System components that run inside containers always write to `.log` files in `/var/log`, bypassing the default container logging mechanism.",
+        "heading_path": [
+          "Logs"
+        ],
+        "start_line": 95,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "System component and container logs stored under `/var/log` require log rotation to prevent uncontrolled growth. Some cluster provisioning scripts install log rotation by default; verify your environment and adjust as needed. See the [system logs reference](/docs/concepts/cluster-administration/system-logs/) for details on locations, formats, and configuration options.",
+        "heading_path": [
+          "Logs"
+        ],
+        "start_line": 97,
+        "end_line": 97
+      },
+      {
+        "type": "paragraph",
+        "text": "Most clusters run a node-level logging agent (for example, Fluent Bit or Fluentd) that tails these files and forwards entries to a central log store. The [logging architecture guidance](/docs/concepts/cluster-administration/logging/) explains how to design such pipelines, apply retention, and log flows to backends.",
+        "heading_path": [
+          "Logs"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "type": "paragraph",
+        "text": "Figure 3 outlines a common log aggregation pipeline.",
+        "heading_path": [
+          "Logs"
+        ],
+        "start_line": 101,
+        "end_line": 101
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< mermaid >}}\nflowchart LR\n    subgraph Sources\n        A[Application stdout / stderr]\n        B[Control plane logs]\n        C[Audit records]\n    end\n    A --> N[Node log agent]\n    B --> N\n    C --> N\n    N --> L[Central log store]\n    L --> Q[Dashboards, alerting, SIEM]\n{{< /mermaid >}}",
+        "heading_path": [
+          "Logs"
+        ],
+        "shortcodes": [
+          {
+            "name": "mermaid",
+            "syntax": "angle",
+            "raw": "{{< mermaid >}}"
+          },
+          {
+            "name": "/mermaid",
+            "syntax": "angle",
+            "raw": "{{< /mermaid >}}"
+          }
+        ],
+        "start_line": 103,
+        "end_line": 115
+      },
+      {
+        "type": "paragraph",
+        "text": "*Figure 3. Components of a typical Kubernetes logs pipeline.*",
+        "heading_path": [
+          "Logs"
+        ],
+        "start_line": 117,
+        "end_line": 117
+      },
+      {
+        "type": "paragraph",
+        "text": "See [Common observability tools - logging tools](#logging-tools) for logging agents and central log stores.",
+        "heading_path": [
+          "Logs"
+        ],
+        "start_line": 119,
+        "end_line": 119
+      },
+      {
+        "type": "list_item",
+        "text": "[Logging architecture](/docs/concepts/cluster-administration/logging/)",
+        "heading_path": [
+          "Logs",
+          "{{% heading \"seealso\" %}}"
+        ],
+        "start_line": 123,
+        "end_line": 123
+      },
+      {
+        "type": "list_item",
+        "text": "[System logs](/docs/concepts/cluster-administration/system-logs/)",
+        "heading_path": [
+          "Logs",
+          "{{% heading \"seealso\" %}}"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "list_item",
+        "text": "[Logging tasks and tutorials](/docs/tasks/debug/logging/)",
+        "heading_path": [
+          "Logs",
+          "{{% heading \"seealso\" %}}"
+        ],
+        "start_line": 125,
+        "end_line": 125
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure audit logging](/docs/tasks/debug/debug-cluster/audit/)",
+        "heading_path": [
+          "Logs",
+          "{{% heading \"seealso\" %}}"
+        ],
+        "start_line": 126,
+        "end_line": 126
+      },
+      {
+        "type": "paragraph",
+        "text": "Traces capture how requests moves across Kubernetes components and applications, linking latency, timing and relationships between operations.By collecting traces, you can visualize end-to-end request flow, diagnose performance issues, and identify bottlenecks or unexpected interactions in the control plane, add-ons, or applications.",
+        "heading_path": [
+          "Traces"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes {{< skew currentVersion >}} can export spans over the [OpenTelemetry Protocol](/docs/concepts/cluster-administration/system-traces/) (OTLP), either directly via built-in gRPC exporters or by forwarding them through an OpenTelemetry Collector.",
+        "heading_path": [
+          "Traces"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "type": "paragraph",
+        "text": "The OpenTelemetry Collector receives spans from components and applications, processes them (for example by applying sampling or redaction), and forwards them to a tracing backend for storage and analysis.",
+        "heading_path": [
+          "Traces"
+        ],
+        "start_line": 134,
+        "end_line": 134
+      },
+      {
+        "type": "paragraph",
+        "text": "Figure 4 outlines a typical distributed tracing pipeline.",
+        "heading_path": [
+          "Traces"
+        ],
+        "start_line": 136,
+        "end_line": 136
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< mermaid >}}\nflowchart LR\n    subgraph Sources\n        A[Control plane spans]\n        B[Application spans]\n    end\n    A --> X[OTLP exporter]\n    B --> X\n    X --> COL[OpenTelemetry Collector]\n    COL --> TS[(Tracing backend)]\n    TS --> V[Visualization and analysis]\n{{< /mermaid >}}",
+        "heading_path": [
+          "Traces"
+        ],
+        "shortcodes": [
+          {
+            "name": "mermaid",
+            "syntax": "angle",
+            "raw": "{{< mermaid >}}"
+          },
+          {
+            "name": "/mermaid",
+            "syntax": "angle",
+            "raw": "{{< /mermaid >}}"
+          }
+        ],
+        "start_line": 138,
+        "end_line": 149
+      },
+      {
+        "type": "paragraph",
+        "text": "*Figure 4. Components of a typical Kubernetes traces pipeline.*",
+        "heading_path": [
+          "Traces"
+        ],
+        "start_line": 151,
+        "end_line": 151
+      },
+      {
+        "type": "paragraph",
+        "text": "See [Common observability tools - tracing tools](#tracing-tools) for tracing collectors and backends.",
+        "heading_path": [
+          "Traces"
+        ],
+        "start_line": 153,
+        "end_line": 153
+      },
+      {
+        "type": "list_item",
+        "text": "[System traces for Kubernetes components](/docs/concepts/cluster-administration/system-traces/)",
+        "heading_path": [
+          "Traces",
+          "{{% heading \"seealso\" %}}"
+        ],
+        "start_line": 157,
+        "end_line": 157
+      },
+      {
+        "type": "list_item",
+        "text": "[OpenTelemetry Collector getting started guide](https://opentelemetry.io/docs/collector/getting-started/)",
+        "heading_path": [
+          "Traces",
+          "{{% heading \"seealso\" %}}"
+        ],
+        "start_line": 158,
+        "end_line": 158
+      },
+      {
+        "type": "list_item",
+        "text": "[Monitoring and tracing tasks](/docs/tasks/debug/monitoring/)",
+        "heading_path": [
+          "Traces",
+          "{{% heading \"seealso\" %}}"
+        ],
+        "start_line": 159,
+        "end_line": 159
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% thirdparty-content %}}",
+        "heading_path": [
+          "Common observability tools"
+        ],
+        "shortcodes": [
+          {
+            "name": "thirdparty-content",
+            "syntax": "percent",
+            "raw": "{{% thirdparty-content %}}"
+          }
+        ],
+        "start_line": 163,
+        "end_line": 163
+      },
+      {
+        "type": "paragraph",
+        "text": "Note: This section links to third-party projects that provide observability capabilities required by Kubernetes.\nThe Kubernetes project authors aren't responsible for these projects, which are listed alphabetically. To add a\nproject to this list, read the [content guide](/docs/contribute/style/content-guide/) before submitting a change.",
+        "heading_path": [
+          "Common observability tools"
+        ],
+        "start_line": 165,
+        "end_line": 167
+      },
+      {
+        "type": "list_item",
+        "text": "[Cortex](https://cortexmetrics.io/) offers horizontally scalable, long-term Prometheus storage.",
+        "heading_path": [
+          "Common observability tools",
+          "Metrics tools"
+        ],
+        "start_line": 171,
+        "end_line": 171
+      },
+      {
+        "type": "list_item",
+        "text": "[Grafana Mimir](https://grafana.com/oss/mimir/) is a Grafana Labs project that provides multi-tenant, horizontally scalable Prometheus-compatible storage.",
+        "heading_path": [
+          "Common observability tools",
+          "Metrics tools"
+        ],
+        "start_line": 172,
+        "end_line": 172
+      },
+      {
+        "type": "list_item",
+        "text": "[Prometheus](https://prometheus.io/) is the monitoring system that scrapes and stores metrics from Kubernetes components.",
+        "heading_path": [
+          "Common observability tools",
+          "Metrics tools"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "list_item",
+        "text": "[Thanos](https://thanos.io/) extends Prometheus with global querying, downsampling, and object storage support.",
+        "heading_path": [
+          "Common observability tools",
+          "Metrics tools"
+        ],
+        "start_line": 174,
+        "end_line": 174
+      },
+      {
+        "type": "list_item",
+        "text": "[Elasticsearch](https://www.elastic.co/elasticsearch/) delivers distributed log indexing and search.",
+        "heading_path": [
+          "Common observability tools",
+          "Logging tools"
+        ],
+        "start_line": 178,
+        "end_line": 178
+      },
+      {
+        "type": "list_item",
+        "text": "[Fluent Bit](https://fluentbit.io/) collects and forwards container and node logs with a low resource footprint.",
+        "heading_path": [
+          "Common observability tools",
+          "Logging tools"
+        ],
+        "start_line": 179,
+        "end_line": 179
+      },
+      {
+        "type": "list_item",
+        "text": "[Fluentd](https://www.fluentd.org/) routes and transforms logs to multiple destinations.",
+        "heading_path": [
+          "Common observability tools",
+          "Logging tools"
+        ],
+        "start_line": 180,
+        "end_line": 180
+      },
+      {
+        "type": "list_item",
+        "text": "[Grafana Loki](https://grafana.com/oss/loki/) stores logs in a Prometheus-inspired, label-based format.",
+        "heading_path": [
+          "Common observability tools",
+          "Logging tools"
+        ],
+        "start_line": 181,
+        "end_line": 181
+      },
+      {
+        "type": "list_item",
+        "text": "[OpenSearch](https://opensearch.org/) provides open source log indexing and search compatible with Elasticsearch APIs.",
+        "heading_path": [
+          "Common observability tools",
+          "Logging tools"
+        ],
+        "start_line": 182,
+        "end_line": 182
+      },
+      {
+        "type": "list_item",
+        "text": "[Grafana Tempo](https://grafana.com/oss/tempo/) offers scalable, low-cost distributed tracing storage.",
+        "heading_path": [
+          "Common observability tools",
+          "Tracing tools"
+        ],
+        "start_line": 186,
+        "end_line": 186
+      },
+      {
+        "type": "list_item",
+        "text": "[Jaeger](https://www.jaegertracing.io/) captures and visualizes distributed traces for microservices.",
+        "heading_path": [
+          "Common observability tools",
+          "Tracing tools"
+        ],
+        "start_line": 187,
+        "end_line": 187
+      },
+      {
+        "type": "list_item",
+        "text": "[OpenTelemetry Collector](https://opentelemetry.io/docs/collector/) receives, processes, and exports telemetry data including traces.",
+        "heading_path": [
+          "Common observability tools",
+          "Tracing tools"
+        ],
+        "start_line": 188,
+        "end_line": 188
+      },
+      {
+        "type": "list_item",
+        "text": "[Zipkin](https://zipkin.io/) provides distributed tracing collection and visualization.",
+        "heading_path": [
+          "Common observability tools",
+          "Tracing tools"
+        ],
+        "start_line": 189,
+        "end_line": 189
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how to [collect resource usage metrics with metrics-server](/docs/tasks/debug/debug-cluster/resource-usage-monitoring/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 193,
+        "end_line": 193
+      },
+      {
+        "type": "list_item",
+        "text": "Explore [logging tasks and tutorials](/docs/tasks/debug/logging/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 194,
+        "end_line": 194
+      },
+      {
+        "type": "list_item",
+        "text": "Follow the [monitoring and tracing task guides](/docs/tasks/debug/monitoring/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 195,
+        "end_line": 195
+      },
+      {
+        "type": "list_item",
+        "text": "Review the [system metrics guide](/docs/concepts/cluster-administration/system-metrics/) for component endpoints and stability",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 196,
+        "end_line": 196
+      },
+      {
+        "type": "list_item",
+        "text": "Review the [common observability tools](#common-observability-tools) section for vetted third-party options",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 197,
+        "end_line": 197
+      }
+    ]
+  }
+}

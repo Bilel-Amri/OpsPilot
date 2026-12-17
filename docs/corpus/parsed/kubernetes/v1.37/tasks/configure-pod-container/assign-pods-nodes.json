@@ -1,0 +1,393 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-configure-pod-container-assign-pods-nodes",
+  "topic": "assign-pods-nodes",
+  "domain_ids": [
+    "configuration"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/configure-pod-container/assign-pods-nodes.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/configure-pod-container/assign-pods-nodes.md",
+  "git_blob_sha": "6253a0233f63d9fd0c5b466c3542eb0a59a5a3cb",
+  "size_bytes": 2958,
+  "retrieved_at_utc": "2026-11-20T21:58:51+00:00",
+  "sha256": "62f6dfe64d447c4e6e57018fb78a0142d2ea89a12ba6c50f7b361075e39d7c1d",
+  "front_matter": {
+    "title": "Assign Pods to Nodes",
+    "content_type": "task",
+    "weight": 150
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Assign Pods to Nodes",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "level": 2,
+        "text": "Add a label to a node",
+        "raw_text": "Add a label to a node",
+        "heading_path": [
+          "Add a label to a node"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "level": 2,
+        "text": "Create a pod that gets scheduled to your chosen node",
+        "raw_text": "Create a pod that gets scheduled to your chosen node",
+        "heading_path": [
+          "Create a pod that gets scheduled to your chosen node"
+        ],
+        "start_line": 63,
+        "end_line": 63
+      },
+      {
+        "level": 2,
+        "text": "Create a pod that gets scheduled to specific node",
+        "raw_text": "Create a pod that gets scheduled to specific node",
+        "heading_path": [
+          "Create a pod that gets scheduled to specific node"
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 100,
+        "end_line": 100
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to assign a Kubernetes Pod to a particular node in a\nKubernetes cluster.",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 9
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "list_item",
+        "text": "List the {{< glossary_tooltip term_id=\"node\" text=\"nodes\" >}} in your cluster, along with their labels:",
+        "heading_path": [
+          "Add a label to a node"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"node\" text=\"nodes\" >}}"
+          }
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get nodes --show-labels\n",
+        "heading_path": [
+          "Add a label to a node"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 25,
+        "end_line": 27
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Add a label to a node"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      STATUS    ROLES    AGE     VERSION        LABELS\nworker0   Ready     <none>   1d      v1.13.0        ...,kubernetes.io/hostname=worker0\nworker1   Ready     <none>   1d      v1.13.0        ...,kubernetes.io/hostname=worker1\nworker2   Ready     <none>   1d      v1.13.0        ...,kubernetes.io/hostname=worker2\n",
+        "heading_path": [
+          "Add a label to a node"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 31,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "Choose one of your nodes, and add a label to it:",
+        "heading_path": [
+          "Add a label to a node"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl label nodes <your-node-name> disktype=ssd\n",
+        "heading_path": [
+          "Add a label to a node"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 39,
+        "end_line": 41
+      },
+      {
+        "type": "list_item",
+        "text": "where `<your-node-name>` is the name of your chosen node.",
+        "heading_path": [
+          "Add a label to a node"
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "type": "list_item",
+        "text": "Verify that your chosen node has a `disktype=ssd` label:",
+        "heading_path": [
+          "Add a label to a node"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get nodes --show-labels\n",
+        "heading_path": [
+          "Add a label to a node"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 47,
+        "end_line": 49
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Add a label to a node"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      STATUS    ROLES    AGE     VERSION        LABELS\nworker0   Ready     <none>   1d      v1.13.0        ...,disktype=ssd,kubernetes.io/hostname=worker0\nworker1   Ready     <none>   1d      v1.13.0        ...,kubernetes.io/hostname=worker1\nworker2   Ready     <none>   1d      v1.13.0        ...,kubernetes.io/hostname=worker2\n",
+        "heading_path": [
+          "Add a label to a node"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 53,
+        "end_line": 58
+      },
+      {
+        "type": "list_item",
+        "text": "In the preceding output, you can see that the `worker0` node has a\n `disktype=ssd` label.",
+        "heading_path": [
+          "Add a label to a node"
+        ],
+        "start_line": 60,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "This pod configuration file describes a pod that has a node selector,\n`disktype: ssd`. This means that the pod will get scheduled on a node that has\na `disktype=ssd` label.",
+        "heading_path": [
+          "Create a pod that gets scheduled to your chosen node"
+        ],
+        "start_line": 65,
+        "end_line": 67
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/pod-nginx.yaml\" %}}",
+        "heading_path": [
+          "Create a pod that gets scheduled to your chosen node"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/pod-nginx.yaml\" %}}"
+          }
+        ],
+        "start_line": 69,
+        "end_line": 69
+      },
+      {
+        "type": "list_item",
+        "text": "Use the configuration file to create a pod that will get scheduled on your\nchosen node:",
+        "heading_path": [
+          "Create a pod that gets scheduled to your chosen node"
+        ],
+        "start_line": 71,
+        "end_line": 72
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/pod-nginx.yaml\n",
+        "heading_path": [
+          "Create a pod that gets scheduled to your chosen node"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 74,
+        "end_line": 76
+      },
+      {
+        "type": "list_item",
+        "text": "Verify that the pod is running on your chosen node:",
+        "heading_path": [
+          "Create a pod that gets scheduled to your chosen node"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods --output=wide\n",
+        "heading_path": [
+          "Create a pod that gets scheduled to your chosen node"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 80,
+        "end_line": 82
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Create a pod that gets scheduled to your chosen node"
+        ],
+        "start_line": 84,
+        "end_line": 84
+      },
+      {
+        "type": "code_block",
+        "text": "NAME     READY     STATUS    RESTARTS   AGE    IP           NODE\nnginx    1/1       Running   0          13s    10.200.0.4   worker0\n",
+        "heading_path": [
+          "Create a pod that gets scheduled to your chosen node"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 86,
+        "end_line": 89
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also schedule a pod to one specific node via setting `nodeName`.",
+        "heading_path": [
+          "Create a pod that gets scheduled to specific node"
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/pod-nginx-specific-node.yaml\" %}}",
+        "heading_path": [
+          "Create a pod that gets scheduled to specific node"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/pod-nginx-specific-node.yaml\" %}}"
+          }
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the configuration file to create a pod that will get scheduled on `foo-node` only.",
+        "heading_path": [
+          "Create a pod that gets scheduled to specific node"
+        ],
+        "start_line": 96,
+        "end_line": 96
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [labels and selectors](/docs/concepts/overview/working-with-objects/labels/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 102,
+        "end_line": 102
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [nodes](/docs/concepts/architecture/nodes/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 103,
+        "end_line": 103
+      }
+    ]
+  }
+}

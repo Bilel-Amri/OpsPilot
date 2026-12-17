@@ -1,0 +1,290 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-workloads-pods-static-pods",
+  "topic": "static-pods",
+  "domain_ids": [
+    "workloads-and-containers"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/workloads/pods/static-pods.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/workloads/pods/static-pods.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/workloads/pods/static-pods.md",
+  "git_blob_sha": "07a3e3066fa6434a2665303c6ef5ea3ed2f4df30",
+  "size_bytes": 3443,
+  "retrieved_at_utc": "2026-11-20T21:58:05+00:00",
+  "sha256": "41326c85036f50362741467fb66234f44036deb6642b089967585d3bda375301",
+  "front_matter": {
+    "title": "Static Pods",
+    "content_type": "concept",
+    "weight": 150
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Static Pods",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Mirror Pods",
+        "raw_text": "Mirror Pods {#mirror-pods}",
+        "heading_path": [
+          "Mirror Pods"
+        ],
+        "anchor_id": "mirror-pods",
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "level": 2,
+        "text": "Limitations",
+        "raw_text": "Limitations {#limitations}",
+        "heading_path": [
+          "Limitations"
+        ],
+        "anchor_id": "limitations",
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "level": 2,
+        "text": "Static Pods vs DaemonSets",
+        "raw_text": "Static Pods vs DaemonSets {#static-pods-vs-daemonsets}",
+        "heading_path": [
+          "Static Pods vs DaemonSets"
+        ],
+        "anchor_id": "static-pods-vs-daemonsets",
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 69,
+        "end_line": 69
+      }
+    ],
+    "blocks": [
+      {
+        "type": "paragraph",
+        "text": "_Static Pods_ are managed directly by the kubelet daemon on a specific node,\nwithout the {{< glossary_tooltip text=\"API server\" term_id=\"kube-apiserver\" >}}\nobserving them.\nUnlike Pods that are managed by the control plane (for example, a\n{{< glossary_tooltip text=\"Deployment\" term_id=\"deployment\" >}}),\nthe kubelet watches each static Pod and restarts it if it fails.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"API server\" term_id=\"kube-apiserver\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Deployment\" term_id=\"deployment\" >}}"
+          }
+        ],
+        "start_line": 7,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "Static Pods are always bound to one {{< glossary_tooltip text=\"kubelet\" term_id=\"kubelet\" >}} on a specific node.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"kubelet\" term_id=\"kubelet\" >}}"
+          }
+        ],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "The main use for static Pods is to run a self-hosted control plane: in other words,\nusing the kubelet to supervise the individual\n[control plane components](/docs/concepts/overview/components/#control-plane-components).\nFor example, [kubeadm](/docs/reference/setup-tools/kubeadm/) uses static Pods to run\n`kube-apiserver`, `kube-controller-manager`, `kube-scheduler`, and `etcd` on control plane nodes.",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 20
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIf your cluster runs control plane components as Pods, they are likely\nstatic Pods. You can recognize their mirror Pods in the `kube-system` namespace\nby the `kubernetes.io/config.mirror` annotation.\n{{< /note >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 22,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet automatically tries to create a\n{{< glossary_tooltip text=\"mirror Pod\" term_id=\"mirror-pod\" >}}\non the Kubernetes API server for each static Pod.\nThis means that the Pods running on a node are visible on the API server,\nbut cannot be controlled from there.\nThe Pod names will be suffixed with the node hostname with a leading hyphen.",
+        "heading_path": [
+          "Mirror Pods"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"mirror Pod\" term_id=\"mirror-pod\" >}}"
+          }
+        ],
+        "start_line": 30,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet propagates {{< glossary_tooltip text=\"labels\" term_id=\"label\" >}}\nfrom the static Pod to the mirror Pod. You can use those labels as normal via\n{{< glossary_tooltip text=\"selectors\" term_id=\"selector\" >}}.",
+        "heading_path": [
+          "Mirror Pods"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"labels\" term_id=\"label\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"selectors\" term_id=\"selector\" >}}"
+          }
+        ],
+        "start_line": 37,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "If you try to use `kubectl` to delete the mirror Pod from the API server,\nthe kubelet _does not_ remove the static Pod. The kubelet will recreate\nthe mirror Pod.",
+        "heading_path": [
+          "Mirror Pods"
+        ],
+        "start_line": 41,
+        "end_line": 43
+      },
+      {
+        "type": "paragraph",
+        "text": "The spec of a static Pod cannot refer to other API objects,\nsuch as {{< glossary_tooltip text=\"ServiceAccount\" term_id=\"service-account\" >}},\n{{< glossary_tooltip text=\"ConfigMap\" term_id=\"configmap\" >}}, or\n{{< glossary_tooltip text=\"Secret\" term_id=\"secret\" >}}.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"ServiceAccount\" term_id=\"service-account\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"ConfigMap\" term_id=\"configmap\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Secret\" term_id=\"secret\" >}}"
+          }
+        ],
+        "start_line": 47,
+        "end_line": 50
+      },
+      {
+        "type": "paragraph",
+        "text": "Static Pods do not support [ephemeral containers](/docs/concepts/workloads/pods/ephemeral-containers/).",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 52,
+        "end_line": 52
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- Source: tasks/configure-pod-container/static-pod/ -->\n",
+        "heading_path": [
+          "Static Pods vs DaemonSets"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are running clustered Kubernetes and are using static Pods to run a Pod\non every node, you should probably be using a\n{{< glossary_tooltip text=\"DaemonSet\" term_id=\"daemonset\" >}} instead.",
+        "heading_path": [
+          "Static Pods vs DaemonSets"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"DaemonSet\" term_id=\"daemonset\" >}}"
+          }
+        ],
+        "start_line": 57,
+        "end_line": 59
+      },
+      {
+        "type": "paragraph",
+        "text": "Static Pods are not managed by the control plane, so they cannot be rolled out,\nrolled back, or scaled using standard Kubernetes mechanisms. DaemonSets provide\nthese capabilities and are the recommended approach for running node-level workloads.",
+        "heading_path": [
+          "Static Pods vs DaemonSets"
+        ],
+        "start_line": 61,
+        "end_line": 63
+      },
+      {
+        "type": "paragraph",
+        "text": "Static Pods are started by the kubelet before the API server is available, which\nmakes them suitable for bootstrapping control plane components. DaemonSets require\na running control plane.",
+        "heading_path": [
+          "Static Pods vs DaemonSets"
+        ],
+        "start_line": 65,
+        "end_line": 67
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how to [create static Pods](/docs/tasks/configure-pod-container/static-pod/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 71,
+        "end_line": 71
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about [Kubernetes components](/docs/concepts/overview/components/) and how the control plane uses static Pods.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about [DaemonSets](/docs/concepts/workloads/controllers/daemonset/) as an alternative to static Pods.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      }
+    ]
+  }
+}

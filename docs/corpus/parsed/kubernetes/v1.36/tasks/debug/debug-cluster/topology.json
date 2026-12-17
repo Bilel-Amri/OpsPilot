@@ -1,0 +1,423 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-debug-debug-cluster-topology",
+  "topic": "topology",
+  "domain_ids": [
+    "monitoring-and-debugging"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/debug/debug-cluster/topology.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/debug/debug-cluster/topology.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/debug/debug-cluster/topology.md",
+  "git_blob_sha": "77b3ed00e468efe1811d50da1a983661827d863d",
+  "size_bytes": 6721,
+  "retrieved_at_utc": "2026-11-20T21:56:20+00:00",
+  "sha256": "6d83cb5e4733e2b982cf70b2a84fe9de04f1703c24ec6afe0da204eb1275c835",
+  "front_matter": {
+    "title": "Troubleshooting Topology Management",
+    "weight": 60,
+    "content_type": "task"
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Troubleshooting Topology Management",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Sources of troubleshooting information",
+        "raw_text": "Sources of troubleshooting information",
+        "heading_path": [
+          "Sources of troubleshooting information"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "level": 2,
+        "text": "Troubleshoot `TopologyAffinityError`",
+        "raw_text": "Troubleshoot `TopologyAffinityError` {#TopologyAffinityError}",
+        "heading_path": [
+          "Troubleshoot `TopologyAffinityError`"
+        ],
+        "anchor_id": "TopologyAffinityError",
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "level": 2,
+        "text": "Examine system logs",
+        "raw_text": "Examine system logs",
+        "heading_path": [
+          "Examine system logs"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "level": 2,
+        "text": "Examples",
+        "raw_text": "Examples",
+        "heading_path": [
+          "Examples"
+        ],
+        "start_line": 74,
+        "end_line": 74
+      },
+      {
+        "level": 3,
+        "text": "Examine the memory manager state on a node",
+        "raw_text": "Examine the memory manager state on a node",
+        "heading_path": [
+          "Examples",
+          "Examine the memory manager state on a node"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "level": 2,
+        "text": "Check the device plugin resource API",
+        "raw_text": "Check the device plugin resource API {#device-plugin-resource-api}",
+        "heading_path": [
+          "Check the device plugin resource API"
+        ],
+        "anchor_id": "device-plugin-resource-api",
+        "start_line": 199,
+        "end_line": 199
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes keeps many aspects of how pods execute on nodes abstracted\nfrom the user. This is by design. However, some workloads require\nstronger guarantees in terms of latency and/or performance in order to operate\nacceptably. The `kubelet` provides methods to enable more complex workload\nplacement policies while keeping the abstraction free from explicit placement\ndirectives.",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "You can manage topology within nodes. This means helping the kubelet to configure the host operating system so that\nPods and containers are placed on the correct side of inner boundaries, such as _NUMA domains_. (NUMA is an abbreviation\nof _non-uniform memory access_, and refers to an idea that CPUs might be topologically closer to specific regions of\nmemory, due to the physical layout of the hardware components and the way that these are connected).",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "You can use the following means to troubleshoot the reason why a pod could not be deployed or\nbecame rejected at a node, in the context of topology management:",
+        "heading_path": [
+          "Sources of troubleshooting information"
+        ],
+        "start_line": 23,
+        "end_line": 24
+      },
+      {
+        "type": "list_item",
+        "text": "_Pod status_ - indicates topology affinity errors",
+        "heading_path": [
+          "Sources of troubleshooting information"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "list_item",
+        "text": "_system logs_ - include valuable information for debugging; for example, about generated hints",
+        "heading_path": [
+          "Sources of troubleshooting information"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "list_item",
+        "text": "_kubelet state file_ - the dump of internal state of the Memory Manager\n(including the _node map_ and _memory maps_)",
+        "heading_path": [
+          "Sources of troubleshooting information"
+        ],
+        "start_line": 28,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "You can use the [device plugin resource API](#device-plugin-resource-api)\nto retrieve information about the memory reserved for containers",
+        "heading_path": [
+          "Sources of troubleshooting information"
+        ],
+        "start_line": 30,
+        "end_line": 31
+      },
+      {
+        "type": "paragraph",
+        "text": "This error typically occurs in the following situations:",
+        "heading_path": [
+          "Troubleshoot `TopologyAffinityError`"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "list_item",
+        "text": "a node has not enough resources available to satisfy the pod's request",
+        "heading_path": [
+          "Troubleshoot `TopologyAffinityError`"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "list_item",
+        "text": "the pod's request is rejected due to particular Topology Manager policy constraints",
+        "heading_path": [
+          "Troubleshoot `TopologyAffinityError`"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "The error appears in the status of a pod:",
+        "heading_path": [
+          "Troubleshoot `TopologyAffinityError`"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods\n",
+        "heading_path": [
+          "Troubleshoot `TopologyAffinityError`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 42,
+        "end_line": 44
+      },
+      {
+        "type": "code_block",
+        "text": "NAME         READY   STATUS                  RESTARTS   AGE\nguaranteed   0/1     TopologyAffinityError   0          113s\n",
+        "heading_path": [
+          "Troubleshoot `TopologyAffinityError`"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 46,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "Use `kubectl describe pod <id>` or `kubectl events` to obtain a detailed error message:",
+        "heading_path": [
+          "Troubleshoot `TopologyAffinityError`"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "type": "code_block",
+        "text": "Warning  TopologyAffinityError  10m   kubelet, dell8  Resources cannot be allocated with Topology locality\n",
+        "heading_path": [
+          "Troubleshoot `TopologyAffinityError`"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 53,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "Search system logs with respect to a particular pod.",
+        "heading_path": [
+          "Examine system logs"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "type": "paragraph",
+        "text": "The set of hints generated by CPU Manager should be present in the logs.\nAlso, the set of hints that Memory Manager generated for the pod can be found in the logs.",
+        "heading_path": [
+          "Examine system logs"
+        ],
+        "start_line": 61,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "Topology Manager merges these hints to calculate a single best hint.\nThe best hint should also be present in the logs.",
+        "heading_path": [
+          "Examine system logs"
+        ],
+        "start_line": 64,
+        "end_line": 65
+      },
+      {
+        "type": "paragraph",
+        "text": "The best hint indicates where to allocate all the resources.\nTopology Manager tests this hint against its current policy, and based on the verdict,\nit either admits the pod to the node or rejects it.",
+        "heading_path": [
+          "Examine system logs"
+        ],
+        "start_line": 67,
+        "end_line": 69
+      },
+      {
+        "type": "paragraph",
+        "text": "Also, search the logs for occurrences associated with the Memory Manager;\nfor example to find out information about `cgroups` and `cpuset.mems` updates.",
+        "heading_path": [
+          "Examine system logs"
+        ],
+        "start_line": 71,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "Let us first deploy a sample `Guaranteed` pod whose specification is as follows:",
+        "heading_path": [
+          "Examples",
+          "Examine the memory manager state on a node"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: guaranteed\nspec:\n  containers:\n  - name: guaranteed\n    image: consumer\n    imagePullPolicy: Never\n    resources:\n      limits:\n        cpu: \"2\"\n        memory: 150Gi\n      requests:\n        cpu: \"2\"\n        memory: 150Gi\n    command: [\"sleep\",\"infinity\"]\n",
+        "heading_path": [
+          "Examples",
+          "Examine the memory manager state on a node"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 80,
+        "end_line": 98
+      },
+      {
+        "type": "paragraph",
+        "text": "Next, log into the node where it was deployed and examine the state file in\n`/var/lib/kubelet/memory_manager_state`:",
+        "heading_path": [
+          "Examples",
+          "Examine the memory manager state on a node"
+        ],
+        "start_line": 100,
+        "end_line": 101
+      },
+      {
+        "type": "code_block",
+        "text": "{\n   \"policyName\":\"Static\",\n   \"machineState\":{\n      \"0\":{\n         \"numberOfAssignments\":1,\n         \"memoryMap\":{\n            \"hugepages-1Gi\":{\n               \"total\":0,\n               \"systemReserved\":0,\n               \"allocatable\":0,\n               \"reserved\":0,\n               \"free\":0\n            },\n            \"memory\":{\n               \"total\":134987354112,\n               \"systemReserved\":3221225472,\n               \"allocatable\":131766128640,\n               \"reserved\":131766128640,\n               \"free\":0\n            }\n         },\n         \"nodes\":[\n            0,\n            1\n         ]\n      },\n      \"1\":{\n         \"numberOfAssignments\":1,\n         \"memoryMap\":{\n            \"hugepages-1Gi\":{\n               \"total\":0,\n               \"systemReserved\":0,\n               \"allocatable\":0,\n               \"reserved\":0,\n               \"free\":0\n            },\n            \"memory\":{\n               \"total\":135286722560,\n               \"systemReserved\":2252341248,\n               \"allocatable\":133034381312,\n               \"reserved\":29295144960,\n               \"free\":103739236352\n            }\n         },\n         \"nodes\":[\n            0,\n            1\n         ]\n      }\n   },\n   \"entries\":{\n      \"fa9bdd38-6df9-4cf9-aa67-8c4814da37a8\":{\n         \"guaranteed\":[\n            {\n               \"numaAffinity\":[\n                  0,\n                  1\n               ],\n               \"type\":\"memory\",\n               \"size\":161061273600\n            }\n         ]\n      }\n   },\n   \"checksum\":4142013182\n}\n",
+        "heading_path": [
+          "Examples",
+          "Examine the memory manager state on a node"
+        ],
+        "info": "json",
+        "language": "json",
+        "start_line": 103,
+        "end_line": 170
+      },
+      {
+        "type": "paragraph",
+        "text": "It can be deduced from the state file that the pod was pinned to both NUMA nodes, i.e.:",
+        "heading_path": [
+          "Examples",
+          "Examine the memory manager state on a node"
+        ],
+        "start_line": 172,
+        "end_line": 172
+      },
+      {
+        "type": "code_block",
+        "text": "\"numaAffinity\":[\n   0,\n   1\n],\n",
+        "heading_path": [
+          "Examples",
+          "Examine the memory manager state on a node"
+        ],
+        "info": "json",
+        "language": "json",
+        "start_line": 174,
+        "end_line": 179
+      },
+      {
+        "type": "paragraph",
+        "text": "Pinned term means that pod's memory consumption is constrained (through `cgroups` configuration)\nto these NUMA nodes.",
+        "heading_path": [
+          "Examples",
+          "Examine the memory manager state on a node"
+        ],
+        "start_line": 181,
+        "end_line": 182
+      },
+      {
+        "type": "paragraph",
+        "text": "This automatically implies that Memory Manager instantiated a new group that\ncomprises these two NUMA nodes, i.e. `0` and `1` indexed NUMA nodes.",
+        "heading_path": [
+          "Examples",
+          "Examine the memory manager state on a node"
+        ],
+        "start_line": 184,
+        "end_line": 185
+      },
+      {
+        "type": "paragraph",
+        "text": "In order to analyse memory resources available in a group,the corresponding entries from\nNUMA nodes belonging to the group must be added up.",
+        "heading_path": [
+          "Examples",
+          "Examine the memory manager state on a node"
+        ],
+        "start_line": 187,
+        "end_line": 188
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, the total amount of free \"conventional\" memory in the group can be computed\nby adding up the free memory available at every NUMA node in the group,\ni.e., in the `\"memory\"` section of NUMA node `0` (`\"free\":0`) and NUMA node `1` (`\"free\":103739236352`).\nSo, the total amount of free \"conventional\" memory in this group is equal to `0 + 103739236352` bytes.",
+        "heading_path": [
+          "Examples",
+          "Examine the memory manager state on a node"
+        ],
+        "start_line": 190,
+        "end_line": 193
+      },
+      {
+        "type": "paragraph",
+        "text": "The line `\"systemReserved\":3221225472` indicates that the administrator of this node reserved\n`3221225472` bytes (i.e. `3Gi`) to serve kubelet and system processes at NUMA node `0`,\nby using `--reserved-memory` flag.",
+        "heading_path": [
+          "Examples",
+          "Examine the memory manager state on a node"
+        ],
+        "start_line": 195,
+        "end_line": 197
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet provides a `PodResourceLister` gRPC service to enable discovery of resources and associated metadata.\nBy using its [List gRPC endpoint](/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/#grpc-endpoint-list),\ninformation about reserved memory for each container can be retrieved, which is contained\nin protobuf `ContainerMemory` message.",
+        "heading_path": [
+          "Check the device plugin resource API"
+        ],
+        "start_line": 201,
+        "end_line": 204
+      },
+      {
+        "type": "paragraph",
+        "text": "This information can be retrieved solely for pods in Guaranteed QoS class.",
+        "heading_path": [
+          "Check the device plugin resource API"
+        ],
+        "start_line": 206,
+        "end_line": 206
+      }
+    ]
+  }
+}

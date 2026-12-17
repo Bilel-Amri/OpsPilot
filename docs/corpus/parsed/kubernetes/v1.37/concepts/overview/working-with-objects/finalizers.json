@@ -1,0 +1,319 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-overview-working-with-objects-finalizers",
+  "topic": "finalizers",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/overview/working-with-objects/finalizers.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/overview/working-with-objects/finalizers.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/overview/working-with-objects/finalizers.md",
+  "git_blob_sha": "70cc66c12b0201026ae220a9196e73b8a62177ad",
+  "size_bytes": 5165,
+  "retrieved_at_utc": "2026-11-20T21:57:20+00:00",
+  "sha256": "1ce812dc2b67333195fe1c337005dc191de7208bb11707638de44943a7723fc8",
+  "front_matter": {
+    "title": "Finalizers",
+    "content_type": "concept",
+    "weight": 80
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Finalizers",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "How finalizers work",
+        "raw_text": "How finalizers work",
+        "heading_path": [
+          "How finalizers work"
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "level": 2,
+        "text": "Owner references, labels, and finalizers",
+        "raw_text": "Owner references, labels, and finalizers {#owners-labels-finalizers}",
+        "heading_path": [
+          "Owner references, labels, and finalizers"
+        ],
+        "anchor_id": "owners-labels-finalizers",
+        "start_line": 63,
+        "end_line": 63
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 98,
+        "end_line": 98
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{<glossary_definition term_id=\"finalizer\" length=\"long\">}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_definition",
+            "syntax": "angle",
+            "raw": "{{<glossary_definition term_id=\"finalizer\" length=\"long\">}}"
+          }
+        ],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "You can use finalizers to control {{<glossary_tooltip text=\"garbage collection\" term_id=\"garbage-collection\">}}\nof {{< glossary_tooltip text=\"objects\" term_id=\"object\" >}} by alerting {{<glossary_tooltip text=\"controllers\" term_id=\"controller\">}}\nto perform specific cleanup tasks before deleting the target resource.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"garbage collection\" term_id=\"garbage-collection\">}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"objects\" term_id=\"object\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"controllers\" term_id=\"controller\">}}"
+          }
+        ],
+        "start_line": 11,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "Finalizers don't usually specify the code to execute. Instead, they are\ntypically lists of keys on a specific resource similar to annotations.\nKubernetes specifies some finalizers automatically, but you can also specify\nyour own.",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 18
+      },
+      {
+        "type": "paragraph",
+        "text": "When you create a resource using a manifest file, you can specify finalizers in\nthe `metadata.finalizers` field. When you attempt to delete the resource, the\nAPI server handling the delete request notices the values in the `finalizers` field\nand does the following:",
+        "heading_path": [
+          "How finalizers work"
+        ],
+        "start_line": 22,
+        "end_line": 25
+      },
+      {
+        "type": "list_item",
+        "text": "Modifies the object to add a `metadata.deletionTimestamp` field with the\ntime you started the deletion.",
+        "heading_path": [
+          "How finalizers work"
+        ],
+        "start_line": 27,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "Prevents the object from being removed until all items are removed from its `metadata.finalizers` field",
+        "heading_path": [
+          "How finalizers work"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "Returns a `202` status code (HTTP \"Accepted\")",
+        "heading_path": [
+          "How finalizers work"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "paragraph",
+        "text": "The controller managing that finalizer notices the update to the object setting the\n`metadata.deletionTimestamp`, indicating deletion of the object has been requested.\nThe controller then attempts to satisfy the requirements of the finalizers\nspecified for that resource. Each time a finalizer condition is satisfied, the\ncontroller removes that key from the resource's `finalizers` field. When the\n`finalizers` field is emptied, an object with a `deletionTimestamp` field set\nis automatically deleted. You can also use finalizers to prevent deletion of unmanaged resources.",
+        "heading_path": [
+          "How finalizers work"
+        ],
+        "start_line": 32,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "A common example of a finalizer is `kubernetes.io/pv-protection`, which prevents\naccidental deletion of `PersistentVolume` objects. When a `PersistentVolume`\nobject is in use by a Pod, Kubernetes adds the `pv-protection` finalizer. If you\ntry to delete the `PersistentVolume`, it enters a `Terminating` status, but the\ncontroller can't delete it because the finalizer exists. When the Pod stops\nusing the `PersistentVolume`, Kubernetes clears the `pv-protection` finalizer,\nand the controller deletes the volume.",
+        "heading_path": [
+          "How finalizers work"
+        ],
+        "start_line": 40,
+        "end_line": 46
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{<note>}}",
+        "heading_path": [
+          "How finalizers work"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{<note>}}"
+          }
+        ],
+        "start_line": 48,
+        "end_line": 48
+      },
+      {
+        "type": "list_item",
+        "text": "When you `DELETE` an object, Kubernetes adds the deletion timestamp for that object and then\nimmediately starts to restrict changes to the `.metadata.finalizers` field for the object that is\nnow pending deletion. You can remove existing finalizers (deleting an entry from the `finalizers`\nlist) but you cannot add a new finalizer. You also cannot modify the `deletionTimestamp` for an\nobject once it is set.",
+        "heading_path": [
+          "How finalizers work"
+        ],
+        "start_line": 49,
+        "end_line": 53
+      },
+      {
+        "type": "list_item",
+        "text": "After the deletion is requested, you can not resurrect this object. The only way is to delete it and make a new similar object.\n{{</note>}}",
+        "heading_path": [
+          "How finalizers work"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{</note>}}"
+          }
+        ],
+        "start_line": 55,
+        "end_line": 56
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{<note>}}\nCustom finalizer names **must** be publicly qualified finalizer names, such as `example.com/finalizer-name`.\nKubernetes enforces this format; the API server rejects writes to objects where the change does not use qualified finalizer names for any custom finalizer.\n{{</note>}}",
+        "heading_path": [
+          "How finalizers work"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{<note>}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{</note>}}"
+          }
+        ],
+        "start_line": 58,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "Like {{<glossary_tooltip text=\"labels\" term_id=\"label\">}},\n[owner references](/docs/concepts/overview/working-with-objects/owners-dependents/)\ndescribe the relationships between objects in Kubernetes, but are used for a\ndifferent purpose. When a\n{{<glossary_tooltip text=\"controller\" term_id=\"controller\">}} manages objects\nlike Pods, it uses labels to track changes to groups of related objects. For\nexample, when a {{<glossary_tooltip text=\"Job\" term_id=\"job\">}} creates one or\nmore Pods, the Job controller applies labels to those pods and tracks changes to\nany Pods in the cluster with the same label.",
+        "heading_path": [
+          "Owner references, labels, and finalizers"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"labels\" term_id=\"label\">}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"controller\" term_id=\"controller\">}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"Job\" term_id=\"job\">}}"
+          }
+        ],
+        "start_line": 65,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "The Job controller also adds *owner references* to those Pods, pointing at the\nJob that created the Pods. If you delete the Job while these Pods are running,\nKubernetes uses the owner references (not labels) to determine which Pods in the\ncluster need cleanup.",
+        "heading_path": [
+          "Owner references, labels, and finalizers"
+        ],
+        "start_line": 75,
+        "end_line": 78
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes also processes finalizers when it identifies owner references on a\nresource targeted for deletion.",
+        "heading_path": [
+          "Owner references, labels, and finalizers"
+        ],
+        "start_line": 80,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "In some situations, finalizers can block the deletion of dependent objects,\nwhich can cause the targeted owner object to remain for\nlonger than expected without being fully deleted. In these situations, you\nshould check finalizers and owner references on the target owner and dependent\nobjects to troubleshoot the cause.",
+        "heading_path": [
+          "Owner references, labels, and finalizers"
+        ],
+        "start_line": 83,
+        "end_line": 87
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{<note>}}\nIn cases where objects are stuck in a deleting state, avoid manually\nremoving finalizers to allow deletion to continue. Finalizers are usually added\nto resources for a reason, so forcefully removing them can lead to issues in\nyour cluster. This should only be done when the purpose of the finalizer is\nunderstood and is accomplished in another way (for example, manually cleaning\nup some dependent object).\n{{</note>}}",
+        "heading_path": [
+          "Owner references, labels, and finalizers"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{<note>}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{</note>}}"
+          }
+        ],
+        "start_line": 89,
+        "end_line": 96
+      },
+      {
+        "type": "list_item",
+        "text": "Read [Using Finalizers to Control Deletion](/blog/2021/05/14/using-finalizers-to-control-deletion/)\non the Kubernetes blog.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 100,
+        "end_line": 101
+      }
+    ]
+  }
+}

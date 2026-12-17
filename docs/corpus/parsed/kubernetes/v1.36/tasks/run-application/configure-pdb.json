@@ -1,0 +1,1032 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-run-application-configure-pdb",
+  "topic": "configure-pdb",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/run-application/configure-pdb.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/run-application/configure-pdb.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/run-application/configure-pdb.md",
+  "git_blob_sha": "ea70ff453dd64779bff06b020db0e8efef136c97",
+  "size_bytes": 13521,
+  "retrieved_at_utc": "2026-11-20T21:56:37+00:00",
+  "sha256": "145c16f63cb9a9b925e2ee077c31915d48f1906026d6193d5aaa906f7b95b7f8",
+  "front_matter": {
+    "title": "Specifying a Disruption Budget for your Application",
+    "content_type": "task",
+    "weight": 110,
+    "min-kubernetes-server-version": "v1.21"
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 6
+  },
+  "title": "Specifying a Disruption Budget for your Application",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "level": 2,
+        "text": "Protecting an Application with a PodDisruptionBudget",
+        "raw_text": "Protecting an Application with a PodDisruptionBudget",
+        "heading_path": [
+          "Protecting an Application with a PodDisruptionBudget"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "level": 2,
+        "text": "Identify an Application to Protect",
+        "raw_text": "Identify an Application to Protect",
+        "heading_path": [
+          "Identify an Application to Protect"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "level": 2,
+        "text": "Think about how your application reacts to disruptions",
+        "raw_text": "Think about how your application reacts to disruptions",
+        "heading_path": [
+          "Think about how your application reacts to disruptions"
+        ],
+        "start_line": 61,
+        "end_line": 61
+      },
+      {
+        "level": 3,
+        "text": "Rounding logic when specifying percentages",
+        "raw_text": "Rounding logic when specifying percentages",
+        "heading_path": [
+          "Think about how your application reacts to disruptions",
+          "Rounding logic when specifying percentages"
+        ],
+        "start_line": 85,
+        "end_line": 85
+      },
+      {
+        "level": 2,
+        "text": "Specifying a PodDisruptionBudget",
+        "raw_text": "Specifying a PodDisruptionBudget",
+        "heading_path": [
+          "Specifying a PodDisruptionBudget"
+        ],
+        "start_line": 106,
+        "end_line": 106
+      },
+      {
+        "level": 2,
+        "text": "Create the PDB object",
+        "raw_text": "Create the PDB object",
+        "heading_path": [
+          "Create the PDB object"
+        ],
+        "start_line": 178,
+        "end_line": 178
+      },
+      {
+        "level": 2,
+        "text": "Check the status of the PDB",
+        "raw_text": "Check the status of the PDB",
+        "heading_path": [
+          "Check the status of the PDB"
+        ],
+        "start_line": 185,
+        "end_line": 185
+      },
+      {
+        "level": 3,
+        "text": "Healthiness of a Pod",
+        "raw_text": "Healthiness of a Pod",
+        "heading_path": [
+          "Check the status of the PDB",
+          "Healthiness of a Pod"
+        ],
+        "start_line": 236,
+        "end_line": 236
+      },
+      {
+        "level": 2,
+        "text": "Unhealthy Pod Eviction Policy",
+        "raw_text": "Unhealthy Pod Eviction Policy",
+        "heading_path": [
+          "Unhealthy Pod Eviction Policy"
+        ],
+        "start_line": 242,
+        "end_line": 242
+      },
+      {
+        "level": 2,
+        "text": "Arbitrary workloads and arbitrary selectors",
+        "raw_text": "Arbitrary workloads and arbitrary selectors {#arbitrary-controllers-and-selectors}",
+        "heading_path": [
+          "Arbitrary workloads and arbitrary selectors"
+        ],
+        "anchor_id": "arbitrary-controllers-and-selectors",
+        "start_line": 280,
+        "end_line": 280
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.21\" state=\"stable\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.21\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to limit the number of concurrent disruptions\nthat your application experiences, allowing for higher availability\nwhile permitting the cluster administrator to manage the clusters\nnodes.",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 15
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "list_item",
+        "text": "You are the owner of an application running on a Kubernetes cluster that requires\nhigh availability.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 21,
+        "end_line": 22
+      },
+      {
+        "type": "list_item",
+        "text": "You should know how to deploy [Replicated Stateless Applications](/docs/tasks/run-application/run-stateless-application-deployment/)\nand/or [Replicated Stateful Applications](/docs/tasks/run-application/run-replicated-stateful-application/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 23,
+        "end_line": 24
+      },
+      {
+        "type": "list_item",
+        "text": "You should have read about [Pod Disruptions](/docs/concepts/workloads/pods/disruptions/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "list_item",
+        "text": "You should confirm with your cluster owner or service provider that they respect\nPod Disruption Budgets.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 26,
+        "end_line": 27
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "Identify what application you want to protect with a PodDisruptionBudget (PDB).",
+        "heading_path": [
+          "Protecting an Application with a PodDisruptionBudget"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "list_item",
+        "text": "Think about how your application reacts to disruptions.",
+        "heading_path": [
+          "Protecting an Application with a PodDisruptionBudget"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "Create a PDB definition as a YAML file.",
+        "heading_path": [
+          "Protecting an Application with a PodDisruptionBudget"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "list_item",
+        "text": "Create the PDB object from the YAML file.",
+        "heading_path": [
+          "Protecting an Application with a PodDisruptionBudget"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- discussion -->\n",
+        "heading_path": [
+          "Protecting an Application with a PodDisruptionBudget"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "The most common use case when you want to protect an application\nspecified by one of the built-in Kubernetes controllers:",
+        "heading_path": [
+          "Identify an Application to Protect"
+        ],
+        "start_line": 42,
+        "end_line": 43
+      },
+      {
+        "type": "list_item",
+        "text": "Deployment",
+        "heading_path": [
+          "Identify an Application to Protect"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "type": "list_item",
+        "text": "ReplicationController",
+        "heading_path": [
+          "Identify an Application to Protect"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "type": "list_item",
+        "text": "ReplicaSet",
+        "heading_path": [
+          "Identify an Application to Protect"
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "type": "list_item",
+        "text": "StatefulSet",
+        "heading_path": [
+          "Identify an Application to Protect"
+        ],
+        "start_line": 48,
+        "end_line": 48
+      },
+      {
+        "type": "paragraph",
+        "text": "In this case, make a note of the controller's `.spec.selector`; the same\nselector goes into the PDBs `.spec.selector`.",
+        "heading_path": [
+          "Identify an Application to Protect"
+        ],
+        "start_line": 50,
+        "end_line": 51
+      },
+      {
+        "type": "paragraph",
+        "text": "From version 1.15 PDBs support custom controllers where the\n[scale subresource](/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/#scale-subresource)\nis enabled.",
+        "heading_path": [
+          "Identify an Application to Protect"
+        ],
+        "start_line": 53,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also use PDBs with pods which are not controlled by one of the above\ncontrollers, or arbitrary groups of pods, but there are some restrictions,\ndescribed in [Arbitrary workloads and arbitrary selectors](#arbitrary-controllers-and-selectors).",
+        "heading_path": [
+          "Identify an Application to Protect"
+        ],
+        "start_line": 57,
+        "end_line": 59
+      },
+      {
+        "type": "paragraph",
+        "text": "Decide how many instances can be down at the same time for a short period\ndue to a voluntary disruption.",
+        "heading_path": [
+          "Think about how your application reacts to disruptions"
+        ],
+        "start_line": 63,
+        "end_line": 64
+      },
+      {
+        "type": "list_item",
+        "text": "Stateless frontends:",
+        "heading_path": [
+          "Think about how your application reacts to disruptions"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "list_item",
+        "text": "Concern: don't reduce serving capacity by more than 10%.",
+        "heading_path": [
+          "Think about how your application reacts to disruptions"
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "type": "list_item",
+        "text": "Solution: use PDB with minAvailable 90% for example.",
+        "heading_path": [
+          "Think about how your application reacts to disruptions"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "type": "list_item",
+        "text": "Single-instance Stateful Application:",
+        "heading_path": [
+          "Think about how your application reacts to disruptions"
+        ],
+        "start_line": 69,
+        "end_line": 69
+      },
+      {
+        "type": "list_item",
+        "text": "Concern: do not terminate this application without talking to me.",
+        "heading_path": [
+          "Think about how your application reacts to disruptions"
+        ],
+        "start_line": 70,
+        "end_line": 70
+      },
+      {
+        "type": "list_item",
+        "text": "Possible Solution 1: Do not use a PDB and tolerate occasional downtime.",
+        "heading_path": [
+          "Think about how your application reacts to disruptions"
+        ],
+        "start_line": 71,
+        "end_line": 71
+      },
+      {
+        "type": "list_item",
+        "text": "Possible Solution 2: Set PDB with maxUnavailable=0. Have an understanding\n(outside of Kubernetes) that the cluster operator needs to consult you before\ntermination. When the cluster operator contacts you, prepare for downtime,\nand then delete the PDB to indicate readiness for disruption. Recreate afterwards.",
+        "heading_path": [
+          "Think about how your application reacts to disruptions"
+        ],
+        "start_line": 72,
+        "end_line": 75
+      },
+      {
+        "type": "list_item",
+        "text": "Multiple-instance Stateful application such as Consul, ZooKeeper, or etcd:",
+        "heading_path": [
+          "Think about how your application reacts to disruptions"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "type": "list_item",
+        "text": "Concern: Do not reduce number of instances below quorum, otherwise writes fail.",
+        "heading_path": [
+          "Think about how your application reacts to disruptions"
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "type": "list_item",
+        "text": "Possible Solution 1: set maxUnavailable to 1 (works with varying scale of application).",
+        "heading_path": [
+          "Think about how your application reacts to disruptions"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "type": "list_item",
+        "text": "Possible Solution 2: set minAvailable to quorum-size (e.g. 3 when scale is 5).\n(Allows more disruptions at once).",
+        "heading_path": [
+          "Think about how your application reacts to disruptions"
+        ],
+        "start_line": 79,
+        "end_line": 80
+      },
+      {
+        "type": "list_item",
+        "text": "Restartable Batch Job:",
+        "heading_path": [
+          "Think about how your application reacts to disruptions"
+        ],
+        "start_line": 81,
+        "end_line": 81
+      },
+      {
+        "type": "list_item",
+        "text": "Concern: Job needs to complete in case of voluntary disruption.",
+        "heading_path": [
+          "Think about how your application reacts to disruptions"
+        ],
+        "start_line": 82,
+        "end_line": 82
+      },
+      {
+        "type": "list_item",
+        "text": "Possible solution: Do not create a PDB. The Job controller will create a replacement pod.",
+        "heading_path": [
+          "Think about how your application reacts to disruptions"
+        ],
+        "start_line": 83,
+        "end_line": 83
+      },
+      {
+        "type": "paragraph",
+        "text": "Values for `minAvailable` or `maxUnavailable` can be expressed as integers or as a percentage.",
+        "heading_path": [
+          "Think about how your application reacts to disruptions",
+          "Rounding logic when specifying percentages"
+        ],
+        "start_line": 87,
+        "end_line": 87
+      },
+      {
+        "type": "list_item",
+        "text": "When you specify an integer, it represents a number of Pods. For instance, if you set\n`minAvailable` to 10, then 10 Pods must always be available, even during a disruption.",
+        "heading_path": [
+          "Think about how your application reacts to disruptions",
+          "Rounding logic when specifying percentages"
+        ],
+        "start_line": 89,
+        "end_line": 90
+      },
+      {
+        "type": "list_item",
+        "text": "When you specify a percentage by setting the value to a string representation of a\npercentage (eg. `\"50%\"`), it represents a percentage of total Pods. For instance, if\nyou set `minAvailable` to `\"50%\"`, then at least 50% of the Pods remain available\nduring a disruption.",
+        "heading_path": [
+          "Think about how your application reacts to disruptions",
+          "Rounding logic when specifying percentages"
+        ],
+        "start_line": 91,
+        "end_line": 94
+      },
+      {
+        "type": "paragraph",
+        "text": "When you specify the value as a percentage, it may not map to an exact number of Pods.\nFor example, if you have 7 Pods and you set `minAvailable` to `\"50%\"`, it's not\nimmediately obvious whether that means 3 Pods or 4 Pods must be available. Kubernetes\nrounds up to the nearest integer, so in this case, 4 Pods must be available. When you\nspecify the value `maxUnavailable` as a percentage, Kubernetes rounds up the number of\nPods that may be disrupted. Thereby a disruption can exceed your defined\n`maxUnavailable` percentage. You can examine the\n[code](https://github.com/kubernetes/kubernetes/blob/23be9587a0f8677eb8091464098881df939c44a9/pkg/controller/disruption/disruption.go#L539)\nthat controls this behavior.",
+        "heading_path": [
+          "Think about how your application reacts to disruptions",
+          "Rounding logic when specifying percentages"
+        ],
+        "start_line": 96,
+        "end_line": 104
+      },
+      {
+        "type": "paragraph",
+        "text": "A `PodDisruptionBudget` has three fields:",
+        "heading_path": [
+          "Specifying a PodDisruptionBudget"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "type": "list_item",
+        "text": "A label selector `.spec.selector` to specify the set of\npods to which it applies. This field is required.",
+        "heading_path": [
+          "Specifying a PodDisruptionBudget"
+        ],
+        "start_line": 110,
+        "end_line": 111
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.minAvailable` which is a description of the number of pods from that\nset that must still be available after the eviction, even in the absence\nof the evicted pod. `minAvailable` can be either an absolute number or a percentage.",
+        "heading_path": [
+          "Specifying a PodDisruptionBudget"
+        ],
+        "start_line": 112,
+        "end_line": 114
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.maxUnavailable` (available in Kubernetes 1.7 and higher) which is a description\nof the number of pods from that set that can be unavailable after the eviction.\nIt can be either an absolute number or a percentage.",
+        "heading_path": [
+          "Specifying a PodDisruptionBudget"
+        ],
+        "start_line": 115,
+        "end_line": 117
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe behavior for an empty selector differs between the policy/v1beta1 and policy/v1 APIs for\nPodDisruptionBudgets. For policy/v1beta1 an empty selector matches zero pods, while\nfor policy/v1 an empty selector matches every pod in the namespace.\n{{< /note >}}",
+        "heading_path": [
+          "Specifying a PodDisruptionBudget"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 119,
+        "end_line": 123
+      },
+      {
+        "type": "paragraph",
+        "text": "You can specify only one of `maxUnavailable` and `minAvailable` in a single `PodDisruptionBudget`.\n`maxUnavailable` can only be used to control the eviction of pods\nthat all have the same associated controller managing them. In the examples below, \"desired replicas\"\nis the `scale` of the controller managing the pods being selected by the\n`PodDisruptionBudget`.",
+        "heading_path": [
+          "Specifying a PodDisruptionBudget"
+        ],
+        "start_line": 125,
+        "end_line": 129
+      },
+      {
+        "type": "paragraph",
+        "text": "Example 1: With a `minAvailable` of 5, evictions are allowed as long as they leave behind\n5 or more [healthy](#healthiness-of-a-pod) pods among those selected by the PodDisruptionBudget's `selector`.",
+        "heading_path": [
+          "Specifying a PodDisruptionBudget"
+        ],
+        "start_line": 131,
+        "end_line": 132
+      },
+      {
+        "type": "paragraph",
+        "text": "Example 2: With a `minAvailable` of 30%, evictions are allowed as long as at least 30%\nof the number of desired replicas are healthy.",
+        "heading_path": [
+          "Specifying a PodDisruptionBudget"
+        ],
+        "start_line": 134,
+        "end_line": 135
+      },
+      {
+        "type": "paragraph",
+        "text": "Example 3: With a `maxUnavailable` of 5, evictions are allowed as long as there are at most 5\nunhealthy replicas among the total number of desired replicas.",
+        "heading_path": [
+          "Specifying a PodDisruptionBudget"
+        ],
+        "start_line": 137,
+        "end_line": 138
+      },
+      {
+        "type": "paragraph",
+        "text": "Example 4: With a `maxUnavailable` of 30%, evictions are allowed as long as the number of \nunhealthy replicas does not exceed 30% of the total number of desired replica rounded up to \nthe nearest integer. If the total number of desired replicas is just one, that single replica\nis still allowed for disruption, leading to an effective unavailability of 100%.",
+        "heading_path": [
+          "Specifying a PodDisruptionBudget"
+        ],
+        "start_line": 140,
+        "end_line": 143
+      },
+      {
+        "type": "paragraph",
+        "text": "In typical usage, a single budget would be used for a collection of pods managed by\na controller—for example, the pods in a single ReplicaSet or StatefulSet.",
+        "heading_path": [
+          "Specifying a PodDisruptionBudget"
+        ],
+        "start_line": 145,
+        "end_line": 146
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nA disruption budget does not truly guarantee that the specified\nnumber/percentage of pods will always be up. For example, a node that hosts a\npod from the collection may fail when the collection is at the minimum size\nspecified in the budget, thus bringing the number of available pods from the\ncollection below the specified size. The budget can only protect against\nvoluntary evictions, not all causes of unavailability.\n{{< /note >}}",
+        "heading_path": [
+          "Specifying a PodDisruptionBudget"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 148,
+        "end_line": 155
+      },
+      {
+        "type": "paragraph",
+        "text": "If you set `maxUnavailable` to 0% or 0, or you set `minAvailable` to 100% or the number of replicas,\nyou are requiring zero voluntary evictions. When you set zero voluntary evictions for a workload\nobject such as ReplicaSet, then you cannot successfully drain a Node running one of those Pods.\nIf you try to drain a Node where an unevictable Pod is running, the drain never completes.\nThis is permitted as per the semantics of `PodDisruptionBudget`.",
+        "heading_path": [
+          "Specifying a PodDisruptionBudget"
+        ],
+        "start_line": 157,
+        "end_line": 161
+      },
+      {
+        "type": "paragraph",
+        "text": "You can find examples of pod disruption budgets defined below. They match pods with the label\n`app: zookeeper`.",
+        "heading_path": [
+          "Specifying a PodDisruptionBudget"
+        ],
+        "start_line": 163,
+        "end_line": 164
+      },
+      {
+        "type": "paragraph",
+        "text": "Example PDB Using minAvailable:",
+        "heading_path": [
+          "Specifying a PodDisruptionBudget"
+        ],
+        "start_line": 166,
+        "end_line": 166
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"policy/zookeeper-pod-disruption-budget-minavailable.yaml\" %}}",
+        "heading_path": [
+          "Specifying a PodDisruptionBudget"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"policy/zookeeper-pod-disruption-budget-minavailable.yaml\" %}}"
+          }
+        ],
+        "start_line": 168,
+        "end_line": 168
+      },
+      {
+        "type": "paragraph",
+        "text": "Example PDB Using maxUnavailable:",
+        "heading_path": [
+          "Specifying a PodDisruptionBudget"
+        ],
+        "start_line": 170,
+        "end_line": 170
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"policy/zookeeper-pod-disruption-budget-maxunavailable.yaml\" %}}",
+        "heading_path": [
+          "Specifying a PodDisruptionBudget"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"policy/zookeeper-pod-disruption-budget-maxunavailable.yaml\" %}}"
+          }
+        ],
+        "start_line": 172,
+        "end_line": 172
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, if the above `zk-pdb` object selects the pods of a StatefulSet of size 3, both\nspecifications have the exact same meaning. The use of `maxUnavailable` is recommended as it\nautomatically responds to changes in the number of replicas of the corresponding controller.",
+        "heading_path": [
+          "Specifying a PodDisruptionBudget"
+        ],
+        "start_line": 174,
+        "end_line": 176
+      },
+      {
+        "type": "paragraph",
+        "text": "You can create or update the PDB object using kubectl.",
+        "heading_path": [
+          "Create the PDB object"
+        ],
+        "start_line": 180,
+        "end_line": 180
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f mypdb.yaml\n",
+        "heading_path": [
+          "Create the PDB object"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 181,
+        "end_line": 183
+      },
+      {
+        "type": "paragraph",
+        "text": "Use kubectl to check that your PDB is created.",
+        "heading_path": [
+          "Check the status of the PDB"
+        ],
+        "start_line": 187,
+        "end_line": 187
+      },
+      {
+        "type": "paragraph",
+        "text": "Assuming you don't actually have pods matching `app: zookeeper` in your namespace,\nthen you'll see something like this:",
+        "heading_path": [
+          "Check the status of the PDB"
+        ],
+        "start_line": 189,
+        "end_line": 190
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get poddisruptionbudgets\n",
+        "heading_path": [
+          "Check the status of the PDB"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 192,
+        "end_line": 194
+      },
+      {
+        "type": "code_block",
+        "text": "NAME     MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE\nzk-pdb   2               N/A               0                     7s\n",
+        "heading_path": [
+          "Check the status of the PDB"
+        ],
+        "info": "",
+        "start_line": 195,
+        "end_line": 198
+      },
+      {
+        "type": "paragraph",
+        "text": "If there are matching pods (say, 3), then you would see something like this:",
+        "heading_path": [
+          "Check the status of the PDB"
+        ],
+        "start_line": 200,
+        "end_line": 200
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get poddisruptionbudgets\n",
+        "heading_path": [
+          "Check the status of the PDB"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 202,
+        "end_line": 204
+      },
+      {
+        "type": "code_block",
+        "text": "NAME     MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE\nzk-pdb   2               N/A               1                     7s\n",
+        "heading_path": [
+          "Check the status of the PDB"
+        ],
+        "info": "",
+        "start_line": 205,
+        "end_line": 208
+      },
+      {
+        "type": "paragraph",
+        "text": "The non-zero value for `ALLOWED DISRUPTIONS` means that the disruption controller has seen the pods,\ncounted the matching pods, and updated the status of the PDB.",
+        "heading_path": [
+          "Check the status of the PDB"
+        ],
+        "start_line": 210,
+        "end_line": 211
+      },
+      {
+        "type": "paragraph",
+        "text": "You can get more information about the status of a PDB with this command:",
+        "heading_path": [
+          "Check the status of the PDB"
+        ],
+        "start_line": 213,
+        "end_line": 213
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get poddisruptionbudgets zk-pdb -o yaml\n",
+        "heading_path": [
+          "Check the status of the PDB"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 215,
+        "end_line": 217
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  annotations:\n…\n  creationTimestamp: \"2020-03-04T04:22:56Z\"\n  generation: 1\n  name: zk-pdb\n…\nstatus:\n  currentHealthy: 3\n  desiredHealthy: 2\n  disruptionsAllowed: 1\n  expectedPods: 3\n  observedGeneration: 1\n",
+        "heading_path": [
+          "Check the status of the PDB"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 218,
+        "end_line": 234
+      },
+      {
+        "type": "paragraph",
+        "text": "The current implementation considers healthy pods, as pods that have `.status.conditions`\nitem with `type=\"Ready\"` and `status=\"True\"`.\nThese pods are tracked via `.status.currentHealthy` field in the PDB status.",
+        "heading_path": [
+          "Check the status of the PDB",
+          "Healthiness of a Pod"
+        ],
+        "start_line": 238,
+        "end_line": 240
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"PDBUnhealthyPodEvictionPolicy\" >}}",
+        "heading_path": [
+          "Unhealthy Pod Eviction Policy"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"PDBUnhealthyPodEvictionPolicy\" >}}"
+          }
+        ],
+        "start_line": 244,
+        "end_line": 244
+      },
+      {
+        "type": "paragraph",
+        "text": "PodDisruptionBudget guarding an application ensures that `.status.currentHealthy` number of pods\ndoes not fall below the number specified in `.status.desiredHealthy` by disallowing eviction of healthy pods.\nBy using `.spec.unhealthyPodEvictionPolicy`, you can also define the criteria when unhealthy pods\nshould be considered for eviction. The default behavior when no policy is specified corresponds\nto the `IfHealthyBudget` policy.",
+        "heading_path": [
+          "Unhealthy Pod Eviction Policy"
+        ],
+        "start_line": 246,
+        "end_line": 250
+      },
+      {
+        "type": "paragraph",
+        "text": "Policies:",
+        "heading_path": [
+          "Unhealthy Pod Eviction Policy"
+        ],
+        "start_line": 252,
+        "end_line": 252
+      },
+      {
+        "type": "paragraph",
+        "text": "`IfHealthyBudget`\n: Running pods (`.status.phase=\"Running\"`), but not yet healthy can be evicted only\n  if the guarded application is not disrupted (`.status.currentHealthy` is at least\n  equal to `.status.desiredHealthy`).",
+        "heading_path": [
+          "Unhealthy Pod Eviction Policy"
+        ],
+        "start_line": 254,
+        "end_line": 257
+      },
+      {
+        "type": "paragraph",
+        "text": ": This policy ensures that running pods of an already disrupted application have\n  the best chance to become healthy. This has negative implications for draining\n  nodes, which can be blocked by misbehaving applications that are guarded by a PDB.\n  More specifically applications with pods in `CrashLoopBackOff` state\n  (due to a bug or misconfiguration), or pods that are just failing to report the\n  `Ready` condition.",
+        "heading_path": [
+          "Unhealthy Pod Eviction Policy"
+        ],
+        "start_line": 259,
+        "end_line": 264
+      },
+      {
+        "type": "paragraph",
+        "text": "`AlwaysAllow`\n: Running pods (`.status.phase=\"Running\"`), but not yet healthy are considered\n  disrupted and can be evicted regardless of whether the criteria in a PDB is met.",
+        "heading_path": [
+          "Unhealthy Pod Eviction Policy"
+        ],
+        "start_line": 266,
+        "end_line": 268
+      },
+      {
+        "type": "paragraph",
+        "text": ": This means prospective running pods of a disrupted application might not get a\n  chance to become healthy. By using this policy, cluster managers can easily evict\n  misbehaving applications that are guarded by a PDB. More specifically applications\n  with pods in `CrashLoopBackOff` state (due to a bug or misconfiguration), or pods\n  that are just failing to report the `Ready` condition.",
+        "heading_path": [
+          "Unhealthy Pod Eviction Policy"
+        ],
+        "start_line": 270,
+        "end_line": 274
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nPods in `Pending`, `Succeeded` or `Failed` phase are always considered for eviction.\n{{< /note >}}",
+        "heading_path": [
+          "Unhealthy Pod Eviction Policy"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 276,
+        "end_line": 278
+      },
+      {
+        "type": "paragraph",
+        "text": "You can skip this section if you only use PDBs with the built-in\nworkload resources (Deployment, ReplicaSet, StatefulSet and ReplicationController)\nor with {{< glossary_tooltip term_id=\"CustomResourceDefinition\" text=\"custom resources\" >}}\nthat implement a `scale` [subresource](/docs/concepts/extend-kubernetes/api-extension/custom-resources/#advanced-features-and-flexibility),\nand where the PDB selector exactly matches the selector of the Pod's owning resource.",
+        "heading_path": [
+          "Arbitrary workloads and arbitrary selectors"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"CustomResourceDefinition\" text=\"custom resources\" >}}"
+          }
+        ],
+        "start_line": 282,
+        "end_line": 286
+      },
+      {
+        "type": "paragraph",
+        "text": "You can use a PDB with pods controlled by another resource, by an\n\"operator\", or bare pods, but with these restrictions:",
+        "heading_path": [
+          "Arbitrary workloads and arbitrary selectors"
+        ],
+        "start_line": 288,
+        "end_line": 289
+      },
+      {
+        "type": "list_item",
+        "text": "only `.spec.minAvailable` can be used, not `.spec.maxUnavailable`.",
+        "heading_path": [
+          "Arbitrary workloads and arbitrary selectors"
+        ],
+        "start_line": 291,
+        "end_line": 291
+      },
+      {
+        "type": "list_item",
+        "text": "only an integer value can be used with `.spec.minAvailable`, not a percentage.",
+        "heading_path": [
+          "Arbitrary workloads and arbitrary selectors"
+        ],
+        "start_line": 292,
+        "end_line": 292
+      },
+      {
+        "type": "paragraph",
+        "text": "It is not possible to use other availability configurations,\nbecause Kubernetes cannot derive a total number of pods without a supported owning resource.",
+        "heading_path": [
+          "Arbitrary workloads and arbitrary selectors"
+        ],
+        "start_line": 294,
+        "end_line": 295
+      },
+      {
+        "type": "paragraph",
+        "text": "You can use a selector which selects a subset or superset of the pods belonging to a\nworkload resource. The eviction API will disallow eviction of any pod covered by multiple PDBs,\nso most users will want to avoid overlapping selectors. One reasonable use of overlapping\nPDBs is when pods are being transitioned from one PDB to another.",
+        "heading_path": [
+          "Arbitrary workloads and arbitrary selectors"
+        ],
+        "start_line": 297,
+        "end_line": 300
+      }
+    ]
+  }
+}

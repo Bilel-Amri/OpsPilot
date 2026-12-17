@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0",
+  "report_id": "RPT-448cc52b334b41c48b2c02d832e07d48",
+  "incident": {
+    "incident_id": "INC-SC01-GROQ-20261123-01",
+    "snapshot_id": "SNAP-6dc6d25045f94c418093bdafacc0d7f3",
+    "scenario_id": "SC-01",
+    "kubernetes_version": "1.37",
+    "namespace": "opspilot-lab",
+    "resource_kind": "Pod",
+    "resource_name": "demo-sc01-crashloop-68b5cf4485-xzfkn",
+    "resource_uid": "b3c48859-e269-4007-b7db-d96cb5146852"
+  },
+  "eqg": {
+    "decision": "SUFFICIENT",
+    "permission": "confirmed_diagnosis_allowed_subject_to_claim_validation"
+  },
+  "diagnosis": {
+    "assessment_type": "candidate_diagnosis",
+    "summary": "The pod \"demo-sc01-crashloop-68b5cf4485-xzfkn\" in namespace \"opspilot-lab\" entered a CrashLoopBackOff state because its container \"api\" repeatedly exited with error code 1 after simulating an application error. Kubernetes applied the restart policy and exponential backoff, resulting in a series of BackOff events. The pod remains in Running phase but containers are not ready.",
+    "summary_evidence_ids": [
+      "E-cf8e9980f9e74720bb21f78b41fcf3da",
+      "E-6ab55442259b42ef83b3780ce30d0464",
+      "E-3e2622a7bc434ad8b614c3c5a3cf9f41",
+      "E-767ff9b4e1f446d18654400bfd3dc7e9",
+      "E-9d81991c889d41b6a752b3bf660fdf1a",
+      "E-910ba1bcadab490889c23fd9baa4ec80"
+    ],
+    "summary_documentation_chunk_ids": [
+      "kubernetes-v1.37-concepts-workloads-pods-pod-lifecycle::chunk-00014"
+    ],
+    "observed_facts": [
+      {
+        "claim": "The pod phase is Running but the container \"api\" is not ready.",
+        "evidence_ids": [
+          "E-cf8e9980f9e74720bb21f78b41fcf3da",
+          "E-6ab55442259b42ef83b3780ce30d0464"
+        ]
+      },
+      {
+        "claim": "The container \"api\" has a restart count of 4 (initially 3, then 4).",
+        "evidence_ids": [
+          "E-cf8e9980f9e74720bb21f78b41fcf3da",
+          "E-6ab55442259b42ef83b3780ce30d0464"
+        ]
+      },
+      {
+        "claim": "Kubernetes generated a series of BackOff events for the container.",
+        "evidence_ids": [
+          "E-3e2622a7bc434ad8b614c3c5a3cf9f41",
+          "E-767ff9b4e1f446d18654400bfd3dc7e9"
+        ]
+      },
+      {
+        "claim": "Pod logs show the container exited with exit code 1 after simulating an error.",
+        "evidence_ids": [
+          "E-910ba1bcadab490889c23fd9baa4ec80"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "claim": "The container \"api\" is intentionally designed to exit with code 1 to trigger a crash loop for this scenario.",
+        "confidence": "high",
+        "evidence_ids": [
+          "E-910ba1bcadab490889c23fd9baa4ec80"
+        ],
+        "documentation_chunk_ids": [],
+        "rationale": "Pod logs contain the line \"simulating application error; exiting 1 (SC-01)\", indicating the application itself is exiting with error code 1. The pod is part of scenario SC-01 which is a crash\u2011loop test case."
+      }
+    ],
+    "recommendations": [
+      {
+        "action": "Verify that the container\u2019s exit code and backoff behavior match the intended test scenario by inspecting the pod status and logs.",
+        "category": "investigation",
+        "evidence_ids": [
+          "E-cf8e9980f9e74720bb21f78b41fcf3da",
+          "E-910ba1bcadab490889c23fd9baa4ec80"
+        ],
+        "documentation_chunk_ids": [
+          "kubernetes-v1.37-concepts-workloads-pods-pod-lifecycle::chunk-00014"
+        ],
+        "rationale": "The observed facts confirm a CrashLoopBackOff caused by intentional error; confirming this ensures the test behaved as expected.",
+        "requires_human_approval": false
+      },
+      {
+        "action": "If the crash loop was unintended, identify the root cause in the application code and modify it to exit cleanly or handle errors appropriately.",
+        "category": "remediation",
+        "evidence_ids": [
+          "E-910ba1bcadab490889c23fd9baa4ec80"
+        ],
+        "documentation_chunk_ids": [
+          "kubernetes-v1.37-concepts-workloads-pods-pod-lifecycle::chunk-00014"
+        ],
+        "rationale": "An exit code 1 indicates an error; remediation would involve fixing the application logic.",
+        "requires_human_approval": true
+      }
+    ],
+    "unknowns": [
+      "No evidence provided about the application\u2019s intended behavior beyond the log entry; the exact trigger for the simulated error is unknown."
+    ]
+  }
+}

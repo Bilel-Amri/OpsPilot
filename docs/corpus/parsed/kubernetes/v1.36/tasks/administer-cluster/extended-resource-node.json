@@ -1,0 +1,559 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-administer-cluster-extended-resource-node",
+  "topic": "extended-resource-node",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/administer-cluster/extended-resource-node.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/administer-cluster/extended-resource-node.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/administer-cluster/extended-resource-node.md",
+  "git_blob_sha": "df1ecf486189bdc2bbfdc71853d56bf5f320c267",
+  "size_bytes": 5739,
+  "retrieved_at_utc": "2026-11-20T21:55:37+00:00",
+  "sha256": "2197c6cd887e1d95fea85f7508ca18a935b53f507d7b05343b458bd6fd1f2e2e",
+  "front_matter": {
+    "title": "Advertise Extended Resources for a Node",
+    "content_type": "task",
+    "weight": 70
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Advertise Extended Resources for a Node",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "level": 2,
+        "text": "Get the names of your Nodes",
+        "raw_text": "Get the names of your Nodes",
+        "heading_path": [
+          "Get the names of your Nodes"
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "level": 2,
+        "text": "Advertise a new extended resource on one of your Nodes",
+        "raw_text": "Advertise a new extended resource on one of your Nodes",
+        "heading_path": [
+          "Advertise a new extended resource on one of your Nodes"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "level": 2,
+        "text": "Discussion",
+        "raw_text": "Discussion",
+        "heading_path": [
+          "Discussion"
+        ],
+        "start_line": 104,
+        "end_line": 104
+      },
+      {
+        "level": 3,
+        "text": "Storage example",
+        "raw_text": "Storage example",
+        "heading_path": [
+          "Discussion",
+          "Storage example"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      },
+      {
+        "level": 2,
+        "text": "Clean up",
+        "raw_text": "Clean up",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 144,
+        "end_line": 144
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 186,
+        "end_line": 186
+      },
+      {
+        "level": 3,
+        "text": "For application developers",
+        "raw_text": "For application developers",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For application developers"
+        ],
+        "start_line": 188,
+        "end_line": 188
+      },
+      {
+        "level": 3,
+        "text": "For cluster administrators",
+        "raw_text": "For cluster administrators",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 193,
+        "end_line": 193
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to specify extended resources for a Node.\nExtended resources allow cluster administrators to advertise node-level\nresources that would otherwise be unknown to Kubernetes.",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 11
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get nodes\n",
+        "heading_path": [
+          "Get the names of your Nodes"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 21,
+        "end_line": 23
+      },
+      {
+        "type": "paragraph",
+        "text": "Choose one of your Nodes to use for this exercise.",
+        "heading_path": [
+          "Get the names of your Nodes"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "To advertise a new extended resource on a Node, send an HTTP PATCH request to\nthe Kubernetes API server. For example, suppose one of your Nodes has four dongles\nattached. Here's an example of a PATCH request that advertises four dongle resources\nfor your Node.",
+        "heading_path": [
+          "Advertise a new extended resource on one of your Nodes"
+        ],
+        "start_line": 29,
+        "end_line": 32
+      },
+      {
+        "type": "code_block",
+        "text": "PATCH /api/v1/nodes/<your-node-name>/status HTTP/1.1\nAccept: application/json\nContent-Type: application/json-patch+json\nHost: k8s-master:8080\n\n[\n  {\n    \"op\": \"add\",\n    \"path\": \"/status/capacity/example.com~1dongle\",\n    \"value\": \"4\"\n  }\n]\n",
+        "heading_path": [
+          "Advertise a new extended resource on one of your Nodes"
+        ],
+        "info": "",
+        "start_line": 34,
+        "end_line": 47
+      },
+      {
+        "type": "paragraph",
+        "text": "Note that Kubernetes does not need to know what a dongle is or what a dongle is for.\nThe preceding PATCH request tells Kubernetes that your Node has four things that\nyou call dongles.",
+        "heading_path": [
+          "Advertise a new extended resource on one of your Nodes"
+        ],
+        "start_line": 49,
+        "end_line": 51
+      },
+      {
+        "type": "paragraph",
+        "text": "Start a proxy, so that you can easily send requests to the Kubernetes API server:",
+        "heading_path": [
+          "Advertise a new extended resource on one of your Nodes"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl proxy\n",
+        "heading_path": [
+          "Advertise a new extended resource on one of your Nodes"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 55,
+        "end_line": 57
+      },
+      {
+        "type": "paragraph",
+        "text": "In another command window, send the HTTP PATCH request.\nReplace `<your-node-name>` with the name of your Node:",
+        "heading_path": [
+          "Advertise a new extended resource on one of your Nodes"
+        ],
+        "start_line": 59,
+        "end_line": 60
+      },
+      {
+        "type": "code_block",
+        "text": "curl --header \"Content-Type: application/json-patch+json\" \\\n  --request PATCH \\\n  --data '[{\"op\": \"add\", \"path\": \"/status/capacity/example.com~1dongle\", \"value\": \"4\"}]' \\\n  http://localhost:8001/api/v1/nodes/<your-node-name>/status\n",
+        "heading_path": [
+          "Advertise a new extended resource on one of your Nodes"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 62,
+        "end_line": 67
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIn the preceding request, `~1` is the encoding for the character / in\nthe patch path. The operation path value in JSON-Patch is interpreted as a\nJSON-Pointer. For more details, see\n[IETF RFC 6901](https://tools.ietf.org/html/rfc6901), section 3.\n{{< /note >}}",
+        "heading_path": [
+          "Advertise a new extended resource on one of your Nodes"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 69,
+        "end_line": 74
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the Node has a capacity of 4 dongles:",
+        "heading_path": [
+          "Advertise a new extended resource on one of your Nodes"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "type": "code_block",
+        "text": "\"capacity\": {\n  \"cpu\": \"2\",\n  \"memory\": \"2049008Ki\",\n  \"example.com/dongle\": \"4\",\n",
+        "heading_path": [
+          "Advertise a new extended resource on one of your Nodes"
+        ],
+        "info": "",
+        "start_line": 78,
+        "end_line": 83
+      },
+      {
+        "type": "paragraph",
+        "text": "Describe your Node:",
+        "heading_path": [
+          "Advertise a new extended resource on one of your Nodes"
+        ],
+        "start_line": 85,
+        "end_line": 85
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe node <your-node-name>\n",
+        "heading_path": [
+          "Advertise a new extended resource on one of your Nodes"
+        ],
+        "info": "",
+        "start_line": 87,
+        "end_line": 89
+      },
+      {
+        "type": "paragraph",
+        "text": "Once again, the output shows the dongle resource:",
+        "heading_path": [
+          "Advertise a new extended resource on one of your Nodes"
+        ],
+        "start_line": 91,
+        "end_line": 91
+      },
+      {
+        "type": "code_block",
+        "text": "Capacity:\n  cpu: 2\n  memory: 2049008Ki\n  example.com/dongle: 4\n",
+        "heading_path": [
+          "Advertise a new extended resource on one of your Nodes"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 93,
+        "end_line": 98
+      },
+      {
+        "type": "paragraph",
+        "text": "Now, application developers can create Pods that request a certain\nnumber of dongles. See\n[Assign Extended Resources to a Container](/docs/tasks/configure-pod-container/extended-resource/).",
+        "heading_path": [
+          "Advertise a new extended resource on one of your Nodes"
+        ],
+        "start_line": 100,
+        "end_line": 102
+      },
+      {
+        "type": "paragraph",
+        "text": "Extended resources are similar to memory and CPU resources. For example,\njust as a Node has a certain amount of memory and CPU to be shared by all components\nrunning on the Node, it can have a certain number of dongles to be shared\nby all components running on the Node. And just as application developers\ncan create Pods that request a certain amount of memory and CPU, they can\ncreate Pods that request a certain number of dongles.",
+        "heading_path": [
+          "Discussion"
+        ],
+        "start_line": 106,
+        "end_line": 111
+      },
+      {
+        "type": "paragraph",
+        "text": "Extended resources are opaque to Kubernetes; Kubernetes does not\nknow anything about what they are. Kubernetes knows only that a Node\nhas a certain number of them. Extended resources must be advertised in integer\namounts. For example, a Node can advertise four dongles, but not 4.5 dongles.",
+        "heading_path": [
+          "Discussion"
+        ],
+        "start_line": 113,
+        "end_line": 116
+      },
+      {
+        "type": "paragraph",
+        "text": "Suppose a Node has 800 GiB of a special kind of disk storage. You could\ncreate a name for the special storage, say example.com/special-storage.\nThen you could advertise it in chunks of a certain size, say 100 GiB. In that case,\nyour Node would advertise that it has eight resources of type\nexample.com/special-storage.",
+        "heading_path": [
+          "Discussion",
+          "Storage example"
+        ],
+        "start_line": 120,
+        "end_line": 124
+      },
+      {
+        "type": "code_block",
+        "text": "Capacity:\n ...\n example.com/special-storage: 8\n",
+        "heading_path": [
+          "Discussion",
+          "Storage example"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 126,
+        "end_line": 130
+      },
+      {
+        "type": "paragraph",
+        "text": "If you want to allow arbitrary requests for special storage, you\ncould advertise special storage in chunks of size 1 byte. In that case, you would advertise\n800Gi resources of type example.com/special-storage.",
+        "heading_path": [
+          "Discussion",
+          "Storage example"
+        ],
+        "start_line": 132,
+        "end_line": 134
+      },
+      {
+        "type": "code_block",
+        "text": "Capacity:\n ...\n example.com/special-storage:  800Gi\n",
+        "heading_path": [
+          "Discussion",
+          "Storage example"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 136,
+        "end_line": 140
+      },
+      {
+        "type": "paragraph",
+        "text": "Then a Container could request any number of bytes of special storage, up to 800Gi.",
+        "heading_path": [
+          "Discussion",
+          "Storage example"
+        ],
+        "start_line": 142,
+        "end_line": 142
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is a PATCH request that removes the dongle advertisement from a Node.",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 146,
+        "end_line": 146
+      },
+      {
+        "type": "code_block",
+        "text": "PATCH /api/v1/nodes/<your-node-name>/status HTTP/1.1\nAccept: application/json\nContent-Type: application/json-patch+json\nHost: k8s-master:8080\n\n[\n  {\n    \"op\": \"remove\",\n    \"path\": \"/status/capacity/example.com~1dongle\",\n  }\n]\n",
+        "heading_path": [
+          "Clean up"
+        ],
+        "info": "",
+        "start_line": 148,
+        "end_line": 160
+      },
+      {
+        "type": "paragraph",
+        "text": "Start a proxy, so that you can easily send requests to the Kubernetes API server:",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 162,
+        "end_line": 162
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl proxy\n",
+        "heading_path": [
+          "Clean up"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 164,
+        "end_line": 166
+      },
+      {
+        "type": "paragraph",
+        "text": "In another command window, send the HTTP PATCH request.\nReplace `<your-node-name>` with the name of your Node:",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 168,
+        "end_line": 169
+      },
+      {
+        "type": "code_block",
+        "text": "curl --header \"Content-Type: application/json-patch+json\" \\\n  --request PATCH \\\n  --data '[{\"op\": \"remove\", \"path\": \"/status/capacity/example.com~1dongle\"}]' \\\n  http://localhost:8001/api/v1/nodes/<your-node-name>/status\n",
+        "heading_path": [
+          "Clean up"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 171,
+        "end_line": 176
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the dongle advertisement has been removed:",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 178,
+        "end_line": 178
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe node <your-node-name> | grep dongle\n",
+        "heading_path": [
+          "Clean up"
+        ],
+        "info": "",
+        "start_line": 180,
+        "end_line": 182
+      },
+      {
+        "type": "paragraph",
+        "text": "(you should not see any output)",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 184,
+        "end_line": 184
+      },
+      {
+        "type": "list_item",
+        "text": "[Assign Extended Resources to a Container](/docs/tasks/configure-pod-container/extended-resource/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For application developers"
+        ],
+        "start_line": 190,
+        "end_line": 190
+      },
+      {
+        "type": "list_item",
+        "text": "[Extended Resource allocation by DRA](/docs/concepts/scheduling-eviction/dynamic-resource-allocation/#extended-resource)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For application developers"
+        ],
+        "start_line": 191,
+        "end_line": 191
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Minimum and Maximum Memory Constraints for a Namespace](/docs/tasks/administer-cluster/manage-resources/memory-constraint-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 195,
+        "end_line": 195
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Minimum and Maximum CPU Constraints for a Namespace](/docs/tasks/administer-cluster/manage-resources/cpu-constraint-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 196,
+        "end_line": 196
+      },
+      {
+        "type": "list_item",
+        "text": "[Extended Resource allocation by DRA](/docs/concepts/scheduling-eviction/dynamic-resource-allocation/#extended-resource)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 197,
+        "end_line": 197
+      }
+    ]
+  }
+}

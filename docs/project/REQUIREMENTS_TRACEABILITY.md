@@ -33,11 +33,11 @@ Status per row reflects the *repository state*, not aspirational completion:
 
 | Aspect | Where | Where implemented | Test / proof | Demonstration | Status |
 |---|---|---|---|---|---|
-| 4 read-only tools: `list_pods`, `get_pod_status`, `get_pod_logs`, `get_recent_events` (contracts per spec §9.2) | planned `mcp_server/` | S2 | MCP integration test: real `tools/list` + `tools/call` against the Kind cluster (AC-03) | Live incident collection during demo | 📋 |
-| Real cluster outputs (FR-02..FR-05) | planned | S2 | output freshness: real Pod UID / resourceVersion from the lab cluster | UI reveals the tool calls and collected data (§13.2) | 📋 |
-| Pod phase vs container state distinction (spec §9.3) | planned tool output contract | S2 | fixture: pod with phase Running + container waiting CrashLoopBackOff parsed correctly | Report distinguishes them explicitly | 📋 |
-| Input validation, bounds, timeouts (SEC-05) | planned tool layer | S2 | unit tests: oversize `tail_lines`, wrong namespace rejected | Error surfaces shown in UI | 📋 |
-| RBAC enforcement behind tools (SEC-01/02) | 🔶 `k8s/rbac/*` + planned refusal suite | S0/S2 | `kubectl auth can-i` 7-line matrix (`docs/project/S0_S1_PLAN.md` §S1.1) + static tests `tests/test_rbac_manifests.py` | Run the can-i matrix live in demo | 🔶 |
+| 4 read-only tools: `list_pods`, `get_pod_status`, `get_pod_logs`, `get_recent_events` (contracts per spec §9.2) | `mcp/server.py` | S2 | `tests/mcp/test_list_pods.py`, `test_pod_status.py`, `test_pod_logs.py`, `test_recent_events.py`; live calls recorded in `artifacts/collections/` | Live incident collection during demo | ✅ (live collections recorded; demo still to script) |
+| Real cluster outputs (FR-02..FR-05) | `mcp/server.py` + `eqg/evidence_adapter.py` | S2 | output freshness: real Pod UID / resourceVersion from the lab cluster in saved snapshots | UI reveals the tool calls and collected data (§13.2) | ✅ (saved live snapshots for SC-01/02/04) |
+| Pod phase vs container state distinction (spec §9.3) | `mcp/server.py` output contract | S2 | fixture: pod with phase Running + container waiting CrashLoopBackOff parsed correctly (`tests/eqg/test_mcp_extractor_compatibility.py`) | Report distinguishes them explicitly | ✅ |
+| Input validation, bounds, timeouts (SEC-05) | `mcp/server.py` + `eqg/mcp_collector.py` | S2 | MCP tool unit tests; per-call timeout and bounded polling tests (`tests/eqg/test_scenario_aware_collector.py`) | Error surfaces shown in UI | ✅ (unit-tested; UI pending S5) |
+| RBAC enforcement behind tools (SEC-01/02) | `k8s/rbac/*` + planned refusal suite | S0/S2 | `kubectl auth can-i` 7-line matrix (`docs/project/S0_S1_PLAN.md` §S1.1) + static tests `tests/test_rbac_manifests.py` | Run the can-i matrix live in demo | 🔶 (runtime refusal re-run still pending) |
 
 **Evidence already present:** RBAC manifests + static security tests; Kind config;
 evidence-collection scripts previewing tool outputs at S1 (manual substitute:
@@ -84,11 +84,21 @@ spec §11.1 order preserved).
 
 | Aspect | Where | Stage | Test / proof | Demonstration | Status |
 |---|---|---|---|---|---|
-| Evidence schema with provenance fields (FR-06, spec §10.3) | planned `backend/app/evidence/` | S3 | JSON-schema validation tests; unknown stays null | Evidence panel with provenance | 📋 |
-| EQG deterministic rules with IDs + positive/negative tests (FR-07, §16.4) | planned `backend/app/eqg/` | S3 | per-rule unit tests; 12-case degraded matrix (AC-06: confusion matrix per dimension) | EQG decision + triggered rules shown | 📋 |
+| Evidence schema with provenance fields (FR-06, spec §10.3) | `contracts/v1/`, `eqg/models.py`, `eqg/evidence_adapter.py` | S3 | JSON-schema + adapter tests (`tests/contracts/`, `tests/eqg/test_evidence_adapter.py`); unknown stays null | Evidence panel with provenance | ✅ (schema + adapter implemented) |
+| EQG deterministic rules with IDs + positive/negative tests (FR-07, §16.4) | `eqg/` | S3 | per-rule unit tests; scenario fixtures; live `SUFFICIENT` reports for SC-01/02/04 | EQG decision + triggered rules shown | ✅ (unit + live for 3 scenarios; 12-case benchmark matrix still S6) |
 | Confirmation block on blocked diagnoses (FR-08, SEC-06) | planned post-generation validator | S5 | negative test: LLM outputs "confirmed" while EQG=CONFLICTED → report rejected | Demo deliberately shows a blocked confirmation | 📋 |
 | React web UI: incident / evidence & EQG / diagnostic / benchmark / corpus screens (FR-14, AC-10, §13.1) | planned `frontend/` | S5 | e2e path test; loading/error/empty states per screen | Live complete path | 📋 |
 | No remediation capability (SEC-08, §15.3) | static + RBAC | S0+ | static tests assert no write verbs; can-i matrix | Operator explains refusals live | 🔶 |
+
+## Cross-cutting: incident scenario catalog (S1/S2)
+
+| Aspect | Where | Stage | Test / proof | Status |
+|---|---|---|---|---|
+| Mandatory scenarios SC-01 CrashLoopBackOff, SC-02 ImagePullBackOff, SC-04 OOMKilled | `scenarios/sc-0*/`, `examples/scenarios/` | S1 | contracts, manifests, live collections and EQG reports | ✅ implemented · unit-tested · live-reproduced · MCP-collected · EQG-validated |
+| Optional extensions SC-03 Pending Pod, SC-05 Missing ConfigMap, SC-06 Failed liveness | `scenarios/sc-03…06/` | S2/S3 | `tests/scenarios/test_sc03…`, `test_sc05…`, `test_sc06…`, catalog test | 🔶 implemented · unit-tested only (no live run) |
+| Eight-category coverage matrix and reserved IDs SC-07…SC-17 | `docs/scenarios/SCENARIO_CATALOG.md` | S2+ | catalog integrity test checks implemented IDs and metadata | 🔶 implemented catalog; planned scenarios blocked by MCP gaps |
+| MCP gap analysis (Services, PVCs, Nodes, RBAC, NetworkPolicy) | `docs/scenarios/MCP_GAPS.md` | S2+ | design only; no fake tools or evidence | 📋 design documented, not implemented |
+| Mode A known scenario vs Mode B unrecognized incident | catalog + `eqg/` | S2/S3 | Mode A exercised by contracts; Mode B workflow integration not built | 🔶 documented; workflow wiring pending S5 |
 
 ## Course deliverables (spec §18.1)
 
@@ -104,12 +114,12 @@ spec §11.1 order preserved).
 | Req | Meaning | Module | Test/Demo | Status |
 |---|---|---|---|---|
 | FR-01 | create/read incidents | S5 API | API test + UI history | 📋 |
-| FR-02 | list pods (namespace) | S2 MCP | integration test, real output | 📋 |
-| FR-03 | pod status detail | S2 MCP | schema test, phases distinguished | 📋 |
-| FR-04 | logs current/previous | S2 MCP | previous logs available when retained (or explicit limit note §9.2) | 📋 |
-| FR-05 | linked events | S2 MCP | events bound to object UID + window | 📋 |
-| FR-06 | normalize observations to evidence | S3 evidence schema | JSON Schema tests | 📋 |
-| FR-07 | EQG 4 dimensions | S3 EQG | explainable reproducible decision | 📋 |
+| FR-02 | list pods (namespace) | `mcp/server.py` (`list_pods`) | unit test + live snapshot output | ✅ |
+| FR-03 | pod status detail | `mcp/server.py` (`get_pod_status`) | schema test, phases distinguished | ✅ |
+| FR-04 | logs current/previous | `mcp/server.py` (`get_pod_logs`) | previous logs available when retained (or explicit limit note §9.2) | ✅ (unit-tested; live SC-01/04 evidence) |
+| FR-05 | linked events | `mcp/server.py` (`get_recent_events`) | events bound to object UID + window | ✅ |
+| FR-06 | normalize observations to evidence | `eqg/evidence_adapter.py` + `contracts/v1/` | JSON Schema + adapter tests | ✅ |
+| FR-07 | EQG 4 dimensions | `eqg/` | explainable reproducible decision | ✅ (unit + 3 live scenarios) |
 | FR-08 | block unauthorized confirmed diagnosis | S5 validator | negative test of LLM output | 📋 |
 | FR-09 | ingest versioned docs | S4 RAG | indexed + manifested corpus | 📋 |
 | FR-10 | retrieve & rank passages | S4 RAG | qrels-based metrics | 📋 |

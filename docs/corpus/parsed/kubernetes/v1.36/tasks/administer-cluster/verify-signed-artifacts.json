@@ -1,0 +1,392 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-administer-cluster-verify-signed-artifacts",
+  "topic": "verify-signed-artifacts",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/administer-cluster/verify-signed-artifacts.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/administer-cluster/verify-signed-artifacts.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/administer-cluster/verify-signed-artifacts.md",
+  "git_blob_sha": "a671c43f47de226791ca600f3ee8621778a48cf5",
+  "size_bytes": 5012,
+  "retrieved_at_utc": "2026-11-20T21:55:57+00:00",
+  "sha256": "8d9b3074dd7ceae6245e177acaba235d1be972a5a8d029a29e6866baf1ff2642",
+  "front_matter": {
+    "title": "Verify Signed Kubernetes Artifacts",
+    "content_type": "task",
+    "min-kubernetes-server-version": "v1.26",
+    "weight": 420
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 6
+  },
+  "title": "Verify Signed Kubernetes Artifacts",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "level": 2,
+        "text": "Verifying binary signatures",
+        "raw_text": "Verifying binary signatures",
+        "heading_path": [
+          "Verifying binary signatures"
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "level": 2,
+        "text": "Verifying image signatures",
+        "raw_text": "Verifying image signatures",
+        "heading_path": [
+          "Verifying image signatures"
+        ],
+        "start_line": 61,
+        "end_line": 61
+      },
+      {
+        "level": 3,
+        "text": "Verifying images for all control plane components",
+        "raw_text": "Verifying images for all control plane components",
+        "heading_path": [
+          "Verifying image signatures",
+          "Verifying images for all control plane components"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "level": 2,
+        "text": "Verifying Image Signatures with Admission Controller",
+        "raw_text": "Verifying Image Signatures with Admission Controller",
+        "heading_path": [
+          "Verifying Image Signatures with Admission Controller"
+        ],
+        "start_line": 107,
+        "end_line": 107
+      },
+      {
+        "level": 2,
+        "text": "Verify the Software Bill Of Materials",
+        "raw_text": "Verify the Software Bill Of Materials",
+        "heading_path": [
+          "Verify the Software Bill Of Materials"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state state=\"beta\" for_k8s_version=\"v1.26\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state state=\"beta\" for_k8s_version=\"v1.26\" >}}"
+          }
+        ],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "You will need to have the following tools installed:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "list_item",
+        "text": "`cosign` ([install guide](https://docs.sigstore.dev/cosign/system_config/installation/))",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "type": "list_item",
+        "text": "`curl` (often provided by your operating system)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "type": "list_item",
+        "text": "`jq` ([download jq](https://jqlang.github.io/jq/download/))",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 18,
+        "end_line": 18
+      },
+      {
+        "type": "paragraph",
+        "text": "The Kubernetes release process signs all binary artifacts (tarballs, SPDX files,\nstandalone binaries) by using cosign's keyless signing. To verify a particular\nbinary, retrieve it together with its signature and certificate:",
+        "heading_path": [
+          "Verifying binary signatures"
+        ],
+        "start_line": 22,
+        "end_line": 24
+      },
+      {
+        "type": "code_block",
+        "text": "URL=https://dl.k8s.io/release/v{{< skew currentPatchVersion >}}/bin/linux/amd64\nBINARY=kubectl\n\nFILES=(\n    \"$BINARY\"\n    \"$BINARY.sig\"\n    \"$BINARY.cert\"\n)\n\nfor FILE in \"${FILES[@]}\"; do\n    curl -sSfL --retry 3 --retry-delay 3 \"$URL/$FILE\" -o \"$FILE\"\ndone\n",
+        "heading_path": [
+          "Verifying binary signatures"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 26,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "Then verify the blob by using `cosign verify-blob`:",
+        "heading_path": [
+          "Verifying binary signatures"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "code_block",
+        "text": "cosign verify-blob \"$BINARY\" \\\n  --signature \"$BINARY\".sig \\\n  --certificate \"$BINARY\".cert \\\n  --certificate-identity krel-staging@k8s-releng-prod.iam.gserviceaccount.com \\\n  --certificate-oidc-issuer https://accounts.google.com\n",
+        "heading_path": [
+          "Verifying binary signatures"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 43,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nCosign 2.0 requires the `--certificate-identity` and `--certificate-oidc-issuer` options.",
+        "heading_path": [
+          "Verifying binary signatures"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 51,
+        "end_line": 52
+      },
+      {
+        "type": "paragraph",
+        "text": "To learn more about keyless signing, please refer to [Keyless Signatures](https://docs.sigstore.dev/cosign/signing/overview/).",
+        "heading_path": [
+          "Verifying binary signatures"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "type": "paragraph",
+        "text": "Previous versions of Cosign required that you set `COSIGN_EXPERIMENTAL=1`.",
+        "heading_path": [
+          "Verifying binary signatures"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "For additional information, please refer to the [sigstore Blog](https://blog.sigstore.dev/cosign-2-0-released/)\n{{< /note >}}",
+        "heading_path": [
+          "Verifying binary signatures"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 58,
+        "end_line": 59
+      },
+      {
+        "type": "paragraph",
+        "text": "For a complete list of images that are signed please refer\nto [Releases](/releases/download/).",
+        "heading_path": [
+          "Verifying image signatures"
+        ],
+        "start_line": 63,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "Pick one image from this list and verify its signature using\nthe `cosign verify` command:",
+        "heading_path": [
+          "Verifying image signatures"
+        ],
+        "start_line": 66,
+        "end_line": 67
+      },
+      {
+        "type": "code_block",
+        "text": "cosign verify registry.k8s.io/kube-apiserver-amd64:v{{< skew currentPatchVersion >}} \\\n  --certificate-identity krel-trust@k8s-releng-prod.iam.gserviceaccount.com \\\n  --certificate-oidc-issuer https://accounts.google.com \\\n  | jq .\n",
+        "heading_path": [
+          "Verifying image signatures"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 69,
+        "end_line": 74
+      },
+      {
+        "type": "paragraph",
+        "text": "To verify all signed control plane images for the latest stable version\n(v{{< skew currentPatchVersion >}}), please run the following commands:",
+        "heading_path": [
+          "Verifying image signatures",
+          "Verifying images for all control plane components"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentPatchVersion >}}"
+          }
+        ],
+        "start_line": 78,
+        "end_line": 79
+      },
+      {
+        "type": "code_block",
+        "text": "curl -Ls \"https://sbom.k8s.io/$(curl -Ls https://dl.k8s.io/release/stable.txt)/release\" \\\n  | grep \"SPDXID: SPDXRef-Package-registry.k8s.io\" \\\n  | grep -v sha256 | cut -d- -f3- | sed 's/-/\\//' | sed 's/-v1/:v1/' \\\n  | sort > images.txt\ninput=images.txt\nwhile IFS= read -r image\ndo\n  cosign verify \"$image\" \\\n    --certificate-identity krel-trust@k8s-releng-prod.iam.gserviceaccount.com \\\n    --certificate-oidc-issuer https://accounts.google.com \\\n    | jq .\ndone < \"$input\"\n",
+        "heading_path": [
+          "Verifying image signatures",
+          "Verifying images for all control plane components"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 81,
+        "end_line": 94
+      },
+      {
+        "type": "paragraph",
+        "text": "Once you have verified an image, you can specify the image by its digest in your Pod\nmanifests as per this example:",
+        "heading_path": [
+          "Verifying image signatures",
+          "Verifying images for all control plane components"
+        ],
+        "start_line": 96,
+        "end_line": 97
+      },
+      {
+        "type": "code_block",
+        "text": "registry-url/image-name@sha256:45b23dee08af5e43a7fea6c4cf9c25ccf269ee113168c19722f87876677c5cb2\n",
+        "heading_path": [
+          "Verifying image signatures",
+          "Verifying images for all control plane components"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 99,
+        "end_line": 101
+      },
+      {
+        "type": "paragraph",
+        "text": "For more information, please refer\nto the [Image Pull Policy](/docs/concepts/containers/images/#image-pull-policy)\nsection.",
+        "heading_path": [
+          "Verifying image signatures",
+          "Verifying images for all control plane components"
+        ],
+        "start_line": 103,
+        "end_line": 105
+      },
+      {
+        "type": "paragraph",
+        "text": "For non-control plane images (for example\n[conformance image](https://github.com/kubernetes/kubernetes/blob/master/test/conformance/image/README.md)),\nsignatures can also be verified at deploy time using\n[sigstore policy-controller](https://docs.sigstore.dev/policy-controller/overview)\nadmission controller.",
+        "heading_path": [
+          "Verifying Image Signatures with Admission Controller"
+        ],
+        "start_line": 109,
+        "end_line": 113
+      },
+      {
+        "type": "paragraph",
+        "text": "Here are some helpful resources to get started with `policy-controller`:",
+        "heading_path": [
+          "Verifying Image Signatures with Admission Controller"
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "type": "list_item",
+        "text": "[Installation](https://github.com/sigstore/helm-charts/tree/main/charts/policy-controller)",
+        "heading_path": [
+          "Verifying Image Signatures with Admission Controller"
+        ],
+        "start_line": 117,
+        "end_line": 117
+      },
+      {
+        "type": "list_item",
+        "text": "[Configuration Options](https://github.com/sigstore/policy-controller/tree/main/config)",
+        "heading_path": [
+          "Verifying Image Signatures with Admission Controller"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      },
+      {
+        "type": "paragraph",
+        "text": "You can verify the Kubernetes Software Bill of Materials (SBOM) by using the\nsigstore certificate and signature, or the corresponding SHA files:",
+        "heading_path": [
+          "Verify the Software Bill Of Materials"
+        ],
+        "start_line": 122,
+        "end_line": 123
+      },
+      {
+        "type": "code_block",
+        "text": "# Retrieve the latest available Kubernetes release version\nVERSION=$(curl -Ls https://dl.k8s.io/release/stable.txt)\n\n# Verify the SHA512 sum\ncurl -Ls \"https://sbom.k8s.io/$VERSION/release\" -o \"$VERSION.spdx\"\necho \"$(curl -Ls \"https://sbom.k8s.io/$VERSION/release.sha512\") $VERSION.spdx\" | sha512sum --check\n\n# Verify the SHA256 sum\necho \"$(curl -Ls \"https://sbom.k8s.io/$VERSION/release.sha256\") $VERSION.spdx\" | sha256sum --check\n\n# Retrieve sigstore signature and certificate\ncurl -Ls \"https://sbom.k8s.io/$VERSION/release.sig\" -o \"$VERSION.spdx.sig\"\ncurl -Ls \"https://sbom.k8s.io/$VERSION/release.cert\" -o \"$VERSION.spdx.cert\"\n\n# Verify the sigstore signature\ncosign verify-blob \\\n    --certificate \"$VERSION.spdx.cert\" \\\n    --signature \"$VERSION.spdx.sig\" \\\n    --certificate-identity krel-staging@k8s-releng-prod.iam.gserviceaccount.com \\\n    --certificate-oidc-issuer https://accounts.google.com \\\n    \"$VERSION.spdx\"\n",
+        "heading_path": [
+          "Verify the Software Bill Of Materials"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 125,
+        "end_line": 147
+      }
+    ]
+  }
+}

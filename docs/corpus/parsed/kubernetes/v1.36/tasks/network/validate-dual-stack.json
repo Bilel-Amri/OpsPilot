@@ -1,0 +1,697 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-network-validate-dual-stack",
+  "topic": "validate-dual-stack",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/network/validate-dual-stack.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/network/validate-dual-stack.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/network/validate-dual-stack.md",
+  "git_blob_sha": "678d80d21de4fc15ad491d8ec61363d2b1eedcba",
+  "size_bytes": 7854,
+  "retrieved_at_utc": "2026-11-20T21:56:36+00:00",
+  "sha256": "9a0171f14e8f65327925f9332e3f1cd11d5879f8d17f15fdcb89c3d8adb79c32",
+  "front_matter": {
+    "reviewers": [
+      "lachie83",
+      "khenidak",
+      "bridgetkromhout"
+    ],
+    "min-kubernetes-server-version": "v1.23",
+    "title": "Validate IPv4/IPv6 dual-stack",
+    "content_type": "task"
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Validate IPv4/IPv6 dual-stack",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "level": 2,
+        "text": "Validate addressing",
+        "raw_text": "Validate addressing",
+        "heading_path": [
+          "Validate addressing"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "level": 3,
+        "text": "Validate node addressing",
+        "raw_text": "Validate node addressing",
+        "heading_path": [
+          "Validate addressing",
+          "Validate node addressing"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "level": 3,
+        "text": "Validate Pod addressing",
+        "raw_text": "Validate Pod addressing",
+        "heading_path": [
+          "Validate addressing",
+          "Validate Pod addressing"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "level": 2,
+        "text": "Validate Services",
+        "raw_text": "Validate Services",
+        "heading_path": [
+          "Validate Services"
+        ],
+        "start_line": 122,
+        "end_line": 122
+      },
+      {
+        "level": 3,
+        "text": "Create a dual-stack load balanced Service",
+        "raw_text": "Create a dual-stack load balanced Service",
+        "heading_path": [
+          "Validate Services",
+          "Create a dual-stack load balanced Service"
+        ],
+        "start_line": 251,
+        "end_line": 251
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "This document shares how to validate IPv4/IPv6 dual-stack enabled Kubernetes clusters.",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "list_item",
+        "text": "Provider support for dual-stack networking (Cloud provider or otherwise must be able to\nprovide Kubernetes nodes with routable IPv4/IPv6 network interfaces)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 16,
+        "end_line": 17
+      },
+      {
+        "type": "list_item",
+        "text": "A [network plugin](/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/)\nthat supports dual-stack networking.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 18,
+        "end_line": 19
+      },
+      {
+        "type": "list_item",
+        "text": "[Dual-stack enabled](/docs/concepts/services-networking/dual-stack/) cluster",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nWhile you can validate with an earlier version, the feature is only GA and officially supported since v1.23.\n{{< /note >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 24,
+        "end_line": 26
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "paragraph",
+        "text": "Each dual-stack Node should have a single IPv4 block and a single IPv6 block allocated.\nValidate that IPv4/IPv6 Pod address ranges are configured by running the following command.\nReplace the sample node name with a valid dual-stack Node from your cluster. In this example,\nthe Node's name is `k8s-linuxpool1-34450317-0`:",
+        "heading_path": [
+          "Validate addressing",
+          "Validate node addressing"
+        ],
+        "start_line": 34,
+        "end_line": 37
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get nodes k8s-linuxpool1-34450317-0 -o go-template --template='{{range .spec.podCIDRs}}{{printf \"%s\\n\" .}}{{end}}'\n",
+        "heading_path": [
+          "Validate addressing",
+          "Validate node addressing"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 39,
+        "end_line": 41
+      },
+      {
+        "type": "code_block",
+        "text": "10.244.1.0/24\n2001:db8::/64\n",
+        "heading_path": [
+          "Validate addressing",
+          "Validate node addressing"
+        ],
+        "info": "",
+        "start_line": 43,
+        "end_line": 46
+      },
+      {
+        "type": "paragraph",
+        "text": "There should be one IPv4 block and one IPv6 block allocated.",
+        "heading_path": [
+          "Validate addressing",
+          "Validate node addressing"
+        ],
+        "start_line": 48,
+        "end_line": 48
+      },
+      {
+        "type": "paragraph",
+        "text": "Validate that the node has an IPv4 and IPv6 interface detected.\nReplace node name with a valid node from the cluster.\nIn this example the node name is `k8s-linuxpool1-34450317-0`:",
+        "heading_path": [
+          "Validate addressing",
+          "Validate node addressing"
+        ],
+        "start_line": 50,
+        "end_line": 52
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get nodes k8s-linuxpool1-34450317-0 -o go-template --template='{{range .status.addresses}}{{printf \"%s: %s\\n\" .type .address}}{{end}}'\n",
+        "heading_path": [
+          "Validate addressing",
+          "Validate node addressing"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 54,
+        "end_line": 56
+      },
+      {
+        "type": "code_block",
+        "text": "Hostname: k8s-linuxpool1-34450317-0\nInternalIP: 10.0.0.5\nInternalIP: 2001:db8:10::5\n",
+        "heading_path": [
+          "Validate addressing",
+          "Validate node addressing"
+        ],
+        "info": "",
+        "start_line": 58,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "Validate that a Pod has an IPv4 and IPv6 address assigned. Replace the Pod name with\na valid Pod in your cluster. In this example the Pod name is `pod01`:",
+        "heading_path": [
+          "Validate addressing",
+          "Validate Pod addressing"
+        ],
+        "start_line": 66,
+        "end_line": 67
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods pod01 -o go-template --template='{{range .status.podIPs}}{{printf \"%s\\n\" .ip}}{{end}}'\n",
+        "heading_path": [
+          "Validate addressing",
+          "Validate Pod addressing"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 69,
+        "end_line": 71
+      },
+      {
+        "type": "code_block",
+        "text": "10.244.1.4\n2001:db8::4\n",
+        "heading_path": [
+          "Validate addressing",
+          "Validate Pod addressing"
+        ],
+        "info": "",
+        "start_line": 73,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also validate Pod IPs using the Downward API via the `status.podIPs` fieldPath.\nThe following snippet demonstrates how you can expose the Pod IPs via an environment variable\ncalled `MY_POD_IPS` within a container.",
+        "heading_path": [
+          "Validate addressing",
+          "Validate Pod addressing"
+        ],
+        "start_line": 78,
+        "end_line": 80
+      },
+      {
+        "type": "code_block",
+        "text": "        env:\n        - name: MY_POD_IPS\n          valueFrom:\n            fieldRef:\n              fieldPath: status.podIPs\n",
+        "heading_path": [
+          "Validate addressing",
+          "Validate Pod addressing"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 82,
+        "end_line": 88
+      },
+      {
+        "type": "paragraph",
+        "text": "The following command prints the value of the `MY_POD_IPS` environment variable from\nwithin a container. The value is a comma separated list that corresponds to the\nPod's IPv4 and IPv6 addresses.",
+        "heading_path": [
+          "Validate addressing",
+          "Validate Pod addressing"
+        ],
+        "start_line": 90,
+        "end_line": 92
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -it pod01 -- set | grep MY_POD_IPS\n",
+        "heading_path": [
+          "Validate addressing",
+          "Validate Pod addressing"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 94,
+        "end_line": 96
+      },
+      {
+        "type": "code_block",
+        "text": "MY_POD_IPS=10.244.1.4,2001:db8::4\n",
+        "heading_path": [
+          "Validate addressing",
+          "Validate Pod addressing"
+        ],
+        "info": "",
+        "start_line": 98,
+        "end_line": 100
+      },
+      {
+        "type": "paragraph",
+        "text": "The Pod's IP addresses will also be written to `/etc/hosts` within a container.\nThe following command executes a cat on `/etc/hosts` on a dual stack Pod.\nFrom the output you can verify both the IPv4 and IPv6 IP address for the Pod.",
+        "heading_path": [
+          "Validate addressing",
+          "Validate Pod addressing"
+        ],
+        "start_line": 102,
+        "end_line": 104
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -it pod01 -- cat /etc/hosts\n",
+        "heading_path": [
+          "Validate addressing",
+          "Validate Pod addressing"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 106,
+        "end_line": 108
+      },
+      {
+        "type": "code_block",
+        "text": "# Kubernetes-managed hosts file.\n127.0.0.1    localhost\n::1    localhost ip6-localhost ip6-loopback\nfe00::0    ip6-localnet\nfe00::0    ip6-mcastprefix\nfe00::1    ip6-allnodes\nfe00::2    ip6-allrouters\n10.244.1.4    pod01\n2001:db8::4    pod01\n",
+        "heading_path": [
+          "Validate addressing",
+          "Validate Pod addressing"
+        ],
+        "info": "",
+        "start_line": 110,
+        "end_line": 120
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the following Service that does not explicitly define `.spec.ipFamilyPolicy`.\nKubernetes will assign a cluster IP for the Service from the first configured\n`service-cluster-ip-range` and set the `.spec.ipFamilyPolicy` to `SingleStack`.",
+        "heading_path": [
+          "Validate Services"
+        ],
+        "start_line": 124,
+        "end_line": 126
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"service/networking/dual-stack-default-svc.yaml\" %}}",
+        "heading_path": [
+          "Validate Services"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"service/networking/dual-stack-default-svc.yaml\" %}}"
+          }
+        ],
+        "start_line": 128,
+        "end_line": 128
+      },
+      {
+        "type": "paragraph",
+        "text": "Use `kubectl` to view the YAML for the Service.",
+        "heading_path": [
+          "Validate Services"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get svc my-service -o yaml\n",
+        "heading_path": [
+          "Validate Services"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 132,
+        "end_line": 134
+      },
+      {
+        "type": "paragraph",
+        "text": "The Service has `.spec.ipFamilyPolicy` set to `SingleStack` and `.spec.clusterIP` set\nto an IPv4 address from the first configured range set via `--service-cluster-ip-range`\nflag on kube-controller-manager.",
+        "heading_path": [
+          "Validate Services"
+        ],
+        "start_line": 136,
+        "end_line": 138
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Service\nmetadata:\n  name: my-service\n  namespace: default\nspec:\n  clusterIP: 10.0.217.164\n  clusterIPs:\n  - 10.0.217.164\n  ipFamilies:\n  - IPv4\n  ipFamilyPolicy: SingleStack\n  ports:\n  - port: 80\n    protocol: TCP\n    targetPort: 9376\n  selector:\n    app.kubernetes.io/name: MyApp\n  sessionAffinity: None\n  type: ClusterIP\nstatus:\n  loadBalancer: {}\n",
+        "heading_path": [
+          "Validate Services"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 140,
+        "end_line": 163
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the following Service that explicitly defines `IPv6` as the first array element in\n`.spec.ipFamilies`. Kubernetes will assign a cluster IP for the Service from the IPv6 range\nconfigured `service-cluster-ip-range` and set the `.spec.ipFamilyPolicy` to `SingleStack`.",
+        "heading_path": [
+          "Validate Services"
+        ],
+        "start_line": 165,
+        "end_line": 167
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"service/networking/dual-stack-ipfamilies-ipv6.yaml\" %}}",
+        "heading_path": [
+          "Validate Services"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"service/networking/dual-stack-ipfamilies-ipv6.yaml\" %}}"
+          }
+        ],
+        "start_line": 169,
+        "end_line": 169
+      },
+      {
+        "type": "paragraph",
+        "text": "Use `kubectl` to view the YAML for the Service.",
+        "heading_path": [
+          "Validate Services"
+        ],
+        "start_line": 171,
+        "end_line": 171
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get svc my-service -o yaml\n",
+        "heading_path": [
+          "Validate Services"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 173,
+        "end_line": 175
+      },
+      {
+        "type": "paragraph",
+        "text": "The Service has `.spec.ipFamilyPolicy` set to `SingleStack` and `.spec.clusterIP` set to\nan IPv6 address from the IPv6 range set via `--service-cluster-ip-range` flag on kube-controller-manager.",
+        "heading_path": [
+          "Validate Services"
+        ],
+        "start_line": 177,
+        "end_line": 178
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Service\nmetadata:\n  labels:\n    app.kubernetes.io/name: MyApp\n  name: my-service\nspec:\n  clusterIP: 2001:db8:fd00::5118\n  clusterIPs:\n  - 2001:db8:fd00::5118\n  ipFamilies:\n  - IPv6\n  ipFamilyPolicy: SingleStack\n  ports:\n  - port: 80\n    protocol: TCP\n    targetPort: 80\n  selector:\n    app.kubernetes.io/name: MyApp\n  sessionAffinity: None\n  type: ClusterIP\nstatus:\n  loadBalancer: {}\n",
+        "heading_path": [
+          "Validate Services"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 180,
+        "end_line": 204
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the following Service that explicitly defines `PreferDualStack` in `.spec.ipFamilyPolicy`.\nKubernetes will assign both IPv4 and IPv6 addresses (as this cluster has dual-stack enabled) and\nselect the `.spec.ClusterIP` from the list of `.spec.ClusterIPs` based on the address family of\nthe first element in the `.spec.ipFamilies` array.",
+        "heading_path": [
+          "Validate Services"
+        ],
+        "start_line": 206,
+        "end_line": 209
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"service/networking/dual-stack-preferred-svc.yaml\" %}}",
+        "heading_path": [
+          "Validate Services"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"service/networking/dual-stack-preferred-svc.yaml\" %}}"
+          }
+        ],
+        "start_line": 211,
+        "end_line": 211
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nThe `kubectl get svc` command will only show the primary IP in the `CLUSTER-IP` field.",
+        "heading_path": [
+          "Validate Services"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 213,
+        "end_line": 214
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get svc -l app.kubernetes.io/name=MyApp\n",
+        "heading_path": [
+          "Validate Services"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 216,
+        "end_line": 218
+      },
+      {
+        "type": "code_block",
+        "text": "NAME         TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE\nmy-service   ClusterIP   10.0.216.242   <none>        80/TCP    5s\n",
+        "heading_path": [
+          "Validate Services"
+        ],
+        "info": "",
+        "start_line": 220,
+        "end_line": 223
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /note >}}",
+        "heading_path": [
+          "Validate Services"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 224,
+        "end_line": 224
+      },
+      {
+        "type": "paragraph",
+        "text": "Validate that the Service gets cluster IPs from the IPv4 and IPv6 address blocks using\n`kubectl describe`. You may then validate access to the service via the IPs and ports.",
+        "heading_path": [
+          "Validate Services"
+        ],
+        "start_line": 226,
+        "end_line": 227
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe svc -l app.kubernetes.io/name=MyApp\n",
+        "heading_path": [
+          "Validate Services"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 229,
+        "end_line": 231
+      },
+      {
+        "type": "code_block",
+        "text": "Name:              my-service\nNamespace:         default\nLabels:            app.kubernetes.io/name=MyApp\nAnnotations:       <none>\nSelector:          app.kubernetes.io/name=MyApp\nType:              ClusterIP\nIP Family Policy:  PreferDualStack\nIP Families:       IPv4,IPv6\nIP:                10.0.216.242\nIPs:               10.0.216.242,2001:db8:fd00::af55\nPort:              <unset>  80/TCP\nTargetPort:        9376/TCP\nEndpoints:         <none>\nSession Affinity:  None\nEvents:            <none>\n",
+        "heading_path": [
+          "Validate Services"
+        ],
+        "info": "",
+        "start_line": 233,
+        "end_line": 249
+      },
+      {
+        "type": "paragraph",
+        "text": "If the cloud provider supports the provisioning of IPv6 enabled external load balancers,\ncreate the following Service with `PreferDualStack` in `.spec.ipFamilyPolicy`, `IPv6` as\nthe first element of the `.spec.ipFamilies` array and the `type` field set to `LoadBalancer`.",
+        "heading_path": [
+          "Validate Services",
+          "Create a dual-stack load balanced Service"
+        ],
+        "start_line": 253,
+        "end_line": 255
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"service/networking/dual-stack-prefer-ipv6-lb-svc.yaml\" %}}",
+        "heading_path": [
+          "Validate Services",
+          "Create a dual-stack load balanced Service"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"service/networking/dual-stack-prefer-ipv6-lb-svc.yaml\" %}}"
+          }
+        ],
+        "start_line": 257,
+        "end_line": 257
+      },
+      {
+        "type": "paragraph",
+        "text": "Check the Service:",
+        "heading_path": [
+          "Validate Services",
+          "Create a dual-stack load balanced Service"
+        ],
+        "start_line": 259,
+        "end_line": 259
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get svc -l app.kubernetes.io/name=MyApp\n",
+        "heading_path": [
+          "Validate Services",
+          "Create a dual-stack load balanced Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 261,
+        "end_line": 263
+      },
+      {
+        "type": "paragraph",
+        "text": "Validate that the Service receives a `CLUSTER-IP` address from the IPv6 address block\nalong with an `EXTERNAL-IP`. You may then validate access to the service via the IP and port.",
+        "heading_path": [
+          "Validate Services",
+          "Create a dual-stack load balanced Service"
+        ],
+        "start_line": 265,
+        "end_line": 266
+      },
+      {
+        "type": "code_block",
+        "text": "NAME         TYPE           CLUSTER-IP            EXTERNAL-IP        PORT(S)        AGE\nmy-service   LoadBalancer   2001:db8:fd00::7ebc   2603:1030:805::5   80:30790/TCP   35s\n",
+        "heading_path": [
+          "Validate Services",
+          "Create a dual-stack load balanced Service"
+        ],
+        "info": "",
+        "start_line": 268,
+        "end_line": 271
+      }
+    ]
+  }
+}

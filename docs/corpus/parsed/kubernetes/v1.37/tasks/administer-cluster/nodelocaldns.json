@@ -1,0 +1,492 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-administer-cluster-nodelocaldns",
+  "topic": "nodelocaldns",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/administer-cluster/nodelocaldns.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/administer-cluster/nodelocaldns.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/administer-cluster/nodelocaldns.md",
+  "git_blob_sha": "3f585912a171e03daa856164444f7780daea686a",
+  "size_bytes": 8441,
+  "retrieved_at_utc": "2026-11-20T21:58:43+00:00",
+  "sha256": "ad4e9132a1a139cf7fd279c74fba6feda7c27a43c28921e5872ee40c5d5ad6ac",
+  "front_matter": {
+    "reviewers": [
+      "bowei",
+      "zihongz",
+      "sftim"
+    ],
+    "title": "Using NodeLocal DNSCache in Kubernetes Clusters",
+    "content_type": "task",
+    "weight": 390
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Using NodeLocal DNSCache in Kubernetes Clusters",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "level": 2,
+        "text": "Introduction",
+        "raw_text": "Introduction",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "level": 2,
+        "text": "Motivation",
+        "raw_text": "Motivation",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "level": 2,
+        "text": "Architecture Diagram",
+        "raw_text": "Architecture Diagram",
+        "heading_path": [
+          "Architecture Diagram"
+        ],
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "level": 2,
+        "text": "Configuration",
+        "raw_text": "Configuration",
+        "heading_path": [
+          "Configuration"
+        ],
+        "start_line": 65,
+        "end_line": 65
+      },
+      {
+        "level": 2,
+        "text": "StubDomains and Upstream server Configuration",
+        "raw_text": "StubDomains and Upstream server Configuration",
+        "heading_path": [
+          "StubDomains and Upstream server Configuration"
+        ],
+        "start_line": 136,
+        "end_line": 136
+      },
+      {
+        "level": 2,
+        "text": "Setting memory limits",
+        "raw_text": "Setting memory limits",
+        "heading_path": [
+          "Setting memory limits"
+        ],
+        "start_line": 145,
+        "end_line": 145
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.18\" state=\"stable\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.18\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "This page provides an overview of NodeLocal DNSCache feature in Kubernetes.",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "html_comment",
+        "text": " <!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "NodeLocal DNSCache improves Cluster DNS performance by running a DNS caching agent\non cluster nodes as a DaemonSet. In today's architecture, Pods in 'ClusterFirst' DNS mode\nreach out to a kube-dns `serviceIP` for DNS queries. This is translated to a\nkube-dns/CoreDNS endpoint via iptables rules added by kube-proxy.\nWith this new architecture, Pods will reach out to the DNS caching agent\nrunning on the same node, thereby avoiding iptables DNAT rules and connection tracking.\nThe local caching agent will query kube-dns service for cache misses of cluster\nhostnames (\"`cluster.local`\" suffix by default).",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 25,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "With the current DNS architecture, it is possible that Pods with the highest DNS QPS\nhave to reach out to a different node, if there is no local kube-dns/CoreDNS instance.\nHaving a local cache will help improve the latency in such scenarios.",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 36,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "Skipping iptables DNAT and connection tracking will help reduce\n[conntrack races](https://github.com/kubernetes/kubernetes/issues/56903)\nand avoid UDP DNS entries filling up conntrack table.",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 40,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "Connections from the local caching agent to kube-dns service can be upgraded to TCP.\nTCP conntrack entries will be removed on connection close in contrast with\nUDP entries that have to timeout\n([default](https://www.kernel.org/doc/Documentation/networking/nf_conntrack-sysctl.txt)\n`nf_conntrack_udp_timeout` is 30 seconds)",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 44,
+        "end_line": 48
+      },
+      {
+        "type": "list_item",
+        "text": "Upgrading DNS queries from UDP to TCP would reduce tail latency attributed to\ndropped UDP packets and DNS timeouts usually up to 30s (3 retries + 10s timeout).\nSince the nodelocal cache listens for UDP DNS queries, applications don't need to be changed.",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 50,
+        "end_line": 52
+      },
+      {
+        "type": "list_item",
+        "text": "Metrics & visibility into DNS requests at a node level.",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "type": "list_item",
+        "text": "Negative caching can be re-enabled, thereby reducing the number of queries for the kube-dns service.",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "This is the path followed by DNS Queries after NodeLocal DNSCache is enabled:",
+        "heading_path": [
+          "Architecture Diagram"
+        ],
+        "start_line": 60,
+        "end_line": 60
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< figure src=\"/images/docs/nodelocaldns.svg\" alt=\"NodeLocal DNSCache flow\" title=\"Nodelocal DNSCache flow\" caption=\"This image shows how NodeLocal DNSCache handles DNS queries.\" class=\"diagram-medium\" >}}",
+        "heading_path": [
+          "Architecture Diagram"
+        ],
+        "shortcodes": [
+          {
+            "name": "figure",
+            "syntax": "angle",
+            "raw": "{{< figure src=\"/images/docs/nodelocaldns.svg\" alt=\"NodeLocal DNSCache flow\" title=\"Nodelocal DNSCache flow\" caption=\"This image shows how NodeLocal DNSCache handles DNS queries.\" class=\"diagram-medium\" >}}"
+          }
+        ],
+        "start_line": 63,
+        "end_line": 63
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe local listen IP address for NodeLocal DNSCache can be any address that\ncan be guaranteed to not collide with any existing IP in your cluster.\nIt's recommended to use an address with a local scope, for example,\nfrom the 'link-local' range '169.254.0.0/16' for IPv4 or from the\n'Unique Local Address' range in IPv6 'fd00::/8'.\n{{< /note >}}",
+        "heading_path": [
+          "Configuration"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 67,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "This feature can be enabled using the following steps:",
+        "heading_path": [
+          "Configuration"
+        ],
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "type": "list_item",
+        "text": "Prepare a manifest similar to the sample\n[`nodelocaldns.yaml`](https://github.com/kubernetes/kubernetes/blob/master/cluster/addons/dns/nodelocaldns/nodelocaldns.yaml)\nand save it as `nodelocaldns.yaml`.",
+        "heading_path": [
+          "Configuration"
+        ],
+        "start_line": 77,
+        "end_line": 79
+      },
+      {
+        "type": "list_item",
+        "text": "If using IPv6, the CoreDNS configuration file needs to enclose all the IPv6 addresses\ninto square brackets if used in 'IP:Port' format. \nIf you are using the sample manifest from the previous point, this will require you to modify\n[the configuration line L70](https://github.com/kubernetes/kubernetes/blob/b2ecd1b3a3192fbbe2b9e348e095326f51dc43dd/cluster/addons/dns/nodelocaldns/nodelocaldns.yaml#L70)\nlike this: \"`health [__PILLAR__LOCAL__DNS__]:8080`\"",
+        "heading_path": [
+          "Configuration"
+        ],
+        "start_line": 81,
+        "end_line": 85
+      },
+      {
+        "type": "list_item",
+        "text": "Substitute the variables in the manifest with the right values:",
+        "heading_path": [
+          "Configuration"
+        ],
+        "start_line": 87,
+        "end_line": 87
+      },
+      {
+        "type": "code_block",
+        "text": "kubedns=`kubectl get svc kube-dns -n kube-system -o jsonpath={.spec.clusterIP}`\ndomain=<cluster-domain>\nlocaldns=<node-local-address>\n",
+        "heading_path": [
+          "Configuration"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 89,
+        "end_line": 93
+      },
+      {
+        "type": "list_item",
+        "text": "`<cluster-domain>` is \"`cluster.local`\" by default. `<node-local-address>` is the\nlocal listen IP address chosen for NodeLocal DNSCache.",
+        "heading_path": [
+          "Configuration"
+        ],
+        "start_line": 95,
+        "end_line": 96
+      },
+      {
+        "type": "list_item",
+        "text": "If kube-proxy is running in IPTABLES mode:",
+        "heading_path": [
+          "Configuration"
+        ],
+        "start_line": 98,
+        "end_line": 98
+      },
+      {
+        "type": "code_block",
+        "text": "sed -i \"s/__PILLAR__LOCAL__DNS__/$localdns/g; s/__PILLAR__DNS__DOMAIN__/$domain/g; s/__PILLAR__DNS__SERVER__/$kubedns/g\" nodelocaldns.yaml\n",
+        "heading_path": [
+          "Configuration"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 100,
+        "end_line": 102
+      },
+      {
+        "type": "list_item",
+        "text": "`__PILLAR__CLUSTER__DNS__` and `__PILLAR__UPSTREAM__SERVERS__` will be populated by\nthe `node-local-dns` pods.\nIn this mode, the `node-local-dns` pods listen on both the kube-dns service IP\nas well as `<node-local-address>`, so pods can look up DNS records using either IP address.",
+        "heading_path": [
+          "Configuration"
+        ],
+        "start_line": 104,
+        "end_line": 107
+      },
+      {
+        "type": "list_item",
+        "text": "If kube-proxy is running in IPVS mode:",
+        "heading_path": [
+          "Configuration"
+        ],
+        "start_line": 109,
+        "end_line": 109
+      },
+      {
+        "type": "code_block",
+        "text": "sed -i \"s/__PILLAR__LOCAL__DNS__/$localdns/g; s/__PILLAR__DNS__DOMAIN__/$domain/g; s/,__PILLAR__DNS__SERVER__//g; s/__PILLAR__CLUSTER__DNS__/$kubedns/g\" nodelocaldns.yaml\n",
+        "heading_path": [
+          "Configuration"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 111,
+        "end_line": 113
+      },
+      {
+        "type": "list_item",
+        "text": "In this mode, the `node-local-dns` pods listen only on `<node-local-address>`.\nThe `node-local-dns` interface cannot bind the kube-dns cluster IP since the\ninterface used for IPVS loadbalancing already uses this address.\n`__PILLAR__UPSTREAM__SERVERS__` will be populated by the node-local-dns pods.",
+        "heading_path": [
+          "Configuration"
+        ],
+        "start_line": 115,
+        "end_line": 118
+      },
+      {
+        "type": "list_item",
+        "text": "Run `kubectl create -f nodelocaldns.yaml`",
+        "heading_path": [
+          "Configuration"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "list_item",
+        "text": "If using kube-proxy in IPVS mode, `--cluster-dns` flag to kubelet needs to be modified\nto use `<node-local-address>` that NodeLocal DNSCache is listening on.\nOtherwise, there is no need to modify the value of the `--cluster-dns` flag,\nsince NodeLocal DNSCache listens on both the kube-dns service IP as well as\n`<node-local-address>`.",
+        "heading_path": [
+          "Configuration"
+        ],
+        "start_line": 122,
+        "end_line": 126
+      },
+      {
+        "type": "paragraph",
+        "text": "Once enabled, the `node-local-dns` Pods will run in the `kube-system` namespace\non each of the cluster nodes. This Pod runs [CoreDNS](https://github.com/coredns/coredns)\nin cache mode, so all CoreDNS metrics exposed by the different plugins will\nbe available on a per-node basis.",
+        "heading_path": [
+          "Configuration"
+        ],
+        "start_line": 128,
+        "end_line": 131
+      },
+      {
+        "type": "paragraph",
+        "text": "You can disable this feature by removing the DaemonSet, using `kubectl delete -f <manifest>`.\nYou should also revert any changes you made to the kubelet configuration.",
+        "heading_path": [
+          "Configuration"
+        ],
+        "start_line": 133,
+        "end_line": 134
+      },
+      {
+        "type": "paragraph",
+        "text": "StubDomains and upstream servers specified in the `kube-dns` ConfigMap in the `kube-system` namespace\nare automatically picked up by `node-local-dns` pods. The ConfigMap contents need to follow the format\nshown in [the example](/docs/tasks/administer-cluster/dns-custom-nameservers/#example-1).\nThe `node-local-dns` ConfigMap can also be modified directly with the stubDomain configuration\nin the Corefile format. Some cloud providers might not allow modifying `node-local-dns` ConfigMap directly.\nIn those cases, the `kube-dns` ConfigMap can be updated.",
+        "heading_path": [
+          "StubDomains and Upstream server Configuration"
+        ],
+        "start_line": 138,
+        "end_line": 143
+      },
+      {
+        "type": "paragraph",
+        "text": "The `node-local-dns` Pods use memory for storing cache entries and processing queries.\nSince they do not watch Kubernetes objects, the cluster size or the number of Services / EndpointSlices do not directly affect memory usage. Memory usage is influenced by the DNS query pattern.\nFrom [CoreDNS docs](https://github.com/coredns/deployment/blob/master/kubernetes/Scaling_CoreDNS.md),",
+        "heading_path": [
+          "Setting memory limits"
+        ],
+        "start_line": 147,
+        "end_line": 149
+      },
+      {
+        "type": "paragraph",
+        "text": "The default cache size is 10000 entries, which uses about 30 MB when completely filled.",
+        "heading_path": [
+          "Setting memory limits"
+        ],
+        "start_line": 150,
+        "end_line": 150
+      },
+      {
+        "type": "paragraph",
+        "text": "This would be the memory usage for each server block (if the cache gets completely filled).\nMemory usage can be reduced by specifying smaller cache sizes.",
+        "heading_path": [
+          "Setting memory limits"
+        ],
+        "start_line": 152,
+        "end_line": 153
+      },
+      {
+        "type": "paragraph",
+        "text": "The number of concurrent queries is linked to the memory demand, because each extra\ngoroutine used for handling a query requires an amount of memory. You can set an upper limit\nusing the `max_concurrent` option in the forward plugin.",
+        "heading_path": [
+          "Setting memory limits"
+        ],
+        "start_line": 155,
+        "end_line": 157
+      },
+      {
+        "type": "paragraph",
+        "text": "If a `node-local-dns` Pod attempts to use more memory than is available (because of total system\nresources, or because of a configured\n[resource limit](/docs/concepts/configuration/manage-resources-containers/)), the operating system\nmay shut down that pod's container.\nIf this happens, the container that is terminated (“OOMKilled”) does not clean up the custom\npacket filtering rules that it previously added during startup.\nThe `node-local-dns` container should get restarted (since managed as part of a DaemonSet), but this\nwill lead to a brief DNS downtime each time that the container fails: the packet filtering rules direct\nDNS queries to a local Pod that is unhealthy.",
+        "heading_path": [
+          "Setting memory limits"
+        ],
+        "start_line": 159,
+        "end_line": 167
+      },
+      {
+        "type": "paragraph",
+        "text": "You can determine a suitable memory limit by running node-local-dns pods without a limit and\nmeasuring the peak usage. You can also set up and use a\n[VerticalPodAutoscaler](https://github.com/kubernetes/autoscaler/tree/master/vertical-pod-autoscaler)\nin _recommender mode_, and then check its recommendations.",
+        "heading_path": [
+          "Setting memory limits"
+        ],
+        "start_line": 169,
+        "end_line": 172
+      }
+    ]
+  }
+}

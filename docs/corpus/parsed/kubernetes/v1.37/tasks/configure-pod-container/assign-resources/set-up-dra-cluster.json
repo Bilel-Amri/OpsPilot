@@ -1,0 +1,635 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-configure-pod-container-assign-resources-set-up-dra-cluster",
+  "topic": "set-up-dra-cluster",
+  "domain_ids": [
+    "configuration"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/configure-pod-container/assign-resources/set-up-dra-cluster.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/configure-pod-container/assign-resources/set-up-dra-cluster.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/configure-pod-container/assign-resources/set-up-dra-cluster.md",
+  "git_blob_sha": "e7db024bfa04ca5763e01b6e5bddccd25bd568bd",
+  "size_bytes": 6628,
+  "retrieved_at_utc": "2026-11-20T21:58:52+00:00",
+  "sha256": "bf862b8eab7b23967ea5ddbcf785cdec09eb3abd029022aa606a6dddb07bed57",
+  "front_matter": {
+    "title": "Set Up DRA in a Cluster",
+    "content_type": "task",
+    "min-kubernetes-server-version": "v1.34",
+    "weight": 10
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 6
+  },
+  "title": "Set Up DRA in a Cluster",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "About DRA",
+        "raw_text": "About DRA {#about-dra}",
+        "heading_path": [
+          "About DRA"
+        ],
+        "anchor_id": "about-dra",
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "level": 2,
+        "text": "Optional: enable additional DRA API groups",
+        "raw_text": "Optional: enable additional DRA API groups {#enable-dra}",
+        "heading_path": [
+          "Optional: enable additional DRA API groups"
+        ],
+        "anchor_id": "enable-dra",
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "level": 2,
+        "text": "Verify that DRA is enabled",
+        "raw_text": "Verify that DRA is enabled {#verify}",
+        "heading_path": [
+          "Verify that DRA is enabled"
+        ],
+        "anchor_id": "verify",
+        "start_line": 62,
+        "end_line": 62
+      },
+      {
+        "level": 2,
+        "text": "Install device drivers",
+        "raw_text": "Install device drivers {#install-drivers}",
+        "heading_path": [
+          "Install device drivers"
+        ],
+        "anchor_id": "install-drivers",
+        "start_line": 95,
+        "end_line": 95
+      },
+      {
+        "level": 2,
+        "text": "Create DeviceClasses",
+        "raw_text": "Create DeviceClasses {#create-deviceclasses}",
+        "heading_path": [
+          "Create DeviceClasses"
+        ],
+        "anchor_id": "create-deviceclasses",
+        "start_line": 122,
+        "end_line": 122
+      },
+      {
+        "level": 2,
+        "text": "Clean up",
+        "raw_text": "Clean up {#clean-up}",
+        "heading_path": [
+          "Clean up"
+        ],
+        "anchor_id": "clean-up",
+        "start_line": 182,
+        "end_line": 182
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 191,
+        "end_line": 191
+      }
+    ],
+    "blocks": [
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"DynamicResourceAllocation\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"DynamicResourceAllocation\" >}}"
+          }
+        ],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows you how to configure _dynamic resource allocation (DRA)_ in a\nKubernetes cluster by enabling API groups and configuring classes of devices.\nThese instructions are for cluster administrators.",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 13
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< glossary_definition term_id=\"dra\" length=\"all\" >}}",
+        "heading_path": [
+          "About DRA"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_definition",
+            "syntax": "angle",
+            "raw": "{{< glossary_definition term_id=\"dra\" length=\"all\" >}}"
+          }
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "Ensure that you're familiar with how DRA works and with DRA terminology like\n{{< glossary_tooltip text=\"DeviceClasses\" term_id=\"deviceclass\" >}},\n{{< glossary_tooltip text=\"ResourceClaims\" term_id=\"resourceclaim\" >}}, and\n{{< glossary_tooltip text=\"ResourceClaimTemplates\" term_id=\"resourceclaimtemplate\" >}}.\nFor details, see\n[Dynamic Resource Allocation (DRA)](/docs/concepts/scheduling-eviction/dynamic-resource-allocation/).",
+        "heading_path": [
+          "About DRA"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"DeviceClasses\" term_id=\"deviceclass\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"ResourceClaims\" term_id=\"resourceclaim\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"ResourceClaimTemplates\" term_id=\"resourceclaimtemplate\" >}}"
+          }
+        ],
+        "start_line": 21,
+        "end_line": 26
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- prerequisites -->\n",
+        "heading_path": [
+          "About DRA"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "Directly or indirectly attach devices to your cluster. To avoid potential\nissues with drivers, wait until you set up the DRA feature for your\ncluster before you install drivers.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 34,
+        "end_line": 36
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "DRA overall is a stable feature in Kubernetes; however, aspects of it may still be alpha or beta.\nIf you want to use any aspect of DRA that is not yet stable,\nand the associated feature relies on a dedicated API kind,\nthen you must enable the associated alpha or beta API groups.",
+        "heading_path": [
+          "Optional: enable additional DRA API groups"
+        ],
+        "start_line": 42,
+        "end_line": 45
+      },
+      {
+        "type": "paragraph",
+        "text": "Some older DRA drivers or workloads might still need the\nv1beta1 API from Kubernetes 1.30 or v1beta2 from Kubernetes 1.32.\nIf and only if support for those is desired, then enable the following\n{{< glossary_tooltip text=\"API groups\" term_id=\"api-group\" >}}:",
+        "heading_path": [
+          "Optional: enable additional DRA API groups"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"API groups\" term_id=\"api-group\" >}}"
+          }
+        ],
+        "start_line": 47,
+        "end_line": 50
+      },
+      {
+        "type": "code_block",
+        "text": "* `resource.k8s.io/v1beta1`\n* `resource.k8s.io/v1beta2`\n",
+        "heading_path": [
+          "Optional: enable additional DRA API groups"
+        ],
+        "info": "",
+        "start_line": 52,
+        "end_line": 53
+      },
+      {
+        "type": "paragraph",
+        "text": "Alpha features with separate API types need:",
+        "heading_path": [
+          "Optional: enable additional DRA API groups"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "list_item",
+        "text": "`resource.k8s.io/v1alpha3`",
+        "heading_path": [
+          "Optional: enable additional DRA API groups"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "type": "paragraph",
+        "text": "For more information, see\n[Enabling or disabling API groups](/docs/reference/using-api/#enabling-or-disabling).",
+        "heading_path": [
+          "Optional: enable additional DRA API groups"
+        ],
+        "start_line": 59,
+        "end_line": 60
+      },
+      {
+        "type": "paragraph",
+        "text": "To verify that the cluster is configured correctly, try to list DeviceClasses:",
+        "heading_path": [
+          "Verify that DRA is enabled"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deviceclasses\n",
+        "heading_path": [
+          "Verify that DRA is enabled"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 66,
+        "end_line": 68
+      },
+      {
+        "type": "paragraph",
+        "text": "If the component configuration was correct, the output is similar to the\nfollowing:",
+        "heading_path": [
+          "Verify that DRA is enabled"
+        ],
+        "start_line": 69,
+        "end_line": 70
+      },
+      {
+        "type": "code_block",
+        "text": "No resources found\n",
+        "heading_path": [
+          "Verify that DRA is enabled"
+        ],
+        "info": "",
+        "start_line": 72,
+        "end_line": 74
+      },
+      {
+        "type": "paragraph",
+        "text": "If DRA isn't correctly configured, the output of the preceding command is\nsimilar to the following:",
+        "heading_path": [
+          "Verify that DRA is enabled"
+        ],
+        "start_line": 76,
+        "end_line": 77
+      },
+      {
+        "type": "code_block",
+        "text": "error: the server doesn't have a resource type \"deviceclasses\"\n",
+        "heading_path": [
+          "Verify that DRA is enabled"
+        ],
+        "info": "",
+        "start_line": 79,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, this can occur when the resource.k8s.io API group was disabled.\nA similar check is applicable to alpha or beta quality top-level types.",
+        "heading_path": [
+          "Verify that DRA is enabled"
+        ],
+        "start_line": 83,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "Try the following troubleshooting steps:",
+        "heading_path": [
+          "Verify that DRA is enabled"
+        ],
+        "start_line": 86,
+        "end_line": 86
+      },
+      {
+        "type": "list_item",
+        "text": "Reconfigure and restart the `kube-apiserver` component.",
+        "heading_path": [
+          "Verify that DRA is enabled"
+        ],
+        "start_line": 88,
+        "end_line": 88
+      },
+      {
+        "type": "list_item",
+        "text": "If the complete `.spec.resourceClaims` field gets removed from Pods, or if\nPods get scheduled without considering the ResourceClaims, then verify\nthat the `DynamicResourceAllocation` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/) is not turned off\nfor kube-apiserver, kube-controller-manager, kube-scheduler or the kubelet.",
+        "heading_path": [
+          "Verify that DRA is enabled"
+        ],
+        "start_line": 90,
+        "end_line": 93
+      },
+      {
+        "type": "paragraph",
+        "text": "After you enable DRA for your cluster, you can install the drivers for your\nattached devices. For instructions, check the documentation of your device\nowner or the project that maintains the device drivers. The drivers that you\ninstall must be compatible with DRA.",
+        "heading_path": [
+          "Install device drivers"
+        ],
+        "start_line": 97,
+        "end_line": 100
+      },
+      {
+        "type": "paragraph",
+        "text": "To verify that your installed drivers are working as expected, list\nResourceSlices in your cluster:",
+        "heading_path": [
+          "Install device drivers"
+        ],
+        "start_line": 102,
+        "end_line": 103
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get resourceslices\n",
+        "heading_path": [
+          "Install device drivers"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 105,
+        "end_line": 107
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to the following:",
+        "heading_path": [
+          "Install device drivers"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                                                  NODE                DRIVER               POOL                             AGE\n00000-driver.example.com-cluster-1-node-1-abcde      cluster-1-node-1    driver.example.com   cluster-1-device-pool-1-r1gc     7s\n00000-driver.example.com-cluster-1-node-2-fghij      cluster-1-node-2    driver.example.com   cluster-1-device-pool-2-446z     8s\n",
+        "heading_path": [
+          "Install device drivers"
+        ],
+        "info": "",
+        "start_line": 110,
+        "end_line": 114
+      },
+      {
+        "type": "paragraph",
+        "text": "Try the following troubleshooting steps:",
+        "heading_path": [
+          "Install device drivers"
+        ],
+        "start_line": 116,
+        "end_line": 116
+      },
+      {
+        "type": "list_item",
+        "text": "Check the health of the DRA driver and look for error messages about\npublishing ResourceSlices in its log output. The vendor of the driver\nmay have further instructions about installation and troubleshooting.",
+        "heading_path": [
+          "Install device drivers"
+        ],
+        "start_line": 118,
+        "end_line": 120
+      },
+      {
+        "type": "paragraph",
+        "text": "You can define categories of devices that your application operators can\nclaim in workloads by creating\n{{< glossary_tooltip text=\"DeviceClasses\" term_id=\"deviceclass\" >}}. Some device\ndriver providers might also instruct you to create DeviceClasses during driver\ninstallation.",
+        "heading_path": [
+          "Create DeviceClasses"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"DeviceClasses\" term_id=\"deviceclass\" >}}"
+          }
+        ],
+        "start_line": 124,
+        "end_line": 128
+      },
+      {
+        "type": "paragraph",
+        "text": "The ResourceSlices that your driver publishes contain information about the\ndevices that the driver manages, such as capacity, metadata, and attributes. You\ncan use {{< glossary_tooltip term_id=\"cel\" >}} to filter for properties in your\nDeviceClasses, which can make finding devices easier for your workload\noperators.",
+        "heading_path": [
+          "Create DeviceClasses"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"cel\" >}}"
+          }
+        ],
+        "start_line": 130,
+        "end_line": 134
+      },
+      {
+        "type": "list_item",
+        "text": "To find the device properties that you can select in DeviceClasses by using\nCEL expressions, get the specification of a ResourceSlice:",
+        "heading_path": [
+          "Create DeviceClasses"
+        ],
+        "start_line": 136,
+        "end_line": 137
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get resourceslice <resourceslice-name> -o yaml\n",
+        "heading_path": [
+          "Create DeviceClasses"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 139,
+        "end_line": 141
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to the following:",
+        "heading_path": [
+          "Create DeviceClasses"
+        ],
+        "start_line": 142,
+        "end_line": 142
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: resource.k8s.io/v1\nkind: ResourceSlice\n# lines omitted for clarity\nspec:\n  devices:\n  - attributes:\n      type:\n        string: gpu\n    capacity:\n      memory:\n        value: 64Gi\n    name: gpu-0\n  - attributes:\n      type:\n        string: gpu\n    capacity:\n      memory:\n        value: 64Gi\n    name: gpu-1\n  driver: driver.example.com\n  nodeName: cluster-1-node-1\n# lines omitted for clarity\n",
+        "heading_path": [
+          "Create DeviceClasses"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 144,
+        "end_line": 167
+      },
+      {
+        "type": "list_item",
+        "text": "You can also check the driver provider's documentation for available\nproperties and values.",
+        "heading_path": [
+          "Create DeviceClasses"
+        ],
+        "start_line": 168,
+        "end_line": 169
+      },
+      {
+        "type": "list_item",
+        "text": "Review the following example DeviceClass manifest, which selects any device\nthat's managed by the `driver.example.com` device driver:",
+        "heading_path": [
+          "Create DeviceClasses"
+        ],
+        "start_line": 171,
+        "end_line": 172
+      },
+      {
+        "type": "list_item",
+        "text": "{{% code_sample file=\"dra/deviceclass.yaml\" %}}",
+        "heading_path": [
+          "Create DeviceClasses"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"dra/deviceclass.yaml\" %}}"
+          }
+        ],
+        "start_line": 174,
+        "end_line": 174
+      },
+      {
+        "type": "list_item",
+        "text": "Create the DeviceClass in your cluster:",
+        "heading_path": [
+          "Create DeviceClasses"
+        ],
+        "start_line": 176,
+        "end_line": 176
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/dra/deviceclass.yaml\n",
+        "heading_path": [
+          "Create DeviceClasses"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 178,
+        "end_line": 180
+      },
+      {
+        "type": "paragraph",
+        "text": "To delete the DeviceClass that you created in this task, run the following\ncommand:",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 184,
+        "end_line": 185
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete -f https://k8s.io/examples/dra/deviceclass.yaml\n",
+        "heading_path": [
+          "Clean up"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 187,
+        "end_line": 189
+      },
+      {
+        "type": "list_item",
+        "text": "[Learn more about DRA](/docs/concepts/scheduling-eviction/dynamic-resource-allocation)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 193,
+        "end_line": 193
+      },
+      {
+        "type": "list_item",
+        "text": "[Allocate Devices to Workloads with DRA](/docs/tasks/configure-pod-container/assign-resources/allocate-devices-dra)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 194,
+        "end_line": 194
+      }
+    ]
+  }
+}

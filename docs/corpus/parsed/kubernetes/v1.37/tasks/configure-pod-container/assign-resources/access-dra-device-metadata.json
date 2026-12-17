@@ -1,0 +1,621 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-configure-pod-container-assign-resources-access-dra-device-metadata",
+  "topic": "access-dra-device-metadata",
+  "domain_ids": [
+    "configuration"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/configure-pod-container/assign-resources/access-dra-device-metadata.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/configure-pod-container/assign-resources/access-dra-device-metadata.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/configure-pod-container/assign-resources/access-dra-device-metadata.md",
+  "git_blob_sha": "a9f73235b471750c6bde7d76ae638293095e2917",
+  "size_bytes": 8408,
+  "retrieved_at_utc": "2026-11-20T21:58:51+00:00",
+  "sha256": "b0d0351cd26d3b714436ecaa5af1d7190e15bc48880ea492975a4bc92236583b",
+  "front_matter": {
+    "title": "Access DRA Device Metadata",
+    "content_type": "task",
+    "min-kubernetes-server-version": "v1.37",
+    "weight": 30
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 6
+  },
+  "title": "Access DRA Device Metadata",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "level": 2,
+        "text": "Access device metadata with a ResourceClaim",
+        "raw_text": "Access device metadata with a ResourceClaim {#access-metadata-resourceclaim}",
+        "heading_path": [
+          "Access device metadata with a ResourceClaim"
+        ],
+        "anchor_id": "access-metadata-resourceclaim",
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "level": 2,
+        "text": "Access device metadata with a ResourceClaimTemplate",
+        "raw_text": "Access device metadata with a ResourceClaimTemplate {#access-metadata-template}",
+        "heading_path": [
+          "Access device metadata with a ResourceClaimTemplate"
+        ],
+        "anchor_id": "access-metadata-template",
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "level": 2,
+        "text": "Read metadata in your application",
+        "raw_text": "Read metadata in your application {#read-metadata-application}",
+        "heading_path": [
+          "Read metadata in your application"
+        ],
+        "anchor_id": "read-metadata-application",
+        "start_line": 134,
+        "end_line": 134
+      },
+      {
+        "level": 3,
+        "text": "Go applications",
+        "raw_text": "Go applications",
+        "heading_path": [
+          "Read metadata in your application",
+          "Go applications"
+        ],
+        "start_line": 136,
+        "end_line": 136
+      },
+      {
+        "level": 2,
+        "text": "Clean up",
+        "raw_text": "Clean up {#clean-up}",
+        "heading_path": [
+          "Clean up"
+        ],
+        "anchor_id": "clean-up",
+        "start_line": 217,
+        "end_line": 217
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 226,
+        "end_line": 226
+      }
+    ],
+    "blocks": [
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state state=\"beta\" for_k8s_version=\"v1.37\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state state=\"beta\" for_k8s_version=\"v1.37\" >}}"
+          }
+        ],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows you how to access\n[device metadata](/docs/concepts/resource-management/dynamic-resource-allocation/dra-observability/#device-metadata)\nfrom containers that use _dynamic resource allocation (DRA)_. Device metadata\nlets workloads discover information about allocated devices such as device\nattributes or network interface details by reading JSON files at\nwell-known paths inside the container.",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 17
+      },
+      {
+        "type": "paragraph",
+        "text": "Before reading this page, familiarize yourself with\n[Dynamic Resource Allocation (DRA)](/docs/concepts/resource-management/dynamic-resource-allocation/)\nand how to\n[allocate devices to workloads](/docs/tasks/configure-pod-container/assign-resources/allocate-devices-dra/).",
+        "heading_path": [],
+        "start_line": 19,
+        "end_line": 22
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "Ensure that your cluster admin has set up DRA, attached devices, and installed\ndrivers. For more information, see\n[Set Up DRA in a Cluster](/docs/tasks/configure-pod-container/assign-resources/set-up-dra-cluster).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 30,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "Ensure that the DRA driver deployed in your cluster supports device metadata.\nDriver authors who use the\n[DRA kubelet plugin](https://pkg.go.dev/k8s.io/dynamic-resource-allocation/kubeletplugin)\nenable support with\n[`EnableDeviceMetadata`](https://pkg.go.dev/k8s.io/dynamic-resource-allocation/kubeletplugin#EnableDeviceMetadata)\nand must include `metadata.resource.k8s.io/v1beta1` in the selected versions.\nA driver can also emit `v1alpha1` for compatibility with older consumers.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 33,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "When you use a directly referenced ResourceClaim to allocate devices, the\ndevice metadata files appear inside the container at:",
+        "heading_path": [
+          "Access device metadata with a ResourceClaim"
+        ],
+        "start_line": 43,
+        "end_line": 44
+      },
+      {
+        "type": "code_block",
+        "text": "/var/run/kubernetes.io/dra-device-attributes/resourceclaims/<claimName>/<requestName>/<driverName>-metadata.json\n",
+        "heading_path": [
+          "Access device metadata with a ResourceClaim"
+        ],
+        "info": "",
+        "start_line": 46,
+        "end_line": 48
+      },
+      {
+        "type": "list_item",
+        "text": "Review the following example manifest:",
+        "heading_path": [
+          "Access device metadata with a ResourceClaim"
+        ],
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "type": "list_item",
+        "text": "{{% code_sample file=\"dra/dra-device-metadata-pod.yaml\" %}}",
+        "heading_path": [
+          "Access device metadata with a ResourceClaim"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"dra/dra-device-metadata-pod.yaml\" %}}"
+          }
+        ],
+        "start_line": 52,
+        "end_line": 52
+      },
+      {
+        "type": "list_item",
+        "text": "This manifest creates a ResourceClaim named `gpu-claim` that requests a\ndevice from the `gpu.example.com` DeviceClass, and a Pod that reads the\ndevice metadata.",
+        "heading_path": [
+          "Access device metadata with a ResourceClaim"
+        ],
+        "start_line": 54,
+        "end_line": 56
+      },
+      {
+        "type": "list_item",
+        "text": "Create the ResourceClaim and Pod:",
+        "heading_path": [
+          "Access device metadata with a ResourceClaim"
+        ],
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/dra/dra-device-metadata-pod.yaml\n",
+        "heading_path": [
+          "Access device metadata with a ResourceClaim"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 60,
+        "end_line": 62
+      },
+      {
+        "type": "list_item",
+        "text": "After the Pod is running, view the container logs to see the metadata:",
+        "heading_path": [
+          "Access device metadata with a ResourceClaim"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl logs gpu-metadata-reader\n",
+        "heading_path": [
+          "Access device metadata with a ResourceClaim"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 66,
+        "end_line": 68
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Access device metadata with a ResourceClaim"
+        ],
+        "start_line": 70,
+        "end_line": 70
+      },
+      {
+        "type": "code_block",
+        "text": "=== DRA device metadata ===\n/var/run/kubernetes.io/dra-device-attributes/resourceclaims/gpu-claim/gpu/gpu.example.com-metadata.json\n{\n  \"kind\": \"DeviceMetadata\",\n  \"apiVersion\": \"metadata.resource.k8s.io/v1beta1\",\n  ...\n}\n",
+        "heading_path": [
+          "Access device metadata with a ResourceClaim"
+        ],
+        "info": "",
+        "start_line": 72,
+        "end_line": 80
+      },
+      {
+        "type": "list_item",
+        "text": "To inspect the full metadata file, exec into the container:",
+        "heading_path": [
+          "Access device metadata with a ResourceClaim"
+        ],
+        "start_line": 82,
+        "end_line": 82
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec gpu-metadata-reader -- \\\n  cat /var/run/kubernetes.io/dra-device-attributes/resourceclaims/gpu-claim/gpu/gpu.example.com-metadata.json\n",
+        "heading_path": [
+          "Access device metadata with a ResourceClaim"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 84,
+        "end_line": 87
+      },
+      {
+        "type": "list_item",
+        "text": "A metadata file is a JSON stream. It contains one object for each API\nversion selected by the driver, in the order configured by the driver.\nDrivers should put the newest version first. The objects contain equivalent\ndevice metadata, so the command might print more than one JSON object.",
+        "heading_path": [
+          "Access device metadata with a ResourceClaim"
+        ],
+        "start_line": 89,
+        "end_line": 92
+      },
+      {
+        "type": "list_item",
+        "text": "The output contains device attributes such as the model, driver version,\nand device UUID. Device capacities are not part of the metadata schema. See\n[metadata schema](/docs/concepts/resource-management/dynamic-resource-allocation/dra-observability/#device-metadata-schema)\nfor details on the JSON structure.",
+        "heading_path": [
+          "Access device metadata with a ResourceClaim"
+        ],
+        "start_line": 94,
+        "end_line": 97
+      },
+      {
+        "type": "paragraph",
+        "text": "When you use a ResourceClaimTemplate, Kubernetes generates a ResourceClaim for\neach Pod. Because the generated claim name is not predictable, the metadata\nfiles appear at a path that uses the Pod's claim reference name instead:",
+        "heading_path": [
+          "Access device metadata with a ResourceClaimTemplate"
+        ],
+        "start_line": 101,
+        "end_line": 103
+      },
+      {
+        "type": "code_block",
+        "text": "/var/run/kubernetes.io/dra-device-attributes/resourceclaimtemplates/<podClaimName>/<requestName>/<driverName>-metadata.json\n",
+        "heading_path": [
+          "Access device metadata with a ResourceClaimTemplate"
+        ],
+        "info": "",
+        "start_line": 105,
+        "end_line": 107
+      },
+      {
+        "type": "paragraph",
+        "text": "The `<podClaimName>` corresponds to the `name` field in the Pod's\n`spec.resourceClaims[]` entry. The JSON metadata also includes a\n`podClaimName` field that records this mapping.",
+        "heading_path": [
+          "Access device metadata with a ResourceClaimTemplate"
+        ],
+        "start_line": 109,
+        "end_line": 111
+      },
+      {
+        "type": "list_item",
+        "text": "Review the following example manifest:",
+        "heading_path": [
+          "Access device metadata with a ResourceClaimTemplate"
+        ],
+        "start_line": 113,
+        "end_line": 113
+      },
+      {
+        "type": "list_item",
+        "text": "{{% code_sample file=\"dra/dra-device-metadata-template-pod.yaml\" %}}",
+        "heading_path": [
+          "Access device metadata with a ResourceClaimTemplate"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"dra/dra-device-metadata-template-pod.yaml\" %}}"
+          }
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "type": "list_item",
+        "text": "This manifest creates a ResourceClaimTemplate and a Pod. Each Pod gets its\nown generated ResourceClaim. The metadata path uses the Pod's claim\nreference name `my-gpu`.",
+        "heading_path": [
+          "Access device metadata with a ResourceClaimTemplate"
+        ],
+        "start_line": 117,
+        "end_line": 119
+      },
+      {
+        "type": "list_item",
+        "text": "Create the ResourceClaimTemplate and Pod:",
+        "heading_path": [
+          "Access device metadata with a ResourceClaimTemplate"
+        ],
+        "start_line": 121,
+        "end_line": 121
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/dra/dra-device-metadata-template-pod.yaml\n",
+        "heading_path": [
+          "Access device metadata with a ResourceClaimTemplate"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 123,
+        "end_line": 125
+      },
+      {
+        "type": "list_item",
+        "text": "After the Pod is running, view the metadata:",
+        "heading_path": [
+          "Access device metadata with a ResourceClaimTemplate"
+        ],
+        "start_line": 127,
+        "end_line": 127
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec gpu-metadata-template-reader -- \\\n  cat /var/run/kubernetes.io/dra-device-attributes/resourceclaimtemplates/my-gpu/gpu/gpu.example.com-metadata.json\n",
+        "heading_path": [
+          "Access device metadata with a ResourceClaimTemplate"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 129,
+        "end_line": 132
+      },
+      {
+        "type": "paragraph",
+        "text": "The\n[`k8s.io/dynamic-resource-allocation/devicemetadata`](https://pkg.go.dev/k8s.io/dynamic-resource-allocation/devicemetadata)\npackage provides ready-made functions for reading metadata files. These\nfunctions handle version negotiation automatically, decoding the metadata\nstream and converting it to internal types so your code works across schema\nversions without manual version checks. They skip objects with unknown API\nversions and return the first compatible object.",
+        "heading_path": [
+          "Read metadata in your application",
+          "Go applications"
+        ],
+        "start_line": 138,
+        "end_line": 144
+      },
+      {
+        "type": "paragraph",
+        "text": "For a directly referenced ResourceClaim:",
+        "heading_path": [
+          "Read metadata in your application",
+          "Go applications"
+        ],
+        "start_line": 146,
+        "end_line": 146
+      },
+      {
+        "type": "code_block",
+        "text": "import \"k8s.io/dynamic-resource-allocation/devicemetadata\"\n\ndm, err := devicemetadata.ReadResourceClaimMetadata(\"gpu-claim\", \"gpu\")\n",
+        "heading_path": [
+          "Read metadata in your application",
+          "Go applications"
+        ],
+        "info": "go",
+        "language": "go",
+        "start_line": 148,
+        "end_line": 152
+      },
+      {
+        "type": "paragraph",
+        "text": "For a template-generated claim (using the Pod's claim reference name):",
+        "heading_path": [
+          "Read metadata in your application",
+          "Go applications"
+        ],
+        "start_line": 154,
+        "end_line": 154
+      },
+      {
+        "type": "code_block",
+        "text": "dm, err := devicemetadata.ReadResourceClaimTemplateMetadata(\"my-gpu\", \"gpu\")\n",
+        "heading_path": [
+          "Read metadata in your application",
+          "Go applications"
+        ],
+        "info": "go",
+        "language": "go",
+        "start_line": 156,
+        "end_line": 158
+      },
+      {
+        "type": "paragraph",
+        "text": "If you know the specific driver name, you can read a single driver's metadata\nfile:",
+        "heading_path": [
+          "Read metadata in your application",
+          "Go applications"
+        ],
+        "start_line": 160,
+        "end_line": 161
+      },
+      {
+        "type": "code_block",
+        "text": "dm, err := devicemetadata.ReadResourceClaimMetadataWithDriverName(\"gpu.example.com\", \"gpu-claim\", \"gpu\")\n",
+        "heading_path": [
+          "Read metadata in your application",
+          "Go applications"
+        ],
+        "info": "go",
+        "language": "go",
+        "start_line": 163,
+        "end_line": 165
+      },
+      {
+        "type": "paragraph",
+        "text": "The functions that read all drivers return a `*metadata.DeviceMetadata` with\nmerged requests and per-device attributes. The functions that accept a driver\nname return the complete metadata object from that driver's file.",
+        "heading_path": [
+          "Read metadata in your application",
+          "Go applications"
+        ],
+        "start_line": 167,
+        "end_line": 169
+      },
+      {
+        "type": "paragraph",
+        "text": "The read helper functions decode metadata without validating it. To opt in to\nvalidation, open the file and use\n[`DecodeMetadataFromStream`](https://pkg.go.dev/k8s.io/dynamic-resource-allocation/devicemetadata#DecodeMetadataFromStream):",
+        "heading_path": [
+          "Read metadata in your application",
+          "Go applications"
+        ],
+        "start_line": 171,
+        "end_line": 173
+      },
+      {
+        "type": "code_block",
+        "text": "import (\n\t\"encoding/json\"\n\t\"os\"\n\n\t\"k8s.io/dynamic-resource-allocation/api/metadata\"\n\t\"k8s.io/dynamic-resource-allocation/devicemetadata\"\n)\n\nfunc readMetadata(path string) (*metadata.DeviceMetadata, error) {\n\tfile, err := os.Open(path)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tdefer file.Close()\n\n\tvar deviceMetadata metadata.DeviceMetadata\n\tvar validationErr error\n\terr = devicemetadata.DecodeMetadataFromStream(\n\t\tjson.NewDecoder(file),\n\t\t&deviceMetadata,\n\t\tdevicemetadata.DecodeMetadataWithValidationResult(&validationErr),\n\t)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tif validationErr != nil {\n\t\treturn nil, validationErr\n\t}\n\treturn &deviceMetadata, nil\n}\n",
+        "heading_path": [
+          "Read metadata in your application",
+          "Go applications"
+        ],
+        "info": "go",
+        "language": "go",
+        "start_line": 175,
+        "end_line": 206
+      },
+      {
+        "type": "paragraph",
+        "text": "Decoding and validation have separate results. A validation error does not\nprevent the decoder from populating `deviceMetadata`. Validation is useful when\nmetadata comes from a custom driver because the DRA kubelet plugin does not\nvalidate objects before writing them.",
+        "heading_path": [
+          "Read metadata in your application",
+          "Go applications"
+        ],
+        "start_line": 208,
+        "end_line": 211
+      },
+      {
+        "type": "paragraph",
+        "text": "Applications in other languages can decode the JSON stream one object at a\ntime, inspect each `apiVersion`, skip unknown versions, and use the first\nversion that they support.",
+        "heading_path": [
+          "Read metadata in your application",
+          "Go applications"
+        ],
+        "start_line": 213,
+        "end_line": 215
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete the resources that you created:",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 219,
+        "end_line": 219
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete -f https://k8s.io/examples/dra/dra-device-metadata-pod.yaml\nkubectl delete -f https://k8s.io/examples/dra/dra-device-metadata-template-pod.yaml\n",
+        "heading_path": [
+          "Clean up"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 221,
+        "end_line": 224
+      },
+      {
+        "type": "list_item",
+        "text": "[Learn more about DRA device metadata](/docs/concepts/resource-management/dynamic-resource-allocation/dra-observability/#device-metadata)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 228,
+        "end_line": 228
+      },
+      {
+        "type": "list_item",
+        "text": "[Allocate devices to workloads with DRA](/docs/tasks/configure-pod-container/assign-resources/allocate-devices-dra/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 229,
+        "end_line": 229
+      },
+      {
+        "type": "list_item",
+        "text": "For more information on the design, see\n[KEP-5304](https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/5304-dra-attributes-downward-api).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 230,
+        "end_line": 231
+      }
+    ]
+  }
+}

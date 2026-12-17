@@ -1,0 +1,324 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-run-application-access-api-from-pod",
+  "topic": "access-api-from-pod",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/run-application/access-api-from-pod.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/run-application/access-api-from-pod.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/run-application/access-api-from-pod.md",
+  "git_blob_sha": "8012d236fe44544a5c94d1a05487b94ee7a3954e",
+  "size_bytes": 4592,
+  "retrieved_at_utc": "2026-11-20T21:56:36+00:00",
+  "sha256": "e8761ba329c8383beed7711ea8b53aa348378a2ed7b105a9c26250bed10daf0f",
+  "front_matter": {
+    "title": "Accessing the Kubernetes API from a Pod",
+    "content_type": "task",
+    "weight": 120
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Accessing the Kubernetes API from a Pod",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "level": 2,
+        "text": "Accessing the API from within a Pod",
+        "raw_text": "Accessing the API from within a Pod",
+        "heading_path": [
+          "Accessing the API from within a Pod"
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "level": 3,
+        "text": "Using Official Client Libraries",
+        "raw_text": "Using Official Client Libraries",
+        "heading_path": [
+          "Accessing the API from within a Pod",
+          "Using Official Client Libraries"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "level": 3,
+        "text": "Directly accessing the REST API",
+        "raw_text": "Directly accessing the REST API",
+        "heading_path": [
+          "Accessing the API from within a Pod",
+          "Directly accessing the REST API"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "level": 3,
+        "text": "Using kubectl proxy",
+        "raw_text": "Using kubectl proxy",
+        "heading_path": [
+          "Accessing the API from within a Pod",
+          "Using kubectl proxy"
+        ],
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "level": 3,
+        "text": "Without using a proxy",
+        "raw_text": "Without using a proxy",
+        "heading_path": [
+          "Accessing the API from within a Pod",
+          "Without using a proxy"
+        ],
+        "start_line": 83,
+        "end_line": 83
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This guide demonstrates how to access the Kubernetes API from within a pod.",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "When accessing the API from within a Pod, locating and authenticating\nto the API server are slightly different to the external client case.",
+        "heading_path": [
+          "Accessing the API from within a Pod"
+        ],
+        "start_line": 19,
+        "end_line": 20
+      },
+      {
+        "type": "paragraph",
+        "text": "The easiest way to use the Kubernetes API from a Pod is to use\none of the official [client libraries](/docs/reference/using-api/client-libraries/). These\nlibraries can automatically discover the API server and authenticate.",
+        "heading_path": [
+          "Accessing the API from within a Pod"
+        ],
+        "start_line": 22,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "From within a Pod, the recommended ways to connect to the Kubernetes API are:",
+        "heading_path": [
+          "Accessing the API from within a Pod",
+          "Using Official Client Libraries"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "For a Go client, use the official\n[Go client library](https://github.com/kubernetes/client-go/).\nThe `rest.InClusterConfig()` function handles API host discovery and authentication automatically.\nSee [an example here](https://git.k8s.io/client-go/examples/in-cluster-client-configuration/main.go).",
+        "heading_path": [
+          "Accessing the API from within a Pod",
+          "Using Official Client Libraries"
+        ],
+        "start_line": 30,
+        "end_line": 33
+      },
+      {
+        "type": "list_item",
+        "text": "For a Python client, use the official\n[Python client library](https://github.com/kubernetes-client/python/).\nThe `config.load_incluster_config()` function handles API host discovery and authentication automatically.\nSee [an example here](https://github.com/kubernetes-client/python/blob/master/examples/in_cluster_config.py).",
+        "heading_path": [
+          "Accessing the API from within a Pod",
+          "Using Official Client Libraries"
+        ],
+        "start_line": 35,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "There are a number of other libraries available, please refer to the\n[Client Libraries](/docs/reference/using-api/client-libraries/) page.",
+        "heading_path": [
+          "Accessing the API from within a Pod",
+          "Using Official Client Libraries"
+        ],
+        "start_line": 40,
+        "end_line": 41
+      },
+      {
+        "type": "paragraph",
+        "text": "In each case, the service account credentials of the Pod are used to communicate\nsecurely with the API server.",
+        "heading_path": [
+          "Accessing the API from within a Pod",
+          "Using Official Client Libraries"
+        ],
+        "start_line": 43,
+        "end_line": 44
+      },
+      {
+        "type": "paragraph",
+        "text": "While running in a Pod, your container can create an HTTPS URL for the Kubernetes API\nserver by fetching the `KUBERNETES_SERVICE_HOST` and `KUBERNETES_SERVICE_PORT_HTTPS`\nenvironment variables. The API server's in-cluster address is also published to a\nService named `kubernetes` in the `default` namespace so that pods may reference\n`kubernetes.default.svc` as a DNS name for the local API server.",
+        "heading_path": [
+          "Accessing the API from within a Pod",
+          "Directly accessing the REST API"
+        ],
+        "start_line": 48,
+        "end_line": 52
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nKubernetes does not guarantee that the API server has a valid certificate for\nthe hostname `kubernetes.default.svc`;\nhowever, the control plane **is** expected to present a valid certificate for the\nhostname or IP address that `$KUBERNETES_SERVICE_HOST` represents.\n{{< /note >}}",
+        "heading_path": [
+          "Accessing the API from within a Pod",
+          "Directly accessing the REST API"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 54,
+        "end_line": 59
+      },
+      {
+        "type": "paragraph",
+        "text": "The recommended way to authenticate to the API server is with a\n[service account](/docs/tasks/configure-pod-container/configure-service-account/)\ncredential. By default, a Pod\nis associated with a service account, and a credential (token) for that\nservice account is placed into the filesystem tree of each container in that Pod,\nat `/var/run/secrets/kubernetes.io/serviceaccount/token`.",
+        "heading_path": [
+          "Accessing the API from within a Pod",
+          "Directly accessing the REST API"
+        ],
+        "start_line": 61,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "If available, a certificate bundle is placed into the filesystem tree of each\ncontainer at `/var/run/secrets/kubernetes.io/serviceaccount/ca.crt`, and should be\nused to verify the serving certificate of the API server.",
+        "heading_path": [
+          "Accessing the API from within a Pod",
+          "Directly accessing the REST API"
+        ],
+        "start_line": 68,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "Finally, the default namespace to be used for namespaced API operations is placed in a file\nat `/var/run/secrets/kubernetes.io/serviceaccount/namespace` in each container.",
+        "heading_path": [
+          "Accessing the API from within a Pod",
+          "Directly accessing the REST API"
+        ],
+        "start_line": 72,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "If you would like to query the API without an official client library, you can run `kubectl proxy`\nas the [command](/docs/tasks/inject-data-application/define-command-argument-container/)\nof a new sidecar container in the Pod. This way, `kubectl proxy` will authenticate\nto the API and expose it on the `localhost` interface of the Pod, so that other containers\nin the Pod can use it directly.",
+        "heading_path": [
+          "Accessing the API from within a Pod",
+          "Using kubectl proxy"
+        ],
+        "start_line": 77,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "It is possible to avoid using the kubectl proxy by passing the authentication token\ndirectly to the API server. The internal certificate secures the connection.",
+        "heading_path": [
+          "Accessing the API from within a Pod",
+          "Without using a proxy"
+        ],
+        "start_line": 85,
+        "end_line": 86
+      },
+      {
+        "type": "code_block",
+        "text": "# Point to the internal API server hostname\nAPISERVER=https://kubernetes.default.svc\n\n# Path to ServiceAccount token\nSERVICEACCOUNT=/var/run/secrets/kubernetes.io/serviceaccount\n\n# Read this Pod's namespace\nNAMESPACE=$(cat ${SERVICEACCOUNT}/namespace)\n\n# Read the ServiceAccount bearer token\nTOKEN=$(cat ${SERVICEACCOUNT}/token)\n\n# Reference the internal certificate authority (CA)\nCACERT=${SERVICEACCOUNT}/ca.crt\n\n# Explore the API with TOKEN\ncurl --cacert ${CACERT} --header \"Authorization: Bearer ${TOKEN}\" -X GET ${APISERVER}/api\n",
+        "heading_path": [
+          "Accessing the API from within a Pod",
+          "Without using a proxy"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 88,
+        "end_line": 106
+      },
+      {
+        "type": "paragraph",
+        "text": "The output will be similar to this:",
+        "heading_path": [
+          "Accessing the API from within a Pod",
+          "Without using a proxy"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "type": "code_block",
+        "text": "{\n  \"kind\": \"APIVersions\",\n  \"versions\": [\"v1\"],\n  \"serverAddressByClientCIDRs\": [\n    {\n      \"clientCIDR\": \"0.0.0.0/0\",\n      \"serverAddress\": \"10.0.1.149:443\"\n    }\n  ]\n}\n",
+        "heading_path": [
+          "Accessing the API from within a Pod",
+          "Without using a proxy"
+        ],
+        "info": "json",
+        "language": "json",
+        "start_line": 110,
+        "end_line": 121
+      }
+    ]
+  }
+}

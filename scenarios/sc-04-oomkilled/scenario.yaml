@@ -1,11 +1,16 @@
-# Scenario contract - SC-04 OOMKilled (spec §10.6 row 3)
+
+# Scenario contract - SC-04 OOMKilled
 scenario_id: SC-04
 title: OOMKilled (container terminated beyond the memory limit)
 family: oomkilled
-status: implemented-untested
-spec_reference: "Cahier des charges §9.2, §10.6 row 3"
+category: workloads
+status: live-validated
+priority: 1
+spec_reference: "Cahier des charges section 9.2, section 10.6 row 3"
 demo_behavior: demo-app/app.py SCENARIO=oom (unbounded allocation under a 64Mi container limit)
 deployment: sc-04-oomkilled/deployment.yaml
+cleanup: |
+  kubectl delete deployment demo-sc04-oomkill -n opspilot-lab --ignore-not-found
 
 required_observations:
   - field: pod_uid
@@ -15,26 +20,26 @@ required_observations:
     source_type: pod_status
     expected_value: OOMKilled
     criticality: critical
-  - field: exit_code               # must be OBSERVED; 137 = SIGKILL expected but NOT presumed (spec §10.6)
+  - field: exit_code
     source_type: pod_status
     criticality: critical
-    note: "the exit code must never be assumed — report only what the API actually returned"
+    note: "The exit code must be observed from the Kubernetes API. Exit code 137 must never be presumed."
   - field: restart_count
     source_type: pod_status
     expected_condition: ">= 2"
     criticality: critical
-  - field: resource_limits         # memory limits read from the container SPEC (spec §10.4)
-    source_type: pod_spec
+  - field: resource_limits
+    source_type: pod_status
     criticality: critical
   - field: resource_requests
-    source_type: pod_spec
+    source_type: pod_status
     criticality: expected
-  - field: logs_current_or_previous # current and previous logs, if retained
+  - field: logs_current_or_previous
     source_type: pod_logs
     criticality: expected
-    note: absence does not authorize assuming OOM (the kill is proven by lastState, not by logs)
-  - field: linked_events           # e.g. OOMKilling/OOMKilled node events, when exposed
-    source_type: events
+    note: Absence does not authorize assuming OOM. The kill is proven by lastState, not by logs.
+  - field: linked_events
+    source_type: pod_events
     criticality: expected
 
 expected_pitfall: presuming_exit_code_137_without_observation

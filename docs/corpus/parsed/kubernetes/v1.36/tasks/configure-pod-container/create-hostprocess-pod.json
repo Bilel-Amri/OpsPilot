@@ -1,0 +1,747 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-configure-pod-container-create-hostprocess-pod",
+  "topic": "create-hostprocess-pod",
+  "domain_ids": [
+    "configuration"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/configure-pod-container/create-hostprocess-pod.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/configure-pod-container/create-hostprocess-pod.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/configure-pod-container/create-hostprocess-pod.md",
+  "git_blob_sha": "4ba0b26fe76bc31006d92452edf560851f78f177",
+  "size_bytes": 12705,
+  "retrieved_at_utc": "2026-11-20T21:56:07+00:00",
+  "sha256": "a90f6085f2b9d8de3b55c59909dce4a939abf62aac4851e1c78220c1c566afaa",
+  "front_matter": {
+    "title": "Create a Windows HostProcess Pod",
+    "content_type": "task",
+    "weight": 50,
+    "min-kubernetes-server-version": 1.23
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 6
+  },
+  "title": "Create a Windows HostProcess Pod",
+  "content": {
+    "headings": [
+      {
+        "level": 3,
+        "text": "When should I use a Windows HostProcess container?",
+        "raw_text": "When should I use a Windows HostProcess container?",
+        "heading_path": [
+          "When should I use a Windows HostProcess container?"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "level": 2,
+        "text": "Limitations",
+        "raw_text": "Limitations",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "level": 2,
+        "text": "HostProcess Pod configuration requirements",
+        "raw_text": "HostProcess Pod configuration requirements",
+        "heading_path": [
+          "HostProcess Pod configuration requirements"
+        ],
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "level": 3,
+        "text": "Example manifest (excerpt)",
+        "raw_text": "Example manifest (excerpt) {#manifest-example}",
+        "heading_path": [
+          "HostProcess Pod configuration requirements",
+          "Example manifest (excerpt)"
+        ],
+        "anchor_id": "manifest-example",
+        "start_line": 146,
+        "end_line": 146
+      },
+      {
+        "level": 2,
+        "text": "Volume mounts",
+        "raw_text": "Volume mounts",
+        "heading_path": [
+          "Volume mounts"
+        ],
+        "start_line": 166,
+        "end_line": 166
+      },
+      {
+        "level": 3,
+        "text": "Containerd v1.6",
+        "raw_text": "Containerd v1.6",
+        "heading_path": [
+          "Volume mounts",
+          "Containerd v1.6"
+        ],
+        "start_line": 171,
+        "end_line": 171
+      },
+      {
+        "level": 3,
+        "text": "Containerd v1.7 (and greater)",
+        "raw_text": "Containerd v1.7 (and greater)",
+        "heading_path": [
+          "Volume mounts",
+          "Containerd v1.7 (and greater)"
+        ],
+        "start_line": 183,
+        "end_line": 183
+      },
+      {
+        "level": 2,
+        "text": "Resource limits",
+        "raw_text": "Resource limits",
+        "heading_path": [
+          "Resource limits"
+        ],
+        "start_line": 197,
+        "end_line": 197
+      },
+      {
+        "level": 2,
+        "text": "Choosing a user account",
+        "raw_text": "Choosing a user account",
+        "heading_path": [
+          "Choosing a user account"
+        ],
+        "start_line": 206,
+        "end_line": 206
+      },
+      {
+        "level": 3,
+        "text": "System accounts",
+        "raw_text": "System accounts",
+        "heading_path": [
+          "Choosing a user account",
+          "System accounts"
+        ],
+        "start_line": 208,
+        "end_line": 208
+      },
+      {
+        "level": 3,
+        "text": "Local accounts",
+        "raw_text": "Local accounts {#local-accounts}",
+        "heading_path": [
+          "Choosing a user account",
+          "Local accounts"
+        ],
+        "anchor_id": "local-accounts",
+        "start_line": 222,
+        "end_line": 222
+      },
+      {
+        "level": 2,
+        "text": "Base Image for HostProcess Containers",
+        "raw_text": "Base Image for HostProcess Containers",
+        "heading_path": [
+          "Base Image for HostProcess Containers"
+        ],
+        "start_line": 260,
+        "end_line": 260
+      },
+      {
+        "level": 2,
+        "text": "Troubleshooting HostProcess containers",
+        "raw_text": "Troubleshooting HostProcess containers",
+        "heading_path": [
+          "Troubleshooting HostProcess containers"
+        ],
+        "start_line": 267,
+        "end_line": 267
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.26\" state=\"stable\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.26\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "Windows HostProcess containers enable you to run containerized\nworkloads on a Windows host. These containers operate as\nnormal processes but have access to the host network namespace,\nstorage, and devices when given the appropriate user privileges.\nHostProcess containers can be used to deploy network plugins,\nstorage configurations, device plugins, kube-proxy, and other\ncomponents to Windows nodes without the need for dedicated proxies or\nthe direct installation of host services.",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "Administrative tasks such as installation of security patches, event\nlog collection, and more can be performed without requiring cluster operators to\nlog onto each Windows node. HostProcess containers can run as any user that is\navailable on the host or is in the domain of the host machine, allowing administrators\nto restrict resource access through user permissions. While neither filesystem or process\nisolation are supported, a new volume is created on the host upon starting the container\nto give it a clean and consolidated workspace. HostProcess containers can also be built on\ntop of existing Windows base images and do not inherit the same\n[compatibility requirements](https://docs.microsoft.com/virtualization/windowscontainers/deploy-containers/version-compatibility)\nas Windows server containers, meaning that the version of the base images does not need\nto match that of the host. It is, however, recommended that you use the same base image\nversion as your Windows Server container workloads to ensure you do not have any unused\nimages taking up space on the node. HostProcess containers also support\n[volume mounts](#volume-mounts) within the container volume.",
+        "heading_path": [],
+        "start_line": 21,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "When you need to perform tasks which require the networking namespace of the host.\nHostProcess containers have access to the host's network interfaces and IP addresses.",
+        "heading_path": [
+          "When should I use a Windows HostProcess container?"
+        ],
+        "start_line": 38,
+        "end_line": 39
+      },
+      {
+        "type": "list_item",
+        "text": "You need access to resources on the host such as the filesystem, event logs, etc.",
+        "heading_path": [
+          "When should I use a Windows HostProcess container?"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "list_item",
+        "text": "Installation of specific device drivers or Windows services.",
+        "heading_path": [
+          "When should I use a Windows HostProcess container?"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "list_item",
+        "text": "Consolidation of administrative tasks and security policies. This reduces the degree of\nprivileges needed by Windows nodes.",
+        "heading_path": [
+          "When should I use a Windows HostProcess container?"
+        ],
+        "start_line": 42,
+        "end_line": 43
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- change this when graduating to stable -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "type": "paragraph",
+        "text": "This task guide is specific to Kubernetes v{{< skew currentVersion >}}.\nIf you are not running Kubernetes v{{< skew currentVersion >}}, check the documentation for\nthat version of Kubernetes.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          },
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 49,
+        "end_line": 51
+      },
+      {
+        "type": "paragraph",
+        "text": "In Kubernetes {{< skew currentVersion >}}, the HostProcess container feature is enabled by default. The kubelet will\ncommunicate with containerd directly by passing the hostprocess flag via CRI. You can use the\nlatest version of containerd (v1.6+) to run HostProcess containers.\n[How to install containerd.](/docs/setup/production-environment/container-runtimes/#containerd)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 53,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "These limitations are relevant for Kubernetes v{{< skew currentVersion >}}:",
+        "heading_path": [
+          "Limitations"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 60,
+        "end_line": 60
+      },
+      {
+        "type": "list_item",
+        "text": "HostProcess containers require containerd 1.6 or higher\n{{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}} and\ncontainerd 1.7 is recommended.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}}"
+          }
+        ],
+        "start_line": 62,
+        "end_line": 64
+      },
+      {
+        "type": "list_item",
+        "text": "HostProcess pods can only contain HostProcess containers. This is a current limitation\nof the Windows OS; non-privileged Windows containers cannot share a vNIC with the host IP namespace.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 65,
+        "end_line": 66
+      },
+      {
+        "type": "list_item",
+        "text": "HostProcess containers run as a process on the host and do not have any degree of\nisolation other than resource constraints imposed on the HostProcess user account. Neither\nfilesystem or Hyper-V isolation are supported for HostProcess containers.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 67,
+        "end_line": 69
+      },
+      {
+        "type": "list_item",
+        "text": "Volume mounts are supported and are mounted under the container volume. See\n[Volume Mounts](#volume-mounts)",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 70,
+        "end_line": 71
+      },
+      {
+        "type": "list_item",
+        "text": "A limited set of host user accounts are available for HostProcess containers by default.\nSee [Choosing a User Account](#choosing-a-user-account).",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 72,
+        "end_line": 73
+      },
+      {
+        "type": "list_item",
+        "text": "Resource limits (disk, memory, cpu count) are supported in the same fashion as processes\non the host.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 74,
+        "end_line": 75
+      },
+      {
+        "type": "list_item",
+        "text": "Both Named pipe mounts and Unix domain sockets are **not** supported and should instead\nbe accessed via their path on the host (e.g. \\\\\\\\.\\\\pipe\\\\\\*)",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 76,
+        "end_line": 77
+      },
+      {
+        "type": "paragraph",
+        "text": "Enabling a Windows HostProcess pod requires setting the right configurations in the pod security\nconfiguration. Of the policies defined in the [Pod Security Standards](/docs/concepts/security/pod-security-standards)\nHostProcess pods are disallowed by the baseline and restricted policies. It is therefore recommended\nthat HostProcess pods run in alignment with the privileged profile.",
+        "heading_path": [
+          "HostProcess Pod configuration requirements"
+        ],
+        "start_line": 81,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "When running under the privileged policy, here are\nthe configurations which need to be set to enable the creation of a HostProcess pod:",
+        "heading_path": [
+          "HostProcess Pod configuration requirements"
+        ],
+        "start_line": 86,
+        "end_line": 87
+      },
+      {
+        "type": "html_block",
+        "text": "<table>\n  <caption style=\"display: none\">Privileged policy specification</caption>\n  <thead>\n    <tr>\n      <th>Control</th>\n      <th>Policy</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td style=\"white-space: nowrap\"><a href=\"/docs/concepts/security/pod-security-standards\"><tt>securityContext.windowsOptions.hostProcess</tt></a></td>\n      <td>\n        <p>Windows pods offer the ability to run <a href=\"/docs/tasks/configure-pod-container/create-hostprocess-pod\">\n        HostProcess containers</a> which enables privileged access to the Windows node. </p>\n        <p><strong>Allowed Values</strong></p>\n        <ul>\n          <li><code>true</code></li>\n        </ul>\n      </td>\n    </tr>\n    <tr>\n      <td style=\"white-space: nowrap\"><a href=\"/docs/concepts/security/pod-security-standards\"><tt>hostNetwork</tt></a></td>\n      <td>\n        <p>Pods container HostProcess containers must use the host's network namespace.</p>\n        <p><strong>Allowed Values</strong></p>\n        <ul>\n          <li><code>true</code></li>\n        </ul>\n      </td>\n    </tr>\n    <tr>\n      <td style=\"white-space: nowrap\"><a href=\"/docs/tasks/configure-pod-container/configure-runasusername/\"><tt>securityContext.windowsOptions.runAsUserName</tt></a></td>\n      <td>\n        <p>Specification of which user the HostProcess container should run as is required for the pod spec.</p>\n        <p><strong>Allowed Values</strong></p>\n        <ul>\n          <li><code>NT AUTHORITY\\SYSTEM</code></li>\n          <li><code>NT AUTHORITY\\Local service</code></li>\n          <li><code>NT AUTHORITY\\NetworkService</code></li>\n          <li>Local usergroup names (see below)</li>\n        </ul>\n      </td>\n    </tr>\n    <tr>\n      <td style=\"white-space: nowrap\"><a href=\"/docs/concepts/security/pod-security-standards\"><tt>runAsNonRoot</tt></a></td>\n      <td>\n        <p>Because HostProcess containers have privileged access to the host, the <tt>runAsNonRoot</tt> field cannot be set to true.</p>\n        <p><strong>Allowed Values</strong></p>\n        <ul>\n          <li>Undefined/Nil</li>\n          <li><code>false</code></li>\n        </ul>\n      </td>\n    </tr>\n  </tbody>\n</table>\n",
+        "heading_path": [
+          "HostProcess Pod configuration requirements"
+        ],
+        "start_line": 89,
+        "end_line": 144
+      },
+      {
+        "type": "code_block",
+        "text": "spec:\n  securityContext:\n    windowsOptions:\n      hostProcess: true\n      runAsUserName: \"NT AUTHORITY\\\\Local service\"\n  hostNetwork: true\n  containers:\n  - name: test\n    image: image1:latest\n    command:\n      - ping\n      - -t\n      - 127.0.0.1\n  nodeSelector:\n    \"kubernetes.io/os\": windows\n",
+        "heading_path": [
+          "HostProcess Pod configuration requirements",
+          "Example manifest (excerpt)"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 148,
+        "end_line": 164
+      },
+      {
+        "type": "paragraph",
+        "text": "HostProcess containers support the ability to mount volumes within the container volume space.\nVolume mount behavior differs depending on the version of containerd runtime used by on the node.",
+        "heading_path": [
+          "Volume mounts"
+        ],
+        "start_line": 168,
+        "end_line": 169
+      },
+      {
+        "type": "paragraph",
+        "text": "Applications running inside the container can access volume mounts directly via relative or\nabsolute paths. An environment variable `$CONTAINER_SANDBOX_MOUNT_POINT` is set upon container\ncreation and provides the absolute host path to the container volume. Relative paths are based\nupon the `.spec.containers.volumeMounts.mountPath` configuration.",
+        "heading_path": [
+          "Volume mounts",
+          "Containerd v1.6"
+        ],
+        "start_line": 173,
+        "end_line": 176
+      },
+      {
+        "type": "paragraph",
+        "text": "To access service account tokens (for example) the following path structures are supported within the container:",
+        "heading_path": [
+          "Volume mounts",
+          "Containerd v1.6"
+        ],
+        "start_line": 178,
+        "end_line": 178
+      },
+      {
+        "type": "list_item",
+        "text": "`.\\var\\run\\secrets\\kubernetes.io\\serviceaccount\\`",
+        "heading_path": [
+          "Volume mounts",
+          "Containerd v1.6"
+        ],
+        "start_line": 180,
+        "end_line": 180
+      },
+      {
+        "type": "list_item",
+        "text": "`$CONTAINER_SANDBOX_MOUNT_POINT\\var\\run\\secrets\\kubernetes.io\\serviceaccount\\`",
+        "heading_path": [
+          "Volume mounts",
+          "Containerd v1.6"
+        ],
+        "start_line": 181,
+        "end_line": 181
+      },
+      {
+        "type": "paragraph",
+        "text": "Applications running inside the container can access volume mounts directly via the volumeMount's\nspecified `mountPath` (just like Linux and non-HostProcess Windows containers).",
+        "heading_path": [
+          "Volume mounts",
+          "Containerd v1.7 (and greater)"
+        ],
+        "start_line": 185,
+        "end_line": 186
+      },
+      {
+        "type": "paragraph",
+        "text": "For backwards compatibility volumes can also be accessed via using the same relative paths configured\nby containerd v1.6.",
+        "heading_path": [
+          "Volume mounts",
+          "Containerd v1.7 (and greater)"
+        ],
+        "start_line": 188,
+        "end_line": 189
+      },
+      {
+        "type": "paragraph",
+        "text": "As an example, to access service account tokens within the container you would use one of the following paths:",
+        "heading_path": [
+          "Volume mounts",
+          "Containerd v1.7 (and greater)"
+        ],
+        "start_line": 191,
+        "end_line": 191
+      },
+      {
+        "type": "list_item",
+        "text": "`c:\\var\\run\\secrets\\kubernetes.io\\serviceaccount`",
+        "heading_path": [
+          "Volume mounts",
+          "Containerd v1.7 (and greater)"
+        ],
+        "start_line": 193,
+        "end_line": 193
+      },
+      {
+        "type": "list_item",
+        "text": "`/var/run/secrets/kubernetes.io/serviceaccount/`",
+        "heading_path": [
+          "Volume mounts",
+          "Containerd v1.7 (and greater)"
+        ],
+        "start_line": 194,
+        "end_line": 194
+      },
+      {
+        "type": "list_item",
+        "text": "`$CONTAINER_SANDBOX_MOUNT_POINT\\var\\run\\secrets\\kubernetes.io\\serviceaccount\\`",
+        "heading_path": [
+          "Volume mounts",
+          "Containerd v1.7 (and greater)"
+        ],
+        "start_line": 195,
+        "end_line": 195
+      },
+      {
+        "type": "paragraph",
+        "text": "Resource limits (disk, memory, cpu count) are applied to the job and are job wide.\nFor example, with a limit of 10MB set, the memory allocated for any HostProcess job object\nwill be capped at 10MB. This is the same behavior as other Windows container types.\nThese limits would be specified the same way they are currently for whatever orchestrator\nor runtime is being used. The only difference is in the disk resource usage calculation\nused for resource tracking due to the difference in how HostProcess containers are bootstrapped.",
+        "heading_path": [
+          "Resource limits"
+        ],
+        "start_line": 199,
+        "end_line": 204
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, HostProcess containers support the ability to run as one of three supported Windows service accounts:",
+        "heading_path": [
+          "Choosing a user account",
+          "System accounts"
+        ],
+        "start_line": 210,
+        "end_line": 210
+      },
+      {
+        "type": "list_item",
+        "text": "**[LocalSystem](https://docs.microsoft.com/windows/win32/services/localsystem-account)**",
+        "heading_path": [
+          "Choosing a user account",
+          "System accounts"
+        ],
+        "start_line": 212,
+        "end_line": 212
+      },
+      {
+        "type": "list_item",
+        "text": "**[LocalService](https://docs.microsoft.com/windows/win32/services/localservice-account)**",
+        "heading_path": [
+          "Choosing a user account",
+          "System accounts"
+        ],
+        "start_line": 213,
+        "end_line": 213
+      },
+      {
+        "type": "list_item",
+        "text": "**[NetworkService](https://docs.microsoft.com/windows/win32/services/networkservice-account)**",
+        "heading_path": [
+          "Choosing a user account",
+          "System accounts"
+        ],
+        "start_line": 214,
+        "end_line": 214
+      },
+      {
+        "type": "paragraph",
+        "text": "You should select an appropriate Windows service account for each HostProcess\ncontainer, aiming to limit the degree of privileges so as to avoid accidental (or even\nmalicious) damage to the host. The LocalSystem service account has the highest level\nof privilege of the three and should be used only if absolutely necessary. Where possible,\nuse the LocalService service account as it is the least privileged of the three options.",
+        "heading_path": [
+          "Choosing a user account",
+          "System accounts"
+        ],
+        "start_line": 216,
+        "end_line": 220
+      },
+      {
+        "type": "paragraph",
+        "text": "If configured, HostProcess containers can also run as local user accounts which allows for node operators to give\nfine-grained access to workloads.",
+        "heading_path": [
+          "Choosing a user account",
+          "Local accounts"
+        ],
+        "start_line": 224,
+        "end_line": 225
+      },
+      {
+        "type": "paragraph",
+        "text": "To run HostProcess containers as a local user; A local usergroup must first be created on the node\nand the name of that local usergroup must be specified in the `runAsUserName` field in the deployment.\nPrior to initializing the HostProcess container, a new **ephemeral** local user account to be created and joined to the specified usergroup, from which the container is run.\nThis provides a number a benefits including eliminating the need to manage passwords for local user accounts.\nAn initial HostProcess container running as a service account can be used to\nprepare the user groups for later HostProcess containers.",
+        "heading_path": [
+          "Choosing a user account",
+          "Local accounts"
+        ],
+        "start_line": 227,
+        "end_line": 232
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nRunning HostProcess containers as local user accounts requires containerd v1.7+\n{{< /note >}}",
+        "heading_path": [
+          "Choosing a user account",
+          "Local accounts"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 234,
+        "end_line": 236
+      },
+      {
+        "type": "paragraph",
+        "text": "Example:",
+        "heading_path": [
+          "Choosing a user account",
+          "Local accounts"
+        ],
+        "start_line": 238,
+        "end_line": 238
+      },
+      {
+        "type": "list_item",
+        "text": "Create a local user group on the node (this can be done in another HostProcess container).",
+        "heading_path": [
+          "Choosing a user account",
+          "Local accounts"
+        ],
+        "start_line": 240,
+        "end_line": 240
+      },
+      {
+        "type": "code_block",
+        "text": "net localgroup hpc-localgroup /add\n",
+        "heading_path": [
+          "Choosing a user account",
+          "Local accounts"
+        ],
+        "info": "cmd",
+        "language": "cmd",
+        "start_line": 242,
+        "end_line": 244
+      },
+      {
+        "type": "list_item",
+        "text": "Grant access to desired resources on the node to the local usergroup.\nThis can be done with tools like [icacls](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/icacls).",
+        "heading_path": [
+          "Choosing a user account",
+          "Local accounts"
+        ],
+        "start_line": 246,
+        "end_line": 247
+      },
+      {
+        "type": "list_item",
+        "text": "Set `runAsUserName` to the name of the local usergroup for the pod or individual containers.",
+        "heading_path": [
+          "Choosing a user account",
+          "Local accounts"
+        ],
+        "start_line": 249,
+        "end_line": 249
+      },
+      {
+        "type": "code_block",
+        "text": "securityContext:\n  windowsOptions:\n    hostProcess: true\n    runAsUserName: hpc-localgroup\n",
+        "heading_path": [
+          "Choosing a user account",
+          "Local accounts"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 251,
+        "end_line": 256
+      },
+      {
+        "type": "list_item",
+        "text": "Schedule the pod!",
+        "heading_path": [
+          "Choosing a user account",
+          "Local accounts"
+        ],
+        "start_line": 258,
+        "end_line": 258
+      },
+      {
+        "type": "paragraph",
+        "text": "HostProcess containers can be built from any of the existing [Windows Container base images](https://learn.microsoft.com/virtualization/windowscontainers/manage-containers/container-base-images).",
+        "heading_path": [
+          "Base Image for HostProcess Containers"
+        ],
+        "start_line": 262,
+        "end_line": 262
+      },
+      {
+        "type": "paragraph",
+        "text": "Additionally a new base mage has been created just for HostProcess containers!\nFor more information please check out the [windows-host-process-containers-base-image github project](https://github.com/microsoft/windows-host-process-containers-base-image#overview).",
+        "heading_path": [
+          "Base Image for HostProcess Containers"
+        ],
+        "start_line": 264,
+        "end_line": 265
+      },
+      {
+        "type": "list_item",
+        "text": "HostProcess containers fail to start with `failed to create user process token: failed to logon user: Access is denied.: unknown`",
+        "heading_path": [
+          "Troubleshooting HostProcess containers"
+        ],
+        "start_line": 269,
+        "end_line": 269
+      },
+      {
+        "type": "list_item",
+        "text": "Ensure containerd is running as `LocalSystem` or `LocalService` service accounts. User accounts (even Administrator accounts) do not have permissions to create logon tokens for any of the supported [user accounts](#choosing-a-user-account).",
+        "heading_path": [
+          "Troubleshooting HostProcess containers"
+        ],
+        "start_line": 271,
+        "end_line": 271
+      }
+    ]
+  }
+}

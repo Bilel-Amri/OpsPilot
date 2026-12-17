@@ -1,0 +1,3675 @@
+{
+  "document_id": "kubernetes-v1.36-tutorials-stateful-application-basic-stateful-set",
+  "topic": "basic-stateful-set",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "supplementary-tutorials",
+  "priority": "supplementary",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tutorials/stateful-application/basic-stateful-set.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tutorials/stateful-application/basic-stateful-set.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tutorials/stateful-application/basic-stateful-set.md",
+  "git_blob_sha": "b1c15976ae7f283937410ee06cf23342a9fc98b5",
+  "size_bytes": 45603,
+  "retrieved_at_utc": "2026-11-20T21:56:57+00:00",
+  "sha256": "0ccd96f834aaa176bb2edd7fffc88e32abab50668a7e02851ffcb0a0705789d4",
+  "front_matter": {
+    "reviewers": [
+      "enisoc",
+      "erictune",
+      "foxish",
+      "janetkuo",
+      "kow3ns",
+      "smarterclayton"
+    ],
+    "title": "StatefulSet Basics",
+    "content_type": "tutorial",
+    "weight": 10
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 12
+  },
+  "title": "StatefulSet Basics",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"objectives\" %}}",
+        "raw_text": "{{% heading \"objectives\" %}}",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "level": 2,
+        "text": "Creating a StatefulSet",
+        "raw_text": "Creating a StatefulSet",
+        "heading_path": [
+          "Creating a StatefulSet"
+        ],
+        "start_line": 69,
+        "end_line": 69
+      },
+      {
+        "level": 3,
+        "text": "Ordered Pod creation",
+        "raw_text": "Ordered Pod creation",
+        "heading_path": [
+          "Creating a StatefulSet",
+          "Ordered Pod creation"
+        ],
+        "start_line": 119,
+        "end_line": 119
+      },
+      {
+        "level": 2,
+        "text": "Pods in a StatefulSet",
+        "raw_text": "Pods in a StatefulSet",
+        "heading_path": [
+          "Pods in a StatefulSet"
+        ],
+        "start_line": 156,
+        "end_line": 156
+      },
+      {
+        "level": 3,
+        "text": "Examining the Pod's ordinal index",
+        "raw_text": "Examining the Pod's ordinal index",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Examining the Pod's ordinal index"
+        ],
+        "start_line": 160,
+        "end_line": 160
+      },
+      {
+        "level": 3,
+        "text": "Using stable network identities",
+        "raw_text": "Using stable network identities",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "start_line": 180,
+        "end_line": 180
+      },
+      {
+        "level": 4,
+        "text": "Discovery for specific Pods in a StatefulSet",
+        "raw_text": "Discovery for specific Pods in a StatefulSet",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities",
+          "Discovery for specific Pods in a StatefulSet"
+        ],
+        "start_line": 310,
+        "end_line": 310
+      },
+      {
+        "level": 3,
+        "text": "Writing to stable storage",
+        "raw_text": "Writing to stable storage",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "start_line": 332,
+        "end_line": 332
+      },
+      {
+        "level": 2,
+        "text": "Scaling a StatefulSet",
+        "raw_text": "Scaling a StatefulSet",
+        "heading_path": [
+          "Scaling a StatefulSet"
+        ],
+        "start_line": 434,
+        "end_line": 434
+      },
+      {
+        "level": 3,
+        "text": "Scaling up",
+        "raw_text": "Scaling up",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Scaling up"
+        ],
+        "start_line": 442,
+        "end_line": 442
+      },
+      {
+        "level": 3,
+        "text": "Scaling down",
+        "raw_text": "Scaling down",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Scaling down"
+        ],
+        "start_line": 499,
+        "end_line": 499
+      },
+      {
+        "level": 3,
+        "text": "Ordered Pod termination",
+        "raw_text": "Ordered Pod termination",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Ordered Pod termination"
+        ],
+        "start_line": 543,
+        "end_line": 543
+      },
+      {
+        "level": 2,
+        "text": "Updating StatefulSets",
+        "raw_text": "Updating StatefulSets",
+        "heading_path": [
+          "Updating StatefulSets"
+        ],
+        "start_line": 570,
+        "end_line": 570
+      },
+      {
+        "level": 3,
+        "text": "RollingUpdate",
+        "raw_text": "RollingUpdate {#rolling-update}",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate"
+        ],
+        "anchor_id": "rolling-update",
+        "start_line": 581,
+        "end_line": 581
+      },
+      {
+        "level": 4,
+        "text": "Staging an update",
+        "raw_text": "Staging an update",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Staging an update"
+        ],
+        "start_line": 677,
+        "end_line": 677
+      },
+      {
+        "level": 4,
+        "text": "Rolling out a canary",
+        "raw_text": "Rolling out a canary",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "start_line": 751,
+        "end_line": 751
+      },
+      {
+        "level": 4,
+        "text": "Phased roll outs",
+        "raw_text": "Phased roll outs",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Phased roll outs"
+        ],
+        "start_line": 847,
+        "end_line": 847
+      },
+      {
+        "level": 3,
+        "text": "OnDelete",
+        "raw_text": "OnDelete {#on-delete}",
+        "heading_path": [
+          "Updating StatefulSets",
+          "OnDelete"
+        ],
+        "anchor_id": "on-delete",
+        "start_line": 903,
+        "end_line": 903
+      },
+      {
+        "level": 2,
+        "text": "Deleting StatefulSets",
+        "raw_text": "Deleting StatefulSets",
+        "heading_path": [
+          "Deleting StatefulSets"
+        ],
+        "start_line": 922,
+        "end_line": 922
+      },
+      {
+        "level": 3,
+        "text": "Non-cascading delete",
+        "raw_text": "Non-cascading delete",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "start_line": 932,
+        "end_line": 932
+      },
+      {
+        "level": 3,
+        "text": "Cascading delete",
+        "raw_text": "Cascading delete",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "start_line": 1056,
+        "end_line": 1056
+      },
+      {
+        "level": 2,
+        "text": "Pod management policy",
+        "raw_text": "Pod management policy",
+        "heading_path": [
+          "Pod management policy"
+        ],
+        "start_line": 1166,
+        "end_line": 1166
+      },
+      {
+        "level": 3,
+        "text": "OrderedReady Pod management",
+        "raw_text": "OrderedReady Pod management",
+        "heading_path": [
+          "Pod management policy",
+          "OrderedReady Pod management"
+        ],
+        "start_line": 1175,
+        "end_line": 1175
+      },
+      {
+        "level": 3,
+        "text": "Parallel Pod management",
+        "raw_text": "Parallel Pod management",
+        "heading_path": [
+          "Pod management policy",
+          "Parallel Pod management"
+        ],
+        "start_line": 1191,
+        "end_line": 1191
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"cleanup\" %}}",
+        "raw_text": "{{% heading \"cleanup\" %}}",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 1259,
+        "end_line": 1259
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "This tutorial provides an introduction to managing applications with\n{{< glossary_tooltip text=\"StatefulSets\" term_id=\"statefulset\" >}}.\nIt demonstrates how to create, delete, scale, and update the Pods of StatefulSets.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"StatefulSets\" term_id=\"statefulset\" >}}"
+          }
+        ],
+        "start_line": 15,
+        "end_line": 17
+      },
+      {
+        "type": "paragraph",
+        "text": "Before you begin this tutorial, you should familiarize yourself with the\nfollowing Kubernetes concepts:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 22,
+        "end_line": 23
+      },
+      {
+        "type": "list_item",
+        "text": "[Pods](/docs/concepts/workloads/pods/)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "list_item",
+        "text": "[Cluster DNS](/docs/concepts/services-networking/dns-pod-service/)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "list_item",
+        "text": "[Headless Services](/docs/concepts/services-networking/service/#headless-services)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "list_item",
+        "text": "[PersistentVolumes](/docs/concepts/storage/persistent-volumes/)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "[PersistentVolumes Provisioning](/docs/concepts/storage/dynamic-provisioning/)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "The [kubectl](/docs/reference/kubectl/kubectl/) command line tool",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "paragraph",
+        "text": "{{% include \"task-tutorial-prereqs.md\" %}}\nYou should configure `kubectl` to use a context that uses the `default`\nnamespace.\nIf you are using an existing cluster, make sure that it's OK to use that\ncluster's default namespace to practice. Ideally, practice in a cluster\nthat doesn't run any real workloads.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "percent",
+            "raw": "{{% include \"task-tutorial-prereqs.md\" %}}"
+          }
+        ],
+        "start_line": 32,
+        "end_line": 37
+      },
+      {
+        "type": "paragraph",
+        "text": "It's also useful to read the concept page about [StatefulSets](/docs/concepts/workloads/controllers/statefulset/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThis tutorial assumes that your cluster is configured to dynamically provision\nPersistentVolumes. You'll also need to have a [default StorageClass](/docs/concepts/storage/storage-classes/#default-storageclass).\nIf your cluster is not configured to provision storage dynamically, you\nwill have to manually provision two 1 GiB volumes prior to starting this\ntutorial and\nset up your cluster so that those PersistentVolumes map to the\nPersistentVolumeClaim templates that the StatefulSet defines.\n{{< /note >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 41,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "StatefulSets are intended to be used with stateful applications and distributed\nsystems. However, the administration of stateful applications and\ndistributed systems on Kubernetes is a broad, complex topic. In order to\ndemonstrate the basic features of a StatefulSet, and not to conflate the former\ntopic with the latter, you will deploy a simple web application using a StatefulSet.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 53,
+        "end_line": 57
+      },
+      {
+        "type": "paragraph",
+        "text": "After this tutorial, you will be familiar with the following.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "type": "list_item",
+        "text": "How to create a StatefulSet",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 61,
+        "end_line": 61
+      },
+      {
+        "type": "list_item",
+        "text": "How a StatefulSet manages its Pods",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 62,
+        "end_line": 62
+      },
+      {
+        "type": "list_item",
+        "text": "How to delete a StatefulSet",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 63,
+        "end_line": 63
+      },
+      {
+        "type": "list_item",
+        "text": "How to scale a StatefulSet",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "type": "list_item",
+        "text": "How to update a StatefulSet's Pods",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 65,
+        "end_line": 65
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- lessoncontent -->\n",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "type": "paragraph",
+        "text": "Begin by creating a StatefulSet (and the Service that it relies upon) using\nthe example below. It is similar to the example presented in the\n[StatefulSets](/docs/concepts/workloads/controllers/statefulset/) concept.\nIt creates a [headless Service](/docs/concepts/services-networking/service/#headless-services),\n`nginx`, to publish the IP addresses of Pods in the StatefulSet, `web`.",
+        "heading_path": [
+          "Creating a StatefulSet"
+        ],
+        "start_line": 71,
+        "end_line": 75
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/web/web.yaml\" %}}",
+        "heading_path": [
+          "Creating a StatefulSet"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/web/web.yaml\" %}}"
+          }
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "type": "paragraph",
+        "text": "You will need to use at least two terminal windows. In the first terminal, use\n[`kubectl get`](/docs/reference/generated/kubectl/kubectl-commands/#get) to {{< glossary_tooltip text=\"watch\" term_id=\"watch\" >}} the creation\nof the StatefulSet's Pods.",
+        "heading_path": [
+          "Creating a StatefulSet"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"watch\" term_id=\"watch\" >}}"
+          }
+        ],
+        "start_line": 79,
+        "end_line": 81
+      },
+      {
+        "type": "code_block",
+        "text": "# use this terminal to run commands that specify --watch\n# end this watch when you are asked to start a new watch\nkubectl get pods --watch -l app=nginx\n",
+        "heading_path": [
+          "Creating a StatefulSet"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 83,
+        "end_line": 87
+      },
+      {
+        "type": "paragraph",
+        "text": "In the second terminal, use\n[`kubectl apply`](/docs/reference/generated/kubectl/kubectl-commands/#apply) to create the\nheadless Service and StatefulSet:",
+        "heading_path": [
+          "Creating a StatefulSet"
+        ],
+        "start_line": 89,
+        "end_line": 91
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/web/web.yaml\n",
+        "heading_path": [
+          "Creating a StatefulSet"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 93,
+        "end_line": 95
+      },
+      {
+        "type": "code_block",
+        "text": "service/nginx created\nstatefulset.apps/web created\n",
+        "heading_path": [
+          "Creating a StatefulSet"
+        ],
+        "info": "",
+        "start_line": 96,
+        "end_line": 99
+      },
+      {
+        "type": "paragraph",
+        "text": "The command above creates two Pods, each running an\n[NGINX](https://www.nginx.com) webserver. Get the `nginx` Service...",
+        "heading_path": [
+          "Creating a StatefulSet"
+        ],
+        "start_line": 101,
+        "end_line": 102
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get service nginx\n",
+        "heading_path": [
+          "Creating a StatefulSet"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 103,
+        "end_line": 105
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      TYPE         CLUSTER-IP   EXTERNAL-IP   PORT(S)   AGE\nnginx     ClusterIP    None         <none>        80/TCP    12s\n",
+        "heading_path": [
+          "Creating a StatefulSet"
+        ],
+        "info": "",
+        "start_line": 106,
+        "end_line": 109
+      },
+      {
+        "type": "paragraph",
+        "text": "...then get the `web` StatefulSet, to verify that both were created successfully:",
+        "heading_path": [
+          "Creating a StatefulSet"
+        ],
+        "start_line": 110,
+        "end_line": 110
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get statefulset web\n",
+        "heading_path": [
+          "Creating a StatefulSet"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 111,
+        "end_line": 113
+      },
+      {
+        "type": "code_block",
+        "text": "NAME   READY   AGE\nweb    2/2     37s\n",
+        "heading_path": [
+          "Creating a StatefulSet"
+        ],
+        "info": "",
+        "start_line": 114,
+        "end_line": 117
+      },
+      {
+        "type": "paragraph",
+        "text": "A StatefulSet defaults to creating its Pods in a strict order.",
+        "heading_path": [
+          "Creating a StatefulSet",
+          "Ordered Pod creation"
+        ],
+        "start_line": 121,
+        "end_line": 121
+      },
+      {
+        "type": "paragraph",
+        "text": "For a StatefulSet with _n_ replicas, when Pods are being deployed, they are\ncreated sequentially, ordered from _{0..n-1}_. Examine the output of the\n`kubectl get` command in the first terminal. Eventually, the output will\nlook like the example below.",
+        "heading_path": [
+          "Creating a StatefulSet",
+          "Ordered Pod creation"
+        ],
+        "start_line": 123,
+        "end_line": 126
+      },
+      {
+        "type": "code_block",
+        "text": "# Do not start a new watch;\n# this should already be running\nkubectl get pods --watch -l app=nginx\n",
+        "heading_path": [
+          "Creating a StatefulSet",
+          "Ordered Pod creation"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 128,
+        "end_line": 132
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY     STATUS    RESTARTS   AGE\nweb-0     0/1       Pending   0          0s\nweb-0     0/1       Pending   0         0s\nweb-0     0/1       ContainerCreating   0         0s\nweb-0     1/1       Running   0         19s\nweb-1     0/1       Pending   0         0s\nweb-1     0/1       Pending   0         0s\nweb-1     0/1       ContainerCreating   0         0s\nweb-1     1/1       Running   0         18s\n",
+        "heading_path": [
+          "Creating a StatefulSet",
+          "Ordered Pod creation"
+        ],
+        "info": "",
+        "start_line": 133,
+        "end_line": 143
+      },
+      {
+        "type": "paragraph",
+        "text": "Notice that the `web-1` Pod is not launched until the `web-0` Pod is\n_Running_ (see [Pod Phase](/docs/concepts/workloads/pods/pod-lifecycle/#pod-phase))\nand _Ready_ (see `type` in [Pod Conditions](/docs/concepts/workloads/pods/pod-lifecycle/#pod-conditions)).",
+        "heading_path": [
+          "Creating a StatefulSet",
+          "Ordered Pod creation"
+        ],
+        "start_line": 145,
+        "end_line": 147
+      },
+      {
+        "type": "paragraph",
+        "text": "Later in this tutorial you will practice [parallel startup](#parallel-pod-management).",
+        "heading_path": [
+          "Creating a StatefulSet",
+          "Ordered Pod creation"
+        ],
+        "start_line": 149,
+        "end_line": 149
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nTo configure the integer ordinal assigned to each Pod in a StatefulSet, see\n[Start ordinal](/docs/concepts/workloads/controllers/statefulset/#start-ordinal).\n{{< /note >}}",
+        "heading_path": [
+          "Creating a StatefulSet",
+          "Ordered Pod creation"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 151,
+        "end_line": 154
+      },
+      {
+        "type": "paragraph",
+        "text": "Pods in a StatefulSet have a unique ordinal index and a stable network identity.",
+        "heading_path": [
+          "Pods in a StatefulSet"
+        ],
+        "start_line": 158,
+        "end_line": 158
+      },
+      {
+        "type": "paragraph",
+        "text": "Get the StatefulSet's Pods:",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Examining the Pod's ordinal index"
+        ],
+        "start_line": 162,
+        "end_line": 162
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l app=nginx\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Examining the Pod's ordinal index"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 164,
+        "end_line": 166
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY     STATUS    RESTARTS   AGE\nweb-0     1/1       Running   0          1m\nweb-1     1/1       Running   0          1m\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Examining the Pod's ordinal index"
+        ],
+        "info": "",
+        "start_line": 167,
+        "end_line": 171
+      },
+      {
+        "type": "paragraph",
+        "text": "As mentioned in the [StatefulSets](/docs/concepts/workloads/controllers/statefulset/)\nconcept, the Pods in a StatefulSet have a sticky, unique identity. This identity\nis based on a unique ordinal index that is assigned to each Pod by the\nStatefulSet {{< glossary_tooltip term_id=\"controller\" text=\"controller\">}}.  \nThe Pods' names take the form `<statefulset name>-<ordinal index>`.\nSince the `web` StatefulSet has two replicas, it creates two Pods, `web-0` and `web-1`.",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Examining the Pod's ordinal index"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"controller\" text=\"controller\">}}"
+          }
+        ],
+        "start_line": 173,
+        "end_line": 178
+      },
+      {
+        "type": "paragraph",
+        "text": "Each Pod has a stable hostname based on its ordinal index. Use\n[`kubectl exec`](/docs/reference/generated/kubectl/kubectl-commands/#exec) to execute the\n`hostname` command in each Pod:",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "start_line": 182,
+        "end_line": 184
+      },
+      {
+        "type": "code_block",
+        "text": "for i in 0 1; do kubectl exec \"web-$i\" -- sh -c 'hostname'; done\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 186,
+        "end_line": 188
+      },
+      {
+        "type": "code_block",
+        "text": "web-0\nweb-1\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "info": "",
+        "start_line": 189,
+        "end_line": 192
+      },
+      {
+        "type": "paragraph",
+        "text": "Use [`kubectl run`](/docs/reference/generated/kubectl/kubectl-commands/#run) to execute\na container that provides the `nslookup` command from the `dnsutils` package.\nUsing `nslookup` on the Pods' hostnames, you can examine their in-cluster DNS\naddresses:",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "start_line": 194,
+        "end_line": 197
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl run -i --tty --image busybox:1.28 dns-test --restart=Never --rm\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 199,
+        "end_line": 201
+      },
+      {
+        "type": "paragraph",
+        "text": "which starts a new shell. In that new shell, run:",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "start_line": 202,
+        "end_line": 202
+      },
+      {
+        "type": "code_block",
+        "text": "# Run this in the dns-test container shell\nnslookup web-0.nginx\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 203,
+        "end_line": 206
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "start_line": 207,
+        "end_line": 207
+      },
+      {
+        "type": "code_block",
+        "text": "Server:    10.0.0.10\nAddress 1: 10.0.0.10 kube-dns.kube-system.svc.cluster.local\n\nName:      web-0.nginx\nAddress 1: 10.244.1.6\n\nnslookup web-1.nginx\nServer:    10.0.0.10\nAddress 1: 10.0.0.10 kube-dns.kube-system.svc.cluster.local\n\nName:      web-1.nginx\nAddress 1: 10.244.2.6\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "info": "",
+        "start_line": 208,
+        "end_line": 221
+      },
+      {
+        "type": "paragraph",
+        "text": "(and now exit the container shell: `exit`)",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "start_line": 223,
+        "end_line": 223
+      },
+      {
+        "type": "paragraph",
+        "text": "The CNAME of the headless service points to SRV records (one for each Pod that\nis Running and Ready). The SRV records point to A record entries that\ncontain the Pods' IP addresses.",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "start_line": 225,
+        "end_line": 227
+      },
+      {
+        "type": "paragraph",
+        "text": "In one terminal, watch the StatefulSet's Pods:",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "start_line": 229,
+        "end_line": 229
+      },
+      {
+        "type": "code_block",
+        "text": "# Start a new watch\n# End this watch when you've seen that the delete is finished\nkubectl get pod --watch -l app=nginx\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 231,
+        "end_line": 235
+      },
+      {
+        "type": "paragraph",
+        "text": "In a second terminal, use\n[`kubectl delete`](/docs/reference/generated/kubectl/kubectl-commands/#delete) to delete all\nthe Pods in the StatefulSet:",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "start_line": 236,
+        "end_line": 238
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pod -l app=nginx\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 240,
+        "end_line": 242
+      },
+      {
+        "type": "code_block",
+        "text": "pod \"web-0\" deleted\npod \"web-1\" deleted\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "info": "",
+        "start_line": 243,
+        "end_line": 246
+      },
+      {
+        "type": "paragraph",
+        "text": "Wait for the StatefulSet to restart them, and for both Pods to transition to\nRunning and Ready:",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "start_line": 248,
+        "end_line": 249
+      },
+      {
+        "type": "code_block",
+        "text": "# This should already be running\nkubectl get pod --watch -l app=nginx\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 251,
+        "end_line": 254
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY     STATUS              RESTARTS   AGE\nweb-0     0/1       ContainerCreating   0          0s\nNAME      READY     STATUS    RESTARTS   AGE\nweb-0     1/1       Running   0          2s\nweb-1     0/1       Pending   0         0s\nweb-1     0/1       Pending   0         0s\nweb-1     0/1       ContainerCreating   0         0s\nweb-1     1/1       Running   0         34s\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "info": "",
+        "start_line": 255,
+        "end_line": 264
+      },
+      {
+        "type": "paragraph",
+        "text": "Use `kubectl exec` and `kubectl run` to view the Pods' hostnames and in-cluster\nDNS entries. First, view the Pods' hostnames:",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "start_line": 266,
+        "end_line": 267
+      },
+      {
+        "type": "code_block",
+        "text": "for i in 0 1; do kubectl exec web-$i -- sh -c 'hostname'; done\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 269,
+        "end_line": 271
+      },
+      {
+        "type": "code_block",
+        "text": "web-0\nweb-1\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "info": "",
+        "start_line": 272,
+        "end_line": 275
+      },
+      {
+        "type": "paragraph",
+        "text": "then, run:",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "start_line": 276,
+        "end_line": 276
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl run -i --tty --image busybox:1.28 dns-test --restart=Never --rm\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 277,
+        "end_line": 279
+      },
+      {
+        "type": "paragraph",
+        "text": "which starts a new shell.  \nIn that new shell, run:",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "start_line": 280,
+        "end_line": 281
+      },
+      {
+        "type": "code_block",
+        "text": "# Run this in the dns-test container shell\nnslookup web-0.nginx\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 282,
+        "end_line": 285
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "start_line": 286,
+        "end_line": 286
+      },
+      {
+        "type": "code_block",
+        "text": "Server:    10.0.0.10\nAddress 1: 10.0.0.10 kube-dns.kube-system.svc.cluster.local\n\nName:      web-0.nginx\nAddress 1: 10.244.1.7\n\nnslookup web-1.nginx\nServer:    10.0.0.10\nAddress 1: 10.0.0.10 kube-dns.kube-system.svc.cluster.local\n\nName:      web-1.nginx\nAddress 1: 10.244.2.8\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "info": "",
+        "start_line": 287,
+        "end_line": 300
+      },
+      {
+        "type": "paragraph",
+        "text": "(and now exit the container shell: `exit`)",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "start_line": 302,
+        "end_line": 302
+      },
+      {
+        "type": "paragraph",
+        "text": "The Pods' ordinals, hostnames, SRV records, and A record names have not changed,\nbut the IP addresses associated with the Pods may have changed. In the cluster\nused for this tutorial, they have. This is why it is important not to configure\nother applications to connect to Pods in a StatefulSet by the IP address\nof a particular Pod (it is OK to connect to Pods by resolving their hostname).",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities"
+        ],
+        "start_line": 304,
+        "end_line": 308
+      },
+      {
+        "type": "paragraph",
+        "text": "If you need to find and connect to the active members of a StatefulSet, you\nshould query the CNAME of the headless Service\n(`nginx.default.svc.cluster.local`). The SRV records associated with the\nCNAME will contain only the Pods in the StatefulSet that are Running and\nReady.",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities",
+          "Discovery for specific Pods in a StatefulSet"
+        ],
+        "start_line": 312,
+        "end_line": 316
+      },
+      {
+        "type": "paragraph",
+        "text": "If your application already implements connection logic that tests for\nliveness and readiness, you can use the SRV records of the Pods (\n`web-0.nginx.default.svc.cluster.local`,\n`web-1.nginx.default.svc.cluster.local`), as they are stable, and your\napplication will be able to discover the Pods' addresses when they transition\nto Running and Ready.",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities",
+          "Discovery for specific Pods in a StatefulSet"
+        ],
+        "start_line": 318,
+        "end_line": 323
+      },
+      {
+        "type": "paragraph",
+        "text": "If your application wants to find any healthy Pod in a StatefulSet,\nand therefore does not need to track each specific Pod,\nyou could also connect to the IP address of a `type: ClusterIP` Service,\nbacked by the Pods in that StatefulSet. You can use the same Service that\ntracks the StatefulSet (specified in the `serviceName` of the StatefulSet)\nor a separate Service that selects the right set of Pods.",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Using stable network identities",
+          "Discovery for specific Pods in a StatefulSet"
+        ],
+        "start_line": 325,
+        "end_line": 330
+      },
+      {
+        "type": "paragraph",
+        "text": "Get the PersistentVolumeClaims for `web-0` and `web-1`:",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "start_line": 334,
+        "end_line": 334
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pvc -l app=nginx\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 336,
+        "end_line": 338
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "start_line": 339,
+        "end_line": 339
+      },
+      {
+        "type": "code_block",
+        "text": "NAME        STATUS    VOLUME                                     CAPACITY   ACCESSMODES   AGE\nwww-web-0   Bound     pvc-15c268c7-b507-11e6-932f-42010a800002   1Gi        RWO           48s\nwww-web-1   Bound     pvc-15c79307-b507-11e6-932f-42010a800002   1Gi        RWO           48s\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "info": "",
+        "start_line": 340,
+        "end_line": 344
+      },
+      {
+        "type": "paragraph",
+        "text": "The StatefulSet controller created two\n{{< glossary_tooltip text=\"PersistentVolumeClaims\" term_id=\"persistent-volume-claim\" >}}\nthat are bound to two\n{{< glossary_tooltip text=\"PersistentVolumes\" term_id=\"persistent-volume\" >}}.",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"PersistentVolumeClaims\" term_id=\"persistent-volume-claim\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"PersistentVolumes\" term_id=\"persistent-volume\" >}}"
+          }
+        ],
+        "start_line": 346,
+        "end_line": 349
+      },
+      {
+        "type": "paragraph",
+        "text": "As the cluster used in this tutorial is configured to dynamically provision PersistentVolumes,\nthe PersistentVolumes were created and bound automatically.",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "start_line": 351,
+        "end_line": 352
+      },
+      {
+        "type": "paragraph",
+        "text": "The NGINX webserver, by default, serves an index file from\n`/usr/share/nginx/html/index.html`. The `volumeMounts` field in the\nStatefulSet's `spec` ensures that the `/usr/share/nginx/html` directory is\nbacked by a PersistentVolume.",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "start_line": 354,
+        "end_line": 357
+      },
+      {
+        "type": "paragraph",
+        "text": "Write the Pods' hostnames to their `index.html` files and verify that the NGINX\nwebservers serve the hostnames:",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "start_line": 359,
+        "end_line": 360
+      },
+      {
+        "type": "code_block",
+        "text": "for i in 0 1; do kubectl exec \"web-$i\" -- sh -c 'echo \"$(hostname)\" > /usr/share/nginx/html/index.html'; done\n\nfor i in 0 1; do kubectl exec -i -t \"web-$i\" -- curl http://localhost/; done\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 362,
+        "end_line": 366
+      },
+      {
+        "type": "code_block",
+        "text": "web-0\nweb-1\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "info": "",
+        "start_line": 367,
+        "end_line": 370
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nIf you instead see **403 Forbidden** responses for the above curl command,\nyou will need to fix the permissions of the directory mounted by the `volumeMounts`\n(due to a [bug when using hostPath volumes](https://github.com/kubernetes/kubernetes/issues/2630)),\nby running:",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 372,
+        "end_line": 376
+      },
+      {
+        "type": "paragraph",
+        "text": "`for i in 0 1; do kubectl exec web-$i -- chmod 755 /usr/share/nginx/html; done`",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "start_line": 378,
+        "end_line": 378
+      },
+      {
+        "type": "paragraph",
+        "text": "before retrying the `curl` command above.\n{{< /note >}}",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 380,
+        "end_line": 381
+      },
+      {
+        "type": "paragraph",
+        "text": "In one terminal, watch the StatefulSet's Pods:",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "start_line": 383,
+        "end_line": 383
+      },
+      {
+        "type": "code_block",
+        "text": "# End this watch when you've reached the end of the section.\n# At the start of \"Scaling a StatefulSet\" you'll start a new watch.\nkubectl get pod --watch -l app=nginx\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 385,
+        "end_line": 389
+      },
+      {
+        "type": "paragraph",
+        "text": "In a second terminal, delete all of the StatefulSet's Pods:",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "start_line": 391,
+        "end_line": 391
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pod -l app=nginx\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 393,
+        "end_line": 395
+      },
+      {
+        "type": "code_block",
+        "text": "pod \"web-0\" deleted\npod \"web-1\" deleted\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "info": "",
+        "start_line": 396,
+        "end_line": 399
+      },
+      {
+        "type": "paragraph",
+        "text": "Examine the output of the `kubectl get` command in the first terminal, and wait\nfor all of the Pods to transition to Running and Ready.",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "start_line": 400,
+        "end_line": 401
+      },
+      {
+        "type": "code_block",
+        "text": "# This should already be running\nkubectl get pod --watch -l app=nginx\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 403,
+        "end_line": 406
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY     STATUS              RESTARTS   AGE\nweb-0     0/1       ContainerCreating   0          0s\nNAME      READY     STATUS    RESTARTS   AGE\nweb-0     1/1       Running   0          2s\nweb-1     0/1       Pending   0         0s\nweb-1     0/1       Pending   0         0s\nweb-1     0/1       ContainerCreating   0         0s\nweb-1     1/1       Running   0         34s\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "info": "",
+        "start_line": 407,
+        "end_line": 416
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify the web servers continue to serve their hostnames:",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "start_line": 418,
+        "end_line": 418
+      },
+      {
+        "type": "code_block",
+        "text": "for i in 0 1; do kubectl exec -i -t \"web-$i\" -- curl http://localhost/; done\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "info": "",
+        "start_line": 420,
+        "end_line": 422
+      },
+      {
+        "type": "code_block",
+        "text": "web-0\nweb-1\n",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "info": "",
+        "start_line": 423,
+        "end_line": 426
+      },
+      {
+        "type": "paragraph",
+        "text": "Even though `web-0` and `web-1` were rescheduled, they continue to serve their\nhostnames because the PersistentVolumes associated with their\nPersistentVolumeClaims are remounted to their `volumeMounts`. No matter what\nnode `web-0`and `web-1` are scheduled on, their PersistentVolumes will be\nmounted to the appropriate mount points.",
+        "heading_path": [
+          "Pods in a StatefulSet",
+          "Writing to stable storage"
+        ],
+        "start_line": 428,
+        "end_line": 432
+      },
+      {
+        "type": "paragraph",
+        "text": "Scaling a StatefulSet refers to increasing or decreasing the number of replicas\n(horizontal scaling).\nThis is accomplished by updating the `replicas` field. You can use either\n[`kubectl scale`](/docs/reference/generated/kubectl/kubectl-commands/#scale) or\n[`kubectl patch`](/docs/reference/generated/kubectl/kubectl-commands/#patch) to scale a StatefulSet.",
+        "heading_path": [
+          "Scaling a StatefulSet"
+        ],
+        "start_line": 436,
+        "end_line": 440
+      },
+      {
+        "type": "paragraph",
+        "text": "Scaling up means adding more replicas.\nProvided that your app is able to distribute work across the StatefulSet, the new\nlarger set of Pods can perform more of that work.",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Scaling up"
+        ],
+        "start_line": 444,
+        "end_line": 446
+      },
+      {
+        "type": "paragraph",
+        "text": "In one terminal window, watch the Pods in the StatefulSet:",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Scaling up"
+        ],
+        "start_line": 448,
+        "end_line": 448
+      },
+      {
+        "type": "code_block",
+        "text": "# If you already have a watch running, you can continue using that.\n# Otherwise, start one.\n# End this watch when there are 5 healthy Pods for the StatefulSet\nkubectl get pods --watch -l app=nginx\n",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Scaling up"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 450,
+        "end_line": 455
+      },
+      {
+        "type": "paragraph",
+        "text": "In another terminal window, use `kubectl scale` to scale the number of replicas\nto 5:",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Scaling up"
+        ],
+        "start_line": 457,
+        "end_line": 458
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl scale sts web --replicas=5\n",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Scaling up"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 460,
+        "end_line": 462
+      },
+      {
+        "type": "code_block",
+        "text": "statefulset.apps/web scaled\n",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Scaling up"
+        ],
+        "info": "",
+        "start_line": 463,
+        "end_line": 465
+      },
+      {
+        "type": "paragraph",
+        "text": "Examine the output of the `kubectl get` command in the first terminal, and wait\nfor the three additional Pods to transition to Running and Ready.",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Scaling up"
+        ],
+        "start_line": 467,
+        "end_line": 468
+      },
+      {
+        "type": "code_block",
+        "text": "# This should already be running\nkubectl get pod --watch -l app=nginx\n",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Scaling up"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 470,
+        "end_line": 473
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY     STATUS    RESTARTS   AGE\nweb-0     1/1       Running   0          2h\nweb-1     1/1       Running   0          2h\nNAME      READY     STATUS    RESTARTS   AGE\nweb-2     0/1       Pending   0          0s\nweb-2     0/1       Pending   0         0s\nweb-2     0/1       ContainerCreating   0         0s\nweb-2     1/1       Running   0         19s\nweb-3     0/1       Pending   0         0s\nweb-3     0/1       Pending   0         0s\nweb-3     0/1       ContainerCreating   0         0s\nweb-3     1/1       Running   0         18s\nweb-4     0/1       Pending   0         0s\nweb-4     0/1       Pending   0         0s\nweb-4     0/1       ContainerCreating   0         0s\nweb-4     1/1       Running   0         19s\n",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Scaling up"
+        ],
+        "info": "",
+        "start_line": 474,
+        "end_line": 491
+      },
+      {
+        "type": "paragraph",
+        "text": "The StatefulSet controller scaled the number of replicas. As with\n[StatefulSet creation](#ordered-pod-creation), the StatefulSet controller\ncreated each Pod sequentially with respect to its ordinal index, and it\nwaited for each Pod's predecessor to be Running and Ready before launching the\nsubsequent Pod.",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Scaling up"
+        ],
+        "start_line": 493,
+        "end_line": 497
+      },
+      {
+        "type": "paragraph",
+        "text": "Scaling down means reducing the number of replicas. For example, you\nmight do this because the level of traffic to a service has decreased,\nand at the current scale there are idle resources.",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Scaling down"
+        ],
+        "start_line": 501,
+        "end_line": 503
+      },
+      {
+        "type": "paragraph",
+        "text": "In one terminal, watch the StatefulSet's Pods:",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Scaling down"
+        ],
+        "start_line": 505,
+        "end_line": 505
+      },
+      {
+        "type": "code_block",
+        "text": "# End this watch when there are only 3 Pods for the StatefulSet\nkubectl get pod --watch -l app=nginx\n",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Scaling down"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 507,
+        "end_line": 510
+      },
+      {
+        "type": "paragraph",
+        "text": "In another terminal, use `kubectl patch` to scale the StatefulSet back down to\nthree replicas:",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Scaling down"
+        ],
+        "start_line": 512,
+        "end_line": 513
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch sts web -p '{\"spec\":{\"replicas\":3}}'\n",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Scaling down"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 515,
+        "end_line": 517
+      },
+      {
+        "type": "code_block",
+        "text": "statefulset.apps/web patched\n",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Scaling down"
+        ],
+        "info": "",
+        "start_line": 518,
+        "end_line": 520
+      },
+      {
+        "type": "paragraph",
+        "text": "Wait for `web-4` and `web-3` to transition to Terminating.",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Scaling down"
+        ],
+        "start_line": 522,
+        "end_line": 522
+      },
+      {
+        "type": "code_block",
+        "text": "# This should already be running\nkubectl get pods --watch -l app=nginx\n",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Scaling down"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 524,
+        "end_line": 527
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY     STATUS              RESTARTS   AGE\nweb-0     1/1       Running             0          3h\nweb-1     1/1       Running             0          3h\nweb-2     1/1       Running             0          55s\nweb-3     1/1       Running             0          36s\nweb-4     0/1       ContainerCreating   0          18s\nNAME      READY     STATUS    RESTARTS   AGE\nweb-4     1/1       Running   0          19s\nweb-4     1/1       Terminating   0         24s\nweb-4     1/1       Terminating   0         24s\nweb-3     1/1       Terminating   0         42s\nweb-3     1/1       Terminating   0         42s\n",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Scaling down"
+        ],
+        "info": "",
+        "start_line": 528,
+        "end_line": 541
+      },
+      {
+        "type": "paragraph",
+        "text": "The control plane deleted one Pod at a time, in reverse order with respect\nto its ordinal index, and it waited for each Pod to be completely shut down\nbefore deleting the next one.",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Ordered Pod termination"
+        ],
+        "start_line": 545,
+        "end_line": 547
+      },
+      {
+        "type": "paragraph",
+        "text": "Get the StatefulSet's PersistentVolumeClaims:",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Ordered Pod termination"
+        ],
+        "start_line": 549,
+        "end_line": 549
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pvc -l app=nginx\n",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Ordered Pod termination"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 551,
+        "end_line": 553
+      },
+      {
+        "type": "code_block",
+        "text": "NAME        STATUS    VOLUME                                     CAPACITY   ACCESSMODES   AGE\nwww-web-0   Bound     pvc-15c268c7-b507-11e6-932f-42010a800002   1Gi        RWO           13h\nwww-web-1   Bound     pvc-15c79307-b507-11e6-932f-42010a800002   1Gi        RWO           13h\nwww-web-2   Bound     pvc-e1125b27-b508-11e6-932f-42010a800002   1Gi        RWO           13h\nwww-web-3   Bound     pvc-e1176df6-b508-11e6-932f-42010a800002   1Gi        RWO           13h\nwww-web-4   Bound     pvc-e11bb5f8-b508-11e6-932f-42010a800002   1Gi        RWO           13h\n\n",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Ordered Pod termination"
+        ],
+        "info": "",
+        "start_line": 554,
+        "end_line": 562
+      },
+      {
+        "type": "paragraph",
+        "text": "There are still five PersistentVolumeClaims and five PersistentVolumes.\nWhen exploring a Pod's [stable storage](#writing-to-stable-storage), you saw that\nthe PersistentVolumes mounted to the Pods of a StatefulSet are not deleted when the\nStatefulSet's Pods are deleted. This is still true when Pod deletion is caused by\nscaling the StatefulSet down.",
+        "heading_path": [
+          "Scaling a StatefulSet",
+          "Ordered Pod termination"
+        ],
+        "start_line": 564,
+        "end_line": 568
+      },
+      {
+        "type": "paragraph",
+        "text": "The StatefulSet controller supports automated updates.  The\nstrategy used is determined by the `spec.updateStrategy` field of the\nStatefulSet API object. This feature can be used to upgrade the container\nimages, resource requests and/or limits, labels, and annotations of the Pods in a\nStatefulSet.",
+        "heading_path": [
+          "Updating StatefulSets"
+        ],
+        "start_line": 572,
+        "end_line": 576
+      },
+      {
+        "type": "paragraph",
+        "text": "There are two valid update strategies, `RollingUpdate` (the default) and\n`OnDelete`.",
+        "heading_path": [
+          "Updating StatefulSets"
+        ],
+        "start_line": 578,
+        "end_line": 579
+      },
+      {
+        "type": "paragraph",
+        "text": "The `RollingUpdate` update strategy will update all Pods in a StatefulSet, in\nreverse ordinal order, while respecting the StatefulSet guarantees.",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate"
+        ],
+        "start_line": 583,
+        "end_line": 584
+      },
+      {
+        "type": "paragraph",
+        "text": "You can split updates to a StatefulSet that uses the `RollingUpdate` strategy\ninto _partitions_, by specifying `.spec.updateStrategy.rollingUpdate.partition`.\nYou'll practice that later in this tutorial.",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate"
+        ],
+        "start_line": 586,
+        "end_line": 588
+      },
+      {
+        "type": "paragraph",
+        "text": "First, try a simple rolling update.",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate"
+        ],
+        "start_line": 590,
+        "end_line": 590
+      },
+      {
+        "type": "paragraph",
+        "text": "In one terminal window, patch the `web` StatefulSet to change the container\nimage again:",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate"
+        ],
+        "start_line": 592,
+        "end_line": 593
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch statefulset web --type='json' -p='[{\"op\": \"replace\", \"path\": \"/spec/template/spec/containers/0/image\", \"value\":\"registry.k8s.io/nginx-slim:0.24\"}]'\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 595,
+        "end_line": 597
+      },
+      {
+        "type": "code_block",
+        "text": "statefulset.apps/web patched\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate"
+        ],
+        "info": "",
+        "start_line": 598,
+        "end_line": 600
+      },
+      {
+        "type": "paragraph",
+        "text": "In another terminal, watch the Pods in the StatefulSet:",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate"
+        ],
+        "start_line": 602,
+        "end_line": 602
+      },
+      {
+        "type": "code_block",
+        "text": "# End this watch when the rollout is complete\n#\n# If you're not sure, leave it running one more minute\nkubectl get pod -l app=nginx --watch\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 604,
+        "end_line": 609
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate"
+        ],
+        "start_line": 610,
+        "end_line": 610
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY     STATUS    RESTARTS   AGE\nweb-0     1/1       Running   0          7m\nweb-1     1/1       Running   0          7m\nweb-2     1/1       Running   0          8m\nweb-2     1/1       Terminating   0         8m\nweb-2     1/1       Terminating   0         8m\nweb-2     0/1       Terminating   0         8m\nweb-2     0/1       Terminating   0         8m\nweb-2     0/1       Terminating   0         8m\nweb-2     0/1       Terminating   0         8m\nweb-2     0/1       Pending   0         0s\nweb-2     0/1       Pending   0         0s\nweb-2     0/1       ContainerCreating   0         0s\nweb-2     1/1       Running   0         19s\nweb-1     1/1       Terminating   0         8m\nweb-1     0/1       Terminating   0         8m\nweb-1     0/1       Terminating   0         8m\nweb-1     0/1       Terminating   0         8m\nweb-1     0/1       Pending   0         0s\nweb-1     0/1       Pending   0         0s\nweb-1     0/1       ContainerCreating   0         0s\nweb-1     1/1       Running   0         6s\nweb-0     1/1       Terminating   0         7m\nweb-0     1/1       Terminating   0         7m\nweb-0     0/1       Terminating   0         7m\nweb-0     0/1       Terminating   0         7m\nweb-0     0/1       Terminating   0         7m\nweb-0     0/1       Terminating   0         7m\nweb-0     0/1       Pending   0         0s\nweb-0     0/1       Pending   0         0s\nweb-0     0/1       ContainerCreating   0         0s\nweb-0     1/1       Running   0         10s\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate"
+        ],
+        "info": "",
+        "start_line": 611,
+        "end_line": 644
+      },
+      {
+        "type": "paragraph",
+        "text": "The Pods in the StatefulSet are updated in reverse ordinal order. The\nStatefulSet controller terminates each Pod, and waits for it to transition to Running and\nReady prior to updating the next Pod. Note that, even though the StatefulSet\ncontroller will not proceed to update the next Pod until its ordinal successor\nis Running and Ready, it will restore any Pod that fails during the update to\nthat Pod's existing version.",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate"
+        ],
+        "start_line": 646,
+        "end_line": 651
+      },
+      {
+        "type": "paragraph",
+        "text": "Pods that have already received the update will be restored to the updated version,\nand Pods that have not yet received the update will be restored to the previous\nversion. In this way, the controller attempts to continue to keep the application\nhealthy and the update consistent in the presence of intermittent failures.",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate"
+        ],
+        "start_line": 653,
+        "end_line": 656
+      },
+      {
+        "type": "paragraph",
+        "text": "Get the Pods to view their container images:",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate"
+        ],
+        "start_line": 658,
+        "end_line": 658
+      },
+      {
+        "type": "code_block",
+        "text": "for p in 0 1 2; do kubectl get pod \"web-$p\" --template '{{range $i, $c := .spec.containers}}{{$c.image}}{{end}}'; echo; done\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 660,
+        "end_line": 662
+      },
+      {
+        "type": "code_block",
+        "text": "registry.k8s.io/nginx-slim:0.24\nregistry.k8s.io/nginx-slim:0.24\nregistry.k8s.io/nginx-slim:0.24\n\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate"
+        ],
+        "info": "",
+        "start_line": 663,
+        "end_line": 668
+      },
+      {
+        "type": "paragraph",
+        "text": "All the Pods in the StatefulSet are now running the previous container image.",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate"
+        ],
+        "start_line": 670,
+        "end_line": 670
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nYou can also use `kubectl rollout status sts/<name>` to view\nthe status of a rolling update to a StatefulSet\n{{< /note >}}",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 672,
+        "end_line": 675
+      },
+      {
+        "type": "paragraph",
+        "text": "You can split updates to a StatefulSet that uses the `RollingUpdate` strategy\ninto _partitions_, by specifying `.spec.updateStrategy.rollingUpdate.partition`.",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Staging an update"
+        ],
+        "start_line": 679,
+        "end_line": 680
+      },
+      {
+        "type": "paragraph",
+        "text": "For more context, you can read [Partitioned rolling updates](/docs/concepts/workloads/controllers/statefulset/#partitions)\nin the StatefulSet concept page.",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Staging an update"
+        ],
+        "start_line": 682,
+        "end_line": 683
+      },
+      {
+        "type": "paragraph",
+        "text": "You can stage an update to a StatefulSet by using the `partition` field within\n`.spec.updateStrategy.rollingUpdate`.\nFor this update, you will keep the existing Pods in the StatefulSet\nunchanged whilst you change the pod template for the StatefulSet.\nThen you - or, outside of a tutorial, some external automation - can\ntrigger that prepared update.",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Staging an update"
+        ],
+        "start_line": 685,
+        "end_line": 690
+      },
+      {
+        "type": "paragraph",
+        "text": "First, patch the `web` StatefulSet to add a partition to the `updateStrategy` field:",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Staging an update"
+        ],
+        "start_line": 692,
+        "end_line": 692
+      },
+      {
+        "type": "code_block",
+        "text": "# The value of \"partition\" determines which ordinals a change applies to\n# Make sure to use a number bigger than the last ordinal for the\n# StatefulSet\nkubectl patch statefulset web -p '{\"spec\":{\"updateStrategy\":{\"type\":\"RollingUpdate\",\"rollingUpdate\":{\"partition\":3}}}}'\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Staging an update"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 694,
+        "end_line": 699
+      },
+      {
+        "type": "code_block",
+        "text": "statefulset.apps/web patched\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Staging an update"
+        ],
+        "info": "",
+        "start_line": 700,
+        "end_line": 702
+      },
+      {
+        "type": "paragraph",
+        "text": "Patch the StatefulSet again to change the container image that this\nStatefulSet uses:",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Staging an update"
+        ],
+        "start_line": 704,
+        "end_line": 705
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch statefulset web --type='json' -p='[{\"op\": \"replace\", \"path\": \"/spec/template/spec/containers/0/image\", \"value\":\"registry.k8s.io/nginx-slim:0.21\"}]'\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Staging an update"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 707,
+        "end_line": 709
+      },
+      {
+        "type": "code_block",
+        "text": "statefulset.apps/web patched\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Staging an update"
+        ],
+        "info": "",
+        "start_line": 710,
+        "end_line": 712
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete a Pod in the StatefulSet:",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Staging an update"
+        ],
+        "start_line": 714,
+        "end_line": 714
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pod web-2\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Staging an update"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 716,
+        "end_line": 718
+      },
+      {
+        "type": "code_block",
+        "text": "pod \"web-2\" deleted\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Staging an update"
+        ],
+        "info": "",
+        "start_line": 719,
+        "end_line": 721
+      },
+      {
+        "type": "paragraph",
+        "text": "Wait for the replacement `web-2` Pod to be Running and Ready:",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Staging an update"
+        ],
+        "start_line": 723,
+        "end_line": 723
+      },
+      {
+        "type": "code_block",
+        "text": "# End the watch when you see that web-2 is healthy\nkubectl get pod -l app=nginx --watch\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Staging an update"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 725,
+        "end_line": 728
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY     STATUS              RESTARTS   AGE\nweb-0     1/1       Running             0          4m\nweb-1     1/1       Running             0          4m\nweb-2     0/1       ContainerCreating   0          11s\nweb-2     1/1       Running   0         18s\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Staging an update"
+        ],
+        "info": "",
+        "start_line": 729,
+        "end_line": 735
+      },
+      {
+        "type": "paragraph",
+        "text": "Get the Pod's container image:",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Staging an update"
+        ],
+        "start_line": 737,
+        "end_line": 737
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod web-2 --template '{{range $i, $c := .spec.containers}}{{$c.image}}{{end}}'\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Staging an update"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 739,
+        "end_line": 741
+      },
+      {
+        "type": "code_block",
+        "text": "registry.k8s.io/nginx-slim:0.24\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Staging an update"
+        ],
+        "info": "",
+        "start_line": 742,
+        "end_line": 744
+      },
+      {
+        "type": "paragraph",
+        "text": "Notice that, even though the update strategy is `RollingUpdate` the StatefulSet\nrestored the Pod with the original container image. This is because the\nordinal of the Pod is less than the `partition` specified by the\n`updateStrategy`.",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Staging an update"
+        ],
+        "start_line": 746,
+        "end_line": 749
+      },
+      {
+        "type": "paragraph",
+        "text": "You're now going to try a [canary rollout](https://glossary.cncf.io/canary-deployment/)\nof that staged change.",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "start_line": 753,
+        "end_line": 754
+      },
+      {
+        "type": "paragraph",
+        "text": "You can roll out a canary (to test the modified template) by decrementing the `partition`\nyou specified [above](#staging-an-update).",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "start_line": 756,
+        "end_line": 757
+      },
+      {
+        "type": "paragraph",
+        "text": "Patch the StatefulSet to decrement the partition:",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "start_line": 759,
+        "end_line": 759
+      },
+      {
+        "type": "code_block",
+        "text": "# The value of \"partition\" should match the highest existing ordinal for\n# the StatefulSet\nkubectl patch statefulset web -p '{\"spec\":{\"updateStrategy\":{\"type\":\"RollingUpdate\",\"rollingUpdate\":{\"partition\":2}}}}'\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 761,
+        "end_line": 765
+      },
+      {
+        "type": "code_block",
+        "text": "statefulset.apps/web patched\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "info": "",
+        "start_line": 766,
+        "end_line": 768
+      },
+      {
+        "type": "paragraph",
+        "text": "The control plane triggers replacement for `web-2` (implemented by\na graceful **delete** followed by creating a new Pod once the deletion\nis complete).\nWait for the new `web-2` Pod to be Running and Ready.",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "start_line": 770,
+        "end_line": 773
+      },
+      {
+        "type": "code_block",
+        "text": "# This should already be running\nkubectl get pod -l app=nginx --watch\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 775,
+        "end_line": 778
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY     STATUS              RESTARTS   AGE\nweb-0     1/1       Running             0          4m\nweb-1     1/1       Running             0          4m\nweb-2     0/1       ContainerCreating   0          11s\nweb-2     1/1       Running   0         18s\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "info": "",
+        "start_line": 779,
+        "end_line": 785
+      },
+      {
+        "type": "paragraph",
+        "text": "Get the Pod's container:",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "start_line": 787,
+        "end_line": 787
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod web-2 --template '{{range $i, $c := .spec.containers}}{{$c.image}}{{end}}'\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 789,
+        "end_line": 791
+      },
+      {
+        "type": "code_block",
+        "text": "registry.k8s.io/nginx-slim:0.21\n\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "info": "",
+        "start_line": 792,
+        "end_line": 795
+      },
+      {
+        "type": "paragraph",
+        "text": "When you changed the `partition`, the StatefulSet controller automatically\nupdated the `web-2` Pod because the Pod's ordinal was greater than or equal to\nthe `partition`.",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "start_line": 797,
+        "end_line": 799
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete the `web-1` Pod:",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "start_line": 801,
+        "end_line": 801
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pod web-1\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 803,
+        "end_line": 805
+      },
+      {
+        "type": "code_block",
+        "text": "pod \"web-1\" deleted\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "info": "",
+        "start_line": 806,
+        "end_line": 808
+      },
+      {
+        "type": "paragraph",
+        "text": "Wait for the `web-1` Pod to be Running and Ready.",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "start_line": 810,
+        "end_line": 810
+      },
+      {
+        "type": "code_block",
+        "text": "# This should already be running\nkubectl get pod -l app=nginx --watch\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 812,
+        "end_line": 815
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "start_line": 816,
+        "end_line": 816
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY     STATUS        RESTARTS   AGE\nweb-0     1/1       Running       0          6m\nweb-1     0/1       Terminating   0          6m\nweb-2     1/1       Running       0          2m\nweb-1     0/1       Terminating   0         6m\nweb-1     0/1       Terminating   0         6m\nweb-1     0/1       Terminating   0         6m\nweb-1     0/1       Pending   0         0s\nweb-1     0/1       Pending   0         0s\nweb-1     0/1       ContainerCreating   0         0s\nweb-1     1/1       Running   0         18s\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "info": "",
+        "start_line": 817,
+        "end_line": 829
+      },
+      {
+        "type": "paragraph",
+        "text": "Get the `web-1` Pod's container image:",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "start_line": 831,
+        "end_line": 831
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod web-1 --template '{{range $i, $c := .spec.containers}}{{$c.image}}{{end}}'\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 833,
+        "end_line": 835
+      },
+      {
+        "type": "code_block",
+        "text": "registry.k8s.io/nginx-slim:0.24\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "info": "",
+        "start_line": 836,
+        "end_line": 838
+      },
+      {
+        "type": "paragraph",
+        "text": "`web-1` was restored to its original configuration because the Pod's ordinal\nwas less than the partition. When a partition is specified, all Pods with an\nordinal that is greater than or equal to the partition will be updated when the\nStatefulSet's `.spec.template` is updated. If a Pod that has an ordinal less\nthan the partition is deleted or otherwise terminated, it will be restored to\nits original configuration.",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Rolling out a canary"
+        ],
+        "start_line": 840,
+        "end_line": 845
+      },
+      {
+        "type": "paragraph",
+        "text": "You can perform a phased roll out (e.g. a linear, geometric, or exponential\nroll out) using a partitioned rolling update in a similar manner to how you\nrolled out a [canary](#rolling-out-a-canary). To perform a phased roll out, set\nthe `partition` to the ordinal at which you want the controller to pause the\nupdate.",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Phased roll outs"
+        ],
+        "start_line": 849,
+        "end_line": 853
+      },
+      {
+        "type": "paragraph",
+        "text": "The partition is currently set to `2`. Set the partition to `0`:",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Phased roll outs"
+        ],
+        "start_line": 855,
+        "end_line": 855
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch statefulset web -p '{\"spec\":{\"updateStrategy\":{\"type\":\"RollingUpdate\",\"rollingUpdate\":{\"partition\":0}}}}'\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Phased roll outs"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 857,
+        "end_line": 859
+      },
+      {
+        "type": "code_block",
+        "text": "statefulset.apps/web patched\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Phased roll outs"
+        ],
+        "info": "",
+        "start_line": 860,
+        "end_line": 862
+      },
+      {
+        "type": "paragraph",
+        "text": "Wait for all of the Pods in the StatefulSet to become Running and Ready.",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Phased roll outs"
+        ],
+        "start_line": 864,
+        "end_line": 864
+      },
+      {
+        "type": "code_block",
+        "text": "# This should already be running\nkubectl get pod -l app=nginx --watch\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Phased roll outs"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 866,
+        "end_line": 869
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Phased roll outs"
+        ],
+        "start_line": 870,
+        "end_line": 870
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY     STATUS              RESTARTS   AGE\nweb-0     1/1       Running             0          3m\nweb-1     0/1       ContainerCreating   0          11s\nweb-2     1/1       Running             0          2m\nweb-1     1/1       Running   0         18s\nweb-0     1/1       Terminating   0         3m\nweb-0     1/1       Terminating   0         3m\nweb-0     0/1       Terminating   0         3m\nweb-0     0/1       Terminating   0         3m\nweb-0     0/1       Terminating   0         3m\nweb-0     0/1       Terminating   0         3m\nweb-0     0/1       Pending   0         0s\nweb-0     0/1       Pending   0         0s\nweb-0     0/1       ContainerCreating   0         0s\nweb-0     1/1       Running   0         3s\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Phased roll outs"
+        ],
+        "info": "",
+        "start_line": 871,
+        "end_line": 887
+      },
+      {
+        "type": "paragraph",
+        "text": "Get the container image details for the Pods in the StatefulSet:",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Phased roll outs"
+        ],
+        "start_line": 889,
+        "end_line": 889
+      },
+      {
+        "type": "code_block",
+        "text": "for p in 0 1 2; do kubectl get pod \"web-$p\" --template '{{range $i, $c := .spec.containers}}{{$c.image}}{{end}}'; echo; done\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Phased roll outs"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 891,
+        "end_line": 893
+      },
+      {
+        "type": "code_block",
+        "text": "registry.k8s.io/nginx-slim:0.21\nregistry.k8s.io/nginx-slim:0.21\nregistry.k8s.io/nginx-slim:0.21\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Phased roll outs"
+        ],
+        "info": "",
+        "start_line": 894,
+        "end_line": 898
+      },
+      {
+        "type": "paragraph",
+        "text": "By moving the `partition` to `0`, you allowed the StatefulSet to\ncontinue the update process.",
+        "heading_path": [
+          "Updating StatefulSets",
+          "RollingUpdate",
+          "Phased roll outs"
+        ],
+        "start_line": 900,
+        "end_line": 901
+      },
+      {
+        "type": "paragraph",
+        "text": "You select this update strategy for a StatefulSet by setting the\n`.spec.updateStrategy.type` to `OnDelete`.",
+        "heading_path": [
+          "Updating StatefulSets",
+          "OnDelete"
+        ],
+        "start_line": 905,
+        "end_line": 906
+      },
+      {
+        "type": "paragraph",
+        "text": "Patch the `web` StatefulSet to use the `OnDelete` update strategy:",
+        "heading_path": [
+          "Updating StatefulSets",
+          "OnDelete"
+        ],
+        "start_line": 908,
+        "end_line": 908
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch statefulset web -p '{\"spec\":{\"updateStrategy\":{\"type\":\"OnDelete\", \"rollingUpdate\": null}}}'\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "OnDelete"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 910,
+        "end_line": 912
+      },
+      {
+        "type": "code_block",
+        "text": "statefulset.apps/web patched\n",
+        "heading_path": [
+          "Updating StatefulSets",
+          "OnDelete"
+        ],
+        "info": "",
+        "start_line": 913,
+        "end_line": 915
+      },
+      {
+        "type": "paragraph",
+        "text": "When you select this update strategy, the StatefulSet controller does not\nautomatically update Pods when a modification is made to the StatefulSet's\n`.spec.template` field. You need to manage the rollout yourself - either\nmanually, or using separate automation.",
+        "heading_path": [
+          "Updating StatefulSets",
+          "OnDelete"
+        ],
+        "start_line": 917,
+        "end_line": 920
+      },
+      {
+        "type": "paragraph",
+        "text": "StatefulSet supports both _non-cascading_ and _cascading_ deletion. In a\nnon-cascading **delete**, the StatefulSet's Pods are not deleted when the\nStatefulSet is deleted. In a cascading **delete**, both the StatefulSet and\nits Pods are deleted.",
+        "heading_path": [
+          "Deleting StatefulSets"
+        ],
+        "start_line": 924,
+        "end_line": 927
+      },
+      {
+        "type": "paragraph",
+        "text": "Read [Use Cascading Deletion in a Cluster](/docs/tasks/administer-cluster/use-cascading-deletion/)\nto learn about cascading deletion generally.",
+        "heading_path": [
+          "Deleting StatefulSets"
+        ],
+        "start_line": 929,
+        "end_line": 930
+      },
+      {
+        "type": "paragraph",
+        "text": "In one terminal window, watch the Pods in the StatefulSet.",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "start_line": 934,
+        "end_line": 934
+      },
+      {
+        "type": "code_block",
+        "text": "# End this watch when there are no Pods for the StatefulSet\nkubectl get pods --watch -l app=nginx\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "info": "",
+        "start_line": 936,
+        "end_line": 939
+      },
+      {
+        "type": "paragraph",
+        "text": "Use [`kubectl delete`](/docs/reference/generated/kubectl/kubectl-commands/#delete) to delete the\nStatefulSet. Make sure to supply the `--cascade=orphan` parameter to the\ncommand. This parameter tells Kubernetes to only delete the StatefulSet, and to\n**not** delete any of its Pods.",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "start_line": 941,
+        "end_line": 944
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete statefulset web --cascade=orphan\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 946,
+        "end_line": 948
+      },
+      {
+        "type": "code_block",
+        "text": "statefulset.apps \"web\" deleted\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "info": "",
+        "start_line": 949,
+        "end_line": 951
+      },
+      {
+        "type": "paragraph",
+        "text": "Get the Pods, to examine their status:",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "start_line": 953,
+        "end_line": 953
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l app=nginx\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 955,
+        "end_line": 957
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY     STATUS    RESTARTS   AGE\nweb-0     1/1       Running   0          6m\nweb-1     1/1       Running   0          7m\nweb-2     1/1       Running   0          5m\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "info": "",
+        "start_line": 958,
+        "end_line": 963
+      },
+      {
+        "type": "paragraph",
+        "text": "Even though `web` has been deleted, all of the Pods are still Running and Ready.\nDelete `web-0`:",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "start_line": 965,
+        "end_line": 966
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pod web-0\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 968,
+        "end_line": 970
+      },
+      {
+        "type": "code_block",
+        "text": "pod \"web-0\" deleted\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "info": "",
+        "start_line": 971,
+        "end_line": 973
+      },
+      {
+        "type": "paragraph",
+        "text": "Get the StatefulSet's Pods:",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "start_line": 975,
+        "end_line": 975
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l app=nginx\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 977,
+        "end_line": 979
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY     STATUS    RESTARTS   AGE\nweb-1     1/1       Running   0          10m\nweb-2     1/1       Running   0          7m\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "info": "",
+        "start_line": 980,
+        "end_line": 984
+      },
+      {
+        "type": "paragraph",
+        "text": "As the `web` StatefulSet has been deleted, `web-0` has not been relaunched.",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "start_line": 986,
+        "end_line": 986
+      },
+      {
+        "type": "paragraph",
+        "text": "In one terminal, watch the StatefulSet's Pods.",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "start_line": 988,
+        "end_line": 988
+      },
+      {
+        "type": "code_block",
+        "text": "# Leave this watch running until the next time you start a watch\nkubectl get pods --watch -l app=nginx\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 990,
+        "end_line": 993
+      },
+      {
+        "type": "paragraph",
+        "text": "In a second terminal, recreate the StatefulSet. Note that, unless\nyou deleted the `nginx` Service (which you should not have), you will see\nan error indicating that the Service already exists.",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "start_line": 995,
+        "end_line": 997
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/web/web.yaml\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 999,
+        "end_line": 1001
+      },
+      {
+        "type": "code_block",
+        "text": "statefulset.apps/web created\nservice/nginx unchanged\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "info": "",
+        "start_line": 1002,
+        "end_line": 1005
+      },
+      {
+        "type": "paragraph",
+        "text": "Ignore the error. It only indicates that an attempt was made to create the _nginx_\nheadless Service even though that Service already exists.",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "start_line": 1007,
+        "end_line": 1008
+      },
+      {
+        "type": "paragraph",
+        "text": "Examine the output of the `kubectl get` command running in the first terminal.",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "start_line": 1010,
+        "end_line": 1010
+      },
+      {
+        "type": "code_block",
+        "text": "# This should already be running\nkubectl get pods --watch -l app=nginx\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1012,
+        "end_line": 1015
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY     STATUS    RESTARTS   AGE\nweb-1     1/1       Running   0          16m\nweb-2     1/1       Running   0          2m\nNAME      READY     STATUS    RESTARTS   AGE\nweb-0     0/1       Pending   0          0s\nweb-0     0/1       Pending   0         0s\nweb-0     0/1       ContainerCreating   0         0s\nweb-0     1/1       Running   0         18s\nweb-2     1/1       Terminating   0         3m\nweb-2     0/1       Terminating   0         3m\nweb-2     0/1       Terminating   0         3m\nweb-2     0/1       Terminating   0         3m\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "info": "",
+        "start_line": 1016,
+        "end_line": 1029
+      },
+      {
+        "type": "paragraph",
+        "text": "When the `web` StatefulSet was recreated, it first relaunched `web-0`.\nSince `web-1` was already Running and Ready, when `web-0` transitioned to\nRunning and Ready, it adopted this Pod. Since you recreated the StatefulSet\nwith `replicas` equal to 2, once `web-0` had been recreated, and once\n`web-1` had been determined to already be Running and Ready, `web-2` was\nterminated.",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "start_line": 1031,
+        "end_line": 1036
+      },
+      {
+        "type": "paragraph",
+        "text": "Now take another look at the contents of the `index.html` file served by the\nPods' webservers:",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "start_line": 1038,
+        "end_line": 1039
+      },
+      {
+        "type": "code_block",
+        "text": "for i in 0 1; do kubectl exec -i -t \"web-$i\" -- curl http://localhost/; done\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1041,
+        "end_line": 1043
+      },
+      {
+        "type": "code_block",
+        "text": "web-0\nweb-1\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "info": "",
+        "start_line": 1045,
+        "end_line": 1048
+      },
+      {
+        "type": "paragraph",
+        "text": "Even though you deleted both the StatefulSet and the `web-0` Pod, it still\nserves the hostname originally entered into its `index.html` file. This is\nbecause the StatefulSet never deletes the PersistentVolumes associated with a\nPod. When you recreated the StatefulSet and it relaunched `web-0`, its original\nPersistentVolume was remounted.",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Non-cascading delete"
+        ],
+        "start_line": 1050,
+        "end_line": 1054
+      },
+      {
+        "type": "paragraph",
+        "text": "In one terminal window, watch the Pods in the StatefulSet.",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "start_line": 1058,
+        "end_line": 1058
+      },
+      {
+        "type": "code_block",
+        "text": "# Leave this running until the next page section\nkubectl get pods --watch -l app=nginx\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1060,
+        "end_line": 1063
+      },
+      {
+        "type": "paragraph",
+        "text": "In another terminal, delete the StatefulSet again. This time, omit the\n`--cascade=orphan` parameter.",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "start_line": 1065,
+        "end_line": 1066
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete statefulset web\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1068,
+        "end_line": 1070
+      },
+      {
+        "type": "code_block",
+        "text": "statefulset.apps \"web\" deleted\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "info": "",
+        "start_line": 1072,
+        "end_line": 1074
+      },
+      {
+        "type": "paragraph",
+        "text": "Examine the output of the `kubectl get` command running in the first terminal,\nand wait for all of the Pods to transition to Terminating.",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "start_line": 1076,
+        "end_line": 1077
+      },
+      {
+        "type": "code_block",
+        "text": "# This should already be running\nkubectl get pods --watch -l app=nginx\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1079,
+        "end_line": 1082
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY     STATUS    RESTARTS   AGE\nweb-0     1/1       Running   0          11m\nweb-1     1/1       Running   0          27m\nNAME      READY     STATUS        RESTARTS   AGE\nweb-0     1/1       Terminating   0          12m\nweb-1     1/1       Terminating   0         29m\nweb-0     0/1       Terminating   0         12m\nweb-0     0/1       Terminating   0         12m\nweb-0     0/1       Terminating   0         12m\nweb-1     0/1       Terminating   0         29m\nweb-1     0/1       Terminating   0         29m\nweb-1     0/1       Terminating   0         29m\n\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "info": "",
+        "start_line": 1084,
+        "end_line": 1098
+      },
+      {
+        "type": "paragraph",
+        "text": "As you saw in the [Scaling Down](#scaling-down) section, the Pods\nare terminated one at a time, with respect to the reverse order of their ordinal\nindices. Before terminating a Pod, the StatefulSet controller waits for\nthe Pod's successor to be completely terminated.",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "start_line": 1100,
+        "end_line": 1103
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nAlthough a cascading delete removes a StatefulSet together with its Pods,\nthe cascade does **not** delete the headless Service associated with the StatefulSet.\nYou must delete the `nginx` Service manually.\n{{< /note >}}",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 1105,
+        "end_line": 1109
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete service nginx\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1111,
+        "end_line": 1113
+      },
+      {
+        "type": "code_block",
+        "text": "service \"nginx\" deleted\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "info": "",
+        "start_line": 1115,
+        "end_line": 1117
+      },
+      {
+        "type": "paragraph",
+        "text": "Recreate the StatefulSet and headless Service one more time:",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "start_line": 1119,
+        "end_line": 1119
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/web/web.yaml\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1121,
+        "end_line": 1123
+      },
+      {
+        "type": "code_block",
+        "text": "service/nginx created\nstatefulset.apps/web created\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "info": "",
+        "start_line": 1125,
+        "end_line": 1128
+      },
+      {
+        "type": "paragraph",
+        "text": "When all of the StatefulSet's Pods transition to Running and Ready, retrieve\nthe contents of their `index.html` files:",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "start_line": 1130,
+        "end_line": 1131
+      },
+      {
+        "type": "code_block",
+        "text": "for i in 0 1; do kubectl exec -i -t \"web-$i\" -- curl http://localhost/; done\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1133,
+        "end_line": 1135
+      },
+      {
+        "type": "code_block",
+        "text": "web-0\nweb-1\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "info": "",
+        "start_line": 1137,
+        "end_line": 1140
+      },
+      {
+        "type": "paragraph",
+        "text": "Even though you completely deleted the StatefulSet, and all of its Pods, the\nPods are recreated with their PersistentVolumes mounted, and `web-0` and\n`web-1` continue to serve their hostnames.",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "start_line": 1142,
+        "end_line": 1144
+      },
+      {
+        "type": "paragraph",
+        "text": "Finally, delete the `nginx` Service...",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "start_line": 1146,
+        "end_line": 1146
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete service nginx\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1148,
+        "end_line": 1150
+      },
+      {
+        "type": "code_block",
+        "text": "service \"nginx\" deleted\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "info": "",
+        "start_line": 1152,
+        "end_line": 1154
+      },
+      {
+        "type": "paragraph",
+        "text": "...and the `web` StatefulSet:",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "start_line": 1156,
+        "end_line": 1156
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete statefulset web\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1158,
+        "end_line": 1160
+      },
+      {
+        "type": "code_block",
+        "text": "statefulset \"web\" deleted\n",
+        "heading_path": [
+          "Deleting StatefulSets",
+          "Cascading delete"
+        ],
+        "info": "",
+        "start_line": 1162,
+        "end_line": 1164
+      },
+      {
+        "type": "paragraph",
+        "text": "For some distributed systems, the StatefulSet ordering guarantees are\nunnecessary and/or undesirable. These systems require only uniqueness and\nidentity.",
+        "heading_path": [
+          "Pod management policy"
+        ],
+        "start_line": 1168,
+        "end_line": 1170
+      },
+      {
+        "type": "paragraph",
+        "text": "You can specify a [Pod management policy](/docs/concepts/workloads/controllers/statefulset/#pod-management-policies)\nto avoid this strict ordering; either `OrderedReady` (the default), or `Parallel`.",
+        "heading_path": [
+          "Pod management policy"
+        ],
+        "start_line": 1172,
+        "end_line": 1173
+      },
+      {
+        "type": "paragraph",
+        "text": "`OrderedReady` pod management is the default for StatefulSets. It tells the\nStatefulSet controller to respect the ordering guarantees demonstrated\nabove.",
+        "heading_path": [
+          "Pod management policy",
+          "OrderedReady Pod management"
+        ],
+        "start_line": 1177,
+        "end_line": 1179
+      },
+      {
+        "type": "paragraph",
+        "text": "Use this when your application requires or expects that changes, such as rolling out a new\nversion of your application, happen in the strict order of the ordinal (pod number) that the StatefulSet provides.\nIn other words, if you have Pods `app-0`, `app-1` and `app-2`, Kubernetes will update `app-0` first and check it.\nOnce the checks are good, Kubernetes updates `app-1` and finally `app-2`.",
+        "heading_path": [
+          "Pod management policy",
+          "OrderedReady Pod management"
+        ],
+        "start_line": 1181,
+        "end_line": 1184
+      },
+      {
+        "type": "paragraph",
+        "text": "If you added two more Pods, Kubernetes would set up `app-3` and wait for that to become healthy before deploying\n`app-4`.",
+        "heading_path": [
+          "Pod management policy",
+          "OrderedReady Pod management"
+        ],
+        "start_line": 1186,
+        "end_line": 1187
+      },
+      {
+        "type": "paragraph",
+        "text": "Because this is the default setting, you've already practised using it.",
+        "heading_path": [
+          "Pod management policy",
+          "OrderedReady Pod management"
+        ],
+        "start_line": 1189,
+        "end_line": 1189
+      },
+      {
+        "type": "paragraph",
+        "text": "The alternative, `Parallel` pod management, tells the StatefulSet controller to launch or\nterminate all Pods in parallel, and not to wait for Pods to become `Running`\nand `Ready` or completely terminated prior to launching or terminating another\nPod.",
+        "heading_path": [
+          "Pod management policy",
+          "Parallel Pod management"
+        ],
+        "start_line": 1193,
+        "end_line": 1196
+      },
+      {
+        "type": "paragraph",
+        "text": "The `Parallel` pod management option only affects the behavior for scaling operations. Updates are not affected;\nKubernetes still rolls out changes in order. For this tutorial, the application is very simple: a webserver that\ntells you its hostname (because this is a StatefulSet, the hostname for each Pod is different and predictable).",
+        "heading_path": [
+          "Pod management policy",
+          "Parallel Pod management"
+        ],
+        "start_line": 1198,
+        "end_line": 1200
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/web/web-parallel.yaml\" %}}",
+        "heading_path": [
+          "Pod management policy",
+          "Parallel Pod management"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/web/web-parallel.yaml\" %}}"
+          }
+        ],
+        "start_line": 1202,
+        "end_line": 1202
+      },
+      {
+        "type": "paragraph",
+        "text": "This manifest is identical to the one you downloaded above except that the `.spec.podManagementPolicy`\nof the `web` StatefulSet is set to `Parallel`.",
+        "heading_path": [
+          "Pod management policy",
+          "Parallel Pod management"
+        ],
+        "start_line": 1204,
+        "end_line": 1205
+      },
+      {
+        "type": "paragraph",
+        "text": "In one terminal, watch the Pods in the StatefulSet.",
+        "heading_path": [
+          "Pod management policy",
+          "Parallel Pod management"
+        ],
+        "start_line": 1207,
+        "end_line": 1207
+      },
+      {
+        "type": "code_block",
+        "text": "# Leave this watch running until the end of the section\nkubectl get pod -l app=nginx --watch\n",
+        "heading_path": [
+          "Pod management policy",
+          "Parallel Pod management"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1209,
+        "end_line": 1212
+      },
+      {
+        "type": "paragraph",
+        "text": "In another terminal, reconfigure the StatefulSet for `Parallel` Pod management:",
+        "heading_path": [
+          "Pod management policy",
+          "Parallel Pod management"
+        ],
+        "start_line": 1214,
+        "end_line": 1214
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/web/web-parallel.yaml\n",
+        "heading_path": [
+          "Pod management policy",
+          "Parallel Pod management"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1216,
+        "end_line": 1218
+      },
+      {
+        "type": "code_block",
+        "text": "service/nginx updated\nstatefulset.apps/web updated\n",
+        "heading_path": [
+          "Pod management policy",
+          "Parallel Pod management"
+        ],
+        "info": "",
+        "start_line": 1219,
+        "end_line": 1222
+      },
+      {
+        "type": "paragraph",
+        "text": "Keep the terminal open where you're running the watch. In another terminal window, scale the\nStatefulSet:",
+        "heading_path": [
+          "Pod management policy",
+          "Parallel Pod management"
+        ],
+        "start_line": 1224,
+        "end_line": 1225
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl scale statefulset/web --replicas=5\n",
+        "heading_path": [
+          "Pod management policy",
+          "Parallel Pod management"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1227,
+        "end_line": 1229
+      },
+      {
+        "type": "code_block",
+        "text": "statefulset.apps/web scaled\n",
+        "heading_path": [
+          "Pod management policy",
+          "Parallel Pod management"
+        ],
+        "info": "",
+        "start_line": 1230,
+        "end_line": 1232
+      },
+      {
+        "type": "paragraph",
+        "text": "Examine the output of the terminal where the `kubectl get` command is running. It may look something like",
+        "heading_path": [
+          "Pod management policy",
+          "Parallel Pod management"
+        ],
+        "start_line": 1234,
+        "end_line": 1234
+      },
+      {
+        "type": "code_block",
+        "text": "web-3     0/1       Pending   0         0s\nweb-3     0/1       Pending   0         0s\nweb-3     0/1       Pending   0         7s\nweb-3     0/1       ContainerCreating   0         7s\nweb-2     0/1       Pending   0         0s\nweb-4     0/1       Pending   0         0s\nweb-2     1/1       Running   0         8s\nweb-4     0/1       ContainerCreating   0         4s\nweb-3     1/1       Running   0         26s\nweb-4     1/1       Running   0         2s\n",
+        "heading_path": [
+          "Pod management policy",
+          "Parallel Pod management"
+        ],
+        "info": "",
+        "start_line": 1236,
+        "end_line": 1247
+      },
+      {
+        "type": "paragraph",
+        "text": "The StatefulSet launched three new Pods, and it did not wait for\nthe first to become Running and Ready prior to launching the second and third Pods.",
+        "heading_path": [
+          "Pod management policy",
+          "Parallel Pod management"
+        ],
+        "start_line": 1250,
+        "end_line": 1251
+      },
+      {
+        "type": "paragraph",
+        "text": "This approach is useful if your workload has a stateful element, or needs Pods to be able to identify each other\nwith predictable naming, and especially if you sometimes need to provide a lot more capacity quickly. If this\nsimple web service for the tutorial suddenly got an extra 1,000,000 requests per minute then you would want to run\nsome more Pods - but you also would not want to wait for each new Pod to launch. Starting the extra Pods in parallel\ncuts the time between requesting the extra capacity and having it available for use.",
+        "heading_path": [
+          "Pod management policy",
+          "Parallel Pod management"
+        ],
+        "start_line": 1253,
+        "end_line": 1257
+      },
+      {
+        "type": "paragraph",
+        "text": "You should have two terminals open, ready for you to run `kubectl` commands as\npart of cleanup.",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 1261,
+        "end_line": 1262
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete sts web\n# sts is an abbreviation for statefulset\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1264,
+        "end_line": 1267
+      },
+      {
+        "type": "paragraph",
+        "text": "You can watch `kubectl get` to see those Pods being deleted.",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 1269,
+        "end_line": 1269
+      },
+      {
+        "type": "code_block",
+        "text": "# end the watch when you've seen what you need to\nkubectl get pod -l app=nginx --watch\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1270,
+        "end_line": 1273
+      },
+      {
+        "type": "code_block",
+        "text": "web-3     1/1       Terminating   0         9m\nweb-2     1/1       Terminating   0         9m\nweb-3     1/1       Terminating   0         9m\nweb-2     1/1       Terminating   0         9m\nweb-1     1/1       Terminating   0         44m\nweb-0     1/1       Terminating   0         44m\nweb-0     0/1       Terminating   0         44m\nweb-3     0/1       Terminating   0         9m\nweb-2     0/1       Terminating   0         9m\nweb-1     0/1       Terminating   0         44m\nweb-0     0/1       Terminating   0         44m\nweb-2     0/1       Terminating   0         9m\nweb-2     0/1       Terminating   0         9m\nweb-2     0/1       Terminating   0         9m\nweb-1     0/1       Terminating   0         44m\nweb-1     0/1       Terminating   0         44m\nweb-1     0/1       Terminating   0         44m\nweb-0     0/1       Terminating   0         44m\nweb-0     0/1       Terminating   0         44m\nweb-0     0/1       Terminating   0         44m\nweb-3     0/1       Terminating   0         9m\nweb-3     0/1       Terminating   0         9m\nweb-3     0/1       Terminating   0         9m\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "",
+        "start_line": 1274,
+        "end_line": 1298
+      },
+      {
+        "type": "paragraph",
+        "text": "During deletion, a StatefulSet removes all Pods concurrently; it does not wait for\na Pod's ordinal successor to terminate prior to deleting that Pod.",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 1300,
+        "end_line": 1301
+      },
+      {
+        "type": "paragraph",
+        "text": "Close the terminal where the `kubectl get` command is running and delete the `nginx`\nService:",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 1303,
+        "end_line": 1304
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete svc nginx\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1306,
+        "end_line": 1308
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete the persistent storage media for the PersistentVolumes used in this tutorial.",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 1310,
+        "end_line": 1310
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pvc\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1312,
+        "end_line": 1314
+      },
+      {
+        "type": "code_block",
+        "text": "NAME        STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   AGE\nwww-web-0   Bound    pvc-2bf00408-d366-4a12-bad0-1869c65d0bee   1Gi        RWO            standard       25m\nwww-web-1   Bound    pvc-ba3bfe9c-413e-4b95-a2c0-3ea8a54dbab4   1Gi        RWO            standard       24m\nwww-web-2   Bound    pvc-cba6cfa6-3a47-486b-a138-db5930207eaf   1Gi        RWO            standard       15m\nwww-web-3   Bound    pvc-0c04d7f0-787a-4977-8da3-d9d3a6d8d752   1Gi        RWO            standard       15m\nwww-web-4   Bound    pvc-b2c73489-e70b-4a4e-9ec1-9eab439aa43e   1Gi        RWO            standard       14m\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "",
+        "start_line": 1315,
+        "end_line": 1322
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pv\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1324,
+        "end_line": 1326
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM               STORAGECLASS   REASON   AGE\npvc-0c04d7f0-787a-4977-8da3-d9d3a6d8d752   1Gi        RWO            Delete           Bound    default/www-web-3   standard                15m\npvc-2bf00408-d366-4a12-bad0-1869c65d0bee   1Gi        RWO            Delete           Bound    default/www-web-0   standard                25m\npvc-b2c73489-e70b-4a4e-9ec1-9eab439aa43e   1Gi        RWO            Delete           Bound    default/www-web-4   standard                14m\npvc-ba3bfe9c-413e-4b95-a2c0-3ea8a54dbab4   1Gi        RWO            Delete           Bound    default/www-web-1   standard                24m\npvc-cba6cfa6-3a47-486b-a138-db5930207eaf   1Gi        RWO            Delete           Bound    default/www-web-2   standard                15m\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "",
+        "start_line": 1327,
+        "end_line": 1334
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pvc www-web-0 www-web-1 www-web-2 www-web-3 www-web-4\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1336,
+        "end_line": 1338
+      },
+      {
+        "type": "code_block",
+        "text": "persistentvolumeclaim \"www-web-0\" deleted\npersistentvolumeclaim \"www-web-1\" deleted\npersistentvolumeclaim \"www-web-2\" deleted\npersistentvolumeclaim \"www-web-3\" deleted\npersistentvolumeclaim \"www-web-4\" deleted\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "",
+        "start_line": 1340,
+        "end_line": 1346
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pvc\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1348,
+        "end_line": 1350
+      },
+      {
+        "type": "code_block",
+        "text": "No resources found in default namespace.\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "",
+        "start_line": 1352,
+        "end_line": 1354
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nYou also need to delete the persistent storage media for the PersistentVolumes\nused in this tutorial.\nFollow the necessary steps, based on your environment, storage configuration,\nand provisioning method, to ensure that all storage is reclaimed.\n{{< /note >}}",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 1355,
+        "end_line": 1360
+      }
+    ]
+  }
+}

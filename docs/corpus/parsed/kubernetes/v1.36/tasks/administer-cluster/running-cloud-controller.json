@@ -1,0 +1,437 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-administer-cluster-running-cloud-controller",
+  "topic": "running-cloud-controller",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/administer-cluster/running-cloud-controller.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/administer-cluster/running-cloud-controller.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/administer-cluster/running-cloud-controller.md",
+  "git_blob_sha": "2cdaf7ffd48f312d648ac20f6d4b337ff519406a",
+  "size_bytes": 6803,
+  "retrieved_at_utc": "2026-11-20T21:55:54+00:00",
+  "sha256": "2088c5565bb9ae5f77239a11541857f96ca314be20f97a0c0bcb55725f261aae",
+  "front_matter": {
+    "reviewers": [
+      "luxas",
+      "thockin",
+      "wlan0"
+    ],
+    "title": "Cloud Controller Manager Administration",
+    "content_type": "concept",
+    "weight": 110
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Cloud Controller Manager Administration",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Administration",
+        "raw_text": "Administration",
+        "heading_path": [
+          "Administration"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "level": 3,
+        "text": "Requirements",
+        "raw_text": "Requirements",
+        "heading_path": [
+          "Administration",
+          "Requirements"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "level": 3,
+        "text": "Running cloud-controller-manager",
+        "raw_text": "Running cloud-controller-manager",
+        "heading_path": [
+          "Administration",
+          "Running cloud-controller-manager"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "level": 2,
+        "text": "Examples",
+        "raw_text": "Examples",
+        "heading_path": [
+          "Examples"
+        ],
+        "start_line": 81,
+        "end_line": 81
+      },
+      {
+        "level": 2,
+        "text": "Limitations",
+        "raw_text": "Limitations",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 95,
+        "end_line": 95
+      },
+      {
+        "level": 3,
+        "text": "Support for Volumes",
+        "raw_text": "Support for Volumes",
+        "heading_path": [
+          "Limitations",
+          "Support for Volumes"
+        ],
+        "start_line": 101,
+        "end_line": 101
+      },
+      {
+        "level": 3,
+        "text": "Scalability",
+        "raw_text": "Scalability",
+        "heading_path": [
+          "Limitations",
+          "Scalability"
+        ],
+        "start_line": 110,
+        "end_line": 110
+      },
+      {
+        "level": 3,
+        "text": "Chicken and Egg",
+        "raw_text": "Chicken and Egg",
+        "heading_path": [
+          "Limitations",
+          "Chicken and Egg"
+        ],
+        "start_line": 116,
+        "end_line": 116
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 135,
+        "end_line": 135
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state state=\"beta\" for_k8s_version=\"v1.11\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state state=\"beta\" for_k8s_version=\"v1.11\" >}}"
+          }
+        ],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "Since cloud providers develop and release at a different pace compared to the\nKubernetes project, abstracting the provider-specific code to the\n`{{< glossary_tooltip text=\"cloud-controller-manager\" term_id=\"cloud-controller-manager\" >}}`\nbinary allows cloud vendors to evolve independently from the core Kubernetes code.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"cloud-controller-manager\" term_id=\"cloud-controller-manager\" >}}"
+          }
+        ],
+        "start_line": 15,
+        "end_line": 18
+      },
+      {
+        "type": "paragraph",
+        "text": "The `cloud-controller-manager` can be linked to any cloud provider that satisfies\n[cloudprovider.Interface](https://github.com/kubernetes/cloud-provider/blob/master/cloud.go).\nFor backwards compatibility, the\n[cloud-controller-manager](https://github.com/kubernetes/kubernetes/tree/master/cmd/cloud-controller-manager)\nprovided in the core Kubernetes project uses the same cloud libraries as `kube-controller-manager`.\nCloud providers already supported in Kubernetes core are expected to use the in-tree\ncloud-controller-manager to transition out of Kubernetes core.",
+        "heading_path": [],
+        "start_line": 20,
+        "end_line": 26
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "paragraph",
+        "text": "Every cloud has their own set of requirements for running their own cloud provider\nintegration, it should not be too different from the requirements when running\n`kube-controller-manager`. As a general rule of thumb you'll need:",
+        "heading_path": [
+          "Administration",
+          "Requirements"
+        ],
+        "start_line": 34,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "cloud authentication/authorization: your cloud may require a token or IAM rules\nto allow access to their APIs",
+        "heading_path": [
+          "Administration",
+          "Requirements"
+        ],
+        "start_line": 38,
+        "end_line": 39
+      },
+      {
+        "type": "list_item",
+        "text": "kubernetes authentication/authorization: cloud-controller-manager may need RBAC\nrules set to speak to the kubernetes apiserver",
+        "heading_path": [
+          "Administration",
+          "Requirements"
+        ],
+        "start_line": 40,
+        "end_line": 41
+      },
+      {
+        "type": "list_item",
+        "text": "high availability: like kube-controller-manager, you may want a high available\nsetup for cloud controller manager using leader election (on by default).",
+        "heading_path": [
+          "Administration",
+          "Requirements"
+        ],
+        "start_line": 42,
+        "end_line": 43
+      },
+      {
+        "type": "paragraph",
+        "text": "Successfully running cloud-controller-manager requires some changes to your cluster configuration.",
+        "heading_path": [
+          "Administration",
+          "Running cloud-controller-manager"
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "type": "list_item",
+        "text": "`kubelet` and `kube-controller-manager` must be set according to the\nuser's usage of external CCM. If the user has an external CCM (not the internal cloud\ncontroller loops in the Kubernetes Controller Manager), then `--cloud-provider=external`\nmust be specified. Otherwise, it should not be specified.",
+        "heading_path": [
+          "Administration",
+          "Running cloud-controller-manager"
+        ],
+        "start_line": 49,
+        "end_line": 52
+      },
+      {
+        "type": "paragraph",
+        "text": "Keep in mind that setting up your cluster to use cloud controller manager will\nchange your cluster behaviour in a few ways:",
+        "heading_path": [
+          "Administration",
+          "Running cloud-controller-manager"
+        ],
+        "start_line": 54,
+        "end_line": 55
+      },
+      {
+        "type": "list_item",
+        "text": "Components that specify `--cloud-provider=external` will add a taint\n`node.cloudprovider.kubernetes.io/uninitialized` with an effect `NoSchedule`\nduring initialization. This marks the node as needing a second initialization\nfrom an external controller before it can be scheduled work. Note that in the\nevent that cloud controller manager is not available, new nodes in the cluster\nwill be left unschedulable. The taint is important since the scheduler may\nrequire cloud specific information about nodes such as their region or type\n(high cpu, gpu, high memory, spot instance, etc).",
+        "heading_path": [
+          "Administration",
+          "Running cloud-controller-manager"
+        ],
+        "start_line": 57,
+        "end_line": 64
+      },
+      {
+        "type": "list_item",
+        "text": "cloud information about nodes in the cluster will no longer be retrieved using\nlocal metadata, but instead all API calls to retrieve node information will go\nthrough cloud controller manager. This may mean you can restrict access to your\ncloud API on the kubelets for better security. For larger clusters you may want\nto consider if cloud controller manager will hit rate limits since it is now\nresponsible for almost all API calls to your cloud from within the cluster.",
+        "heading_path": [
+          "Administration",
+          "Running cloud-controller-manager"
+        ],
+        "start_line": 65,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "The cloud controller manager can implement:",
+        "heading_path": [
+          "Administration",
+          "Running cloud-controller-manager"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "type": "list_item",
+        "text": "Node controller - responsible for updating kubernetes nodes using cloud APIs\nand deleting kubernetes nodes that were deleted on your cloud.",
+        "heading_path": [
+          "Administration",
+          "Running cloud-controller-manager"
+        ],
+        "start_line": 74,
+        "end_line": 75
+      },
+      {
+        "type": "list_item",
+        "text": "Service controller - responsible for loadbalancers on your cloud against\nservices of type LoadBalancer.",
+        "heading_path": [
+          "Administration",
+          "Running cloud-controller-manager"
+        ],
+        "start_line": 76,
+        "end_line": 77
+      },
+      {
+        "type": "list_item",
+        "text": "Route controller - responsible for setting up network routes on your cloud",
+        "heading_path": [
+          "Administration",
+          "Running cloud-controller-manager"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "type": "list_item",
+        "text": "any other features you would like to implement if you are running an out-of-tree provider.",
+        "heading_path": [
+          "Administration",
+          "Running cloud-controller-manager"
+        ],
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are using a cloud that is currently supported in Kubernetes core and would\nlike to adopt cloud controller manager, see the\n[cloud controller manager in kubernetes core](https://github.com/kubernetes/kubernetes/tree/master/cmd/cloud-controller-manager).",
+        "heading_path": [
+          "Examples"
+        ],
+        "start_line": 83,
+        "end_line": 85
+      },
+      {
+        "type": "paragraph",
+        "text": "For cloud controller managers not in Kubernetes core, you can find the respective\nprojects in repositories maintained by cloud vendors or by SIGs.",
+        "heading_path": [
+          "Examples"
+        ],
+        "start_line": 87,
+        "end_line": 88
+      },
+      {
+        "type": "paragraph",
+        "text": "For providers already in Kubernetes core, you can run the in-tree cloud controller\nmanager as a DaemonSet in your cluster, use the following as a guideline:",
+        "heading_path": [
+          "Examples"
+        ],
+        "start_line": 90,
+        "end_line": 91
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"admin/cloud/ccm-example.yaml\" %}}",
+        "heading_path": [
+          "Examples"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"admin/cloud/ccm-example.yaml\" %}}"
+          }
+        ],
+        "start_line": 93,
+        "end_line": 93
+      },
+      {
+        "type": "paragraph",
+        "text": "Running cloud controller manager comes with a few possible limitations. Although\nthese limitations are being addressed in upcoming releases, it's important that\nyou are aware of these limitations for production workloads.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 97,
+        "end_line": 99
+      },
+      {
+        "type": "paragraph",
+        "text": "Cloud controller manager does not implement any of the volume controllers found\nin `kube-controller-manager` as the volume integrations also require coordination\nwith kubelets. As we evolve CSI (container storage interface) and add stronger\nsupport for flex volume plugins, necessary support will be added to cloud\ncontroller manager so that clouds can fully integrate with volumes. Learn more\nabout out-of-tree CSI volume plugins [here](https://github.com/kubernetes/features/issues/178).",
+        "heading_path": [
+          "Limitations",
+          "Support for Volumes"
+        ],
+        "start_line": 103,
+        "end_line": 108
+      },
+      {
+        "type": "paragraph",
+        "text": "The cloud-controller-manager queries your cloud provider's APIs to retrieve\ninformation for all nodes. For very large clusters, consider possible\nbottlenecks such as resource requirements and API rate limiting.",
+        "heading_path": [
+          "Limitations",
+          "Scalability"
+        ],
+        "start_line": 112,
+        "end_line": 114
+      },
+      {
+        "type": "paragraph",
+        "text": "The goal of the cloud controller manager project is to decouple development\nof cloud features from the core Kubernetes project. Unfortunately, many aspects\nof the Kubernetes project has assumptions that cloud provider features are tightly\nintegrated into the project. As a result, adopting this new architecture can create\nseveral situations where a request is being made for information from a cloud provider,\nbut the cloud controller manager may not be able to return that information without\nthe original request being complete.",
+        "heading_path": [
+          "Limitations",
+          "Chicken and Egg"
+        ],
+        "start_line": 118,
+        "end_line": 124
+      },
+      {
+        "type": "paragraph",
+        "text": "A good example of this is the TLS bootstrapping feature in the Kubelet.\nTLS bootstrapping assumes that the Kubelet has the ability to ask the cloud provider\n(or a local metadata service) for all its address types (private, public, etc)\nbut cloud controller manager cannot set a node's address types without being\ninitialized in the first place which requires that the kubelet has TLS certificates\nto communicate with the apiserver.",
+        "heading_path": [
+          "Limitations",
+          "Chicken and Egg"
+        ],
+        "start_line": 126,
+        "end_line": 131
+      },
+      {
+        "type": "paragraph",
+        "text": "As this initiative evolves, changes will be made to address these issues in upcoming releases.",
+        "heading_path": [
+          "Limitations",
+          "Chicken and Egg"
+        ],
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "type": "paragraph",
+        "text": "To build and develop your own cloud controller manager, read\n[Developing Cloud Controller Manager](/docs/tasks/administer-cluster/developing-cloud-controller-manager/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 137,
+        "end_line": 138
+      }
+    ]
+  }
+}

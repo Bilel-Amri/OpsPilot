@@ -1,0 +1,1320 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-cluster-administration-system-logs",
+  "topic": "system-logs",
+  "domain_ids": [
+    "monitoring-and-debugging",
+    "nodes-and-cluster"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/cluster-administration/system-logs.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/cluster-administration/system-logs.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/cluster-administration/system-logs.md",
+  "git_blob_sha": "033f239c35cfa8a019adb9131ba5ba40a558e8b2",
+  "size_bytes": 14833,
+  "retrieved_at_utc": "2026-11-20T21:57:10+00:00",
+  "sha256": "8636940e405f1924fae684a8affba5b368686bd2e7722d0fd11797f1520f663f",
+  "front_matter": {
+    "reviewers": [
+      "dims",
+      "44past4"
+    ],
+    "title": "System Logs",
+    "content_type": "concept",
+    "weight": 80
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 8
+  },
+  "title": "System Logs",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Klog",
+        "raw_text": "Klog",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "level": 3,
+        "text": "Klog output",
+        "raw_text": "Klog output",
+        "heading_path": [
+          "Klog",
+          "Klog output"
+        ],
+        "start_line": 70,
+        "end_line": 70
+      },
+      {
+        "level": 3,
+        "text": "Structured Logging",
+        "raw_text": "Structured Logging",
+        "heading_path": [
+          "Klog",
+          "Structured Logging"
+        ],
+        "start_line": 85,
+        "end_line": 85
+      },
+      {
+        "level": 3,
+        "text": "Contextual Logging",
+        "raw_text": "Contextual Logging",
+        "heading_path": [
+          "Klog",
+          "Contextual Logging"
+        ],
+        "start_line": 123,
+        "end_line": 123
+      },
+      {
+        "level": 3,
+        "text": "JSON log format",
+        "raw_text": "JSON log format",
+        "heading_path": [
+          "Klog",
+          "JSON log format"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "level": 3,
+        "text": "Log verbosity level",
+        "raw_text": "Log verbosity level",
+        "heading_path": [
+          "Klog",
+          "Log verbosity level"
+        ],
+        "start_line": 217,
+        "end_line": 217
+      },
+      {
+        "level": 3,
+        "text": "Log location",
+        "raw_text": "Log location",
+        "heading_path": [
+          "Klog",
+          "Log location"
+        ],
+        "start_line": 223,
+        "end_line": 223
+      },
+      {
+        "level": 2,
+        "text": "Log query",
+        "raw_text": "Log query",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 240,
+        "end_line": 240
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 309,
+        "end_line": 309
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "System component logs record events happening in cluster, which can be very useful for debugging.\nYou can configure log verbosity to see more or less detail.\nLogs can be as coarse-grained as showing errors within a component, or as fine-grained as showing\nstep-by-step traces of events (like HTTP access logs, pod state changes, controller actions, or\nscheduler decisions).",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 16
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 18,
+        "end_line": 18
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< warning >}}\nIn contrast to the command line flags described here, the *log\noutput* itself does *not* fall under the Kubernetes API stability guarantees:\nindividual log entries and their formatting may change from one release\nto the next!\n{{< /warning >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "warning",
+            "syntax": "angle",
+            "raw": "{{< warning >}}"
+          },
+          {
+            "name": "/warning",
+            "syntax": "angle",
+            "raw": "{{< /warning >}}"
+          }
+        ],
+        "start_line": 20,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "klog is the Kubernetes logging library. [klog](https://github.com/kubernetes/klog)\ngenerates log messages for the Kubernetes system components.",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 29,
+        "end_line": 30
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes is in the process of simplifying logging in its components.\nThe following klog command line flags\n[are deprecated](https://github.com/kubernetes/enhancements/tree/master/keps/sig-instrumentation/2845-deprecate-klog-specific-flags-in-k8s-components)\nstarting with Kubernetes v1.23 and removed in Kubernetes v1.26:",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 32,
+        "end_line": 35
+      },
+      {
+        "type": "list_item",
+        "text": "`--add-dir-header`",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "list_item",
+        "text": "`--alsologtostderr`",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "`--log-backtrace-at`",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "type": "list_item",
+        "text": "`--log-dir`",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "list_item",
+        "text": "`--log-file`",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "list_item",
+        "text": "`--log-file-max-size`",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "`--logtostderr`",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "type": "list_item",
+        "text": "`--one-output`",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "list_item",
+        "text": "`--skip-headers`",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "type": "list_item",
+        "text": "`--skip-log-headers`",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "type": "list_item",
+        "text": "`--stderrthreshold`",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "type": "paragraph",
+        "text": "Output will always be written to stderr, regardless of the output format. Output redirection is\nexpected to be handled by the component which invokes a Kubernetes component. This can be a POSIX\nshell or a tool like systemd.",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 49,
+        "end_line": 51
+      },
+      {
+        "type": "paragraph",
+        "text": "In some cases, for example a distroless container or a Windows system service, those options are\nnot available. Then the\n[`kube-log-runner`](https://github.com/kubernetes/kubernetes/blob/d2a8a81639fcff8d1221b900f66d28361a170654/staging/src/k8s.io/component-base/logs/kube-log-runner/README.md)\nbinary can be used as wrapper around a Kubernetes component to redirect\noutput. A prebuilt binary is included in several Kubernetes base images under\nits traditional name as `/go-runner` and as `kube-log-runner` in server and\nnode release archives.",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 53,
+        "end_line": 59
+      },
+      {
+        "type": "paragraph",
+        "text": "This table shows how `kube-log-runner` invocations correspond to shell redirection:",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 61,
+        "end_line": 61
+      },
+      {
+        "type": "table_cell",
+        "text": "Usage",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 63,
+        "end_line": 63
+      },
+      {
+        "type": "table_cell",
+        "text": "POSIX shell (such as bash)",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 63,
+        "end_line": 63
+      },
+      {
+        "type": "table_cell",
+        "text": "`kube-log-runner <options> <cmd>`",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 63,
+        "end_line": 63
+      },
+      {
+        "type": "table_cell",
+        "text": "Merge stderr and stdout, write to stdout",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 65,
+        "end_line": 65
+      },
+      {
+        "type": "table_cell",
+        "text": "`2>&1`",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 65,
+        "end_line": 65
+      },
+      {
+        "type": "table_cell",
+        "text": "`kube-log-runner` (default behavior)",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 65,
+        "end_line": 65
+      },
+      {
+        "type": "table_cell",
+        "text": "Redirect both into log file",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "table_cell",
+        "text": "`1>>/tmp/log 2>&1`",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "table_cell",
+        "text": "`kube-log-runner -log-file=/tmp/log`",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "table_cell",
+        "text": "Copy into log file and to stdout",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "type": "table_cell",
+        "text": "`2>&1 | tee -a /tmp/log`",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "type": "table_cell",
+        "text": "`kube-log-runner -log-file=/tmp/log -also-stdout`",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "type": "table_cell",
+        "text": "Redirect only stdout into log file",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "type": "table_cell",
+        "text": "`>/tmp/log`",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "type": "table_cell",
+        "text": "`kube-log-runner -log-file=/tmp/log -redirect-stderr=false`",
+        "heading_path": [
+          "Klog"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "type": "paragraph",
+        "text": "An example of the traditional klog native format:",
+        "heading_path": [
+          "Klog",
+          "Klog output"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "type": "code_block",
+        "text": "I1025 00:15:15.525108       1 httplog.go:79] GET /api/v1/namespaces/kube-system/pods/metrics-server-v0.3.1-57c75779f-9p8wg: (1.512ms) 200 [pod_nanny/v0.0.0 (linux/amd64) kubernetes/$Format 10.56.1.19:51756]\n",
+        "heading_path": [
+          "Klog",
+          "Klog output"
+        ],
+        "info": "",
+        "start_line": 74,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "The message string may contain line breaks:",
+        "heading_path": [
+          "Klog",
+          "Klog output"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "type": "code_block",
+        "text": "I1025 00:15:15.525108       1 example.go:79] This is a message\nwhich has a line break.\n",
+        "heading_path": [
+          "Klog",
+          "Klog output"
+        ],
+        "info": "",
+        "start_line": 80,
+        "end_line": 83
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.23\" state=\"beta\" >}}",
+        "heading_path": [
+          "Klog",
+          "Structured Logging"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.23\" state=\"beta\" >}}"
+          }
+        ],
+        "start_line": 87,
+        "end_line": 87
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< warning >}}\nMigration to structured log messages is an ongoing process. Not all log messages are structured in\nthis version. When parsing log files, you must also handle unstructured log messages.",
+        "heading_path": [
+          "Klog",
+          "Structured Logging"
+        ],
+        "shortcodes": [
+          {
+            "name": "warning",
+            "syntax": "angle",
+            "raw": "{{< warning >}}"
+          }
+        ],
+        "start_line": 89,
+        "end_line": 91
+      },
+      {
+        "type": "paragraph",
+        "text": "Log formatting and value serialization are subject to change.\n{{< /warning>}}",
+        "heading_path": [
+          "Klog",
+          "Structured Logging"
+        ],
+        "shortcodes": [
+          {
+            "name": "/warning",
+            "syntax": "angle",
+            "raw": "{{< /warning>}}"
+          }
+        ],
+        "start_line": 93,
+        "end_line": 94
+      },
+      {
+        "type": "paragraph",
+        "text": "Structured logging introduces a uniform structure in log messages allowing for programmatic\nextraction of information. You can store and process structured logs with less effort and cost.\nThe code which generates a log message determines whether it uses the traditional unstructured\nklog output or structured logging.",
+        "heading_path": [
+          "Klog",
+          "Structured Logging"
+        ],
+        "start_line": 96,
+        "end_line": 99
+      },
+      {
+        "type": "paragraph",
+        "text": "The default formatting of structured log messages is as text, with a format that is backward\ncompatible with traditional klog:",
+        "heading_path": [
+          "Klog",
+          "Structured Logging"
+        ],
+        "start_line": 101,
+        "end_line": 102
+      },
+      {
+        "type": "code_block",
+        "text": "<klog header> \"<message>\" <key1>=\"<value1>\" <key2>=\"<value2>\" ...\n",
+        "heading_path": [
+          "Klog",
+          "Structured Logging"
+        ],
+        "info": "",
+        "start_line": 104,
+        "end_line": 106
+      },
+      {
+        "type": "paragraph",
+        "text": "Example:",
+        "heading_path": [
+          "Klog",
+          "Structured Logging"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "type": "code_block",
+        "text": "I1025 00:15:15.525108       1 controller_utils.go:116] \"Pod status updated\" pod=\"kube-system/kubedns\" status=\"ready\"\n",
+        "heading_path": [
+          "Klog",
+          "Structured Logging"
+        ],
+        "info": "",
+        "start_line": 110,
+        "end_line": 112
+      },
+      {
+        "type": "paragraph",
+        "text": "Strings are quoted. Other values are formatted with\n[`%+v`](https://pkg.go.dev/fmt#hdr-Printing), which may cause log messages to\ncontinue on the next line [depending on the data](https://github.com/kubernetes/kubernetes/issues/106428).",
+        "heading_path": [
+          "Klog",
+          "Structured Logging"
+        ],
+        "start_line": 114,
+        "end_line": 116
+      },
+      {
+        "type": "code_block",
+        "text": "I1025 00:15:15.525108       1 example.go:116] \"Example\" data=\"This is text with a line break\\nand \\\"quotation marks\\\".\" someInt=1 someFloat=0.1 someStruct={StringField: First line,\nsecond line.}\n",
+        "heading_path": [
+          "Klog",
+          "Structured Logging"
+        ],
+        "info": "",
+        "start_line": 118,
+        "end_line": 121
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.30\" state=\"beta\" >}}",
+        "heading_path": [
+          "Klog",
+          "Contextual Logging"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.30\" state=\"beta\" >}}"
+          }
+        ],
+        "start_line": 125,
+        "end_line": 125
+      },
+      {
+        "type": "paragraph",
+        "text": "Contextual logging builds on top of structured logging. It is primarily about\nhow developers use logging calls: code based on that concept is more flexible\nand supports additional use cases as described in the [Contextual Logging\nKEP](https://github.com/kubernetes/enhancements/tree/master/keps/sig-instrumentation/3077-contextual-logging).",
+        "heading_path": [
+          "Klog",
+          "Contextual Logging"
+        ],
+        "start_line": 127,
+        "end_line": 130
+      },
+      {
+        "type": "paragraph",
+        "text": "If developers use additional functions like `WithValues` or `WithName` in\ntheir components, then log entries contain additional information that gets\npassed into functions by their caller.",
+        "heading_path": [
+          "Klog",
+          "Contextual Logging"
+        ],
+        "start_line": 132,
+        "end_line": 134
+      },
+      {
+        "type": "paragraph",
+        "text": "For Kubernetes {{< skew currentVersion >}}, this is gated behind the `ContextualLogging`\n[feature gate](/docs/reference/command-line-tools-reference/feature-gates/) and is\nenabled by default. The infrastructure for this was added in 1.24 without\nmodifying components. The\n[`component-base/logs/example`](https://github.com/kubernetes/kubernetes/blob/v1.24.0-beta.0/staging/src/k8s.io/component-base/logs/example/cmd/logger.go)\ncommand demonstrates how to use the new logging calls and how a component\nbehaves that supports contextual logging.",
+        "heading_path": [
+          "Klog",
+          "Contextual Logging"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 136,
+        "end_line": 142
+      },
+      {
+        "type": "code_block",
+        "text": "$ cd $GOPATH/src/k8s.io/kubernetes/staging/src/k8s.io/component-base/logs/example/cmd/\n$ go run . --help\n...\n      --feature-gates mapStringBool  A set of key=value pairs that describe feature gates for alpha/experimental features. Options are:\n                                     AllAlpha=true|false (ALPHA - default=false)\n                                     AllBeta=true|false (BETA - default=false)\n                                     ContextualLogging=true|false (BETA - default=true)\n$ go run . --feature-gates ContextualLogging=true\n...\nI0222 15:13:31.645988  197901 example.go:54] \"runtime\" logger=\"example.myname\" foo=\"bar\" duration=\"1m0s\"\nI0222 15:13:31.646007  197901 example.go:55] \"another runtime\" logger=\"example\" foo=\"bar\" duration=\"1h0m0s\" duration=\"1m0s\"\n",
+        "heading_path": [
+          "Klog",
+          "Contextual Logging"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 144,
+        "end_line": 156
+      },
+      {
+        "type": "paragraph",
+        "text": "The `logger` key and `foo=\"bar\"` were added by the caller of the function\nwhich logs the `runtime` message and `duration=\"1m0s\"` value, without having to\nmodify that function.",
+        "heading_path": [
+          "Klog",
+          "Contextual Logging"
+        ],
+        "start_line": 158,
+        "end_line": 160
+      },
+      {
+        "type": "paragraph",
+        "text": "With contextual logging disable, `WithValues` and `WithName` do nothing and log\ncalls go through the global klog logger. Therefore this additional information\nis not in the log output anymore:",
+        "heading_path": [
+          "Klog",
+          "Contextual Logging"
+        ],
+        "start_line": 162,
+        "end_line": 164
+      },
+      {
+        "type": "code_block",
+        "text": "$ go run . --feature-gates ContextualLogging=false\n...\nI0222 15:14:40.497333  198174 example.go:54] \"runtime\" duration=\"1m0s\"\nI0222 15:14:40.497346  198174 example.go:55] \"another runtime\" duration=\"1h0m0s\" duration=\"1m0s\"\n",
+        "heading_path": [
+          "Klog",
+          "Contextual Logging"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 166,
+        "end_line": 171
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.19\" state=\"alpha\" >}}",
+        "heading_path": [
+          "Klog",
+          "JSON log format"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.19\" state=\"alpha\" >}}"
+          }
+        ],
+        "start_line": 175,
+        "end_line": 175
+      },
+      {
+        "type": "paragraph",
+        "text": "{{<warning >}}\nJSON output does not support many standard klog flags. For list of unsupported klog flags, see the\n[Command line tool reference](/docs/reference/command-line-tools-reference/).",
+        "heading_path": [
+          "Klog",
+          "JSON log format"
+        ],
+        "shortcodes": [
+          {
+            "name": "warning",
+            "syntax": "angle",
+            "raw": "{{<warning >}}"
+          }
+        ],
+        "start_line": 177,
+        "end_line": 179
+      },
+      {
+        "type": "paragraph",
+        "text": "Not all logs are guaranteed to be written in JSON format (for example, during process start).\nIf you intend to parse logs, make sure you can handle log lines that are not JSON as well.",
+        "heading_path": [
+          "Klog",
+          "JSON log format"
+        ],
+        "start_line": 181,
+        "end_line": 182
+      },
+      {
+        "type": "paragraph",
+        "text": "Field names and JSON serialization are subject to change.\n{{< /warning >}}",
+        "heading_path": [
+          "Klog",
+          "JSON log format"
+        ],
+        "shortcodes": [
+          {
+            "name": "/warning",
+            "syntax": "angle",
+            "raw": "{{< /warning >}}"
+          }
+        ],
+        "start_line": 184,
+        "end_line": 185
+      },
+      {
+        "type": "paragraph",
+        "text": "The `--logging-format=json` flag changes the format of logs from klog native format to JSON format.\nExample of JSON log format (pretty printed):",
+        "heading_path": [
+          "Klog",
+          "JSON log format"
+        ],
+        "start_line": 187,
+        "end_line": 188
+      },
+      {
+        "type": "code_block",
+        "text": "{\n   \"ts\": 1580306777.04728,\n   \"v\": 4,\n   \"msg\": \"Pod status updated\",\n   \"pod\":{\n      \"name\": \"nginx-1\",\n      \"namespace\": \"default\"\n   },\n   \"status\": \"ready\"\n}\n",
+        "heading_path": [
+          "Klog",
+          "JSON log format"
+        ],
+        "info": "json",
+        "language": "json",
+        "start_line": 190,
+        "end_line": 201
+      },
+      {
+        "type": "paragraph",
+        "text": "Keys with special meaning:",
+        "heading_path": [
+          "Klog",
+          "JSON log format"
+        ],
+        "start_line": 203,
+        "end_line": 203
+      },
+      {
+        "type": "list_item",
+        "text": "`ts` - timestamp as Unix time (required, float)",
+        "heading_path": [
+          "Klog",
+          "JSON log format"
+        ],
+        "start_line": 205,
+        "end_line": 205
+      },
+      {
+        "type": "list_item",
+        "text": "`v` - verbosity (only for info and not for error messages, int)",
+        "heading_path": [
+          "Klog",
+          "JSON log format"
+        ],
+        "start_line": 206,
+        "end_line": 206
+      },
+      {
+        "type": "list_item",
+        "text": "`err` - error string (optional, string)",
+        "heading_path": [
+          "Klog",
+          "JSON log format"
+        ],
+        "start_line": 207,
+        "end_line": 207
+      },
+      {
+        "type": "list_item",
+        "text": "`msg` - message (required, string)",
+        "heading_path": [
+          "Klog",
+          "JSON log format"
+        ],
+        "start_line": 208,
+        "end_line": 208
+      },
+      {
+        "type": "paragraph",
+        "text": "List of components currently supporting JSON format:",
+        "heading_path": [
+          "Klog",
+          "JSON log format"
+        ],
+        "start_line": 210,
+        "end_line": 210
+      },
+      {
+        "type": "list_item",
+        "text": "{{< glossary_tooltip term_id=\"kube-controller-manager\" text=\"kube-controller-manager\" >}}",
+        "heading_path": [
+          "Klog",
+          "JSON log format"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"kube-controller-manager\" text=\"kube-controller-manager\" >}}"
+          }
+        ],
+        "start_line": 212,
+        "end_line": 212
+      },
+      {
+        "type": "list_item",
+        "text": "{{< glossary_tooltip term_id=\"kube-apiserver\" text=\"kube-apiserver\" >}}",
+        "heading_path": [
+          "Klog",
+          "JSON log format"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"kube-apiserver\" text=\"kube-apiserver\" >}}"
+          }
+        ],
+        "start_line": 213,
+        "end_line": 213
+      },
+      {
+        "type": "list_item",
+        "text": "{{< glossary_tooltip term_id=\"kube-scheduler\" text=\"kube-scheduler\" >}}",
+        "heading_path": [
+          "Klog",
+          "JSON log format"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"kube-scheduler\" text=\"kube-scheduler\" >}}"
+          }
+        ],
+        "start_line": 214,
+        "end_line": 214
+      },
+      {
+        "type": "list_item",
+        "text": "{{< glossary_tooltip term_id=\"kubelet\" text=\"kubelet\" >}}",
+        "heading_path": [
+          "Klog",
+          "JSON log format"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"kubelet\" text=\"kubelet\" >}}"
+          }
+        ],
+        "start_line": 215,
+        "end_line": 215
+      },
+      {
+        "type": "paragraph",
+        "text": "The `-v` flag controls log verbosity. Increasing the value increases the number of logged events.\nDecreasing the value decreases the number of logged events.  Increasing verbosity settings logs\nincreasingly less severe events. A verbosity setting of 0 logs only critical events.",
+        "heading_path": [
+          "Klog",
+          "Log verbosity level"
+        ],
+        "start_line": 219,
+        "end_line": 221
+      },
+      {
+        "type": "paragraph",
+        "text": "There are two types of system components: those that run in a container and those\nthat do not run in a container. For example:",
+        "heading_path": [
+          "Klog",
+          "Log location"
+        ],
+        "start_line": 225,
+        "end_line": 226
+      },
+      {
+        "type": "list_item",
+        "text": "The Kubernetes scheduler and kube-proxy run in a container.",
+        "heading_path": [
+          "Klog",
+          "Log location"
+        ],
+        "start_line": 228,
+        "end_line": 228
+      },
+      {
+        "type": "list_item",
+        "text": "The kubelet and {{<glossary_tooltip term_id=\"container-runtime\" text=\"container runtime\">}}\ndo not run in containers.",
+        "heading_path": [
+          "Klog",
+          "Log location"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip term_id=\"container-runtime\" text=\"container runtime\">}}"
+          }
+        ],
+        "start_line": 229,
+        "end_line": 230
+      },
+      {
+        "type": "paragraph",
+        "text": "On machines with systemd, the kubelet and container runtime write to journald.\nOtherwise, they write to `.log` files in the `/var/log` directory.\nSystem components inside containers always write to `.log` files in the `/var/log` directory,\nbypassing the default logging mechanism.\nSimilar to the container logs, you should rotate system component logs in the `/var/log` directory.\nIn Kubernetes clusters created by the `kube-up.sh` script, log rotation is configured by the `logrotate` tool.\nThe `logrotate` tool rotates logs daily, or once the log size is greater than 100MB.",
+        "heading_path": [
+          "Klog",
+          "Log location"
+        ],
+        "start_line": 232,
+        "end_line": 238
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"NodeLogQuery\" >}}",
+        "heading_path": [
+          "Log query"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"NodeLogQuery\" >}}"
+          }
+        ],
+        "start_line": 242,
+        "end_line": 242
+      },
+      {
+        "type": "paragraph",
+        "text": "The Log Query feature can help debugging issues in both Linux and Windows \nnodes. Introduced in Kubernetes v1.27, the feature allows viewing logs of \nservices running on the node. To use the feature, ensure that the kubelet \nconfiguration options `enableSystemLogHandler` and `enableSystemLogQuery` \nare both set to _true_ for the target node.",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 244,
+        "end_line": 248
+      },
+      {
+        "type": "paragraph",
+        "text": "In Kubernetes v1.36 this feature graduated to stable and the `NodeLogQuery`[feature gate](/docs/reference/command-line-tools-reference/feature-gates/) \nis now locked to _true_, hence the feature gate is enabled by default, leaving\n`enableSystemLogHandler` as the only option required to enable or disable the\nLog Query feature.",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 250,
+        "end_line": 253
+      },
+      {
+        "type": "paragraph",
+        "text": "`enableSystemLogHandler` defaults to _false_ and is recommended to be left \ndisabled unless actively debugging.",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 255,
+        "end_line": 256
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< warning >}}\nGranting permissions to `nodes/proxy` (even just **get** permission) also\nauthorizes access to powerful kubelet APIs that can be used to execute commands\nin any container running on the node, so be careful about how you manage them.\nSee [Kubelet authentication/authorization](/docs/reference/access-authn-authz/kubelet-authn-authz/#get-nodes-proxy-warning)\nfor more information.\n{{< /warning >}}",
+        "heading_path": [
+          "Log query"
+        ],
+        "shortcodes": [
+          {
+            "name": "warning",
+            "syntax": "angle",
+            "raw": "{{< warning >}}"
+          },
+          {
+            "name": "/warning",
+            "syntax": "angle",
+            "raw": "{{< /warning >}}"
+          }
+        ],
+        "start_line": 258,
+        "end_line": 264
+      },
+      {
+        "type": "paragraph",
+        "text": "On Linux, the assumption is that service logs are available via _journald_. On \nWindows the assumption is that service logs are available in the application log\nprovider. On both operating systems, logs are also available by reading files\nwithin `/var/log/`.",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 266,
+        "end_line": 269
+      },
+      {
+        "type": "paragraph",
+        "text": "Provided you are authorized to interact with node objects, you can try out this feature on all your nodes or\njust a subset. Here is an example to retrieve the kubelet service logs from a node:",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 271,
+        "end_line": 272
+      },
+      {
+        "type": "code_block",
+        "text": "# Fetch kubelet logs from a node named node-1.example\nkubectl get --raw \"/api/v1/nodes/node-1.example/proxy/logs/?query=kubelet\"\n",
+        "heading_path": [
+          "Log query"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 274,
+        "end_line": 277
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also fetch files, provided that the files are in a directory that the kubelet allows for log\nfetches. For example, you can fetch a log from `/var/log` on a Linux node:",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 279,
+        "end_line": 280
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get --raw \"/api/v1/nodes/<insert-node-name-here>/proxy/logs/?query=/<insert-log-file-name-here>\"\n",
+        "heading_path": [
+          "Log query"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 282,
+        "end_line": 284
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet uses heuristics to retrieve logs. This helps if you are not aware whether a given system service is\nwriting logs to the operating system's native logger like journald or to a log file in `/var/log/`. The heuristics\nfirst checks the native logger and if that is not available attempts to retrieve the first logs from\n`/var/log/<servicename>` or `/var/log/<servicename>.log` or `/var/log/<servicename>/<servicename>.log`.",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 286,
+        "end_line": 289
+      },
+      {
+        "type": "paragraph",
+        "text": "The complete list of options that can be used are:",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 291,
+        "end_line": 291
+      },
+      {
+        "type": "table_cell",
+        "text": "Option",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 293,
+        "end_line": 293
+      },
+      {
+        "type": "table_cell",
+        "text": "Description",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 293,
+        "end_line": 293
+      },
+      {
+        "type": "table_cell",
+        "text": "`boot`",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 295,
+        "end_line": 295
+      },
+      {
+        "type": "table_cell",
+        "text": "boot show messages from a specific system boot",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 295,
+        "end_line": 295
+      },
+      {
+        "type": "table_cell",
+        "text": "`pattern`",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 296,
+        "end_line": 296
+      },
+      {
+        "type": "table_cell",
+        "text": "pattern filters log entries by the provided PERL-compatible regular expression",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 296,
+        "end_line": 296
+      },
+      {
+        "type": "table_cell",
+        "text": "`query`",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 297,
+        "end_line": 297
+      },
+      {
+        "type": "table_cell",
+        "text": "query specifies services(s) or files from which to return logs (required)",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 297,
+        "end_line": 297
+      },
+      {
+        "type": "table_cell",
+        "text": "`sinceTime`",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 298,
+        "end_line": 298
+      },
+      {
+        "type": "table_cell",
+        "text": "an [RFC3339](https://www.rfc-editor.org/rfc/rfc3339) timestamp from which to show logs (inclusive)",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 298,
+        "end_line": 298
+      },
+      {
+        "type": "table_cell",
+        "text": "`untilTime`",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 299,
+        "end_line": 299
+      },
+      {
+        "type": "table_cell",
+        "text": "an [RFC3339](https://www.rfc-editor.org/rfc/rfc3339) timestamp until which to show logs (inclusive)",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 299,
+        "end_line": 299
+      },
+      {
+        "type": "table_cell",
+        "text": "`tailLines`",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 300,
+        "end_line": 300
+      },
+      {
+        "type": "table_cell",
+        "text": "specify how many lines from the end of the log to retrieve; the default is to fetch the whole log",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 300,
+        "end_line": 300
+      },
+      {
+        "type": "paragraph",
+        "text": "Example of a more complex query:",
+        "heading_path": [
+          "Log query"
+        ],
+        "start_line": 302,
+        "end_line": 302
+      },
+      {
+        "type": "code_block",
+        "text": "# Fetch kubelet logs from a node named node-1.example that have the word \"error\"\nkubectl get --raw \"/api/v1/nodes/node-1.example/proxy/logs/?query=kubelet&pattern=error\"\n",
+        "heading_path": [
+          "Log query"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 304,
+        "end_line": 307
+      },
+      {
+        "type": "list_item",
+        "text": "Read about the [Kubernetes Logging Architecture](/docs/concepts/cluster-administration/logging/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 311,
+        "end_line": 311
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [Structured Logging](https://github.com/kubernetes/enhancements/tree/master/keps/sig-instrumentation/1602-structured-logging)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 312,
+        "end_line": 312
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [Contextual Logging](https://github.com/kubernetes/enhancements/tree/master/keps/sig-instrumentation/3077-contextual-logging)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 313,
+        "end_line": 313
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [deprecation of klog flags](https://github.com/kubernetes/enhancements/tree/master/keps/sig-instrumentation/2845-deprecate-klog-specific-flags-in-k8s-components)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 314,
+        "end_line": 314
+      },
+      {
+        "type": "list_item",
+        "text": "Read about the [Conventions for logging severity](https://github.com/kubernetes/community/blob/main/contributors/devel/sig-instrumentation/logging.md)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 315,
+        "end_line": 315
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [Log Query](https://kep.k8s.io/2258)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 316,
+        "end_line": 316
+      }
+    ]
+  }
+}

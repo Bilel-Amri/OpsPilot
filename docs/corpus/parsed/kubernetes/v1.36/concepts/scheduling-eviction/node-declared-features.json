@@ -1,0 +1,166 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-scheduling-eviction-node-declared-features",
+  "topic": "node-declared-features",
+  "domain_ids": [
+    "scheduling-and-resources"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/scheduling-eviction/node-declared-features.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/scheduling-eviction/node-declared-features.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/scheduling-eviction/node-declared-features.md",
+  "git_blob_sha": "febbf8cbd2c4473353886f4a91aa830dbf06975a",
+  "size_bytes": 2760,
+  "retrieved_at_utc": "2026-11-20T21:54:36+00:00",
+  "sha256": "c6fd6c3964e5c8d0d6bcfdc658f0a3f947d84ad785c293d7652ba3bfa85b9b95",
+  "front_matter": {
+    "title": "Node Declared Features",
+    "weight": 160
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 4
+  },
+  "title": "Node Declared Features",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "How it Works",
+        "raw_text": "How it Works",
+        "heading_path": [
+          "How it Works"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "level": 2,
+        "text": "Enabling node declared features",
+        "raw_text": "Enabling node declared features",
+        "heading_path": [
+          "Enabling node declared features"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 49,
+        "end_line": 49
+      }
+    ],
+    "blocks": [
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"NodeDeclaredFeatures\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"NodeDeclaredFeatures\" >}}"
+          }
+        ],
+        "start_line": 6,
+        "end_line": 6
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes nodes use _declared features_ to report the availability of specific\nfeatures that are new or feature-gated. Control plane components\nutilize this information to make better decisions. The kube-scheduler, via the\n`NodeDeclaredFeatures` plugin, ensures pods are only placed on nodes that\nexplicitly support the features the pod requires. Additionally, the\n`NodeDeclaredFeatureValidator` admission controller validates pod updates\nagainst a node's declared features.",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "This mechanism helps manage version skew and improve cluster stability,\nespecially during cluster upgrades or in mixed-version environments where nodes\nmight not all have the same features enabled. This is intended for Kubernetes\nfeature developers introducing new node-level features and works in the\nbackground; application developers deploying Pods do not need to interact with\nthis framework directly.",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 21
+      },
+      {
+        "type": "list_item",
+        "text": "**Kubelet Feature Reporting:** At startup, the kubelet on each node detects\nwhich managed Kubernetes features are currently enabled and reports them\nin the `.status.declaredFeatures` field of the Node. Only features\nunder active development are included in this field.",
+        "heading_path": [
+          "How it Works"
+        ],
+        "start_line": 25,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "**Scheduler Filtering:** The default kube-scheduler uses the\n`NodeDeclaredFeatures` plugin. This plugin:",
+        "heading_path": [
+          "How it Works"
+        ],
+        "start_line": 29,
+        "end_line": 30
+      },
+      {
+        "type": "list_item",
+        "text": "In the `PreFilter` stage, checks the `PodSpec` to infer the set of node\nfeatures required by the pod.",
+        "heading_path": [
+          "How it Works"
+        ],
+        "start_line": 31,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "In the `Filter` stage, checks if the features listed in the node's\n`.status.declaredFeatures` satisfy the requirements inferred for the Pod.\nPods will not be scheduled on nodes lacking the required features.\nCustom schedulers can also utilize the\n`.status.declaredFeatures` field to enforce similar constraints.",
+        "heading_path": [
+          "How it Works"
+        ],
+        "start_line": 33,
+        "end_line": 37
+      },
+      {
+        "type": "list_item",
+        "text": "**Admission Control:** The `nodedeclaredfeaturevalidator` admission controller\ncan reject Pods that require features not declared by the node they are\nbound to, preventing issues during pod updates.",
+        "heading_path": [
+          "How it Works"
+        ],
+        "start_line": 38,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "To use Node Declared Features, the `NodeDeclaredFeatures`\n[feature gate](/docs/reference/command-line-tools-reference/feature-gates/#NodeDeclaredFeatures)\nmust be enabled on the `kube-apiserver`, `kube-scheduler`, and `kubelet`\ncomponents.",
+        "heading_path": [
+          "Enabling node declared features"
+        ],
+        "start_line": 44,
+        "end_line": 47
+      },
+      {
+        "type": "list_item",
+        "text": "Read the KEP for more details:\n  [KEP-5328: Node Declared Features](https://github.com/kubernetes/enhancements/blob/6d3210f7dd5d547c8f7f6a33af6a09eb45193cd7/keps/sig-node/5328-node-declared-features/README.md)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 51,
+        "end_line": 52
+      },
+      {
+        "type": "list_item",
+        "text": "Read about the [`NodeDeclaredFeatureValidator` admission controller](/docs/reference/access-authn-authz/admission-controllers/#nodedeclaredfeaturevalidator).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      }
+    ]
+  }
+}

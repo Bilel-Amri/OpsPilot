@@ -1,0 +1,803 @@
+{
+  "document_id": "kubernetes-v1.36-tutorials-configuration-pod-sidecar-containers",
+  "topic": "pod-sidecar-containers",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "supplementary-tutorials",
+  "priority": "supplementary",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tutorials/configuration/pod-sidecar-containers.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tutorials/configuration/pod-sidecar-containers.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tutorials/configuration/pod-sidecar-containers.md",
+  "git_blob_sha": "25f437a23f7df9311e04367e11935d620e0a403b",
+  "size_bytes": 10133,
+  "retrieved_at_utc": "2026-11-20T21:56:50+00:00",
+  "sha256": "7d47a9ba4f7a99eb9254cb42ebfbee529934ac705fb72339b5cc54aefedecb6a",
+  "front_matter": {
+    "title": "Adopting Sidecar Containers",
+    "content_type": "tutorial",
+    "weight": 40,
+    "min-kubernetes-server-version": 1.29
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 6
+  },
+  "title": "Adopting Sidecar Containers",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"objectives\" %}}",
+        "raw_text": "{{% heading \"objectives\" %}}",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "level": 2,
+        "text": "Sidecar containers overview",
+        "raw_text": "Sidecar containers overview",
+        "heading_path": [
+          "Sidecar containers overview"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "level": 2,
+        "text": "Benefits of a built-in sidecar container",
+        "raw_text": "Benefits of a built-in sidecar container",
+        "heading_path": [
+          "Benefits of a built-in sidecar container"
+        ],
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "level": 2,
+        "text": "Adopting built-in sidecar containers",
+        "raw_text": "Adopting built-in sidecar containers",
+        "heading_path": [
+          "Adopting built-in sidecar containers"
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "level": 3,
+        "text": "Ensure the feature gate is enabled",
+        "raw_text": "Ensure the feature gate is enabled",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Ensure the feature gate is enabled"
+        ],
+        "start_line": 89,
+        "end_line": 89
+      },
+      {
+        "level": 3,
+        "text": "Check for 3rd party tooling and mutating webhooks",
+        "raw_text": "Check for 3rd party tooling and mutating webhooks",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Check for 3rd party tooling and mutating webhooks"
+        ],
+        "start_line": 128,
+        "end_line": 128
+      },
+      {
+        "level": 3,
+        "text": "Automatic injection of sidecars",
+        "raw_text": "Automatic injection of sidecars",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Automatic injection of sidecars"
+        ],
+        "start_line": 154,
+        "end_line": 154
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 197,
+        "end_line": 197
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "paragraph",
+        "text": "This section is relevant for people adopting a new built-in\n[sidecar containers](/docs/concepts/workloads/pods/sidecar-containers/) feature for their workloads.",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "Sidecar container is not a new concept as posted in the\n[blog post](/blog/2015/06/the-distributed-system-toolkit-patterns/).\nKubernetes allows running multiple containers in a Pod to implement this concept.\nHowever, running a sidecar container as a regular container\nhas a lot of limitations being fixed with the new built-in sidecar containers support.",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 17
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"SidecarContainers\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"SidecarContainers\" >}}"
+          }
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "list_item",
+        "text": "Understand the need for sidecar containers",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "list_item",
+        "text": "Be able to troubleshoot issues with the sidecar containers",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "type": "list_item",
+        "text": "Understand options to universally \"inject\" sidecar containers to any workload",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- lessoncontent -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "paragraph",
+        "text": "Sidecar containers are secondary containers that run along with the main\napplication container within the same {{< glossary_tooltip text=\"Pod\" term_id=\"pod\" >}}.\nThese containers are used to enhance or to extend the functionality of the primary _app\ncontainer_ by providing additional services, or functionalities such as logging, monitoring,\nsecurity, or data synchronization, without directly altering the primary application code.\nYou can read more in the [Sidecar containers](/docs/concepts/workloads/pods/sidecar-containers/)\nconcept page.",
+        "heading_path": [
+          "Sidecar containers overview"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Pod\" term_id=\"pod\" >}}"
+          }
+        ],
+        "start_line": 35,
+        "end_line": 41
+      },
+      {
+        "type": "paragraph",
+        "text": "The concept of sidecar containers is not new and there are multiple implementations of this concept.\nAs well as sidecar containers that you, the person defining the Pod, want to run, you can also find\nthat some {{< glossary_tooltip text=\"addons\" term_id=\"addons\" >}} modify Pods - before the Pods\nstart running - so that there are extra sidecar containers. The mechanisms to _inject_ those extra\nsidecars are often [mutating webhooks](/docs/reference/access-authn-authz/admission-controllers/#mutatingadmissionwebhook).\nFor example, a service mesh addon might inject a sidecar that configures mutual TLS and encryption\nin transit between different Pods.",
+        "heading_path": [
+          "Sidecar containers overview"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"addons\" term_id=\"addons\" >}}"
+          }
+        ],
+        "start_line": 43,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "While the concept of sidecar containers is not new,\nthe native implementation of this feature in Kubernetes, however, is new. And as with every new feature,\nadopting this feature may present certain challenges.",
+        "heading_path": [
+          "Sidecar containers overview"
+        ],
+        "start_line": 51,
+        "end_line": 53
+      },
+      {
+        "type": "paragraph",
+        "text": "This tutorial explores challenges and solutions that can be experienced by end users as well as\nby authors of sidecar containers.",
+        "heading_path": [
+          "Sidecar containers overview"
+        ],
+        "start_line": 55,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "Using Kubernetes' native support for sidecar containers provides several benefits:",
+        "heading_path": [
+          "Benefits of a built-in sidecar container"
+        ],
+        "start_line": 60,
+        "end_line": 60
+      },
+      {
+        "type": "list_item",
+        "text": "You can configure a native sidecar container to start ahead of\n{{< glossary_tooltip text=\"init containers\" term_id=\"init-container\" >}}.",
+        "heading_path": [
+          "Benefits of a built-in sidecar container"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"init containers\" term_id=\"init-container\" >}}"
+          }
+        ],
+        "start_line": 62,
+        "end_line": 63
+      },
+      {
+        "type": "list_item",
+        "text": "The built-in sidecar containers can be authored to guarantee that they are terminated last.\nSidecar containers are terminated with a `SIGTERM` signal once all the regular containers\nare completed and terminated. If the sidecar container isn’t gracefully shut down, a\n`SIGKILL` signal will be used to terminate it.",
+        "heading_path": [
+          "Benefits of a built-in sidecar container"
+        ],
+        "start_line": 64,
+        "end_line": 67
+      },
+      {
+        "type": "list_item",
+        "text": "With Jobs, when Pod's `restartPolicy: OnFailure` or `restartPolicy: Never`,\nnative sidecar containers do not block Pod completion. With legacy sidecar containers,\nspecial care is needed to handle this situation.",
+        "heading_path": [
+          "Benefits of a built-in sidecar container"
+        ],
+        "start_line": 68,
+        "end_line": 70
+      },
+      {
+        "type": "list_item",
+        "text": "Also, with Jobs, built-in sidecar containers would keep being restarted once they are done,\neven if regular containers would not with Pod's `restartPolicy: Never`.",
+        "heading_path": [
+          "Benefits of a built-in sidecar container"
+        ],
+        "start_line": 71,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "See [differences from init containers](/docs/concepts/workloads/pods/sidecar-containers/#differences-from-application-containers)\nto learn more about it.",
+        "heading_path": [
+          "Benefits of a built-in sidecar container"
+        ],
+        "start_line": 74,
+        "end_line": 75
+      },
+      {
+        "type": "paragraph",
+        "text": "The `SidecarContainers` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/)\nis in beta state starting from Kubernetes version 1.29 and is enabled by default.\nSome clusters may have this feature disabled or have software installed that is incompatible with the feature.",
+        "heading_path": [
+          "Adopting built-in sidecar containers"
+        ],
+        "start_line": 79,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "When this happens, the Pod may be rejected or the sidecar containers may block Pod startup,\nrendering the Pod useless. This condition is easy to detect as the Pod simply gets stuck on\ninitialization. However, it is often unclear what caused the problem.",
+        "heading_path": [
+          "Adopting built-in sidecar containers"
+        ],
+        "start_line": 83,
+        "end_line": 85
+      },
+      {
+        "type": "paragraph",
+        "text": "Here are the considerations and troubleshooting steps that one can take while adopting sidecar containers for their workload.",
+        "heading_path": [
+          "Adopting built-in sidecar containers"
+        ],
+        "start_line": 87,
+        "end_line": 87
+      },
+      {
+        "type": "paragraph",
+        "text": "As a very first step, make sure that both API server and Nodes are at Kubernetes version v1.29 or\nlater. The feature will break on clusters where Nodes are running earlier versions where it is not enabled.",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Ensure the feature gate is enabled"
+        ],
+        "start_line": 91,
+        "end_line": 92
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< alert title=\"Note\" color=\"info\" >}}",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Ensure the feature gate is enabled"
+        ],
+        "shortcodes": [
+          {
+            "name": "alert",
+            "syntax": "angle",
+            "raw": "{{< alert title=\"Note\" color=\"info\" >}}"
+          }
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "type": "paragraph",
+        "text": "The feature can be enabled on nodes with the version 1.28. The behavior of built-in sidecar\ncontainer termination was different in version 1.28, and it is not recommended to adjust\nthe behavior of a sidecar to that behavior. However, if the only concern is the startup order, the\nabove statement can be changed to Nodes running version 1.28 with the feature gate enabled.",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Ensure the feature gate is enabled"
+        ],
+        "start_line": 96,
+        "end_line": 99
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /alert >}}",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Ensure the feature gate is enabled"
+        ],
+        "shortcodes": [
+          {
+            "name": "/alert",
+            "syntax": "angle",
+            "raw": "{{< /alert >}}"
+          }
+        ],
+        "start_line": 101,
+        "end_line": 101
+      },
+      {
+        "type": "paragraph",
+        "text": "You should ensure that the feature gate is enabled for the API server(s) within the control plane\n**and** for all nodes.",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Ensure the feature gate is enabled"
+        ],
+        "start_line": 103,
+        "end_line": 104
+      },
+      {
+        "type": "paragraph",
+        "text": "One of the ways to check the feature gate enablement is to run a command like this:",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Ensure the feature gate is enabled"
+        ],
+        "start_line": 106,
+        "end_line": 106
+      },
+      {
+        "type": "list_item",
+        "text": "For API Server:",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Ensure the feature gate is enabled"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get --raw /metrics | grep kubernetes_feature_enabled | grep SidecarContainers\n",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Ensure the feature gate is enabled"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 110,
+        "end_line": 112
+      },
+      {
+        "type": "list_item",
+        "text": "For the individual node:",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Ensure the feature gate is enabled"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get --raw /api/v1/nodes/<node-name>/proxy/metrics | grep kubernetes_feature_enabled | grep SidecarContainers\n",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Ensure the feature gate is enabled"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 116,
+        "end_line": 118
+      },
+      {
+        "type": "paragraph",
+        "text": "If you see something like this:",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Ensure the feature gate is enabled"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "code_block",
+        "text": "kubernetes_feature_enabled{name=\"SidecarContainers\",stage=\"BETA\"} 1\n",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Ensure the feature gate is enabled"
+        ],
+        "info": "",
+        "start_line": 122,
+        "end_line": 124
+      },
+      {
+        "type": "paragraph",
+        "text": "it means that the feature is enabled.",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Ensure the feature gate is enabled"
+        ],
+        "start_line": 126,
+        "end_line": 126
+      },
+      {
+        "type": "paragraph",
+        "text": "If you experience issues when validating the feature, it may be an indication that one of the\n3rd party tools or mutating webhooks are broken.",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Check for 3rd party tooling and mutating webhooks"
+        ],
+        "start_line": 130,
+        "end_line": 131
+      },
+      {
+        "type": "paragraph",
+        "text": "When the `SidecarContainers` feature gate is enabled, Pods gain a new field in their API.\nSome tools or mutating webhooks might have been built with an earlier version of Kubernetes API.",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Check for 3rd party tooling and mutating webhooks"
+        ],
+        "start_line": 133,
+        "end_line": 134
+      },
+      {
+        "type": "paragraph",
+        "text": "If tools pass unknown fields as-is using various patching strategies to mutate a Pod object,\nthis will not be a problem. However, there are tools that will strip out unknown fields;\nif you have those, they must be recompiled with the v1.28+ version of Kubernetes API client code.",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Check for 3rd party tooling and mutating webhooks"
+        ],
+        "start_line": 136,
+        "end_line": 138
+      },
+      {
+        "type": "paragraph",
+        "text": "The way to check this is to use the `kubectl describe pod` command with your Pod that has passed through\nmutating admission. If any tools stripped out the new field (`restartPolicy:Always`),\nyou will not see it in the command output.",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Check for 3rd party tooling and mutating webhooks"
+        ],
+        "start_line": 140,
+        "end_line": 142
+      },
+      {
+        "type": "paragraph",
+        "text": "If you hit an issue like this, please advise the author of the tools or the webhooks\nuse one of the patching strategies for modifying objects instead of a full object update.",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Check for 3rd party tooling and mutating webhooks"
+        ],
+        "start_line": 144,
+        "end_line": 145
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< alert  title=\"Note\" color=\"info\" >}}",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Check for 3rd party tooling and mutating webhooks"
+        ],
+        "shortcodes": [
+          {
+            "name": "alert",
+            "syntax": "angle",
+            "raw": "{{< alert  title=\"Note\" color=\"info\" >}}"
+          }
+        ],
+        "start_line": 147,
+        "end_line": 147
+      },
+      {
+        "type": "paragraph",
+        "text": "Mutating webhook may update Pods based on some conditions.\nThus, sidecar containers may work for some Pods and fail for others.",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Check for 3rd party tooling and mutating webhooks"
+        ],
+        "start_line": 149,
+        "end_line": 150
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /alert >}}",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Check for 3rd party tooling and mutating webhooks"
+        ],
+        "shortcodes": [
+          {
+            "name": "/alert",
+            "syntax": "angle",
+            "raw": "{{< /alert >}}"
+          }
+        ],
+        "start_line": 152,
+        "end_line": 152
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are using software that injects sidecars automatically,\nthere are a few possible strategies you may follow to\nensure that native sidecar containers can be used.\nAll strategies are generally options you may choose to decide whether\nthe Pod the sidecar will be injected to will land on a Node supporting the feature or not.",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Automatic injection of sidecars"
+        ],
+        "start_line": 156,
+        "end_line": 160
+      },
+      {
+        "type": "paragraph",
+        "text": "As an example, you can follow [this conversation in Istio community](https://github.com/istio/istio/issues/48794).\nThe discussion explores the options listed below.",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Automatic injection of sidecars"
+        ],
+        "start_line": 162,
+        "end_line": 163
+      },
+      {
+        "type": "list_item",
+        "text": "Mark Pods that land to nodes supporting sidecars. You can use node labels\nand node affinity to mark nodes supporting sidecar containers and Pods landing on those nodes.",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Automatic injection of sidecars"
+        ],
+        "start_line": 165,
+        "end_line": 166
+      },
+      {
+        "type": "list_item",
+        "text": "Check Nodes compatibility on injection. During sidecar injection, you may use\nthe following strategies to check node compatibility:",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Automatic injection of sidecars"
+        ],
+        "start_line": 167,
+        "end_line": 168
+      },
+      {
+        "type": "list_item",
+        "text": "query node version and assume the feature gate is enabled on the version 1.29+",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Automatic injection of sidecars"
+        ],
+        "start_line": 169,
+        "end_line": 169
+      },
+      {
+        "type": "list_item",
+        "text": "query node prometheus metrics and check feature enablement status",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Automatic injection of sidecars"
+        ],
+        "start_line": 170,
+        "end_line": 170
+      },
+      {
+        "type": "list_item",
+        "text": "assume the nodes are running with a [supported version skew](/releases/version-skew-policy/#supported-version-skew)\nfrom the API server",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Automatic injection of sidecars"
+        ],
+        "start_line": 171,
+        "end_line": 172
+      },
+      {
+        "type": "list_item",
+        "text": "there may be other custom ways to detect nodes compatibility.",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Automatic injection of sidecars"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "list_item",
+        "text": "Develop a universal sidecar injector. The idea of a universal sidecar injector is to\ninject a sidecar container as a regular container as well as a native sidecar container.\nAnd have a runtime logic to decide which one will work. The universal sidecar injector\nis wasteful, as it will account for requests twice, but may be considered as a workable\nsolution for special cases.",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Automatic injection of sidecars"
+        ],
+        "start_line": 174,
+        "end_line": 178
+      },
+      {
+        "type": "list_item",
+        "text": "One way would be on start of a native sidecar container\ndetect the node version and exit immediately if the version does not support the sidecar feature.",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Automatic injection of sidecars"
+        ],
+        "start_line": 179,
+        "end_line": 180
+      },
+      {
+        "type": "list_item",
+        "text": "Consider a runtime feature detection design:",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Automatic injection of sidecars"
+        ],
+        "start_line": 181,
+        "end_line": 181
+      },
+      {
+        "type": "list_item",
+        "text": "Define an empty dir so containers can communicate with each other",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Automatic injection of sidecars"
+        ],
+        "start_line": 182,
+        "end_line": 182
+      },
+      {
+        "type": "list_item",
+        "text": "Inject an init container, let's call it `NativeSidecar` with `restartPolicy=Always`.",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Automatic injection of sidecars"
+        ],
+        "start_line": 183,
+        "end_line": 183
+      },
+      {
+        "type": "list_item",
+        "text": "`NativeSidecar` must write a file to an empty directory indicating the first run and exit\nimmediately with exit code `0`.",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Automatic injection of sidecars"
+        ],
+        "start_line": 184,
+        "end_line": 185
+      },
+      {
+        "type": "list_item",
+        "text": "`NativeSidecar` on restart (when native sidecars are supported) checks that file already\nexists in the empty dir and changes it - indicating that the built-in sidecar containers\nare supported and running.",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Automatic injection of sidecars"
+        ],
+        "start_line": 186,
+        "end_line": 188
+      },
+      {
+        "type": "list_item",
+        "text": "Inject regular container, let's call it `OldWaySidecar`.",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Automatic injection of sidecars"
+        ],
+        "start_line": 189,
+        "end_line": 189
+      },
+      {
+        "type": "list_item",
+        "text": "`OldWaySidecar` on start checks the presence of a file in an empty dir.",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Automatic injection of sidecars"
+        ],
+        "start_line": 190,
+        "end_line": 190
+      },
+      {
+        "type": "list_item",
+        "text": "If the file indicates that the `NativeSidecar` is NOT running, it assumes that the sidecar\nfeature is not supported and works assuming it is the sidecar.",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Automatic injection of sidecars"
+        ],
+        "start_line": 191,
+        "end_line": 192
+      },
+      {
+        "type": "list_item",
+        "text": "If the file indicates that the `NativeSidecar` is running, it either does nothing and sleeps\nforever (in the case when Pod’s `restartPolicy=Always`) or exits immediately with exit code `0`\n(in the case when Pod’s `restartPolicy!=Always`).",
+        "heading_path": [
+          "Adopting built-in sidecar containers",
+          "Automatic injection of sidecars"
+        ],
+        "start_line": 193,
+        "end_line": 195
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [sidecar containers](/docs/concepts/workloads/pods/sidecar-containers/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 199,
+        "end_line": 199
+      }
+    ]
+  }
+}

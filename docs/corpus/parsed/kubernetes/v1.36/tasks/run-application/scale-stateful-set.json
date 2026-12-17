@@ -1,0 +1,338 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-run-application-scale-stateful-set",
+  "topic": "scale-stateful-set",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/run-application/scale-stateful-set.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/run-application/scale-stateful-set.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/run-application/scale-stateful-set.md",
+  "git_blob_sha": "025eb47a440272636be1e5cc1f14d2839974e89e",
+  "size_bytes": 3192,
+  "retrieved_at_utc": "2026-11-20T21:56:40+00:00",
+  "sha256": "dd963d0fff2381e38e988317cff430ec441effbd710924011eda4d00b10354de",
+  "front_matter": {
+    "reviewers": [
+      "bprashanth",
+      "enisoc",
+      "erictune",
+      "foxish",
+      "janetkuo",
+      "kow3ns",
+      "smarterclayton"
+    ],
+    "title": "Scale a StatefulSet",
+    "content_type": "task",
+    "weight": 50
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 13
+  },
+  "title": "Scale a StatefulSet",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "level": 2,
+        "text": "Scaling StatefulSets",
+        "raw_text": "Scaling StatefulSets",
+        "heading_path": [
+          "Scaling StatefulSets"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "level": 3,
+        "text": "Use kubectl to scale StatefulSets",
+        "raw_text": "Use kubectl to scale StatefulSets",
+        "heading_path": [
+          "Scaling StatefulSets",
+          "Use kubectl to scale StatefulSets"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "level": 3,
+        "text": "Make in-place updates on your StatefulSets",
+        "raw_text": "Make in-place updates on your StatefulSets",
+        "heading_path": [
+          "Scaling StatefulSets",
+          "Make in-place updates on your StatefulSets"
+        ],
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "level": 2,
+        "text": "Troubleshooting",
+        "raw_text": "Troubleshooting",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "level": 3,
+        "text": "Scaling down does not work right",
+        "raw_text": "Scaling down does not work right",
+        "heading_path": [
+          "Troubleshooting",
+          "Scaling down does not work right"
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 98,
+        "end_line": 98
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "This task shows how to scale a StatefulSet. Scaling a StatefulSet refers to\nincreasing or decreasing the number of replicas.",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 18
+      },
+      {
+        "type": "list_item",
+        "text": "StatefulSets are only available in Kubernetes version 1.5 or later.\nTo check your version of Kubernetes, run `kubectl version`.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 22,
+        "end_line": 23
+      },
+      {
+        "type": "list_item",
+        "text": "Not all stateful applications scale nicely. If you are unsure about whether\nto scale your StatefulSets, see [StatefulSet concepts](/docs/concepts/workloads/controllers/statefulset/)\nor [StatefulSet tutorial](/docs/tutorials/stateful-application/basic-stateful-set/) for further information.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 25,
+        "end_line": 27
+      },
+      {
+        "type": "list_item",
+        "text": "You should perform scaling only when you are confident that your stateful application\ncluster is completely healthy.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 29,
+        "end_line": 30
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "First, find the StatefulSet you want to scale.",
+        "heading_path": [
+          "Scaling StatefulSets",
+          "Use kubectl to scale StatefulSets"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get statefulsets <stateful-set-name>\n",
+        "heading_path": [
+          "Scaling StatefulSets",
+          "Use kubectl to scale StatefulSets"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 40,
+        "end_line": 42
+      },
+      {
+        "type": "paragraph",
+        "text": "Change the number of replicas of your StatefulSet:",
+        "heading_path": [
+          "Scaling StatefulSets",
+          "Use kubectl to scale StatefulSets"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl scale statefulsets <stateful-set-name> --replicas=<new-replicas>\n",
+        "heading_path": [
+          "Scaling StatefulSets",
+          "Use kubectl to scale StatefulSets"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 46,
+        "end_line": 48
+      },
+      {
+        "type": "paragraph",
+        "text": "Alternatively, you can do\n[in-place updates](/docs/concepts/cluster-administration/manage-deployment/#in-place-updates-of-resources)\non your StatefulSets.",
+        "heading_path": [
+          "Scaling StatefulSets",
+          "Make in-place updates on your StatefulSets"
+        ],
+        "start_line": 52,
+        "end_line": 54
+      },
+      {
+        "type": "paragraph",
+        "text": "If your StatefulSet was initially created with `kubectl apply`,\nupdate `.spec.replicas` of the StatefulSet manifests, and then do a `kubectl apply`:",
+        "heading_path": [
+          "Scaling StatefulSets",
+          "Make in-place updates on your StatefulSets"
+        ],
+        "start_line": 56,
+        "end_line": 57
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f <stateful-set-file-updated>\n",
+        "heading_path": [
+          "Scaling StatefulSets",
+          "Make in-place updates on your StatefulSets"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 59,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "Otherwise, edit that field with `kubectl edit`:",
+        "heading_path": [
+          "Scaling StatefulSets",
+          "Make in-place updates on your StatefulSets"
+        ],
+        "start_line": 63,
+        "end_line": 63
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl edit statefulsets <stateful-set-name>\n",
+        "heading_path": [
+          "Scaling StatefulSets",
+          "Make in-place updates on your StatefulSets"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 65,
+        "end_line": 67
+      },
+      {
+        "type": "paragraph",
+        "text": "Or use `kubectl patch`:",
+        "heading_path": [
+          "Scaling StatefulSets",
+          "Make in-place updates on your StatefulSets"
+        ],
+        "start_line": 69,
+        "end_line": 69
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch statefulsets <stateful-set-name> -p '{\"spec\":{\"replicas\":<new-replicas>}}'\n",
+        "heading_path": [
+          "Scaling StatefulSets",
+          "Make in-place updates on your StatefulSets"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 71,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "You cannot scale down a StatefulSet when any of the stateful Pods it manages is\nunhealthy. Scaling down only takes place after those stateful Pods become running and ready.",
+        "heading_path": [
+          "Troubleshooting",
+          "Scaling down does not work right"
+        ],
+        "start_line": 79,
+        "end_line": 80
+      },
+      {
+        "type": "paragraph",
+        "text": "If spec.replicas > 1, Kubernetes cannot determine the reason for an unhealthy Pod.\nIt might be the result of a permanent fault or of a transient fault. A transient\nfault can be caused by a restart required by upgrading or maintenance.",
+        "heading_path": [
+          "Troubleshooting",
+          "Scaling down does not work right"
+        ],
+        "start_line": 82,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "If the Pod is unhealthy due to a permanent fault, scaling\nwithout correcting the fault may lead to a state where the StatefulSet membership\ndrops below a certain minimum number of replicas that are needed to function\ncorrectly. This may cause your StatefulSet to become unavailable.",
+        "heading_path": [
+          "Troubleshooting",
+          "Scaling down does not work right"
+        ],
+        "start_line": 86,
+        "end_line": 89
+      },
+      {
+        "type": "paragraph",
+        "text": "If the Pod is unhealthy due to a transient fault and the Pod might become available again,\nthe transient error may interfere with your scale-up or scale-down operation. Some distributed\ndatabases have issues when nodes join and leave at the same time. It is better\nto reason about scaling operations at the application level in these cases, and\nperform scaling only when you are sure that your stateful application cluster is\ncompletely healthy.",
+        "heading_path": [
+          "Troubleshooting",
+          "Scaling down does not work right"
+        ],
+        "start_line": 91,
+        "end_line": 96
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [deleting a StatefulSet](/docs/tasks/run-application/delete-stateful-set/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 100,
+        "end_line": 100
+      }
+    ]
+  }
+}

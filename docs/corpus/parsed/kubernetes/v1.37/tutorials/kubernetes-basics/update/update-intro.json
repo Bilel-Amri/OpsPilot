@@ -1,0 +1,790 @@
+{
+  "document_id": "kubernetes-v1.37-tutorials-kubernetes-basics-update-update-intro",
+  "topic": "update-intro",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "supplementary-tutorials",
+  "priority": "supplementary",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tutorials/kubernetes-basics/update/update-intro.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tutorials/kubernetes-basics/update/update-intro.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tutorials/kubernetes-basics/update/update-intro.md",
+  "git_blob_sha": "903652c8a34fff027be0558e661a50763107cba6",
+  "size_bytes": 6960,
+  "retrieved_at_utc": "2026-11-20T21:59:42+00:00",
+  "sha256": "b9e4062a5848611aa189edf6c5ad75c0297c9f02636192c46542094342caed48",
+  "front_matter": {
+    "title": "Performing a Rolling Update",
+    "weight": 10
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 4
+  },
+  "title": "Performing a Rolling Update",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"objectives\" %}}",
+        "raw_text": "{{% heading \"objectives\" %}}",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 6,
+        "end_line": 6
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "level": 2,
+        "text": "Updating an application",
+        "raw_text": "Updating an application",
+        "heading_path": [
+          "Updating an application"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "level": 2,
+        "text": "Rolling updates overview",
+        "raw_text": "Rolling updates overview",
+        "heading_path": [
+          "Rolling updates overview"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "level": 3,
+        "text": "Update the version of the app",
+        "raw_text": "Update the version of the app",
+        "heading_path": [
+          "Rolling updates overview",
+          "Update the version of the app"
+        ],
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "level": 3,
+        "text": "Verify an update",
+        "raw_text": "Verify an update",
+        "heading_path": [
+          "Rolling updates overview",
+          "Verify an update"
+        ],
+        "start_line": 111,
+        "end_line": 111
+      },
+      {
+        "level": 3,
+        "text": "Roll back an update",
+        "raw_text": "Roll back an update",
+        "heading_path": [
+          "Rolling updates overview",
+          "Roll back an update"
+        ],
+        "start_line": 153,
+        "end_line": 153
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 217,
+        "end_line": 217
+      }
+    ],
+    "blocks": [
+      {
+        "type": "paragraph",
+        "text": "Perform a rolling update using kubectl.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "paragraph",
+        "text": "The shell commands in this tutorial use POSIX shell syntax, which is supported by\nthe default shells on most Linux and macOS systems (for example, bash, zsh, or sh).\nWindows users must use a POSIX-compatible shell such as\n[Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/en-us/windows/wsl/install)\nor [Git Bash](https://gitforwindows.org/) to run the commands as written.\nCommands that use `export`, `$()`, and similar constructs are **not** compatible\nwith PowerShell or the Windows Command Prompt.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 12,
+        "end_line": 18
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% alert %}}\n_Rolling updates allow Deployments' update to take place with zero downtime by\nincrementally updating Pods instances with new ones._\n{{% /alert %}}",
+        "heading_path": [
+          "Updating an application"
+        ],
+        "shortcodes": [
+          {
+            "name": "alert",
+            "syntax": "percent",
+            "raw": "{{% alert %}}"
+          },
+          {
+            "name": "/alert",
+            "syntax": "percent",
+            "raw": "{{% /alert %}}"
+          }
+        ],
+        "start_line": 23,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "Users expect applications to be available all the time, and developers are expected\nto deploy new versions of them several times a day. In Kubernetes this is done with\nrolling updates. A **rolling update** allows a Deployment update to take place with\nzero downtime. It does this by incrementally replacing the current Pods with new ones.\nThe new Pods are scheduled on Nodes with available resources, and Kubernetes waits\nfor those new Pods to start before removing the old Pods.",
+        "heading_path": [
+          "Updating an application"
+        ],
+        "start_line": 28,
+        "end_line": 33
+      },
+      {
+        "type": "paragraph",
+        "text": "In the previous module we scaled our application to run multiple instances. This\nis a requirement for performing updates without affecting application availability.\nBy default, the maximum number of Pods that can be unavailable during the update\nand the maximum number of new Pods that can be created, is one. Both options can\nbe configured to either numbers or percentages (of Pods). In Kubernetes, updates are\nversioned and any Deployment update can be reverted to a previous (stable) version.",
+        "heading_path": [
+          "Updating an application"
+        ],
+        "start_line": 35,
+        "end_line": 40
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- animation -->\n",
+        "heading_path": [
+          "Rolling updates overview"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< tutorials/carousel id=\"myCarousel\" interval=\"3000\" >}}\n  {{< tutorials/carousel-item\n      image=\"/docs/tutorials/kubernetes-basics/public/images/module_06_rollingupdates1.svg\"\n      active=\"true\" >}}",
+        "heading_path": [
+          "Rolling updates overview"
+        ],
+        "shortcodes": [
+          {
+            "name": "tutorials/carousel",
+            "syntax": "angle",
+            "raw": "{{< tutorials/carousel id=\"myCarousel\" interval=\"3000\" >}}"
+          },
+          {
+            "name": "tutorials/carousel-item",
+            "syntax": "angle",
+            "raw": "{{< tutorials/carousel-item\n      image=\"/docs/tutorials/kubernetes-basics/public/images/module_06_rollingupdates1.svg\"\n      active=\"true\" >}}"
+          }
+        ],
+        "start_line": 45,
+        "end_line": 48
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< tutorials/carousel-item\n      image=\"/docs/tutorials/kubernetes-basics/public/images/module_06_rollingupdates2.svg\" >}}",
+        "heading_path": [
+          "Rolling updates overview"
+        ],
+        "shortcodes": [
+          {
+            "name": "tutorials/carousel-item",
+            "syntax": "angle",
+            "raw": "{{< tutorials/carousel-item\n      image=\"/docs/tutorials/kubernetes-basics/public/images/module_06_rollingupdates2.svg\" >}}"
+          }
+        ],
+        "start_line": 50,
+        "end_line": 51
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< tutorials/carousel-item\n      image=\"/docs/tutorials/kubernetes-basics/public/images/module_06_rollingupdates3.svg\" >}}",
+        "heading_path": [
+          "Rolling updates overview"
+        ],
+        "shortcodes": [
+          {
+            "name": "tutorials/carousel-item",
+            "syntax": "angle",
+            "raw": "{{< tutorials/carousel-item\n      image=\"/docs/tutorials/kubernetes-basics/public/images/module_06_rollingupdates3.svg\" >}}"
+          }
+        ],
+        "start_line": 53,
+        "end_line": 54
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< tutorials/carousel-item\n      image=\"/docs/tutorials/kubernetes-basics/public/images/module_06_rollingupdates4.svg\" >}}\n{{< /tutorials/carousel >}}",
+        "heading_path": [
+          "Rolling updates overview"
+        ],
+        "shortcodes": [
+          {
+            "name": "tutorials/carousel-item",
+            "syntax": "angle",
+            "raw": "{{< tutorials/carousel-item\n      image=\"/docs/tutorials/kubernetes-basics/public/images/module_06_rollingupdates4.svg\" >}}"
+          },
+          {
+            "name": "/tutorials/carousel",
+            "syntax": "angle",
+            "raw": "{{< /tutorials/carousel >}}"
+          }
+        ],
+        "start_line": 56,
+        "end_line": 58
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% alert %}}\nIf a Deployment is publicly exposed, the Service will send traffic only to Pods that can handle requests.  \nThis ensures users continue to access the application during an update.\n{{% /alert %}}",
+        "heading_path": [
+          "Rolling updates overview"
+        ],
+        "shortcodes": [
+          {
+            "name": "alert",
+            "syntax": "percent",
+            "raw": "{{% alert %}}"
+          },
+          {
+            "name": "/alert",
+            "syntax": "percent",
+            "raw": "{{% /alert %}}"
+          }
+        ],
+        "start_line": 60,
+        "end_line": 63
+      },
+      {
+        "type": "paragraph",
+        "text": "During a rolling update, this behavior keeps the application available by routing traffic only to Pods that are serving requests.\nRolling updates allow the following actions:",
+        "heading_path": [
+          "Rolling updates overview"
+        ],
+        "start_line": 65,
+        "end_line": 66
+      },
+      {
+        "type": "list_item",
+        "text": "Promote an application from one environment to another (via container image updates)",
+        "heading_path": [
+          "Rolling updates overview"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "type": "list_item",
+        "text": "Rollback to previous versions",
+        "heading_path": [
+          "Rolling updates overview"
+        ],
+        "start_line": 69,
+        "end_line": 69
+      },
+      {
+        "type": "list_item",
+        "text": "Continuous Integration and Continuous Delivery of applications with zero downtime",
+        "heading_path": [
+          "Rolling updates overview"
+        ],
+        "start_line": 70,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "In the following interactive tutorial, we'll update our application to a new version,\nand also perform a rollback.",
+        "heading_path": [
+          "Rolling updates overview"
+        ],
+        "start_line": 72,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "To list your Deployments, run the `get deployments` subcommand:",
+        "heading_path": [
+          "Rolling updates overview",
+          "Update the version of the app"
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deployments\n",
+        "heading_path": [
+          "Rolling updates overview",
+          "Update the version of the app"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 79,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "To list the running Pods, run the `get pods` subcommand:",
+        "heading_path": [
+          "Rolling updates overview",
+          "Update the version of the app"
+        ],
+        "start_line": 83,
+        "end_line": 83
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods\n",
+        "heading_path": [
+          "Rolling updates overview",
+          "Update the version of the app"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 85,
+        "end_line": 87
+      },
+      {
+        "type": "paragraph",
+        "text": "To view the current image version of the app, run the `describe pods` subcommand\nand look for the `Image` field:",
+        "heading_path": [
+          "Rolling updates overview",
+          "Update the version of the app"
+        ],
+        "start_line": 89,
+        "end_line": 90
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe pods\n",
+        "heading_path": [
+          "Rolling updates overview",
+          "Update the version of the app"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 92,
+        "end_line": 94
+      },
+      {
+        "type": "paragraph",
+        "text": "To update the image of the application to version 2, use the `set image` subcommand,\nfollowed by the deployment name and the new image version:",
+        "heading_path": [
+          "Rolling updates overview",
+          "Update the version of the app"
+        ],
+        "start_line": 96,
+        "end_line": 97
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl set image deployments/kubernetes-bootcamp kubernetes-bootcamp=docker.io/jocatalin/kubernetes-bootcamp:v2\n",
+        "heading_path": [
+          "Rolling updates overview",
+          "Update the version of the app"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 99,
+        "end_line": 101
+      },
+      {
+        "type": "paragraph",
+        "text": "The command notified the Deployment to use a different image for your app and initiated\na rolling update. Check the status of the new Pods, and view the old one terminating\nwith the `get pods` subcommand:",
+        "heading_path": [
+          "Rolling updates overview",
+          "Update the version of the app"
+        ],
+        "start_line": 103,
+        "end_line": 105
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods\n",
+        "heading_path": [
+          "Rolling updates overview",
+          "Update the version of the app"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 107,
+        "end_line": 109
+      },
+      {
+        "type": "paragraph",
+        "text": "First, check that the service is running, as you might have deleted it in previous\ntutorial step, run `describe services/kubernetes-bootcamp`. If it's missing,\nyou can create it again with:",
+        "heading_path": [
+          "Rolling updates overview",
+          "Verify an update"
+        ],
+        "start_line": 113,
+        "end_line": 115
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl expose deployment/kubernetes-bootcamp --type=\"NodePort\" --port 8080\n",
+        "heading_path": [
+          "Rolling updates overview",
+          "Verify an update"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 117,
+        "end_line": 119
+      },
+      {
+        "type": "paragraph",
+        "text": "Create an environment variable called `NODE_PORT` that has the value of the Node\nport assigned:",
+        "heading_path": [
+          "Rolling updates overview",
+          "Verify an update"
+        ],
+        "start_line": 121,
+        "end_line": 122
+      },
+      {
+        "type": "code_block",
+        "text": "export NODE_PORT=\"$(kubectl get services/kubernetes-bootcamp -o go-template='{{(index .spec.ports 0).nodePort}}')\"\necho \"NODE_PORT=$NODE_PORT\"\n",
+        "heading_path": [
+          "Rolling updates overview",
+          "Verify an update"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 124,
+        "end_line": 127
+      },
+      {
+        "type": "paragraph",
+        "text": "Next, do a `curl` to the exposed IP and port:",
+        "heading_path": [
+          "Rolling updates overview",
+          "Verify an update"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "type": "code_block",
+        "text": "curl http://\"$(minikube ip):$NODE_PORT\"\n",
+        "heading_path": [
+          "Rolling updates overview",
+          "Verify an update"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 131,
+        "end_line": 133
+      },
+      {
+        "type": "paragraph",
+        "text": "Every time you run the `curl` command, you will hit a different Pod. Notice that\nall Pods are now running the latest version (`v2`).",
+        "heading_path": [
+          "Rolling updates overview",
+          "Verify an update"
+        ],
+        "start_line": 135,
+        "end_line": 136
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also confirm the update by running the `rollout status` subcommand:",
+        "heading_path": [
+          "Rolling updates overview",
+          "Verify an update"
+        ],
+        "start_line": 138,
+        "end_line": 138
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl rollout status deployments/kubernetes-bootcamp\n",
+        "heading_path": [
+          "Rolling updates overview",
+          "Verify an update"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 140,
+        "end_line": 142
+      },
+      {
+        "type": "paragraph",
+        "text": "To view the current image version of the app, run the describe pods subcommand:",
+        "heading_path": [
+          "Rolling updates overview",
+          "Verify an update"
+        ],
+        "start_line": 144,
+        "end_line": 144
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe pods\n",
+        "heading_path": [
+          "Rolling updates overview",
+          "Verify an update"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 146,
+        "end_line": 148
+      },
+      {
+        "type": "paragraph",
+        "text": "In the `Image` field of the output, verify that you are running the latest image\nversion (`v2`).",
+        "heading_path": [
+          "Rolling updates overview",
+          "Verify an update"
+        ],
+        "start_line": 150,
+        "end_line": 151
+      },
+      {
+        "type": "paragraph",
+        "text": "Let’s perform another update, and try to deploy an image tagged with `v10`:",
+        "heading_path": [
+          "Rolling updates overview",
+          "Roll back an update"
+        ],
+        "start_line": 155,
+        "end_line": 155
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl set image deployments/kubernetes-bootcamp kubernetes-bootcamp=gcr.io/google-samples/kubernetes-bootcamp:v10\n",
+        "heading_path": [
+          "Rolling updates overview",
+          "Roll back an update"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 157,
+        "end_line": 159
+      },
+      {
+        "type": "paragraph",
+        "text": "Use `get deployments` to see the status of the deployment:",
+        "heading_path": [
+          "Rolling updates overview",
+          "Roll back an update"
+        ],
+        "start_line": 161,
+        "end_line": 161
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deployments\n",
+        "heading_path": [
+          "Rolling updates overview",
+          "Roll back an update"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 163,
+        "end_line": 165
+      },
+      {
+        "type": "paragraph",
+        "text": "Notice that the output doesn't list the desired number of available Pods. Run the\n`get pods` subcommand to list all Pods:",
+        "heading_path": [
+          "Rolling updates overview",
+          "Roll back an update"
+        ],
+        "start_line": 167,
+        "end_line": 168
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods\n",
+        "heading_path": [
+          "Rolling updates overview",
+          "Roll back an update"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 170,
+        "end_line": 172
+      },
+      {
+        "type": "paragraph",
+        "text": "Notice that some of the Pods have a status of `ImagePullBackOff`.",
+        "heading_path": [
+          "Rolling updates overview",
+          "Roll back an update"
+        ],
+        "start_line": 174,
+        "end_line": 174
+      },
+      {
+        "type": "paragraph",
+        "text": "To get more insight into the problem, run the `describe pods` subcommand:",
+        "heading_path": [
+          "Rolling updates overview",
+          "Roll back an update"
+        ],
+        "start_line": 176,
+        "end_line": 176
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe pods\n",
+        "heading_path": [
+          "Rolling updates overview",
+          "Roll back an update"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 178,
+        "end_line": 180
+      },
+      {
+        "type": "paragraph",
+        "text": "In the `Events` section of the output for the affected Pods, notice that the `v10`\nimage version did not exist in the repository.",
+        "heading_path": [
+          "Rolling updates overview",
+          "Roll back an update"
+        ],
+        "start_line": 182,
+        "end_line": 183
+      },
+      {
+        "type": "paragraph",
+        "text": "To roll back the deployment to your last working version, use the `rollout undo`\nsubcommand:",
+        "heading_path": [
+          "Rolling updates overview",
+          "Roll back an update"
+        ],
+        "start_line": 185,
+        "end_line": 186
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl rollout undo deployments/kubernetes-bootcamp\n",
+        "heading_path": [
+          "Rolling updates overview",
+          "Roll back an update"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 188,
+        "end_line": 190
+      },
+      {
+        "type": "paragraph",
+        "text": "The `rollout undo` command reverts the deployment to the previous known state\n(`v2` of the image). Updates are versioned and you can revert to any previously\nknown state of a Deployment.",
+        "heading_path": [
+          "Rolling updates overview",
+          "Roll back an update"
+        ],
+        "start_line": 192,
+        "end_line": 194
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the `get pods` subcommand to list the Pods again:",
+        "heading_path": [
+          "Rolling updates overview",
+          "Roll back an update"
+        ],
+        "start_line": 196,
+        "end_line": 196
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods\n",
+        "heading_path": [
+          "Rolling updates overview",
+          "Roll back an update"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 198,
+        "end_line": 200
+      },
+      {
+        "type": "paragraph",
+        "text": "To check the image deployed on the running Pods, use the `describe pods` subcommand:",
+        "heading_path": [
+          "Rolling updates overview",
+          "Roll back an update"
+        ],
+        "start_line": 202,
+        "end_line": 202
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe pods\n",
+        "heading_path": [
+          "Rolling updates overview",
+          "Roll back an update"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 204,
+        "end_line": 206
+      },
+      {
+        "type": "paragraph",
+        "text": "The Deployment is once again using a stable version of the app (`v2`). The rollback\nwas successful.",
+        "heading_path": [
+          "Rolling updates overview",
+          "Roll back an update"
+        ],
+        "start_line": 208,
+        "end_line": 209
+      },
+      {
+        "type": "paragraph",
+        "text": "Remember to clean up your local cluster.",
+        "heading_path": [
+          "Rolling updates overview",
+          "Roll back an update"
+        ],
+        "start_line": 211,
+        "end_line": 211
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete deployments/kubernetes-bootcamp services/kubernetes-bootcamp\n",
+        "heading_path": [
+          "Rolling updates overview",
+          "Roll back an update"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 213,
+        "end_line": 215
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [Deployments](/docs/concepts/workloads/controllers/deployment/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 219,
+        "end_line": 219
+      }
+    ]
+  }
+}

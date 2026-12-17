@@ -1,0 +1,742 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-architecture-cloud-controller",
+  "topic": "cloud-controller",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/architecture/cloud-controller.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/architecture/cloud-controller.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/architecture/cloud-controller.md",
+  "git_blob_sha": "ba224c0e74d0ee2769144940411d516fc10e617e",
+  "size_bytes": 6697,
+  "retrieved_at_utc": "2026-11-20T21:57:00+00:00",
+  "sha256": "514f38ce85a79de7fed7b1478d1ec370999a64cb708638b214419178583cf9d1",
+  "front_matter": {
+    "title": "Cloud Controller Manager",
+    "content_type": "concept",
+    "weight": 40,
+    "theme_lock": "light"
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 6
+  },
+  "title": "Cloud Controller Manager",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Design",
+        "raw_text": "Design",
+        "heading_path": [
+          "Design"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "level": 2,
+        "text": "Cloud controller manager functions",
+        "raw_text": "Cloud controller manager functions {#functions-of-the-ccm}",
+        "heading_path": [
+          "Cloud controller manager functions"
+        ],
+        "anchor_id": "functions-of-the-ccm",
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "level": 3,
+        "text": "Node controller",
+        "raw_text": "Node controller",
+        "heading_path": [
+          "Cloud controller manager functions",
+          "Node controller"
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "level": 3,
+        "text": "Route controller",
+        "raw_text": "Route controller",
+        "heading_path": [
+          "Cloud controller manager functions",
+          "Route controller"
+        ],
+        "start_line": 61,
+        "end_line": 61
+      },
+      {
+        "level": 3,
+        "text": "Service controller",
+        "raw_text": "Service controller",
+        "heading_path": [
+          "Cloud controller manager functions",
+          "Service controller"
+        ],
+        "start_line": 70,
+        "end_line": 70
+      },
+      {
+        "level": 2,
+        "text": "Authorization",
+        "raw_text": "Authorization",
+        "heading_path": [
+          "Authorization"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "level": 3,
+        "text": "Node controller",
+        "raw_text": "Node controller {#authorization-node-controller}",
+        "heading_path": [
+          "Authorization",
+          "Node controller"
+        ],
+        "anchor_id": "authorization-node-controller",
+        "start_line": 83,
+        "end_line": 83
+      },
+      {
+        "level": 3,
+        "text": "Route controller",
+        "raw_text": "Route controller {#authorization-route-controller}",
+        "heading_path": [
+          "Authorization",
+          "Route controller"
+        ],
+        "anchor_id": "authorization-route-controller",
+        "start_line": 98,
+        "end_line": 98
+      },
+      {
+        "level": 3,
+        "text": "Service controller",
+        "raw_text": "Service controller {#authorization-service-controller}",
+        "heading_path": [
+          "Authorization",
+          "Service controller"
+        ],
+        "anchor_id": "authorization-service-controller",
+        "start_line": 107,
+        "end_line": 107
+      },
+      {
+        "level": 3,
+        "text": "Others",
+        "raw_text": "Others {#authorization-miscellaneous}",
+        "heading_path": [
+          "Authorization",
+          "Others"
+        ],
+        "anchor_id": "authorization-miscellaneous",
+        "start_line": 123,
+        "end_line": 123
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 199,
+        "end_line": 199
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state state=\"beta\" for_k8s_version=\"v1.11\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state state=\"beta\" for_k8s_version=\"v1.11\" >}}"
+          }
+        ],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "Cloud infrastructure technologies let you run Kubernetes on public, private, and hybrid clouds.\nKubernetes believes in automated, API-driven infrastructure without tight coupling between\ncomponents.",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 14
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< glossary_definition term_id=\"cloud-controller-manager\" length=\"all\" prepend=\"The cloud-controller-manager is\">}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_definition",
+            "syntax": "angle",
+            "raw": "{{< glossary_definition term_id=\"cloud-controller-manager\" length=\"all\" prepend=\"The cloud-controller-manager is\">}}"
+          }
+        ],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "type": "paragraph",
+        "text": "The cloud-controller-manager is structured using a plugin\nmechanism that allows different cloud providers to integrate their platforms with Kubernetes.",
+        "heading_path": [],
+        "start_line": 18,
+        "end_line": 19
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "![Kubernetes components](/images/docs/components-of-kubernetes.svg)",
+        "heading_path": [
+          "Design"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "The cloud controller manager runs in the control plane as a replicated set of processes\n(usually, these are containers in Pods). Each cloud-controller-manager implements\nmultiple {{< glossary_tooltip text=\"controllers\" term_id=\"controller\" >}} in a single\nprocess.",
+        "heading_path": [
+          "Design"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"controllers\" term_id=\"controller\" >}}"
+          }
+        ],
+        "start_line": 27,
+        "end_line": 30
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nYou can also run the cloud controller manager as a Kubernetes\n{{< glossary_tooltip text=\"addon\" term_id=\"addons\" >}} rather than as part\nof the control plane.\n{{< /note >}}",
+        "heading_path": [
+          "Design"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"addon\" term_id=\"addons\" >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 33,
+        "end_line": 37
+      },
+      {
+        "type": "paragraph",
+        "text": "The controllers inside the cloud controller manager include:",
+        "heading_path": [
+          "Cloud controller manager functions"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "paragraph",
+        "text": "The node controller is responsible for updating {{< glossary_tooltip text=\"Node\" term_id=\"node\" >}} objects\nwhen new servers are created in your cloud infrastructure. The node controller obtains information about the\nhosts running inside your tenancy with the cloud provider. The node controller performs the following functions:",
+        "heading_path": [
+          "Cloud controller manager functions",
+          "Node controller"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Node\" term_id=\"node\" >}}"
+          }
+        ],
+        "start_line": 45,
+        "end_line": 47
+      },
+      {
+        "type": "list_item",
+        "text": "Update a Node object with the corresponding server's unique identifier obtained from the cloud provider API.",
+        "heading_path": [
+          "Cloud controller manager functions",
+          "Node controller"
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "type": "list_item",
+        "text": "Annotating and labelling the Node object with cloud-specific information, such as the region the node\nis deployed into and the resources (CPU, memory, etc) that it has available.",
+        "heading_path": [
+          "Cloud controller manager functions",
+          "Node controller"
+        ],
+        "start_line": 50,
+        "end_line": 51
+      },
+      {
+        "type": "list_item",
+        "text": "Obtain the node's hostname and network addresses.",
+        "heading_path": [
+          "Cloud controller manager functions",
+          "Node controller"
+        ],
+        "start_line": 52,
+        "end_line": 52
+      },
+      {
+        "type": "list_item",
+        "text": "Verifying the node's health. In case a node becomes unresponsive, this controller checks with\nyour cloud provider's API to see if the server has been deactivated / deleted / terminated.\nIf the node has been deleted from the cloud, the controller deletes the Node object from your Kubernetes\ncluster.",
+        "heading_path": [
+          "Cloud controller manager functions",
+          "Node controller"
+        ],
+        "start_line": 53,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "Some cloud provider implementations split this into a node controller and a separate node\nlifecycle controller.",
+        "heading_path": [
+          "Cloud controller manager functions",
+          "Node controller"
+        ],
+        "start_line": 58,
+        "end_line": 59
+      },
+      {
+        "type": "paragraph",
+        "text": "The route controller is responsible for configuring routes in the cloud\nappropriately so that containers on different nodes in your Kubernetes\ncluster can communicate with each other.",
+        "heading_path": [
+          "Cloud controller manager functions",
+          "Route controller"
+        ],
+        "start_line": 63,
+        "end_line": 65
+      },
+      {
+        "type": "paragraph",
+        "text": "Depending on the cloud provider, the route controller might also allocate blocks\nof IP addresses for the Pod network.",
+        "heading_path": [
+          "Cloud controller manager functions",
+          "Route controller"
+        ],
+        "start_line": 67,
+        "end_line": 68
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< glossary_tooltip text=\"Services\" term_id=\"service\" >}} integrate with cloud\ninfrastructure components such as managed load balancers, IP addresses, network\npacket filtering, and target health checking. The service controller interacts with your\ncloud provider's APIs to set up load balancers and other infrastructure components\nwhen you declare a Service resource that requires them.",
+        "heading_path": [
+          "Cloud controller manager functions",
+          "Service controller"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Services\" term_id=\"service\" >}}"
+          }
+        ],
+        "start_line": 72,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "This section breaks down the access that the cloud controller manager requires\non various API objects, in order to perform its operations.",
+        "heading_path": [
+          "Authorization"
+        ],
+        "start_line": 80,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "The Node controller only works with Node objects. It requires full access\nto read and modify Node objects.",
+        "heading_path": [
+          "Authorization",
+          "Node controller"
+        ],
+        "start_line": 85,
+        "end_line": 86
+      },
+      {
+        "type": "paragraph",
+        "text": "`v1/Node`:",
+        "heading_path": [
+          "Authorization",
+          "Node controller"
+        ],
+        "start_line": 88,
+        "end_line": 88
+      },
+      {
+        "type": "list_item",
+        "text": "get",
+        "heading_path": [
+          "Authorization",
+          "Node controller"
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "type": "list_item",
+        "text": "list",
+        "heading_path": [
+          "Authorization",
+          "Node controller"
+        ],
+        "start_line": 91,
+        "end_line": 91
+      },
+      {
+        "type": "list_item",
+        "text": "create",
+        "heading_path": [
+          "Authorization",
+          "Node controller"
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "type": "list_item",
+        "text": "update",
+        "heading_path": [
+          "Authorization",
+          "Node controller"
+        ],
+        "start_line": 93,
+        "end_line": 93
+      },
+      {
+        "type": "list_item",
+        "text": "patch",
+        "heading_path": [
+          "Authorization",
+          "Node controller"
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "type": "list_item",
+        "text": "watch",
+        "heading_path": [
+          "Authorization",
+          "Node controller"
+        ],
+        "start_line": 95,
+        "end_line": 95
+      },
+      {
+        "type": "list_item",
+        "text": "delete",
+        "heading_path": [
+          "Authorization",
+          "Node controller"
+        ],
+        "start_line": 96,
+        "end_line": 96
+      },
+      {
+        "type": "paragraph",
+        "text": "The route controller listens to Node object creation and configures\nroutes appropriately. It requires Get access to Node objects.",
+        "heading_path": [
+          "Authorization",
+          "Route controller"
+        ],
+        "start_line": 100,
+        "end_line": 101
+      },
+      {
+        "type": "paragraph",
+        "text": "`v1/Node`:",
+        "heading_path": [
+          "Authorization",
+          "Route controller"
+        ],
+        "start_line": 103,
+        "end_line": 103
+      },
+      {
+        "type": "list_item",
+        "text": "get",
+        "heading_path": [
+          "Authorization",
+          "Route controller"
+        ],
+        "start_line": 105,
+        "end_line": 105
+      },
+      {
+        "type": "paragraph",
+        "text": "The service controller watches for Service object **create**, **update** and **delete** events and then\nconfigures load balancers for those Services appropriately.",
+        "heading_path": [
+          "Authorization",
+          "Service controller"
+        ],
+        "start_line": 109,
+        "end_line": 110
+      },
+      {
+        "type": "paragraph",
+        "text": "To access Services, it requires **list**, and **watch** access. To update Services, it requires\n**patch** and **update** access to the `status` subresource.",
+        "heading_path": [
+          "Authorization",
+          "Service controller"
+        ],
+        "start_line": 112,
+        "end_line": 113
+      },
+      {
+        "type": "paragraph",
+        "text": "`v1/Service`:",
+        "heading_path": [
+          "Authorization",
+          "Service controller"
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "type": "list_item",
+        "text": "list",
+        "heading_path": [
+          "Authorization",
+          "Service controller"
+        ],
+        "start_line": 117,
+        "end_line": 117
+      },
+      {
+        "type": "list_item",
+        "text": "get",
+        "heading_path": [
+          "Authorization",
+          "Service controller"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      },
+      {
+        "type": "list_item",
+        "text": "watch",
+        "heading_path": [
+          "Authorization",
+          "Service controller"
+        ],
+        "start_line": 119,
+        "end_line": 119
+      },
+      {
+        "type": "list_item",
+        "text": "patch",
+        "heading_path": [
+          "Authorization",
+          "Service controller"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "list_item",
+        "text": "update",
+        "heading_path": [
+          "Authorization",
+          "Service controller"
+        ],
+        "start_line": 121,
+        "end_line": 121
+      },
+      {
+        "type": "paragraph",
+        "text": "The implementation of the core of the cloud controller manager requires access to create Event\nobjects, and to ensure secure operation, it requires access to create ServiceAccounts.",
+        "heading_path": [
+          "Authorization",
+          "Others"
+        ],
+        "start_line": 125,
+        "end_line": 126
+      },
+      {
+        "type": "paragraph",
+        "text": "`v1/Event`:",
+        "heading_path": [
+          "Authorization",
+          "Others"
+        ],
+        "start_line": 128,
+        "end_line": 128
+      },
+      {
+        "type": "list_item",
+        "text": "create",
+        "heading_path": [
+          "Authorization",
+          "Others"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "type": "list_item",
+        "text": "patch",
+        "heading_path": [
+          "Authorization",
+          "Others"
+        ],
+        "start_line": 131,
+        "end_line": 131
+      },
+      {
+        "type": "list_item",
+        "text": "update",
+        "heading_path": [
+          "Authorization",
+          "Others"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "type": "paragraph",
+        "text": "`v1/ServiceAccount`:",
+        "heading_path": [
+          "Authorization",
+          "Others"
+        ],
+        "start_line": 134,
+        "end_line": 134
+      },
+      {
+        "type": "list_item",
+        "text": "create",
+        "heading_path": [
+          "Authorization",
+          "Others"
+        ],
+        "start_line": 136,
+        "end_line": 136
+      },
+      {
+        "type": "paragraph",
+        "text": "The {{< glossary_tooltip term_id=\"rbac\" text=\"RBAC\" >}} ClusterRole for the cloud\ncontroller manager looks like:",
+        "heading_path": [
+          "Authorization",
+          "Others"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"rbac\" text=\"RBAC\" >}}"
+          }
+        ],
+        "start_line": 138,
+        "end_line": 139
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRole\nmetadata:\n  name: cloud-controller-manager\nrules:\n- apiGroups:\n  - \"\"\n  resources:\n  - events\n  verbs:\n  - create\n  - patch\n  - update\n- apiGroups:\n  - \"\"\n  resources:\n  - nodes\n  verbs:\n  - '*'\n- apiGroups:\n  - \"\"\n  resources:\n  - nodes/status\n  verbs:\n  - patch\n- apiGroups:\n  - \"\"\n  resources:\n  - services\n  verbs:\n  - list\n  - watch\n- apiGroups:\n  - \"\"\n  resources:\n  - services/status\n  verbs:\n  - patch\n  - update\n- apiGroups:\n  - \"\"\n  resources:\n  - serviceaccounts\n  verbs:\n  - create\n- apiGroups:\n  - \"\"\n  resources:\n  - persistentvolumes\n  verbs:\n  - get\n  - list\n  - update\n  - watch\n",
+        "heading_path": [
+          "Authorization",
+          "Others"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 141,
+        "end_line": 196
+      },
+      {
+        "type": "list_item",
+        "text": "[Cloud Controller Manager Administration](/docs/tasks/administer-cluster/running-cloud-controller/#cloud-controller-manager)\nhas instructions on running and managing the cloud controller manager.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 201,
+        "end_line": 202
+      },
+      {
+        "type": "list_item",
+        "text": "To upgrade a HA control plane to use the cloud controller manager, see \n[Migrate Replicated Control Plane To Use Cloud Controller Manager](/docs/tasks/administer-cluster/controller-manager-leader-migration/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 204,
+        "end_line": 205
+      },
+      {
+        "type": "list_item",
+        "text": "Want to know how to implement your own cloud controller manager, or extend an existing project?",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 207,
+        "end_line": 207
+      },
+      {
+        "type": "list_item",
+        "text": "The cloud controller manager uses Go interfaces, specifically, `CloudProvider` interface defined in\n[`cloud.go`](https://github.com/kubernetes/cloud-provider/blob/release-1.21/cloud.go#L42-L69)\nfrom [kubernetes/cloud-provider](https://github.com/kubernetes/cloud-provider) to allow\nimplementations from any cloud to be plugged in.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 209,
+        "end_line": 212
+      },
+      {
+        "type": "list_item",
+        "text": "The implementation of the shared controllers highlighted in this document (Node, Route, and Service),\nand some scaffolding along with the shared cloudprovider interface, is part of the Kubernetes core.\nImplementations specific to cloud providers are outside the core of Kubernetes and implement\nthe `CloudProvider` interface.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 213,
+        "end_line": 216
+      },
+      {
+        "type": "list_item",
+        "text": "For more information about developing plugins,\nsee [Developing Cloud Controller Manager](/docs/tasks/administer-cluster/developing-cloud-controller-manager/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 217,
+        "end_line": 218
+      }
+    ]
+  }
+}

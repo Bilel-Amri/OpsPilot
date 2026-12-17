@@ -1,0 +1,301 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-job-job-with-pod-to-pod-communication",
+  "topic": "job-with-pod-to-pod-communication",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/job/job-with-pod-to-pod-communication.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/job/job-with-pod-to-pod-communication.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/job/job-with-pod-to-pod-communication.md",
+  "git_blob_sha": "28c89e7b0ad984e9238974a5f429d2cb9c7e0818",
+  "size_bytes": 4763,
+  "retrieved_at_utc": "2026-11-20T21:56:29+00:00",
+  "sha256": "7afba81cf3fef2433245370735f40106080754de3d9f8f4be836d0fd8c90f106",
+  "front_matter": {
+    "title": "Job with Pod-to-Pod Communication",
+    "content_type": "task",
+    "min-kubernetes-server-version": "v1.21",
+    "weight": 30
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 6
+  },
+  "title": "Job with Pod-to-Pod Communication",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "level": 2,
+        "text": "Starting a Job with pod-to-pod communication",
+        "raw_text": "Starting a Job with pod-to-pod communication",
+        "heading_path": [
+          "Starting a Job with pod-to-pod communication"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "level": 3,
+        "text": "Example",
+        "raw_text": "Example",
+        "heading_path": [
+          "Starting a Job with pod-to-pod communication",
+          "Example"
+        ],
+        "start_line": 58,
+        "end_line": 58
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "paragraph",
+        "text": "In this example, you will run a Job in [Indexed completion mode](/blog/2021/04/19/introducing-indexed-jobs/)\nconfigured such that the pods created by the Job can communicate with each other using pod hostnames rather\nthan pod IP addresses.",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "Pods within a Job might need to communicate among themselves. The user workload running in each pod\ncould query the Kubernetes API server to learn the IPs of the other Pods, but it's much simpler to\nrely on Kubernetes' built-in DNS resolution.",
+        "heading_path": [],
+        "start_line": 14,
+        "end_line": 16
+      },
+      {
+        "type": "paragraph",
+        "text": "Jobs in Indexed completion mode automatically set the pods' hostname to be in the format of\n`${jobName}-${completionIndex}`. You can use this format to deterministically build\npod hostnames and enable pod communication *without* needing to create a client connection to\nthe Kubernetes control plane to obtain pod hostnames/IPs via API requests.",
+        "heading_path": [],
+        "start_line": 18,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "This configuration is useful for use cases where pod networking is required but you don't want\nto depend on a network connection with the Kubernetes API server.",
+        "heading_path": [],
+        "start_line": 23,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "You should already be familiar with the basic use of [Job](/docs/concepts/workloads/controllers/job/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIf you are using minikube or a similar tool, you may need to take\n[extra steps](https://minikube.sigs.k8s.io/docs/handbook/addons/ingress-dns/)\nto ensure you have DNS.\n{{< /note >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 32,
+        "end_line": 36
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "To enable pod-to-pod communication using pod hostnames in a Job, you must do the following:",
+        "heading_path": [
+          "Starting a Job with pod-to-pod communication"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "Set up a [headless Service](/docs/concepts/services-networking/service/#headless-services)\nwith a valid label selector for the pods created by your Job. The headless service must be\nin the same namespace as the Job. One easy way to do this is to use the\n`job-name: <your-job-name>` selector, since the `job-name` label will be automatically added\nby Kubernetes. This configuration will trigger the DNS system to create records of the hostnames\nof the pods running your Job.",
+        "heading_path": [
+          "Starting a Job with pod-to-pod communication"
+        ],
+        "start_line": 44,
+        "end_line": 49
+      },
+      {
+        "type": "list_item",
+        "text": "Configure the headless service as subdomain service for the Job pods by including the following\nvalue in your Job template spec:",
+        "heading_path": [
+          "Starting a Job with pod-to-pod communication"
+        ],
+        "start_line": 51,
+        "end_line": 52
+      },
+      {
+        "type": "code_block",
+        "text": "subdomain: <headless-svc-name>\n",
+        "heading_path": [
+          "Starting a Job with pod-to-pod communication"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 54,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "Below is a working example of a Job with pod-to-pod communication via pod hostnames enabled.\nThe Job is completed only after all pods successfully ping each other using hostnames.",
+        "heading_path": [
+          "Starting a Job with pod-to-pod communication",
+          "Example"
+        ],
+        "start_line": 60,
+        "end_line": 61
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIn the Bash script executed on each pod in the example below, the pod hostnames can be prefixed\nby the namespace as well if the pod needs to be reached from outside the namespace.\n{{< /note >}}",
+        "heading_path": [
+          "Starting a Job with pod-to-pod communication",
+          "Example"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 63,
+        "end_line": 66
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Service\nmetadata:\n  name: headless-svc\nspec:\n  clusterIP: None # clusterIP must be None to create a headless service\n  selector:\n    job-name: example-job # must match Job name\n---\napiVersion: batch/v1\nkind: Job\nmetadata:\n  name: example-job\nspec:\n  completions: 3\n  parallelism: 3\n  completionMode: Indexed\n  template:\n    spec:\n      subdomain: headless-svc # has to match Service name\n      restartPolicy: Never\n      containers:\n      - name: example-workload\n        image: bash:latest\n        command:\n        - bash\n        - -c\n        - |\n          for i in 0 1 2\n          do\n            gotStatus=\"-1\"\n            wantStatus=\"0\"             \n            while [ $gotStatus -ne $wantStatus ]\n            do                                       \n              ping -c 1 example-job-${i}.headless-svc > /dev/null 2>&1\n              gotStatus=$?                \n              if [ $gotStatus -ne $wantStatus ]; then\n                echo \"Failed to ping pod example-job-${i}.headless-svc, retrying in 1 second...\"\n                sleep 1\n              fi\n            done                                                         \n            echo \"Successfully pinged pod: example-job-${i}.headless-svc\"\n          done\n",
+        "heading_path": [
+          "Starting a Job with pod-to-pod communication",
+          "Example"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 68,
+        "end_line": 112
+      },
+      {
+        "type": "paragraph",
+        "text": "After applying the example above, reach each other over the network\nusing: `<pod-hostname>.<headless-service-name>`. You should see output similar to the following:",
+        "heading_path": [
+          "Starting a Job with pod-to-pod communication",
+          "Example"
+        ],
+        "start_line": 114,
+        "end_line": 115
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl logs example-job-0-qws42\n",
+        "heading_path": [
+          "Starting a Job with pod-to-pod communication",
+          "Example"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 117,
+        "end_line": 119
+      },
+      {
+        "type": "code_block",
+        "text": "Failed to ping pod example-job-0.headless-svc, retrying in 1 second...\nSuccessfully pinged pod: example-job-0.headless-svc\nSuccessfully pinged pod: example-job-1.headless-svc\nSuccessfully pinged pod: example-job-2.headless-svc\n",
+        "heading_path": [
+          "Starting a Job with pod-to-pod communication",
+          "Example"
+        ],
+        "info": "",
+        "start_line": 121,
+        "end_line": 126
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nKeep in mind that the `<pod-hostname>.<headless-service-name>` name format used\nin this example would not work with DNS policy set to `None` or `Default`.\nRefer to [Pod's DNS Policy](/docs/concepts/services-networking/dns-pod-service/#pod-s-dns-policy).\n{{< /note >}}",
+        "heading_path": [
+          "Starting a Job with pod-to-pod communication",
+          "Example"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 128,
+        "end_line": 132
+      }
+    ]
+  }
+}

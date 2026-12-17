@@ -1,0 +1,473 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-storage-volume-health-monitoring",
+  "topic": "volume-health-monitoring",
+  "domain_ids": [
+    "storage"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/storage/volume-health-monitoring.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/storage/volume-health-monitoring.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/storage/volume-health-monitoring.md",
+  "git_blob_sha": "30094a29b4ff2c309c1c6f68e43d0c9c50a725c9",
+  "size_bytes": 8122,
+  "retrieved_at_utc": "2026-11-20T21:57:50+00:00",
+  "sha256": "a482f15ea76af62d8d3eb94dd6a4f7912b8cc2670b4b96569e34a180896913bf",
+  "front_matter": {
+    "reviewers": [
+      "gnufied",
+      "jsafrane",
+      "msau42",
+      "xing-yang"
+    ],
+    "title": "Volume Health Monitoring",
+    "content_type": "concept",
+    "weight": 100
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 10
+  },
+  "title": "Volume Health Monitoring",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "How it works",
+        "raw_text": "How it works",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "level": 2,
+        "text": "Health reported on Pods",
+        "raw_text": "Health reported on Pods",
+        "heading_path": [
+          "Health reported on Pods"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "level": 2,
+        "text": "Health reported on CSINode",
+        "raw_text": "Health reported on CSINode",
+        "heading_path": [
+          "Health reported on CSINode"
+        ],
+        "start_line": 93,
+        "end_line": 93
+      },
+      {
+        "level": 2,
+        "text": "Health reported on PersistentVolumeClaims",
+        "raw_text": "Health reported on PersistentVolumeClaims",
+        "heading_path": [
+          "Health reported on PersistentVolumeClaims"
+        ],
+        "start_line": 123,
+        "end_line": 123
+      },
+      {
+        "level": 2,
+        "text": "Enabling volume health monitoring",
+        "raw_text": "Enabling volume health monitoring",
+        "heading_path": [
+          "Enabling volume health monitoring"
+        ],
+        "start_line": 151,
+        "end_line": 151
+      },
+      {
+        "level": 2,
+        "text": "Monitoring",
+        "raw_text": "Monitoring",
+        "heading_path": [
+          "Monitoring"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "level": 2,
+        "text": "Limitations",
+        "raw_text": "Limitations",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 179,
+        "end_line": 179
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 191,
+        "end_line": 191
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"CSIVolumeHealth\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"CSIVolumeHealth\" >}}"
+          }
+        ],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "CSI volume health monitoring lets a {{< glossary_tooltip text=\"CSI\" term_id=\"csi\" >}}\ndriver report health problems with a volume or with its storage backend directly to\nKubernetes. The driver reports through CSI RPCs, and Kubernetes surfaces the reports on\nthree status fields:\n{{< glossary_tooltip text=\"PersistentVolumeClaim\" term_id=\"persistent-volume-claim\" >}}\n`.status.healthStatus`, {{< glossary_tooltip text=\"Pod\" term_id=\"pod\" >}}\n`.status.volumeHealth`, and\n[CSINode](/docs/reference/kubernetes-api/storage/csi-node-v1/) `.status.storageHealth`.\nAutomation can watch these durable status fields instead of\nhaving to reconstruct volume health from ephemeral\n{{< glossary_tooltip text=\"Events\" term_id=\"event\" >}} or from vendor-specific\ndashboards.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"CSI\" term_id=\"csi\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"PersistentVolumeClaim\" term_id=\"persistent-volume-claim\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Pod\" term_id=\"pod\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Events\" term_id=\"event\" >}}"
+          }
+        ],
+        "start_line": 16,
+        "end_line": 27
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe `CSIVolumeHealth` feature gate has existed since Kubernetes v1.21, but the\nmechanism described on this page is a redesign that replaces the original\nalpha implementation. See [Limitations](#limitations) for what changed.\n{{< /note >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 29,
+        "end_line": 33
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "The CSI spec defines four RPCs for health reporting:",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "type": "list_item",
+        "text": "On the CSI controller plugin: `ControllerListVolumeHealth` and\n`ControllerGetVolumeHealth`, for controller-observed, per-volume health.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 41,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "On the CSI node plugin: `NodeGetVolumeHealth`, for node-observed, per-volume\nhealth, and `NodeGetStorageHealth`, for the health of the storage backend as seen\nfrom that node.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 43,
+        "end_line": 45
+      },
+      {
+        "type": "paragraph",
+        "text": "A driver only needs to implement the RPCs it wants to support, and advertises support\nthrough CSI plugin capabilities. A driver that implements none of these RPCs is never\nprobed, and reporting stays dormant for that driver. A driver that advertises the\ncontroller `LIST_VOLUME_HEALTH` capability must also advertise `GET_VOLUME_HEALTH`;\nthe `csi-external-health-monitor-controller` sidecar enforces this requirement.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 47,
+        "end_line": 51
+      },
+      {
+        "type": "paragraph",
+        "text": "Each health report carries a `status` drawn from a small, machine-parseable set of\nvalues, together with a driver-defined `reason` and an optional human-readable\n`message`:",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 53,
+        "end_line": 55
+      },
+      {
+        "type": "list_item",
+        "text": "Volume-level status values (used for `PersistentVolumeClaim.status.healthStatus`\nand `Pod.status.volumeHealth`): `Inaccessible`, `DataLoss`, `Degraded`.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 57,
+        "end_line": 58
+      },
+      {
+        "type": "list_item",
+        "text": "Storage-backend status values (used for `CSINode.status.storageHealth`):\n`StorageUnreachable`, `StorageDegraded`.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 59,
+        "end_line": 60
+      },
+      {
+        "type": "paragraph",
+        "text": "The node-side and controller-side reports are independent: a volume can be\n`Inaccessible` from one node that lost its data path to the backend while the\ncontroller plugin still reports the volume as healthy, and vice versa.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 62,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "For volumes that use a CSI driver supporting the node-side `NodeGetVolumeHealth` RPC,\nthe {{< glossary_tooltip term_id=\"kubelet\" text=\"kubelet\" >}} periodically calls that\nRPC for each CSI volume it has mounted for a Pod, and writes the result to\n`pod.status.volumeHealth`, keyed by the volume name from `pod.spec.volumes`. The probe\ninterval is the kubelet's `volumeStatsAggPeriod` setting (the\n`--volume-stats-agg-period` command line flag).",
+        "heading_path": [
+          "Health reported on Pods"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"kubelet\" text=\"kubelet\" >}}"
+          }
+        ],
+        "start_line": 68,
+        "end_line": 73
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Pod\n# ...\nstatus:\n  volumeHealth:\n  - name: my-volume\n    healthConditions:\n    - status: Inaccessible\n      reason: VolumeNotFound\n      message: \"volume not found on the storage backend\"\n    lastTransitionTime: \"2026-07-20T12:00:00Z\"\n",
+        "heading_path": [
+          "Health reported on Pods"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 75,
+        "end_line": 87
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet only writes `pods/status`, a subresource it is already authorized to\nupdate for Pods bound to its own node, so no new authorization is required for this\nfield.",
+        "heading_path": [
+          "Health reported on Pods"
+        ],
+        "start_line": 89,
+        "end_line": 91
+      },
+      {
+        "type": "paragraph",
+        "text": "For each CSI driver registered on a node that supports `NodeGetStorageHealth`, the\nkubelet periodically calls that RPC and writes the result to\n`csinode.status.storageHealth`, keyed by driver name.",
+        "heading_path": [
+          "Health reported on CSINode"
+        ],
+        "start_line": 95,
+        "end_line": 97
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: storage.k8s.io/v1\nkind: CSINode\n# ...\nstatus:\n  storageHealth:\n  - name: csi.example.com\n    healthConditions:\n    - status: StorageUnreachable\n      reason: NetworkPartition\n      message: \"data path to the storage backend is unreachable from this node\"\n",
+        "heading_path": [
+          "Health reported on CSINode"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 99,
+        "end_line": 110
+      },
+      {
+        "type": "paragraph",
+        "text": "A `StorageHealthCondition` entry can optionally scope itself to a specific\n`accessMode` or `volumeMode`, for backends that degrade asymmetrically (for example, a\nnetwork problem that affects `ReadWriteMany` access but not `ReadWriteOnce`).",
+        "heading_path": [
+          "Health reported on CSINode"
+        ],
+        "start_line": 112,
+        "end_line": 114
+      },
+      {
+        "type": "paragraph",
+        "text": "Writing to `csinodes/status` is a new capability added by this feature: the\n[Node authorization mode](/docs/reference/access-authn-authz/node/) and the\nNodeRestriction admission plugin only allow a kubelet to patch the `CSINode` object\nthat matches its own node, and only while the `CSIVolumeHealth`\n[feature gate](/docs/reference/command-line-tools-reference/feature-gates/) is\nenabled.",
+        "heading_path": [
+          "Health reported on CSINode"
+        ],
+        "start_line": 116,
+        "end_line": 121
+      },
+      {
+        "type": "paragraph",
+        "text": "Controller-observed volume health is written to `persistentvolumeclaim.status.healthStatus`\nby the `csi-external-health-monitor-controller` sidecar that runs alongside a CSI\ndriver's controller plugin. The sidecar calls `ControllerListVolumeHealth` (or falls\nback to `ControllerGetVolumeHealth` per volume) and writes the result:",
+        "heading_path": [
+          "Health reported on PersistentVolumeClaims"
+        ],
+        "start_line": 125,
+        "end_line": 128
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: PersistentVolumeClaim\n# ...\nstatus:\n  healthStatus:\n    healthConditions:\n    - status: Inaccessible\n      reason: VolumeNotFound\n      message: \"volume not found on the storage backend\"\n    lastTransitionTime: \"2026-07-20T12:00:00Z\"\n",
+        "heading_path": [
+          "Health reported on PersistentVolumeClaims"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 130,
+        "end_line": 141
+      },
+      {
+        "type": "paragraph",
+        "text": "No node ever writes this field; only the sidecar, running in the control plane, does.\nThis keeps a compromised or misbehaving node from being able to influence what other\nusers of the cluster see on a PVC.",
+        "heading_path": [
+          "Health reported on PersistentVolumeClaims"
+        ],
+        "start_line": 143,
+        "end_line": 145
+      },
+      {
+        "type": "paragraph",
+        "text": "Whether this path is available for a given driver depends on that driver, and its\ndeployment of the `csi-external-health-monitor-controller` sidecar, having adopted the\nnew controller RPCs.",
+        "heading_path": [
+          "Health reported on PersistentVolumeClaims"
+        ],
+        "start_line": 147,
+        "end_line": 149
+      },
+      {
+        "type": "paragraph",
+        "text": "Volume health monitoring is controlled by a single\n[feature gate](/docs/reference/command-line-tools-reference/feature-gates/),\n`CSIVolumeHealth`, on both `kube-apiserver` and the kubelet:",
+        "heading_path": [
+          "Enabling volume health monitoring"
+        ],
+        "start_line": 153,
+        "end_line": 155
+      },
+      {
+        "type": "list_item",
+        "text": "On `kube-apiserver`, enabling the feature gate allows the new status fields to be\nwritten and read; disabling it drops the fields on the next write to the object,\nwhile preserving values already stored.",
+        "heading_path": [
+          "Enabling volume health monitoring"
+        ],
+        "start_line": 157,
+        "end_line": 159
+      },
+      {
+        "type": "list_item",
+        "text": "On the kubelet, enabling the feature gate starts the periodic node-side probing\ndescribed above.",
+        "heading_path": [
+          "Enabling volume health monitoring"
+        ],
+        "start_line": 160,
+        "end_line": 161
+      },
+      {
+        "type": "paragraph",
+        "text": "Controller-side monitoring, which populates `persistentvolumeclaim.status.healthStatus`,\ndoes not have its own feature gate. Deploying the `csi-external-health-monitor-controller`\nsidecar alongside your CSI driver's controller plugin is itself the controller-side\nopt-in.",
+        "heading_path": [
+          "Enabling volume health monitoring"
+        ],
+        "start_line": 163,
+        "end_line": 166
+      },
+      {
+        "type": "paragraph",
+        "text": "Enabling the feature gate does not, by itself, cause any health information to\nappear: a CSI driver also has to advertise and implement the corresponding RPCs.\nCheck your CSI driver's documentation to see which of the four RPCs, if any, it\nsupports.",
+        "heading_path": [
+          "Enabling volume health monitoring"
+        ],
+        "start_line": 168,
+        "end_line": 171
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet exposes a `csi_node_storage_health_status` gauge metric, labeled by\n`driver_name`, `status`, and `reason`, with a value of `1` for each storage-backend\ncondition currently reported for a driver on that node.",
+        "heading_path": [
+          "Monitoring"
+        ],
+        "start_line": 175,
+        "end_line": 177
+      },
+      {
+        "type": "list_item",
+        "text": "Kubernetes only surfaces these health reports; it does not act on them.\nNothing in Kubernetes reschedules Pods, fails over volumes, or otherwise reacts\nto a reported condition on its own. Building a remediation controller on top of\nthese status fields is left to cluster operators and vendors.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 181,
+        "end_line": 184
+      },
+      {
+        "type": "list_item",
+        "text": "An older, alpha implementation of the same `CSIVolumeHealth` feature gate (available\nstarting in Kubernetes v1.21) reported abnormal volume conditions using Kubernetes\nEvents and a `kubelet_volume_stats_health_status_abnormal` metric. That mechanism\nhas been replaced by the status fields and RPCs described on this page, and no\nlonger exists.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 185,
+        "end_line": 189
+      },
+      {
+        "type": "list_item",
+        "text": "Read [KEP-1432](https://github.com/kubernetes/enhancements/tree/master/keps/sig-storage/1432-volume-health-monitor)\nfor the full design.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 193,
+        "end_line": 194
+      },
+      {
+        "type": "list_item",
+        "text": "See the [CSI driver documentation](https://kubernetes-csi.github.io/docs/drivers.html)\nto find out which CSI drivers implement volume health monitoring.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 195,
+        "end_line": 196
+      }
+    ]
+  }
+}

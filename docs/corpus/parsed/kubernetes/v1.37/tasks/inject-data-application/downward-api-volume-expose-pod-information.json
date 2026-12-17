@@ -1,0 +1,696 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-inject-data-application-downward-api-volume-expose-pod-information",
+  "topic": "downward-api-volume-expose-pod-information",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/inject-data-application/downward-api-volume-expose-pod-information.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/inject-data-application/downward-api-volume-expose-pod-information.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/inject-data-application/downward-api-volume-expose-pod-information.md",
+  "git_blob_sha": "dc6c86a9517d955d08cd147bc2d59143990f207a",
+  "size_bytes": 6928,
+  "retrieved_at_utc": "2026-11-20T21:59:16+00:00",
+  "sha256": "0dc3067bf6caf5e2dd7705ab1014b8e3a4bd6447b8551d159cf816317f80ffe0",
+  "front_matter": {
+    "title": "Expose Pod Information to Containers Through Files",
+    "content_type": "task",
+    "weight": 40
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Expose Pod Information to Containers Through Files",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "level": 2,
+        "text": "Store Pod fields",
+        "raw_text": "Store Pod fields",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "level": 2,
+        "text": "Store container fields",
+        "raw_text": "Store container fields",
+        "heading_path": [
+          "Store container fields"
+        ],
+        "start_line": 148,
+        "end_line": 148
+      },
+      {
+        "level": 2,
+        "text": "Project keys to specific paths and file permissions",
+        "raw_text": "Project keys to specific paths and file permissions",
+        "heading_path": [
+          "Project keys to specific paths and file permissions"
+        ],
+        "start_line": 197,
+        "end_line": 197
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 203,
+        "end_line": 203
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how a Pod can use a\n[`downwardAPI` volume](/docs/concepts/storage/volumes/#downwardapi),\nto expose information about itself to containers running in the Pod.\nA `downwardAPI` volume can expose Pod fields and container fields.",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "In Kubernetes, there are two ways to expose Pod and container fields to a running container:",
+        "heading_path": [],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "list_item",
+        "text": "[Environment variables](/docs/tasks/inject-data-application/environment-variable-expose-pod-information/)",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "type": "list_item",
+        "text": "Volume files, as explained in this task",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "type": "paragraph",
+        "text": "Together, these two ways of exposing Pod and container fields are called the\n_downward API_.",
+        "heading_path": [],
+        "start_line": 19,
+        "end_line": 20
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "In this part of exercise, you create a Pod that has one container, and you\nproject Pod-level fields into the running container as files.\nHere is the manifest for the Pod:",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "start_line": 31,
+        "end_line": 33
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/inject/dapi-volume.yaml\" %}}",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/inject/dapi-volume.yaml\" %}}"
+          }
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "In the manifest, you can see that the Pod has a `downwardAPI` Volume,\nand the container mounts the volume at `/etc/podinfo`.",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "start_line": 37,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "Look at the `items` array under `downwardAPI`. Each element of the array\ndefines a `downwardAPI` volume.\nThe first element specifies that the value of the Pod's\n`metadata.labels` field should be stored in a file named `labels`.\nThe second element specifies that the value of the Pod's `annotations`\nfield should be stored in a file named `annotations`.",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "start_line": 40,
+        "end_line": 45
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe fields in this example are Pod fields. They are not\nfields of the container in the Pod.\n{{< /note >}}",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 47,
+        "end_line": 50
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "start_line": 52,
+        "end_line": 52
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/inject/dapi-volume.yaml\n",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 54,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the container in the Pod is running:",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods\n",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 60,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "View the container's logs:",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl logs kubernetes-downwardapi-volume-example\n",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 66,
+        "end_line": 68
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows the contents of the `labels` file and the `annotations` file:",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "start_line": 70,
+        "end_line": 70
+      },
+      {
+        "type": "code_block",
+        "text": "cluster=\"test-cluster1\"\nrack=\"rack-22\"\nzone=\"us-est-coast\"\n\nbuild=\"two\"\nbuilder=\"john-doe\"\n",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "info": "",
+        "start_line": 72,
+        "end_line": 79
+      },
+      {
+        "type": "paragraph",
+        "text": "Get a shell into the container that is running in your Pod:",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "start_line": 81,
+        "end_line": 81
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -it kubernetes-downwardapi-volume-example -- sh\n",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 83,
+        "end_line": 85
+      },
+      {
+        "type": "paragraph",
+        "text": "In your shell, view the `labels` file:",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "start_line": 87,
+        "end_line": 87
+      },
+      {
+        "type": "code_block",
+        "text": "/# cat /etc/podinfo/labels\n",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 89,
+        "end_line": 91
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that all of the Pod's labels have been written\nto the `labels` file:",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "start_line": 93,
+        "end_line": 94
+      },
+      {
+        "type": "code_block",
+        "text": "cluster=\"test-cluster1\"\nrack=\"rack-22\"\nzone=\"us-est-coast\"\n",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 96,
+        "end_line": 100
+      },
+      {
+        "type": "paragraph",
+        "text": "Similarly, view the `annotations` file:",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "start_line": 102,
+        "end_line": 102
+      },
+      {
+        "type": "code_block",
+        "text": "/# cat /etc/podinfo/annotations\n",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 104,
+        "end_line": 106
+      },
+      {
+        "type": "paragraph",
+        "text": "View the files in the `/etc/podinfo` directory:",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "type": "code_block",
+        "text": "/# ls -laR /etc/podinfo\n",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 110,
+        "end_line": 112
+      },
+      {
+        "type": "paragraph",
+        "text": "In the output, you can see that the `labels` and `annotations` files\nare in a temporary subdirectory: in this example,\n`..2982_06_02_21_47_53.299460680`. In the `/etc/podinfo` directory, `..data` is\na symbolic link to the temporary subdirectory. Also in the `/etc/podinfo` directory,\n`labels` and `annotations` are symbolic links.",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "start_line": 114,
+        "end_line": 118
+      },
+      {
+        "type": "code_block",
+        "text": "drwxr-xr-x  ... Feb 6 21:47 ..2982_06_02_21_47_53.299460680\nlrwxrwxrwx  ... Feb 6 21:47 ..data -> ..2982_06_02_21_47_53.299460680\nlrwxrwxrwx  ... Feb 6 21:47 annotations -> ..data/annotations\nlrwxrwxrwx  ... Feb 6 21:47 labels -> ..data/labels\n\n/etc/..2982_06_02_21_47_53.299460680:\ntotal 8\n-rw-r--r--  ... Feb  6 21:47 annotations\n-rw-r--r--  ... Feb  6 21:47 labels\n",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "info": "",
+        "start_line": 120,
+        "end_line": 130
+      },
+      {
+        "type": "paragraph",
+        "text": "Using symbolic links enables dynamic atomic refresh of the metadata; updates are\nwritten to a new temporary directory, and the `..data` symlink is updated\natomically using [rename(2)](http://man7.org/linux/man-pages/man2/rename.2.html).",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "start_line": 132,
+        "end_line": 134
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nA container using Downward API as a\n[subPath](/docs/concepts/storage/volumes/#using-subpath) volume mount will not\nreceive Downward API updates.\n{{< /note >}}",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 136,
+        "end_line": 140
+      },
+      {
+        "type": "paragraph",
+        "text": "Exit the shell:",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "start_line": 142,
+        "end_line": 142
+      },
+      {
+        "type": "code_block",
+        "text": "/# exit\n",
+        "heading_path": [
+          "Store Pod fields"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 144,
+        "end_line": 146
+      },
+      {
+        "type": "paragraph",
+        "text": "The preceding exercise, you made Pod-level fields accessible using the\ndownward API.\nIn this next exercise, you are going to pass fields that are part of the Pod\ndefinition, but taken from the specific\n[container](/docs/reference/kubernetes-api/workload-resources/pod-v1/#Container)\nrather than from the Pod overall. Here is a manifest for a Pod that again has\njust one container:",
+        "heading_path": [
+          "Store container fields"
+        ],
+        "start_line": 150,
+        "end_line": 156
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/inject/dapi-volume-resources.yaml\" %}}",
+        "heading_path": [
+          "Store container fields"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/inject/dapi-volume-resources.yaml\" %}}"
+          }
+        ],
+        "start_line": 158,
+        "end_line": 158
+      },
+      {
+        "type": "paragraph",
+        "text": "In the manifest, you can see that the Pod has a\n[`downwardAPI` volume](/docs/concepts/storage/volumes/#downwardapi),\nand that the single container in that Pod mounts the volume at `/etc/podinfo`.",
+        "heading_path": [
+          "Store container fields"
+        ],
+        "start_line": 160,
+        "end_line": 162
+      },
+      {
+        "type": "paragraph",
+        "text": "Look at the `items` array under `downwardAPI`. Each element of the array\ndefines a file in the downward API volume.",
+        "heading_path": [
+          "Store container fields"
+        ],
+        "start_line": 164,
+        "end_line": 165
+      },
+      {
+        "type": "paragraph",
+        "text": "The first element specifies that in the container named `client-container`,\nthe value of the `limits.cpu` field in the format specified by `1m` should be\npublished as a file named `cpu_limit`. The `divisor` field is optional and has the\ndefault value of `1`. A divisor of 1 means cores for `cpu` resources, or\nbytes for `memory` resources.",
+        "heading_path": [
+          "Store container fields"
+        ],
+        "start_line": 167,
+        "end_line": 171
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "Store container fields"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/inject/dapi-volume-resources.yaml\n",
+        "heading_path": [
+          "Store container fields"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 175,
+        "end_line": 177
+      },
+      {
+        "type": "paragraph",
+        "text": "Get a shell into the container that is running in your Pod:",
+        "heading_path": [
+          "Store container fields"
+        ],
+        "start_line": 179,
+        "end_line": 179
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -it kubernetes-downwardapi-volume-example-2 -- sh\n",
+        "heading_path": [
+          "Store container fields"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 181,
+        "end_line": 183
+      },
+      {
+        "type": "paragraph",
+        "text": "In your shell, view the `cpu_limit` file:",
+        "heading_path": [
+          "Store container fields"
+        ],
+        "start_line": 185,
+        "end_line": 185
+      },
+      {
+        "type": "code_block",
+        "text": "# Run this in a shell inside the container\ncat /etc/podinfo/cpu_limit\n",
+        "heading_path": [
+          "Store container fields"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 187,
+        "end_line": 190
+      },
+      {
+        "type": "paragraph",
+        "text": "You can use similar commands to view the `cpu_request`, `mem_limit` and\n`mem_request` files.",
+        "heading_path": [
+          "Store container fields"
+        ],
+        "start_line": 192,
+        "end_line": 193
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- discussion -->\n",
+        "heading_path": [
+          "Store container fields"
+        ],
+        "start_line": 195,
+        "end_line": 195
+      },
+      {
+        "type": "paragraph",
+        "text": "You can project keys to specific paths and specific permissions on a per-file\nbasis. For more information, see\n[Secrets](/docs/concepts/configuration/secret/).",
+        "heading_path": [
+          "Project keys to specific paths and file permissions"
+        ],
+        "start_line": 199,
+        "end_line": 201
+      },
+      {
+        "type": "list_item",
+        "text": "Read the [`spec`](/docs/reference/kubernetes-api/workload-resources/pod-v1/#PodSpec)\nAPI definition for Pod. This includes the definition of Container (part of Pod).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 205,
+        "end_line": 206
+      },
+      {
+        "type": "list_item",
+        "text": "Read the list of [available fields](/docs/concepts/workloads/pods/downward-api/#available-fields) that you\ncan expose using the downward API.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 207,
+        "end_line": 208
+      },
+      {
+        "type": "paragraph",
+        "text": "Read about volumes in the legacy API reference:",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 210,
+        "end_line": 210
+      },
+      {
+        "type": "list_item",
+        "text": "Check the [`Volume`](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#volume-v1-core)\nAPI definition which defines a generic volume in a Pod for containers to access.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 211,
+        "end_line": 212
+      },
+      {
+        "type": "list_item",
+        "text": "Check the [`DownwardAPIVolumeSource`](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#downwardapivolumesource-v1-core)\nAPI definition which defines a volume that contains Downward API information.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 213,
+        "end_line": 214
+      },
+      {
+        "type": "list_item",
+        "text": "Check the [`DownwardAPIVolumeFile`](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#downwardapivolumefile-v1-core)\nAPI definition which contains references to object or resource fields for\npopulating a file in the Downward API volume.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 215,
+        "end_line": 217
+      },
+      {
+        "type": "list_item",
+        "text": "Check the [`ResourceFieldSelector`](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#resourcefieldselector-v1-core)\nAPI definition which specifies the container resources and their output format.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 218,
+        "end_line": 219
+      }
+    ]
+  }
+}

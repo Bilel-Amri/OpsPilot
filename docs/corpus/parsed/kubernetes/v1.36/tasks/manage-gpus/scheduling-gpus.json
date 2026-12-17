@@ -1,0 +1,394 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-manage-gpus-scheduling-gpus",
+  "topic": "scheduling-gpus",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/manage-gpus/scheduling-gpus.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/manage-gpus/scheduling-gpus.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/manage-gpus/scheduling-gpus.md",
+  "git_blob_sha": "7bbdfe7f4f53bdd188a4e4fb29266b0500984ed8",
+  "size_bytes": 5114,
+  "retrieved_at_utc": "2026-11-20T21:56:31+00:00",
+  "sha256": "7fb76398ba775278c5a42adc6566d3649ceec6565445163f5cc2498a84d1b92f",
+  "front_matter": {
+    "reviewers": [
+      "vishh"
+    ],
+    "content_type": "concept",
+    "title": "Schedule GPUs",
+    "description": "Configure and schedule GPUs for use as a resource by nodes in a cluster."
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 7
+  },
+  "title": "Schedule GPUs",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Using device plugins",
+        "raw_text": "Using device plugins",
+        "heading_path": [
+          "Using device plugins"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "level": 2,
+        "text": "Manage clusters with different types of GPUs",
+        "raw_text": "Manage clusters with different types of GPUs",
+        "heading_path": [
+          "Manage clusters with different types of GPUs"
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "level": 2,
+        "text": "Automatic node labelling",
+        "raw_text": "Automatic node labelling {#node-labeller}",
+        "heading_path": [
+          "Automatic node labelling"
+        ],
+        "anchor_id": "node-labeller",
+        "start_line": 84,
+        "end_line": 84
+      },
+      {
+        "level": 1,
+        "text": "You can use Kubernetes node affinity to schedule this Pod onto a node",
+        "raw_text": "You can use Kubernetes node affinity to schedule this Pod onto a node",
+        "heading_path": [
+          "You can use Kubernetes node affinity to schedule this Pod onto a node"
+        ],
+        "start_line": 105,
+        "end_line": 105
+      },
+      {
+        "level": 1,
+        "text": "that provides the kind of GPU that its container needs in order to work",
+        "raw_text": "that provides the kind of GPU that its container needs in order to work",
+        "heading_path": [
+          "that provides the kind of GPU that its container needs in order to work"
+        ],
+        "start_line": 106,
+        "end_line": 106
+      },
+      {
+        "level": 4,
+        "text": "GPU vendor implementations",
+        "raw_text": "GPU vendor implementations",
+        "heading_path": [
+          "that provides the kind of GPU that its container needs in order to work",
+          "GPU vendor implementations"
+        ],
+        "start_line": 125,
+        "end_line": 125
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state state=\"stable\" for_k8s_version=\"v1.26\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state state=\"stable\" for_k8s_version=\"v1.26\" >}}"
+          }
+        ],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes includes **stable** support for managing AMD and NVIDIA GPUs\n(graphical processing units) across different nodes in your cluster, using\n{{< glossary_tooltip text=\"device plugins\" term_id=\"device-plugin\" >}}.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"device plugins\" term_id=\"device-plugin\" >}}"
+          }
+        ],
+        "start_line": 13,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "This page describes how users can consume GPUs, and outlines\nsome of the limitations in the implementation.",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 18
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes implements device plugins to let Pods access specialized hardware features such as GPUs.",
+        "heading_path": [
+          "Using device plugins"
+        ],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% thirdparty-content %}}",
+        "heading_path": [
+          "Using device plugins"
+        ],
+        "shortcodes": [
+          {
+            "name": "thirdparty-content",
+            "syntax": "percent",
+            "raw": "{{% thirdparty-content %}}"
+          }
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "As an administrator, you have to install GPU drivers from the corresponding\nhardware vendor on the nodes and run the corresponding device plugin from the\nGPU vendor. Here are some links to vendors' instructions:",
+        "heading_path": [
+          "Using device plugins"
+        ],
+        "start_line": 28,
+        "end_line": 30
+      },
+      {
+        "type": "list_item",
+        "text": "[AMD](https://github.com/ROCm/k8s-device-plugin#deployment)",
+        "heading_path": [
+          "Using device plugins"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "[Intel](https://intel.github.io/intel-device-plugins-for-kubernetes/cmd/gpu_plugin/README.html)",
+        "heading_path": [
+          "Using device plugins"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "list_item",
+        "text": "[NVIDIA](https://github.com/NVIDIA/k8s-device-plugin#quick-start)",
+        "heading_path": [
+          "Using device plugins"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "paragraph",
+        "text": "Once you have installed the plugin, your cluster exposes a custom schedulable resource such as `amd.com/gpu` or `nvidia.com/gpu`.",
+        "heading_path": [
+          "Using device plugins"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "type": "paragraph",
+        "text": "You can consume these GPUs from your containers by requesting\nthe custom GPU resource, the same way you request `cpu` or `memory`.\nHowever, there are some limitations in how you specify the resource\nrequirements for custom devices.",
+        "heading_path": [
+          "Using device plugins"
+        ],
+        "start_line": 38,
+        "end_line": 41
+      },
+      {
+        "type": "paragraph",
+        "text": "GPUs are only supposed to be specified in the `limits` section, which means:",
+        "heading_path": [
+          "Using device plugins"
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "type": "list_item",
+        "text": "You can specify GPU `limits` without specifying `requests`, because\nKubernetes will use the limit as the request value by default.",
+        "heading_path": [
+          "Using device plugins"
+        ],
+        "start_line": 44,
+        "end_line": 45
+      },
+      {
+        "type": "list_item",
+        "text": "You can specify GPU in both `limits` and `requests` but these two values\nmust be equal.",
+        "heading_path": [
+          "Using device plugins"
+        ],
+        "start_line": 46,
+        "end_line": 47
+      },
+      {
+        "type": "list_item",
+        "text": "You cannot specify GPU `requests` without specifying `limits`.",
+        "heading_path": [
+          "Using device plugins"
+        ],
+        "start_line": 48,
+        "end_line": 48
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's an example manifest for a Pod that requests a GPU:",
+        "heading_path": [
+          "Using device plugins"
+        ],
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: example-vector-add\nspec:\n  restartPolicy: OnFailure\n  containers:\n    - name: example-vector-add\n      image: \"registry.example/example-vector-add:v42\"\n      resources:\n        limits:\n          gpu-vendor.example/example-gpu: 1 # requesting 1 GPU\n",
+        "heading_path": [
+          "Using device plugins"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 52,
+        "end_line": 65
+      },
+      {
+        "type": "paragraph",
+        "text": "If different nodes in your cluster have different types of GPUs, then you\ncan use [Node Labels and Node Selectors](/docs/tasks/configure-pod-container/assign-pods-nodes/)\nto schedule pods to appropriate nodes.",
+        "heading_path": [
+          "Manage clusters with different types of GPUs"
+        ],
+        "start_line": 69,
+        "end_line": 71
+      },
+      {
+        "type": "paragraph",
+        "text": "For example:",
+        "heading_path": [
+          "Manage clusters with different types of GPUs"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "type": "code_block",
+        "text": "# Label your nodes with the accelerator type they have.\nkubectl label nodes node1 accelerator=example-gpu-x100\nkubectl label nodes node2 accelerator=other-gpu-k915\n",
+        "heading_path": [
+          "Manage clusters with different types of GPUs"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 75,
+        "end_line": 79
+      },
+      {
+        "type": "paragraph",
+        "text": "That label key `accelerator` is just an example; you can use\na different label key if you prefer.",
+        "heading_path": [
+          "Manage clusters with different types of GPUs"
+        ],
+        "start_line": 81,
+        "end_line": 82
+      },
+      {
+        "type": "paragraph",
+        "text": "As an administrator, you can automatically discover and label all your GPU enabled nodes\nby deploying Kubernetes [Node Feature Discovery](https://github.com/kubernetes-sigs/node-feature-discovery) (NFD).\nNFD detects the hardware features that are available on each node in a Kubernetes cluster.\nTypically, NFD is configured to advertise those features as node labels, but NFD can also add extended resources, annotations, and node taints.\nNFD is compatible with all [supported versions](/releases/version-skew-policy/#supported-versions) of Kubernetes.\nBy default NFD create the [feature labels](https://kubernetes-sigs.github.io/node-feature-discovery/master/usage/features.html) for the detected features.\nAdministrators can leverage NFD to also taint nodes with specific features, so that only pods that request those features can be scheduled on those nodes.",
+        "heading_path": [
+          "Automatic node labelling"
+        ],
+        "start_line": 86,
+        "end_line": 92
+      },
+      {
+        "type": "paragraph",
+        "text": "You also need a plugin for NFD that adds appropriate labels to your nodes; these might be generic\nlabels or they could be vendor specific. Your GPU vendor may provide a third party\nplugin for NFD; check their documentation for more details.",
+        "heading_path": [
+          "Automatic node labelling"
+        ],
+        "start_line": 94,
+        "end_line": 96
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< highlight yaml \"linenos=false,hl_lines=7-18\" >}}\napiVersion: v1\nkind: Pod\nmetadata:\n  name: example-vector-add\nspec:\n  restartPolicy: OnFailure",
+        "heading_path": [
+          "Automatic node labelling"
+        ],
+        "shortcodes": [
+          {
+            "name": "highlight",
+            "syntax": "angle",
+            "raw": "{{< highlight yaml \"linenos=false,hl_lines=7-18\" >}}"
+          }
+        ],
+        "start_line": 98,
+        "end_line": 104
+      },
+      {
+        "type": "paragraph",
+        "text": "affinity:\n    nodeAffinity:\n      requiredDuringSchedulingIgnoredDuringExecution:\n        nodeSelectorTerms:\n        - matchExpressions:\n          - key: \"gpu.gpu-vendor.example/installed-memory\"\n            operator: Gt # (greater than)\n            values: [\"40535\"]\n          - key: \"feature.node.kubernetes.io/pci-10.present\" # NFD Feature label\n            values: [\"true\"] # (optional) only schedule on nodes with PCI device 10\n  containers:\n    - name: example-vector-add\n      image: \"registry.example/example-vector-add:v42\"\n      resources:\n        limits:\n          gpu-vendor.example/example-gpu: 1 # requesting 1 GPU\n{{< /highlight >}}",
+        "heading_path": [
+          "that provides the kind of GPU that its container needs in order to work"
+        ],
+        "shortcodes": [
+          {
+            "name": "/highlight",
+            "syntax": "angle",
+            "raw": "{{< /highlight >}}"
+          }
+        ],
+        "start_line": 107,
+        "end_line": 123
+      },
+      {
+        "type": "list_item",
+        "text": "[Intel](https://intel.github.io/intel-device-plugins-for-kubernetes/cmd/gpu_plugin/README.html)",
+        "heading_path": [
+          "that provides the kind of GPU that its container needs in order to work",
+          "GPU vendor implementations"
+        ],
+        "start_line": 127,
+        "end_line": 127
+      },
+      {
+        "type": "list_item",
+        "text": "[NVIDIA](https://github.com/NVIDIA/k8s-device-plugin)",
+        "heading_path": [
+          "that provides the kind of GPU that its container needs in order to work",
+          "GPU vendor implementations"
+        ],
+        "start_line": 128,
+        "end_line": 128
+      }
+    ]
+  }
+}

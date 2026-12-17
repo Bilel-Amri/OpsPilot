@@ -1,0 +1,598 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-debug-debug-cluster-monitor-node-health",
+  "topic": "monitor-node-health",
+  "domain_ids": [
+    "monitoring-and-debugging"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/debug/debug-cluster/monitor-node-health.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/debug/debug-cluster/monitor-node-health.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/debug/debug-cluster/monitor-node-health.md",
+  "git_blob_sha": "b11633a6ac55728a531b62f69642447f22bcd11e",
+  "size_bytes": 7548,
+  "retrieved_at_utc": "2026-11-20T21:56:18+00:00",
+  "sha256": "9678cc29151f9a085a2c1855496211ec79184e3b8e077c9f93d0195ba9aa3871",
+  "front_matter": {
+    "title": "Monitor Node Health",
+    "content_type": "task",
+    "reviewers": [
+      "Random-Liu",
+      "dchen1107"
+    ],
+    "weight": 20
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 8
+  },
+  "title": "Monitor Node Health",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "level": 2,
+        "text": "Limitations",
+        "raw_text": "Limitations",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "level": 2,
+        "text": "Enabling Node Problem Detector",
+        "raw_text": "Enabling Node Problem Detector",
+        "heading_path": [
+          "Enabling Node Problem Detector"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "level": 3,
+        "text": "Using kubectl to enable Node Problem Detector",
+        "raw_text": "Using kubectl to enable Node Problem Detector {#using-kubectl}",
+        "heading_path": [
+          "Enabling Node Problem Detector",
+          "Using kubectl to enable Node Problem Detector"
+        ],
+        "anchor_id": "using-kubectl",
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "level": 3,
+        "text": "Using an Addon pod to enable Node Problem Detector",
+        "raw_text": "Using an Addon pod to enable Node Problem Detector {#using-addon-pod}",
+        "heading_path": [
+          "Enabling Node Problem Detector",
+          "Using an Addon pod to enable Node Problem Detector"
+        ],
+        "anchor_id": "using-addon-pod",
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "level": 2,
+        "text": "Overwrite the configuration",
+        "raw_text": "Overwrite the configuration",
+        "heading_path": [
+          "Overwrite the configuration"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "level": 2,
+        "text": "Problem Daemons",
+        "raw_text": "Problem Daemons",
+        "heading_path": [
+          "Problem Daemons"
+        ],
+        "start_line": 100,
+        "end_line": 100
+      },
+      {
+        "level": 3,
+        "text": "Adding support for other log format",
+        "raw_text": "Adding support for other log format {#support-other-log-format}",
+        "heading_path": [
+          "Problem Daemons",
+          "Adding support for other log format"
+        ],
+        "anchor_id": "support-other-log-format",
+        "start_line": 125,
+        "end_line": 125
+      },
+      {
+        "level": 3,
+        "text": "Adding custom plugin monitors",
+        "raw_text": "Adding custom plugin monitors",
+        "heading_path": [
+          "Problem Daemons",
+          "Adding custom plugin monitors"
+        ],
+        "start_line": 131,
+        "end_line": 131
+      },
+      {
+        "level": 2,
+        "text": "Exporter",
+        "raw_text": "Exporter",
+        "heading_path": [
+          "Exporter"
+        ],
+        "start_line": 138,
+        "end_line": 138
+      },
+      {
+        "level": 2,
+        "text": "Recommendations and restrictions",
+        "raw_text": "Recommendations and restrictions",
+        "heading_path": [
+          "Recommendations and restrictions"
+        ],
+        "start_line": 156,
+        "end_line": 156
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "*Node Problem Detector* is a daemon for monitoring and reporting about a node's health.\nYou can run Node Problem Detector as a `DaemonSet` or as a standalone daemon.\nNode Problem Detector collects information about node problems from various daemons\nand reports these conditions to the API server as Node [Condition](/docs/concepts/architecture/nodes/#condition)s\nor as [Event](/docs/reference/kubernetes-api/cluster-resources/event-v1)s.",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 16
+      },
+      {
+        "type": "paragraph",
+        "text": "To learn how to install and use Node Problem Detector, see\n[Node Problem Detector project documentation](https://github.com/kubernetes/node-problem-detector).",
+        "heading_path": [],
+        "start_line": 18,
+        "end_line": 19
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "list_item",
+        "text": "Node Problem Detector uses the kernel log format for reporting kernel issues.\nTo learn how to extend the kernel log format, see [Add support for another log format](#support-other-log-format).",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 29,
+        "end_line": 30
+      },
+      {
+        "type": "paragraph",
+        "text": "Some cloud providers enable Node Problem Detector as an {{< glossary_tooltip text=\"Addon\" term_id=\"addons\" >}}.\nYou can also enable Node Problem Detector with `kubectl` or by creating an Addon DaemonSet.",
+        "heading_path": [
+          "Enabling Node Problem Detector"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Addon\" term_id=\"addons\" >}}"
+          }
+        ],
+        "start_line": 34,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "`kubectl` provides the most flexible management of Node Problem Detector.\nYou can overwrite the default configuration to fit it into your environment or\nto detect customized node problems. For example:",
+        "heading_path": [
+          "Enabling Node Problem Detector",
+          "Using kubectl to enable Node Problem Detector"
+        ],
+        "start_line": 39,
+        "end_line": 41
+      },
+      {
+        "type": "list_item",
+        "text": "Create a Node Problem Detector configuration similar to `node-problem-detector.yaml`:",
+        "heading_path": [
+          "Enabling Node Problem Detector",
+          "Using kubectl to enable Node Problem Detector"
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "type": "list_item",
+        "text": "{{% code_sample file=\"debug/node-problem-detector.yaml\" %}}",
+        "heading_path": [
+          "Enabling Node Problem Detector",
+          "Using kubectl to enable Node Problem Detector"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"debug/node-problem-detector.yaml\" %}}"
+          }
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "type": "list_item",
+        "text": "{{< note >}}\nYou should verify that the system log directory is right for your operating system distribution.\n{{< /note >}}",
+        "heading_path": [
+          "Enabling Node Problem Detector",
+          "Using kubectl to enable Node Problem Detector"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 47,
+        "end_line": 49
+      },
+      {
+        "type": "list_item",
+        "text": "Start node problem detector with `kubectl`:",
+        "heading_path": [
+          "Enabling Node Problem Detector",
+          "Using kubectl to enable Node Problem Detector"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/debug/node-problem-detector.yaml\n",
+        "heading_path": [
+          "Enabling Node Problem Detector",
+          "Using kubectl to enable Node Problem Detector"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 53,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are using a custom cluster bootstrap solution and don't need\nto overwrite the default configuration, you can leverage the Addon pod to\nfurther automate the deployment.",
+        "heading_path": [
+          "Enabling Node Problem Detector",
+          "Using an Addon pod to enable Node Problem Detector"
+        ],
+        "start_line": 59,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "Create `node-problem-detector.yaml`, and save the configuration in the Addon pod's\ndirectory `/etc/kubernetes/addons/node-problem-detector` on a control plane node.",
+        "heading_path": [
+          "Enabling Node Problem Detector",
+          "Using an Addon pod to enable Node Problem Detector"
+        ],
+        "start_line": 63,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "The [default configuration](https://github.com/kubernetes/node-problem-detector/tree/v0.8.12/config)\nis embedded when building the Docker image of Node Problem Detector.",
+        "heading_path": [
+          "Overwrite the configuration"
+        ],
+        "start_line": 68,
+        "end_line": 69
+      },
+      {
+        "type": "paragraph",
+        "text": "However, you can use a [`ConfigMap`](/docs/tasks/configure-pod-container/configure-pod-configmap/)\nto overwrite the configuration:",
+        "heading_path": [
+          "Overwrite the configuration"
+        ],
+        "start_line": 71,
+        "end_line": 72
+      },
+      {
+        "type": "list_item",
+        "text": "Change the configuration files in `config/`",
+        "heading_path": [
+          "Overwrite the configuration"
+        ],
+        "start_line": 74,
+        "end_line": 74
+      },
+      {
+        "type": "list_item",
+        "text": "Create the `ConfigMap` `node-problem-detector-config`:",
+        "heading_path": [
+          "Overwrite the configuration"
+        ],
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create configmap node-problem-detector-config --from-file=config/\n",
+        "heading_path": [
+          "Overwrite the configuration"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 77,
+        "end_line": 79
+      },
+      {
+        "type": "list_item",
+        "text": "Change the `node-problem-detector.yaml` to use the `ConfigMap`:",
+        "heading_path": [
+          "Overwrite the configuration"
+        ],
+        "start_line": 81,
+        "end_line": 81
+      },
+      {
+        "type": "list_item",
+        "text": "{{% code_sample file=\"debug/node-problem-detector-configmap.yaml\" %}}",
+        "heading_path": [
+          "Overwrite the configuration"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"debug/node-problem-detector-configmap.yaml\" %}}"
+          }
+        ],
+        "start_line": 83,
+        "end_line": 83
+      },
+      {
+        "type": "list_item",
+        "text": "Recreate the Node Problem Detector with the new configuration file:",
+        "heading_path": [
+          "Overwrite the configuration"
+        ],
+        "start_line": 85,
+        "end_line": 85
+      },
+      {
+        "type": "code_block",
+        "text": "# If you have a node-problem-detector running, delete before recreating\nkubectl delete -f https://k8s.io/examples/debug/node-problem-detector.yaml\nkubectl apply -f https://k8s.io/examples/debug/node-problem-detector-configmap.yaml\n",
+        "heading_path": [
+          "Overwrite the configuration"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 87,
+        "end_line": 91
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThis approach only applies to a Node Problem Detector started with `kubectl`.\n{{< /note >}}",
+        "heading_path": [
+          "Overwrite the configuration"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 93,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "Overwriting a configuration is not supported if a Node Problem Detector runs as a cluster Addon.\nThe Addon manager does not support `ConfigMap`.",
+        "heading_path": [
+          "Overwrite the configuration"
+        ],
+        "start_line": 97,
+        "end_line": 98
+      },
+      {
+        "type": "paragraph",
+        "text": "A problem daemon is a sub-daemon of the Node Problem Detector. It monitors specific kinds of node\nproblems and reports them to the Node Problem Detector.\nThere are several types of supported problem daemons.",
+        "heading_path": [
+          "Problem Daemons"
+        ],
+        "start_line": 102,
+        "end_line": 104
+      },
+      {
+        "type": "list_item",
+        "text": "A `SystemLogMonitor` type of daemon monitors the system logs and reports problems and metrics\naccording to predefined rules. You can customize the configurations for different log sources\nsuch as [filelog](https://github.com/kubernetes/node-problem-detector/blob/v0.8.12/config/kernel-monitor-filelog.json),\n[kmsg](https://github.com/kubernetes/node-problem-detector/blob/v0.8.12/config/kernel-monitor.json),\n[kernel](https://github.com/kubernetes/node-problem-detector/blob/v0.8.12/config/kernel-monitor-counter.json),\n[abrt](https://github.com/kubernetes/node-problem-detector/blob/v0.8.12/config/abrt-adaptor.json),\nand [systemd](https://github.com/kubernetes/node-problem-detector/blob/v0.8.12/config/systemd-monitor-counter.json).",
+        "heading_path": [
+          "Problem Daemons"
+        ],
+        "start_line": 106,
+        "end_line": 112
+      },
+      {
+        "type": "list_item",
+        "text": "A `SystemStatsMonitor` type of daemon collects various health-related system stats as metrics.\nYou can customize its behavior by updating its\n[configuration file](https://github.com/kubernetes/node-problem-detector/blob/v0.8.12/config/system-stats-monitor.json).",
+        "heading_path": [
+          "Problem Daemons"
+        ],
+        "start_line": 114,
+        "end_line": 116
+      },
+      {
+        "type": "list_item",
+        "text": "A `CustomPluginMonitor` type of daemon invokes and checks various node problems by running\nuser-defined scripts. You can use different custom plugin monitors to monitor different\nproblems and customize the daemon behavior by updating the\n[configuration file](https://github.com/kubernetes/node-problem-detector/blob/v0.8.12/config/custom-plugin-monitor.json).",
+        "heading_path": [
+          "Problem Daemons"
+        ],
+        "start_line": 118,
+        "end_line": 121
+      },
+      {
+        "type": "list_item",
+        "text": "A `HealthChecker` type of daemon checks the health of the kubelet and container runtime on a node.",
+        "heading_path": [
+          "Problem Daemons"
+        ],
+        "start_line": 123,
+        "end_line": 123
+      },
+      {
+        "type": "paragraph",
+        "text": "The system log monitor currently supports file-based logs, journald, and kmsg.\nAdditional sources can be added by implementing a new\n[log watcher](https://github.com/kubernetes/node-problem-detector/blob/v0.8.12/pkg/systemlogmonitor/logwatchers/types/log_watcher.go).",
+        "heading_path": [
+          "Problem Daemons",
+          "Adding support for other log format"
+        ],
+        "start_line": 127,
+        "end_line": 129
+      },
+      {
+        "type": "paragraph",
+        "text": "You can extend the Node Problem Detector to execute any monitor scripts written in any language by\ndeveloping a custom plugin. The monitor scripts must conform to the plugin protocol in exit code\nand standard output. For more information, please refer to the\n[plugin interface proposal](https://docs.google.com/document/d/1jK_5YloSYtboj-DtfjmYKxfNnUxCAvohLnsH5aGCAYQ/edit#).",
+        "heading_path": [
+          "Problem Daemons",
+          "Adding custom plugin monitors"
+        ],
+        "start_line": 133,
+        "end_line": 136
+      },
+      {
+        "type": "paragraph",
+        "text": "An exporter reports the node problems and/or metrics to certain backends.\nThe following exporters are supported:",
+        "heading_path": [
+          "Exporter"
+        ],
+        "start_line": 140,
+        "end_line": 141
+      },
+      {
+        "type": "list_item",
+        "text": "**Kubernetes exporter**: this exporter reports node problems to the Kubernetes API server.\nTemporary problems are reported as Events and permanent problems are reported as Node Conditions.",
+        "heading_path": [
+          "Exporter"
+        ],
+        "start_line": 143,
+        "end_line": 144
+      },
+      {
+        "type": "list_item",
+        "text": "**Prometheus exporter**: this exporter reports node problems and metrics locally as Prometheus\n(or OpenMetrics) metrics. You can specify the IP address and port for the exporter using command\nline arguments.",
+        "heading_path": [
+          "Exporter"
+        ],
+        "start_line": 146,
+        "end_line": 148
+      },
+      {
+        "type": "list_item",
+        "text": "**Stackdriver exporter**: this exporter reports node problems and metrics to the Stackdriver\nMonitoring API. The exporting behavior can be customized using a\n[configuration file](https://github.com/kubernetes/node-problem-detector/blob/v0.8.12/config/exporter/stackdriver-exporter.json).",
+        "heading_path": [
+          "Exporter"
+        ],
+        "start_line": 150,
+        "end_line": 152
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- discussion -->\n",
+        "heading_path": [
+          "Exporter"
+        ],
+        "start_line": 154,
+        "end_line": 154
+      },
+      {
+        "type": "paragraph",
+        "text": "It is recommended to run the Node Problem Detector in your cluster to monitor node health.\nWhen running the Node Problem Detector, you can expect extra resource overhead on each node.\nUsually this is fine, because:",
+        "heading_path": [
+          "Recommendations and restrictions"
+        ],
+        "start_line": 158,
+        "end_line": 160
+      },
+      {
+        "type": "list_item",
+        "text": "The kernel log grows relatively slowly.",
+        "heading_path": [
+          "Recommendations and restrictions"
+        ],
+        "start_line": 162,
+        "end_line": 162
+      },
+      {
+        "type": "list_item",
+        "text": "A resource limit is set for the Node Problem Detector.",
+        "heading_path": [
+          "Recommendations and restrictions"
+        ],
+        "start_line": 163,
+        "end_line": 163
+      },
+      {
+        "type": "list_item",
+        "text": "Even under high load, the resource usage is acceptable. For more information, see the Node Problem Detector\n[benchmark result](https://github.com/kubernetes/node-problem-detector/issues/2#issuecomment-220255629).",
+        "heading_path": [
+          "Recommendations and restrictions"
+        ],
+        "start_line": 164,
+        "end_line": 165
+      }
+    ]
+  }
+}

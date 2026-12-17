@@ -1,0 +1,1125 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-services-networking-windows-networking",
+  "topic": "windows-networking",
+  "domain_ids": [
+    "networking-and-services"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/services-networking/windows-networking.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/services-networking/windows-networking.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/services-networking/windows-networking.md",
+  "git_blob_sha": "07dd6d863c28505e5b21b3b08e7d3d5ad78a4580",
+  "size_bytes": 12876,
+  "retrieved_at_utc": "2026-11-20T21:54:55+00:00",
+  "sha256": "a672866ba3d2189cb6c31b2b44a03853e53f0ff9231f060a17f76fb8863b79ff",
+  "front_matter": {
+    "reviewers": [
+      "aravindhp",
+      "jayunit100",
+      "jsturtevant",
+      "marosset"
+    ],
+    "title": "Networking on Windows",
+    "content_type": "concept",
+    "weight": 110
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 10
+  },
+  "title": "Networking on Windows",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Container networking on Windows",
+        "raw_text": "Container networking on Windows {#networking}",
+        "heading_path": [
+          "Container networking on Windows"
+        ],
+        "anchor_id": "networking",
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "level": 2,
+        "text": "Network modes",
+        "raw_text": "Network modes",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "level": 2,
+        "text": "IP address management (IPAM)",
+        "raw_text": "IP address management (IPAM) {#ipam}",
+        "heading_path": [
+          "IP address management (IPAM)"
+        ],
+        "anchor_id": "ipam",
+        "start_line": 88,
+        "end_line": 88
+      },
+      {
+        "level": 2,
+        "text": "Direct Server Return (DSR)",
+        "raw_text": "Direct Server Return (DSR) {#dsr}",
+        "heading_path": [
+          "Direct Server Return (DSR)"
+        ],
+        "anchor_id": "dsr",
+        "start_line": 96,
+        "end_line": 96
+      },
+      {
+        "level": 2,
+        "text": "Load balancing and Services",
+        "raw_text": "Load balancing and Services",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "level": 2,
+        "text": "Limitations",
+        "raw_text": "Limitations",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 136,
+        "end_line": 136
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes supports running nodes on either Linux or Windows. You can mix both kinds of node\nwithin a single cluster.\nThis page provides an overview to networking specific to the Windows operating system.",
+        "heading_path": [],
+        "start_line": 14,
+        "end_line": 16
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 18,
+        "end_line": 18
+      },
+      {
+        "type": "paragraph",
+        "text": "Networking for Windows containers is exposed through\n[CNI plugins](/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/).\nWindows containers function similarly to virtual machines in regards to\nnetworking. Each container has a virtual network adapter (vNIC) which is connected\nto a Hyper-V virtual switch (vSwitch). The Host Networking Service (HNS) and the\nHost Compute Service (HCS) work together to create containers and attach container\nvNICs to networks. HCS is responsible for the management of containers whereas HNS\nis responsible for the management of networking resources such as:",
+        "heading_path": [
+          "Container networking on Windows"
+        ],
+        "start_line": 21,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "Virtual networks (including creation of vSwitches)",
+        "heading_path": [
+          "Container networking on Windows"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "list_item",
+        "text": "Endpoints / vNICs",
+        "heading_path": [
+          "Container networking on Windows"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "list_item",
+        "text": "Namespaces",
+        "heading_path": [
+          "Container networking on Windows"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "Policies including packet encapsulations, load-balancing rules, ACLs, and NAT rules.",
+        "heading_path": [
+          "Container networking on Windows"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "paragraph",
+        "text": "The Windows HNS and vSwitch implement namespacing and can\ncreate virtual NICs as needed for a pod or container. However, many configurations such\nas DNS, routes, and metrics are stored in the Windows registry database rather than as\nfiles inside `/etc`, which is how Linux stores those configurations. The Windows registry for the container\nis separate from that of the host, so concepts like mapping `/etc/resolv.conf` from\nthe host into a container don't have the same effect they would on Linux. These must\nbe configured using Windows APIs run in the context of that container. Therefore\nCNI implementations need to call the HNS instead of relying on file mappings to pass\nnetwork details into the pod or container.",
+        "heading_path": [
+          "Container networking on Windows"
+        ],
+        "start_line": 35,
+        "end_line": 43
+      },
+      {
+        "type": "paragraph",
+        "text": "Windows supports five different networking drivers/modes: L2bridge, L2tunnel,\nOverlay (Beta), Transparent, and NAT. In a heterogeneous cluster with Windows and Linux\nworker nodes, you need to select a networking solution that is compatible on both\nWindows and Linux. The following table lists the out-of-tree plugins are supported on Windows,\nwith recommendations on when to use each CNI:",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 47,
+        "end_line": 51
+      },
+      {
+        "type": "table_cell",
+        "text": "Network Driver",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "type": "table_cell",
+        "text": "Description",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "type": "table_cell",
+        "text": "Container Packet Modifications",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "type": "table_cell",
+        "text": "Network Plugins",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "type": "table_cell",
+        "text": "Network Plugin Characteristics",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "type": "table_cell",
+        "text": "L2bridge",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "table_cell",
+        "text": "Containers are attached to an external vSwitch. Containers are attached to the underlay network, although the physical network doesn't need to learn the container MACs because they are rewritten on ingress/egress.",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "table_cell",
+        "text": "MAC is rewritten to host MAC, IP may be rewritten to host IP using HNS OutboundNAT policy.",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "table_cell",
+        "text": "[win-bridge](https://www.cni.dev/plugins/current/main/win-bridge/), [Azure-CNI](https://github.com/Azure/azure-container-networking/blob/master/docs/cni.md), [Flannel host-gateway](https://github.com/flannel-io/flannel/blob/master/Documentation/backends.md#host-gw) uses win-bridge",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "table_cell",
+        "text": "win-bridge uses L2bridge network mode, connects containers to the underlay of hosts, offering best performance. Requires user-defined routes (UDR) for inter-node connectivity.",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "table_cell",
+        "text": "L2Tunnel",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "table_cell",
+        "text": "This is a special case of l2bridge, but only used on Azure. All packets are sent to the virtualization host where SDN policy is applied.",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "table_cell",
+        "text": "MAC rewritten, IP visible on the underlay network",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "table_cell",
+        "text": "[Azure-CNI](https://github.com/Azure/azure-container-networking/blob/master/docs/cni.md)",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "table_cell",
+        "text": "Azure-CNI allows integration of containers with Azure vNET, and allows them to leverage the set of capabilities that [Azure Virtual Network provides](https://azure.microsoft.com/en-us/services/virtual-network/). For example, securely connect to Azure services or use Azure NSGs. See [azure-cni for some examples](https://docs.microsoft.com/azure/aks/concepts-network#azure-cni-advanced-networking)",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "table_cell",
+        "text": "Overlay",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "type": "table_cell",
+        "text": "Containers are given a vNIC connected to an external vSwitch. Each overlay network gets its own IP subnet, defined by a custom IP prefix.The overlay network driver uses VXLAN encapsulation.",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "type": "table_cell",
+        "text": "Encapsulated with an outer header.",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "type": "table_cell",
+        "text": "[win-overlay](https://www.cni.dev/plugins/current/main/win-overlay/), [Flannel VXLAN](https://github.com/flannel-io/flannel/blob/master/Documentation/backends.md#vxlan) (uses win-overlay)",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "type": "table_cell",
+        "text": "win-overlay should be used when virtual container networks are desired to be isolated from underlay of hosts (e.g. for security reasons). Allows for IPs to be re-used for different overlay networks (which have different VNID tags)  if you are restricted on IPs in your datacenter.  This option requires [KB4489899](https://support.microsoft.com/help/4489899) on Windows Server 2019.",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "type": "table_cell",
+        "text": "Transparent (special use case for [ovn-kubernetes](https://github.com/openvswitch/ovn-kubernetes))",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "type": "table_cell",
+        "text": "Requires an external vSwitch. Containers are attached to an external vSwitch which enables intra-pod communication via logical networks (logical switches and routers).",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "type": "table_cell",
+        "text": "Packet is encapsulated either via [GENEVE](https://datatracker.ietf.org/doc/draft-gross-geneve/) or [STT](https://datatracker.ietf.org/doc/draft-davie-stt/) tunneling to reach pods which are not on the same host.  <br/> Packets are forwarded or dropped via the tunnel metadata information supplied by the ovn network controller. <br/> NAT is done for north-south communication.",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "type": "table_cell",
+        "text": "[ovn-kubernetes](https://github.com/openvswitch/ovn-kubernetes)",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "type": "table_cell",
+        "text": "[Deploy via ansible](https://github.com/openvswitch/ovn-kubernetes/tree/master/contrib). Distributed ACLs can be applied via Kubernetes policies. IPAM support. Load-balancing can be achieved without kube-proxy. NATing is done without using iptables/netsh.",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "type": "table_cell",
+        "text": "NAT (*not used in Kubernetes*)",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "type": "table_cell",
+        "text": "Containers are given a vNIC connected to an internal vSwitch. DNS/DHCP is provided using an internal component called [WinNAT](https://techcommunity.microsoft.com/t5/virtualization/windows-nat-winnat-capabilities-and-limitations/ba-p/382303)",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "type": "table_cell",
+        "text": "MAC and IP is rewritten to host MAC/IP.",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "type": "table_cell",
+        "text": "[nat](https://github.com/Microsoft/windows-container-networking/tree/master/plugins/nat)",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "type": "table_cell",
+        "text": "Included here for completeness",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "type": "paragraph",
+        "text": "As outlined above, the [Flannel](https://github.com/coreos/flannel)\n[CNI plugin](https://github.com/flannel-io/cni-plugin)\nis also [supported](https://github.com/flannel-io/cni-plugin#windows-support-experimental) on Windows via the\n[VXLAN network backend](https://github.com/coreos/flannel/blob/master/Documentation/backends.md#vxlan) (**Beta support** ; delegates to win-overlay)\nand [host-gateway network backend](https://github.com/coreos/flannel/blob/master/Documentation/backends.md#host-gw) (stable support; delegates to win-bridge).",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 61,
+        "end_line": 65
+      },
+      {
+        "type": "paragraph",
+        "text": "This plugin supports delegating to one of the reference CNI plugins (win-overlay,\nwin-bridge), to work in conjunction with Flannel daemon on Windows (Flanneld) for\nautomatic node subnet lease assignment and HNS network creation. This plugin reads\nin its own configuration file (cni.conf), and aggregates it with the environment\nvariables from the FlannelD generated subnet.env file. It then delegates to one of\nthe reference CNI plugins for network plumbing, and sends the correct configuration\ncontaining the node-assigned subnet to the IPAM plugin (for example: `host-local`).",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 67,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "For Node, Pod, and Service objects, the following network flows are supported for\nTCP/UDP traffic:",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 75,
+        "end_line": 76
+      },
+      {
+        "type": "list_item",
+        "text": "Pod → Pod (IP)",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "type": "list_item",
+        "text": "Pod → Pod (Name)",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "type": "list_item",
+        "text": "Pod → Service (Cluster IP)",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 80,
+        "end_line": 80
+      },
+      {
+        "type": "list_item",
+        "text": "Pod → Service (PQDN, but only if there are no \".\")",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 81,
+        "end_line": 81
+      },
+      {
+        "type": "list_item",
+        "text": "Pod → Service (FQDN)",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 82,
+        "end_line": 82
+      },
+      {
+        "type": "list_item",
+        "text": "Pod → external (IP)",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 83,
+        "end_line": 83
+      },
+      {
+        "type": "list_item",
+        "text": "Pod → external (DNS)",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 84,
+        "end_line": 84
+      },
+      {
+        "type": "list_item",
+        "text": "Node → Pod",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 85,
+        "end_line": 85
+      },
+      {
+        "type": "list_item",
+        "text": "Pod → Node",
+        "heading_path": [
+          "Network modes"
+        ],
+        "start_line": 86,
+        "end_line": 86
+      },
+      {
+        "type": "paragraph",
+        "text": "The following IPAM options are supported on Windows:",
+        "heading_path": [
+          "IP address management (IPAM)"
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "type": "list_item",
+        "text": "[host-local](https://github.com/containernetworking/plugins/tree/master/plugins/ipam/host-local)",
+        "heading_path": [
+          "IP address management (IPAM)"
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "type": "list_item",
+        "text": "[azure-vnet-ipam](https://github.com/Azure/azure-container-networking/blob/master/docs/ipam.md) (for azure-cni only)",
+        "heading_path": [
+          "IP address management (IPAM)"
+        ],
+        "start_line": 93,
+        "end_line": 93
+      },
+      {
+        "type": "list_item",
+        "text": "[Windows Server IPAM](https://docs.microsoft.com/windows-server/networking/technologies/ipam/ipam-top) (fallback option if no IPAM is set)",
+        "heading_path": [
+          "IP address management (IPAM)"
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"WinDSR\" >}}",
+        "heading_path": [
+          "Direct Server Return (DSR)"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"WinDSR\" >}}"
+          }
+        ],
+        "start_line": 98,
+        "end_line": 98
+      },
+      {
+        "type": "paragraph",
+        "text": "Load balancing mode where the IP address fixups and the LBNAT occurs at the container vSwitch port directly;\nservice traffic arrives with the source IP set as the originating pod IP.\nThis provides performance optimizations by allowing the return traffic routed through load balancers\nto bypass the load balancer and respond directly to the client;\nreducing load on the load balancer and also reducing overall latency.\nFor more information, read\n[Direct Server Return (DSR) in a nutshell](https://techcommunity.microsoft.com/blog/networkingblog/direct-server-return-dsr-in-a-nutshell/693710).",
+        "heading_path": [
+          "Direct Server Return (DSR)"
+        ],
+        "start_line": 100,
+        "end_line": 106
+      },
+      {
+        "type": "paragraph",
+        "text": "A Kubernetes {{< glossary_tooltip text=\"Service\" term_id=\"service\" >}} is an abstraction\nthat defines a logical set of Pods and a means to access them over a network.\nIn a cluster that includes Windows nodes, you can use the following types of Service:",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Service\" term_id=\"service\" >}}"
+          }
+        ],
+        "start_line": 110,
+        "end_line": 112
+      },
+      {
+        "type": "list_item",
+        "text": "`NodePort`",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "type": "list_item",
+        "text": "`ClusterIP`",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "type": "list_item",
+        "text": "`LoadBalancer`",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 116,
+        "end_line": 116
+      },
+      {
+        "type": "list_item",
+        "text": "`ExternalName`",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 117,
+        "end_line": 117
+      },
+      {
+        "type": "paragraph",
+        "text": "Windows container networking differs in some important ways from Linux networking.\nThe [Microsoft documentation for Windows Container Networking](https://docs.microsoft.com/en-us/virtualization/windowscontainers/container-networking/architecture)\nprovides additional details and background.",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 119,
+        "end_line": 121
+      },
+      {
+        "type": "paragraph",
+        "text": "On Windows, you can use the following settings to configure Services and load\nbalancing behavior:",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 123,
+        "end_line": 124
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< table caption=\"Windows Service Settings\" >}}",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "shortcodes": [
+          {
+            "name": "table",
+            "syntax": "angle",
+            "raw": "{{< table caption=\"Windows Service Settings\" >}}"
+          }
+        ],
+        "start_line": 126,
+        "end_line": 126
+      },
+      {
+        "type": "table_cell",
+        "text": "Feature",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 127,
+        "end_line": 127
+      },
+      {
+        "type": "table_cell",
+        "text": "Description",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 127,
+        "end_line": 127
+      },
+      {
+        "type": "table_cell",
+        "text": "Minimum Supported Windows OS build",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 127,
+        "end_line": 127
+      },
+      {
+        "type": "table_cell",
+        "text": "How to enable",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 127,
+        "end_line": 127
+      },
+      {
+        "type": "table_cell",
+        "text": "Session affinity",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "type": "table_cell",
+        "text": "Ensures that connections from a particular client are passed to the same Pod each time.",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "type": "table_cell",
+        "text": "Windows Server 2022",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "type": "table_cell",
+        "text": "Set `service.spec.sessionAffinity` to \"ClientIP\"",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "type": "table_cell",
+        "text": "Direct Server Return (DSR)",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "type": "table_cell",
+        "text": "See [DSR](#dsr) notes above.",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "type": "table_cell",
+        "text": "Windows Server 2019",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "type": "table_cell",
+        "text": "Set the following command line argument (assuming version {{< skew currentVersion >}}): ` --enable-dsr=true`",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "type": "table_cell",
+        "text": "Preserve-Destination",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 131,
+        "end_line": 131
+      },
+      {
+        "type": "table_cell",
+        "text": "Skips DNAT of service traffic, thereby preserving the virtual IP of the target service in packets reaching the backend Pod. Also disables node-node forwarding.",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 131,
+        "end_line": 131
+      },
+      {
+        "type": "table_cell",
+        "text": "Windows Server, version 1903",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 131,
+        "end_line": 131
+      },
+      {
+        "type": "table_cell",
+        "text": "Set `\"preserve-destination\": \"true\"` in service annotations and enable DSR in kube-proxy.",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 131,
+        "end_line": 131
+      },
+      {
+        "type": "table_cell",
+        "text": "IPv4/IPv6 dual-stack networking",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "type": "table_cell",
+        "text": "Native IPv4-to-IPv4 in parallel with IPv6-to-IPv6 communications to, from, and within a cluster",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "type": "table_cell",
+        "text": "Windows Server 2019",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "type": "table_cell",
+        "text": "See [IPv4/IPv6 dual-stack](/docs/concepts/services-networking/dual-stack/#windows-support)",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "type": "table_cell",
+        "text": "Client IP preservation",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "type": "table_cell",
+        "text": "Ensures that source IP of incoming ingress traffic gets preserved. Also disables node-node forwarding.",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "type": "table_cell",
+        "text": "Windows Server 2019",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "type": "table_cell",
+        "text": "Set `service.spec.externalTrafficPolicy` to \"Local\" and enable DSR in kube-proxy",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "type": "table_cell",
+        "text": "{{< /table >}}",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "shortcodes": [
+          {
+            "name": "/table",
+            "syntax": "angle",
+            "raw": "{{< /table >}}"
+          }
+        ],
+        "start_line": 134,
+        "end_line": 134
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 134,
+        "end_line": 134
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 134,
+        "end_line": 134
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Load balancing and Services"
+        ],
+        "start_line": 134,
+        "end_line": 134
+      },
+      {
+        "type": "paragraph",
+        "text": "The following networking functionality is _not_ supported on Windows nodes:",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 138,
+        "end_line": 138
+      },
+      {
+        "type": "list_item",
+        "text": "Host networking mode",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 140,
+        "end_line": 140
+      },
+      {
+        "type": "list_item",
+        "text": "Local NodePort access from the node itself (works for other nodes or external clients)",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 141,
+        "end_line": 141
+      },
+      {
+        "type": "list_item",
+        "text": "More than 64 backend pods (or unique destination addresses) for a single Service",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 142,
+        "end_line": 142
+      },
+      {
+        "type": "list_item",
+        "text": "IPv6 communication between Windows pods connected to overlay networks",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 143,
+        "end_line": 143
+      },
+      {
+        "type": "list_item",
+        "text": "Local Traffic Policy in non-DSR mode",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 144,
+        "end_line": 144
+      },
+      {
+        "type": "list_item",
+        "text": "Outbound communication using the ICMP protocol via the `win-overlay`, `win-bridge`, or using the Azure-CNI plugin.\nSpecifically, the Windows data plane ([VFP](https://www.microsoft.com/research/project/azure-virtual-filtering-platform/))\ndoesn't support ICMP packet transpositions, and this means:",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 145,
+        "end_line": 147
+      },
+      {
+        "type": "list_item",
+        "text": "ICMP packets directed to destinations within the same network (such as pod to pod communication via ping) \nwork as expected;",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 148,
+        "end_line": 149
+      },
+      {
+        "type": "list_item",
+        "text": "TCP/UDP packets work as expected;",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 150,
+        "end_line": 150
+      },
+      {
+        "type": "list_item",
+        "text": "ICMP packets directed to pass through a remote network (e.g. pod to external internet communication via ping) \ncannot be transposed and thus will not be routed back to their source;",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 151,
+        "end_line": 152
+      },
+      {
+        "type": "list_item",
+        "text": "Since TCP/UDP packets can still be transposed, you can substitute `ping <destination>` with\n`curl <destination>` when debugging connectivity with the outside world.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 153,
+        "end_line": 154
+      },
+      {
+        "type": "paragraph",
+        "text": "Other limitations:",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 156,
+        "end_line": 156
+      },
+      {
+        "type": "list_item",
+        "text": "Windows reference network plugins win-bridge and win-overlay do not implement\n[CNI spec](https://github.com/containernetworking/cni/blob/master/SPEC.md) v0.4.0,\ndue to a missing `CHECK` implementation.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 158,
+        "end_line": 160
+      },
+      {
+        "type": "list_item",
+        "text": "The Flannel VXLAN CNI plugin has the following limitations on Windows:",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 161,
+        "end_line": 161
+      },
+      {
+        "type": "list_item",
+        "text": "Node-pod connectivity is only possible for local pods with Flannel v0.12.0 (or higher).",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 162,
+        "end_line": 162
+      },
+      {
+        "type": "list_item",
+        "text": "Flannel is restricted to using VNI 4096 and UDP port 4789. See the official\n[Flannel VXLAN](https://github.com/coreos/flannel/blob/master/Documentation/backends.md#vxlan)\nbackend docs for more details on these parameters.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 163,
+        "end_line": 165
+      }
+    ]
+  }
+}

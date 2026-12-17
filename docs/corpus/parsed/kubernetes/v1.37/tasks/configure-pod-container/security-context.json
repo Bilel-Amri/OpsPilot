@@ -1,0 +1,2773 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-configure-pod-container-security-context",
+  "topic": "security-context",
+  "domain_ids": [
+    "configuration"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/configure-pod-container/security-context.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/configure-pod-container/security-context.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/configure-pod-container/security-context.md",
+  "git_blob_sha": "36c05cb0e2c45353594ebe631c6b3e9c67f61b73",
+  "size_bytes": 31318,
+  "retrieved_at_utc": "2026-11-20T21:59:02+00:00",
+  "sha256": "1ab621797f5b029d323bdb10ed1038e68a45c3d7a7034b02bdd99d22cf27350e",
+  "front_matter": {
+    "reviewers": [
+      "erictune",
+      "mikedanese",
+      "thockin"
+    ],
+    "title": "Configure a Security Context for a Pod or Container",
+    "content_type": "task",
+    "weight": 110
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Configure a Security Context for a Pod or Container",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "level": 2,
+        "text": "Set the security context for a Pod",
+        "raw_text": "Set the security context for a Pod",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "level": 3,
+        "text": "Implicit group memberships defined in `/etc/group` in the container image",
+        "raw_text": "Implicit group memberships defined in `/etc/group` in the container image",
+        "heading_path": [
+          "Set the security context for a Pod",
+          "Implicit group memberships defined in `/etc/group` in the container image"
+        ],
+        "start_line": 163,
+        "end_line": 163
+      },
+      {
+        "level": 2,
+        "text": "Configure fine-grained SupplementalGroups control for a Pod",
+        "raw_text": "Configure fine-grained SupplementalGroups control for a Pod {#supplementalgroupspolicy}",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod"
+        ],
+        "anchor_id": "supplementalgroupspolicy",
+        "start_line": 233,
+        "end_line": 233
+      },
+      {
+        "level": 3,
+        "text": "Implementations",
+        "raw_text": "Implementations {#implementations-supplementalgroupspolicy}",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod",
+          "Implementations"
+        ],
+        "anchor_id": "implementations-supplementalgroupspolicy",
+        "start_line": 319,
+        "end_line": 319
+      },
+      {
+        "level": 2,
+        "text": "Configure volume permission and ownership change policy for Pods",
+        "raw_text": "Configure volume permission and ownership change policy for Pods",
+        "heading_path": [
+          "Configure volume permission and ownership change policy for Pods"
+        ],
+        "start_line": 359,
+        "end_line": 359
+      },
+      {
+        "level": 2,
+        "text": "Delegating volume permission and ownership change to CSI driver",
+        "raw_text": "Delegating volume permission and ownership change to CSI driver",
+        "heading_path": [
+          "Delegating volume permission and ownership change to CSI driver"
+        ],
+        "start_line": 398,
+        "end_line": 398
+      },
+      {
+        "level": 2,
+        "text": "Set the security context for a Container",
+        "raw_text": "Set the security context for a Container",
+        "heading_path": [
+          "Set the security context for a Container"
+        ],
+        "start_line": 412,
+        "end_line": 412
+      },
+      {
+        "level": 2,
+        "text": "Set capabilities for a Container",
+        "raw_text": "Set capabilities for a Container",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "start_line": 467,
+        "end_line": 467
+      },
+      {
+        "level": 2,
+        "text": "Set the Seccomp Profile for a Container",
+        "raw_text": "Set the Seccomp Profile for a Container",
+        "heading_path": [
+          "Set the Seccomp Profile for a Container"
+        ],
+        "start_line": 588,
+        "end_line": 588
+      },
+      {
+        "level": 2,
+        "text": "Set the AppArmor Profile for a Container",
+        "raw_text": "Set the AppArmor Profile for a Container",
+        "heading_path": [
+          "Set the AppArmor Profile for a Container"
+        ],
+        "start_line": 622,
+        "end_line": 622
+      },
+      {
+        "level": 2,
+        "text": "Assign SELinux labels to a Container",
+        "raw_text": "Assign SELinux labels to a Container",
+        "heading_path": [
+          "Assign SELinux labels to a Container"
+        ],
+        "start_line": 672,
+        "end_line": 672
+      },
+      {
+        "level": 3,
+        "text": "Efficient SELinux volume relabeling",
+        "raw_text": "Efficient SELinux volume relabeling",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling"
+        ],
+        "start_line": 693,
+        "end_line": 693
+      },
+      {
+        "level": 4,
+        "text": "SELinuxWarningController",
+        "raw_text": "SELinuxWarningController",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling",
+          "SELinuxWarningController"
+        ],
+        "start_line": 733,
+        "end_line": 733
+      },
+      {
+        "level": 4,
+        "text": "Feature gates",
+        "raw_text": "Feature gates",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling",
+          "Feature gates"
+        ],
+        "start_line": 759,
+        "end_line": 759
+      },
+      {
+        "level": 2,
+        "text": "Managing access to the `/proc` filesystem",
+        "raw_text": "Managing access to the `/proc` filesystem {#proc-access}",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "anchor_id": "proc-access",
+        "start_line": 774,
+        "end_line": 774
+      },
+      {
+        "level": 2,
+        "text": "Discussion",
+        "raw_text": "Discussion",
+        "heading_path": [
+          "Discussion"
+        ],
+        "start_line": 827,
+        "end_line": 827
+      },
+      {
+        "level": 2,
+        "text": "Clean up",
+        "raw_text": "Clean up",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 849,
+        "end_line": 849
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 860,
+        "end_line": 860
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "A security context defines privilege and access control settings for\na Pod or Container. Security context settings include, but are not limited to:",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 14
+      },
+      {
+        "type": "list_item",
+        "text": "Discretionary Access Control: Permission to access an object, like a file, is based on\n[user ID (UID) and group ID (GID)](https://wiki.archlinux.org/index.php/users_and_groups).",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 17
+      },
+      {
+        "type": "list_item",
+        "text": "[Security Enhanced Linux (SELinux)](https://en.wikipedia.org/wiki/Security-Enhanced_Linux):\nObjects are assigned security labels.",
+        "heading_path": [],
+        "start_line": 19,
+        "end_line": 20
+      },
+      {
+        "type": "list_item",
+        "text": "Running as privileged or unprivileged.",
+        "heading_path": [],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "type": "list_item",
+        "text": "[Linux Capabilities](https://linux-audit.com/linux-capabilities-hardening-linux-binaries-by-removing-setuid/):\nGive a process some privileges, but not all the privileges of the root user.",
+        "heading_path": [],
+        "start_line": 24,
+        "end_line": 25
+      },
+      {
+        "type": "list_item",
+        "text": "[AppArmor](/docs/tutorials/security/apparmor/):\nUse program profiles to restrict the capabilities of individual programs.",
+        "heading_path": [],
+        "start_line": 27,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "[Seccomp](/docs/tutorials/security/seccomp/): Filter a process's system calls.",
+        "heading_path": [],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "list_item",
+        "text": "`allowPrivilegeEscalation`: Controls whether a process can gain more privileges than\nits parent process. This bool directly controls whether the\n[`no_new_privs`](https://www.kernel.org/doc/Documentation/prctl/no_new_privs.txt)\nflag gets set on the container process.\n`allowPrivilegeEscalation` is always true when the container:",
+        "heading_path": [],
+        "start_line": 32,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "is run as privileged, or",
+        "heading_path": [],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "has `CAP_SYS_ADMIN`",
+        "heading_path": [],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "type": "list_item",
+        "text": "`readOnlyRootFilesystem`: Mounts the container's root filesystem as read-only.",
+        "heading_path": [],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "paragraph",
+        "text": "The above bullets are not a complete set of security context settings -- please see\n[SecurityContext](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#securitycontext-v1-core)\nfor a comprehensive list.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 43,
+        "end_line": 45
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "type": "paragraph",
+        "text": "To specify security settings for a Pod, include the `securityContext` field\nin the Pod specification. The `securityContext` field is a\n[PodSecurityContext](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#podsecuritycontext-v1-core) object.\nThe security settings that you specify for a Pod apply to all Containers in the Pod.\nHere is a configuration file for a Pod that has a `securityContext` and an `emptyDir` volume:",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 55,
+        "end_line": 59
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/security/security-context.yaml\" %}}",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/security/security-context.yaml\" %}}"
+          }
+        ],
+        "start_line": 61,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "In the configuration file, the `runAsUser` field specifies that for any Containers in\nthe Pod, all processes run with user ID 1000. The `runAsGroup` field specifies the primary group ID of 3000 for\nall processes within any containers of the Pod. If this field is omitted, the primary group ID of the containers\nwill be root(0). Any files created will also be owned by user 1000 and group 3000 when `runAsGroup` is specified.\nSince `fsGroup` field is specified, all processes of the container are also part of the supplementary group ID 2000.\nThe owner for volume `/data/demo` and any files created in that volume will be Group ID 2000.\nAdditionally, when the `supplementalGroups` field is specified, all processes of the container are also part of the\nspecified groups. If this field is omitted, it means empty.",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "start_line": 63,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/security/security-context.yaml\n",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 74,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the Pod's Container is running:",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod security-context-demo\n",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 80,
+        "end_line": 82
+      },
+      {
+        "type": "paragraph",
+        "text": "Get a shell to the running Container:",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "start_line": 84,
+        "end_line": 84
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -it security-context-demo -- sh\n",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 86,
+        "end_line": 88
+      },
+      {
+        "type": "paragraph",
+        "text": "In your shell, list the running processes:",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "type": "code_block",
+        "text": "ps\n",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 92,
+        "end_line": 94
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the processes are running as user 1000, which is the value of `runAsUser`:",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "start_line": 96,
+        "end_line": 96
+      },
+      {
+        "type": "code_block",
+        "text": "PID   USER     TIME  COMMAND\n    1 1000      0:00 sleep 1h\n    6 1000      0:00 sh\n...\n",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 98,
+        "end_line": 103
+      },
+      {
+        "type": "paragraph",
+        "text": "In your shell, navigate to `/data`, and list the one directory:",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "start_line": 105,
+        "end_line": 105
+      },
+      {
+        "type": "code_block",
+        "text": "cd /data\nls -l\n",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 107,
+        "end_line": 110
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the `/data/demo` directory has group ID 2000, which is\nthe value of `fsGroup`.",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "start_line": 112,
+        "end_line": 113
+      },
+      {
+        "type": "code_block",
+        "text": "drwxrwsrwx 2 root 2000 4096 Jun  6 20:08 demo\n",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 115,
+        "end_line": 117
+      },
+      {
+        "type": "paragraph",
+        "text": "In your shell, navigate to `/data/demo`, and create a file:",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "start_line": 119,
+        "end_line": 119
+      },
+      {
+        "type": "code_block",
+        "text": "cd demo\necho hello > testfile\n",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 121,
+        "end_line": 124
+      },
+      {
+        "type": "paragraph",
+        "text": "List the file in the `/data/demo` directory:",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "start_line": 126,
+        "end_line": 126
+      },
+      {
+        "type": "code_block",
+        "text": "ls -l\n",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 128,
+        "end_line": 130
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that `testfile` has group ID 2000, which is the value of `fsGroup`.",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "type": "code_block",
+        "text": "-rw-r--r-- 1 1000 2000 6 Jun  6 20:08 testfile\n",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 134,
+        "end_line": 136
+      },
+      {
+        "type": "paragraph",
+        "text": "Run the following command:",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "start_line": 138,
+        "end_line": 138
+      },
+      {
+        "type": "code_block",
+        "text": "id\n",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 140,
+        "end_line": 142
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "start_line": 144,
+        "end_line": 144
+      },
+      {
+        "type": "code_block",
+        "text": "uid=1000 gid=3000 groups=2000,3000,4000\n",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 146,
+        "end_line": 148
+      },
+      {
+        "type": "paragraph",
+        "text": "From the output, you can see that `gid` is 3000 which is same as the `runAsGroup` field.\nIf the `runAsGroup` was omitted, the `gid` would remain as 0 (root) and the process will\nbe able to interact with files that are owned by the root(0) group and groups that have\nthe required group permissions for the root (0) group. You can also see that `groups`\ncontains the group IDs which are specified by `fsGroup` and `supplementalGroups`,\nin addition to `gid`.",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "start_line": 150,
+        "end_line": 155
+      },
+      {
+        "type": "paragraph",
+        "text": "Exit your shell:",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "start_line": 157,
+        "end_line": 157
+      },
+      {
+        "type": "code_block",
+        "text": "exit\n",
+        "heading_path": [
+          "Set the security context for a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 159,
+        "end_line": 161
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, kubernetes merges group information from the Pod with information defined in `/etc/group` in the container image.",
+        "heading_path": [
+          "Set the security context for a Pod",
+          "Implicit group memberships defined in `/etc/group` in the container image"
+        ],
+        "start_line": 165,
+        "end_line": 165
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/security/security-context-5.yaml\" %}}",
+        "heading_path": [
+          "Set the security context for a Pod",
+          "Implicit group memberships defined in `/etc/group` in the container image"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/security/security-context-5.yaml\" %}}"
+          }
+        ],
+        "start_line": 167,
+        "end_line": 167
+      },
+      {
+        "type": "paragraph",
+        "text": "This Pod security context contains `runAsUser`, `runAsGroup` and `supplementalGroups`.\nHowever, you can see that the actual supplementary groups attached to the container process\nwill include group IDs which come from `/etc/group` in the container image.",
+        "heading_path": [
+          "Set the security context for a Pod",
+          "Implicit group memberships defined in `/etc/group` in the container image"
+        ],
+        "start_line": 169,
+        "end_line": 171
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "Set the security context for a Pod",
+          "Implicit group memberships defined in `/etc/group` in the container image"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/security/security-context-5.yaml\n",
+        "heading_path": [
+          "Set the security context for a Pod",
+          "Implicit group memberships defined in `/etc/group` in the container image"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 175,
+        "end_line": 177
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the Pod's Container is running:",
+        "heading_path": [
+          "Set the security context for a Pod",
+          "Implicit group memberships defined in `/etc/group` in the container image"
+        ],
+        "start_line": 179,
+        "end_line": 179
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod security-context-demo\n",
+        "heading_path": [
+          "Set the security context for a Pod",
+          "Implicit group memberships defined in `/etc/group` in the container image"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 181,
+        "end_line": 183
+      },
+      {
+        "type": "paragraph",
+        "text": "Get a shell to the running Container:",
+        "heading_path": [
+          "Set the security context for a Pod",
+          "Implicit group memberships defined in `/etc/group` in the container image"
+        ],
+        "start_line": 185,
+        "end_line": 185
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -it security-context-demo -- sh\n",
+        "heading_path": [
+          "Set the security context for a Pod",
+          "Implicit group memberships defined in `/etc/group` in the container image"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 187,
+        "end_line": 189
+      },
+      {
+        "type": "paragraph",
+        "text": "Check the process identity:",
+        "heading_path": [
+          "Set the security context for a Pod",
+          "Implicit group memberships defined in `/etc/group` in the container image"
+        ],
+        "start_line": 191,
+        "end_line": 191
+      },
+      {
+        "type": "code_block",
+        "text": "id\n",
+        "heading_path": [
+          "Set the security context for a Pod",
+          "Implicit group memberships defined in `/etc/group` in the container image"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 193,
+        "end_line": 195
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Set the security context for a Pod",
+          "Implicit group memberships defined in `/etc/group` in the container image"
+        ],
+        "start_line": 197,
+        "end_line": 197
+      },
+      {
+        "type": "code_block",
+        "text": "uid=1000 gid=3000 groups=3000,4000,50000\n",
+        "heading_path": [
+          "Set the security context for a Pod",
+          "Implicit group memberships defined in `/etc/group` in the container image"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 199,
+        "end_line": 201
+      },
+      {
+        "type": "paragraph",
+        "text": "You can see that `groups` includes group ID `50000`. This is because the user (`uid=1000`),\nwhich is defined in the image, belongs to the group (`gid=50000`), which is defined in `/etc/group`\ninside the container image.",
+        "heading_path": [
+          "Set the security context for a Pod",
+          "Implicit group memberships defined in `/etc/group` in the container image"
+        ],
+        "start_line": 203,
+        "end_line": 205
+      },
+      {
+        "type": "paragraph",
+        "text": "Check the `/etc/group` in the container image:",
+        "heading_path": [
+          "Set the security context for a Pod",
+          "Implicit group memberships defined in `/etc/group` in the container image"
+        ],
+        "start_line": 207,
+        "end_line": 207
+      },
+      {
+        "type": "code_block",
+        "text": "cat /etc/group\n",
+        "heading_path": [
+          "Set the security context for a Pod",
+          "Implicit group memberships defined in `/etc/group` in the container image"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 209,
+        "end_line": 211
+      },
+      {
+        "type": "paragraph",
+        "text": "You can see that uid `1000` belongs to group `50000`.",
+        "heading_path": [
+          "Set the security context for a Pod",
+          "Implicit group memberships defined in `/etc/group` in the container image"
+        ],
+        "start_line": 213,
+        "end_line": 213
+      },
+      {
+        "type": "code_block",
+        "text": "...\nuser-defined-in-image:x:1000:\ngroup-defined-in-image:x:50000:user-defined-in-image\n",
+        "heading_path": [
+          "Set the security context for a Pod",
+          "Implicit group memberships defined in `/etc/group` in the container image"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 215,
+        "end_line": 219
+      },
+      {
+        "type": "paragraph",
+        "text": "Exit your shell:",
+        "heading_path": [
+          "Set the security context for a Pod",
+          "Implicit group memberships defined in `/etc/group` in the container image"
+        ],
+        "start_line": 221,
+        "end_line": 221
+      },
+      {
+        "type": "code_block",
+        "text": "exit\n",
+        "heading_path": [
+          "Set the security context for a Pod",
+          "Implicit group memberships defined in `/etc/group` in the container image"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 223,
+        "end_line": 225
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{<note>}}\n_Implicitly merged_ supplementary groups may cause security problems particularly when accessing\nthe volumes (see [kubernetes/kubernetes#112879](https://issue.k8s.io/112879) for details).\nIf you want to avoid this. Please see the below section.\n{{</note>}}",
+        "heading_path": [
+          "Set the security context for a Pod",
+          "Implicit group memberships defined in `/etc/group` in the container image"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{<note>}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{</note>}}"
+          }
+        ],
+        "start_line": 227,
+        "end_line": 231
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"SupplementalGroupsPolicy\" >}}",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"SupplementalGroupsPolicy\" >}}"
+          }
+        ],
+        "start_line": 235,
+        "end_line": 235
+      },
+      {
+        "type": "paragraph",
+        "text": "This feature can be enabled by setting the `SupplementalGroupsPolicy`\n[feature gate](/docs/reference/command-line-tools-reference/feature-gates/) for kubelet and\nkube-apiserver, and setting the `.spec.securityContext.supplementalGroupsPolicy` field for a pod.",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod"
+        ],
+        "start_line": 237,
+        "end_line": 239
+      },
+      {
+        "type": "paragraph",
+        "text": "The `supplementalGroupsPolicy` field defines the policy for calculating the\nsupplementary groups for the container processes in a pod. There are two valid\nvalues for this field:",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod"
+        ],
+        "start_line": 241,
+        "end_line": 243
+      },
+      {
+        "type": "list_item",
+        "text": "`Merge`: The group membership defined in `/etc/group` for the container's primary user will be merged.\nThis is the default policy if not specified.",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod"
+        ],
+        "start_line": 245,
+        "end_line": 246
+      },
+      {
+        "type": "list_item",
+        "text": "`Strict`: Only group IDs in `fsGroup`, `supplementalGroups`, or `runAsGroup` fields \nare attached as the supplementary groups of the container processes.\nThis means no group membership from `/etc/group` for the container's primary user will be merged.",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod"
+        ],
+        "start_line": 248,
+        "end_line": 250
+      },
+      {
+        "type": "paragraph",
+        "text": "When the feature is enabled, it also exposes the process identity attached to the first container process\nin `.status.containerStatuses[].user.linux` field. It would be useful for detecting if\nimplicit group ID's are attached.",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod"
+        ],
+        "start_line": 252,
+        "end_line": 254
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/security/security-context-6.yaml\" %}}",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/security/security-context-6.yaml\" %}}"
+          }
+        ],
+        "start_line": 256,
+        "end_line": 256
+      },
+      {
+        "type": "paragraph",
+        "text": "This pod manifest defines `supplementalGroupsPolicy=Strict`. You can see that no group memberships\ndefined in `/etc/group` are merged to the supplementary groups for container processes.",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod"
+        ],
+        "start_line": 258,
+        "end_line": 259
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod"
+        ],
+        "start_line": 261,
+        "end_line": 261
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/security/security-context-6.yaml\n",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 263,
+        "end_line": 265
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the Pod's Container is running:",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod"
+        ],
+        "start_line": 267,
+        "end_line": 267
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod security-context-demo\n",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 269,
+        "end_line": 271
+      },
+      {
+        "type": "paragraph",
+        "text": "Check the process identity:",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod"
+        ],
+        "start_line": 273,
+        "end_line": 273
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -it security-context-demo -- id\n",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 275,
+        "end_line": 277
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod"
+        ],
+        "start_line": 279,
+        "end_line": 279
+      },
+      {
+        "type": "code_block",
+        "text": "uid=1000 gid=3000 groups=3000,4000\n",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 281,
+        "end_line": 283
+      },
+      {
+        "type": "paragraph",
+        "text": "See the Pod's status:",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod"
+        ],
+        "start_line": 285,
+        "end_line": 285
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod security-context-demo -o yaml\n",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 287,
+        "end_line": 289
+      },
+      {
+        "type": "paragraph",
+        "text": "You can see that the `status.containerStatuses[].user.linux` field exposes the process identity\nattached to the first container process.",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod"
+        ],
+        "start_line": 291,
+        "end_line": 292
+      },
+      {
+        "type": "code_block",
+        "text": "...\nstatus:\n  containerStatuses:\n  - name: sec-ctx-demo\n    user:\n      linux:\n        gid: 3000\n        supplementalGroups:\n        - 3000\n        - 4000\n        uid: 1000\n...\n",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 294,
+        "end_line": 307
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{<note>}}\nPlease note that the values in the `status.containerStatuses[].user.linux` field is _the first attached_\nprocess identity to the first container process in the container. If the container has sufficient privilege\nto make system calls related to process identity\n(e.g. [`setuid(2)`](https://man7.org/linux/man-pages/man2/setuid.2.html),\n[`setgid(2)`](https://man7.org/linux/man-pages/man2/setgid.2.html) or\n[`setgroups(2)`](https://man7.org/linux/man-pages/man2/setgroups.2.html), etc.),\nthe container process can change its identity. Thus, the _actual_ process identity will be dynamic.\n{{</note>}}",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{<note>}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{</note>}}"
+          }
+        ],
+        "start_line": 309,
+        "end_line": 317
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% thirdparty-content %}}",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod",
+          "Implementations"
+        ],
+        "shortcodes": [
+          {
+            "name": "thirdparty-content",
+            "syntax": "percent",
+            "raw": "{{% thirdparty-content %}}"
+          }
+        ],
+        "start_line": 321,
+        "end_line": 321
+      },
+      {
+        "type": "paragraph",
+        "text": "The following container runtimes are known to support fine-grained SupplementalGroups control.",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod",
+          "Implementations"
+        ],
+        "start_line": 323,
+        "end_line": 323
+      },
+      {
+        "type": "paragraph",
+        "text": "CRI-level:",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod",
+          "Implementations"
+        ],
+        "start_line": 325,
+        "end_line": 325
+      },
+      {
+        "type": "list_item",
+        "text": "[containerd](https://containerd.io/), since v2.0",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod",
+          "Implementations"
+        ],
+        "start_line": 326,
+        "end_line": 326
+      },
+      {
+        "type": "list_item",
+        "text": "[CRI-O](https://cri-o.io/), since v1.31",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod",
+          "Implementations"
+        ],
+        "start_line": 327,
+        "end_line": 327
+      },
+      {
+        "type": "paragraph",
+        "text": "You can see if the feature is supported in the Node status.",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod",
+          "Implementations"
+        ],
+        "start_line": 329,
+        "end_line": 329
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Node\n...\nstatus:\n  features:\n    supplementalGroupsPolicy: true\n",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod",
+          "Implementations"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 331,
+        "end_line": 338
+      },
+      {
+        "type": "paragraph",
+        "text": "{{<note>}}\nAt this alpha release(from v1.31 to v1.32), when a pod with `SupplementalGroupsPolicy=Strict` are scheduled to a node that does NOT support this feature(i.e. `.status.features.supplementalGroupsPolicy=false`), the pod's supplemental groups policy falls back to the `Merge` policy _silently_.",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod",
+          "Implementations"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{<note>}}"
+          }
+        ],
+        "start_line": 339,
+        "end_line": 340
+      },
+      {
+        "type": "paragraph",
+        "text": "However, since the beta release (v1.33), to enforce the policy more strictly, __such pod creation will be rejected by kubelet because the node cannot ensure the specified policy__. When your pod is rejected, you will see warning events with `reason=SupplementalGroupsPolicyNotSupported` like below:",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod",
+          "Implementations"
+        ],
+        "start_line": 342,
+        "end_line": 342
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Event\n...\ntype: Warning\nreason: SupplementalGroupsPolicyNotSupported\nmessage: \"SupplementalGroupsPolicy=Strict is not supported in this node\"\ninvolvedObject:\n  apiVersion: v1\n  kind: Pod\n  ...\n",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod",
+          "Implementations"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 344,
+        "end_line": 355
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{</note>}}",
+        "heading_path": [
+          "Configure fine-grained SupplementalGroups control for a Pod",
+          "Implementations"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{</note>}}"
+          }
+        ],
+        "start_line": 356,
+        "end_line": 356
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.23\" state=\"stable\" >}}",
+        "heading_path": [
+          "Configure volume permission and ownership change policy for Pods"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.23\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 361,
+        "end_line": 361
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, Kubernetes recursively changes ownership and permissions for the contents of each\nvolume to match the `fsGroup` specified in a Pod's `securityContext` when that volume is\nmounted.\nFor large volumes, checking and changing ownership and permissions can take a lot of time,\nslowing Pod startup. You can use the `fsGroupChangePolicy` field inside a `securityContext`\nto control the way that Kubernetes checks and manages ownership and permissions\nfor a volume.",
+        "heading_path": [
+          "Configure volume permission and ownership change policy for Pods"
+        ],
+        "start_line": 363,
+        "end_line": 369
+      },
+      {
+        "type": "paragraph",
+        "text": "**fsGroupChangePolicy** - `fsGroupChangePolicy` defines behavior for changing ownership\n  and permission of the volume before being exposed inside a Pod.\n  This field only applies to volume types that support `fsGroup` controlled ownership and permissions.\n  This field has two possible values:",
+        "heading_path": [
+          "Configure volume permission and ownership change policy for Pods"
+        ],
+        "start_line": 371,
+        "end_line": 374
+      },
+      {
+        "type": "list_item",
+        "text": "_OnRootMismatch_: Only change permissions and ownership if the permission and the ownership of\nroot directory does not match with expected permissions of the volume.\nThis could help shorten the time it takes to change ownership and permission of a volume.",
+        "heading_path": [
+          "Configure volume permission and ownership change policy for Pods"
+        ],
+        "start_line": 376,
+        "end_line": 378
+      },
+      {
+        "type": "list_item",
+        "text": "_Always_: Always change permission and ownership of the volume when volume is mounted.",
+        "heading_path": [
+          "Configure volume permission and ownership change policy for Pods"
+        ],
+        "start_line": 379,
+        "end_line": 379
+      },
+      {
+        "type": "paragraph",
+        "text": "For example:",
+        "heading_path": [
+          "Configure volume permission and ownership change policy for Pods"
+        ],
+        "start_line": 381,
+        "end_line": 381
+      },
+      {
+        "type": "code_block",
+        "text": "securityContext:\n  runAsUser: 1000\n  runAsGroup: 3000\n  fsGroup: 2000\n  fsGroupChangePolicy: \"OnRootMismatch\"\n",
+        "heading_path": [
+          "Configure volume permission and ownership change policy for Pods"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 383,
+        "end_line": 389
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThis field has no effect on ephemeral volume types such as\n[`secret`](/docs/concepts/storage/volumes/#secret),\n[`configMap`](/docs/concepts/storage/volumes/#configmap),\nand [`emptyDir`](/docs/concepts/storage/volumes/#emptydir).\n{{< /note >}}",
+        "heading_path": [
+          "Configure volume permission and ownership change policy for Pods"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 391,
+        "end_line": 396
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.26\" state=\"stable\" >}}",
+        "heading_path": [
+          "Delegating volume permission and ownership change to CSI driver"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.26\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 400,
+        "end_line": 400
+      },
+      {
+        "type": "paragraph",
+        "text": "If you deploy a [Container Storage Interface (CSI)](https://github.com/container-storage-interface/spec/blob/master/spec.md)\ndriver which supports the `VOLUME_MOUNT_GROUP` `NodeServiceCapability`, the\nprocess of setting file ownership and permissions based on the\n`fsGroup` specified in the `securityContext` will be performed by the CSI driver\ninstead of Kubernetes. In this case, since Kubernetes doesn't perform any\nownership and permission change, `fsGroupChangePolicy` does not take effect, and\nas specified by CSI, the driver is expected to mount the volume with the\nprovided `fsGroup`, resulting in a volume that is readable/writable by the\n`fsGroup`.",
+        "heading_path": [
+          "Delegating volume permission and ownership change to CSI driver"
+        ],
+        "start_line": 402,
+        "end_line": 410
+      },
+      {
+        "type": "paragraph",
+        "text": "To specify security settings for a Container, include the `securityContext` field\nin the Container manifest. The `securityContext` field is a\n[SecurityContext](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#securitycontext-v1-core) object.\nSecurity settings that you specify for a Container apply only to\nthe individual Container, and they override settings made at the Pod level when\nthere is overlap. Container settings do not affect the Pod's Volumes.",
+        "heading_path": [
+          "Set the security context for a Container"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 414,
+        "end_line": 419
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is the configuration file for a Pod that has one Container. Both the Pod\nand the Container have a `securityContext` field:",
+        "heading_path": [
+          "Set the security context for a Container"
+        ],
+        "start_line": 421,
+        "end_line": 422
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/security/security-context-2.yaml\" %}}",
+        "heading_path": [
+          "Set the security context for a Container"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/security/security-context-2.yaml\" %}}"
+          }
+        ],
+        "start_line": 424,
+        "end_line": 424
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "Set the security context for a Container"
+        ],
+        "start_line": 426,
+        "end_line": 426
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/security/security-context-2.yaml\n",
+        "heading_path": [
+          "Set the security context for a Container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 428,
+        "end_line": 430
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the Pod's Container is running:",
+        "heading_path": [
+          "Set the security context for a Container"
+        ],
+        "start_line": 432,
+        "end_line": 432
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod security-context-demo-2\n",
+        "heading_path": [
+          "Set the security context for a Container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 434,
+        "end_line": 436
+      },
+      {
+        "type": "paragraph",
+        "text": "Get a shell into the running Container:",
+        "heading_path": [
+          "Set the security context for a Container"
+        ],
+        "start_line": 438,
+        "end_line": 438
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -it security-context-demo-2 -- sh\n",
+        "heading_path": [
+          "Set the security context for a Container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 440,
+        "end_line": 442
+      },
+      {
+        "type": "paragraph",
+        "text": "In your shell, list the running processes:",
+        "heading_path": [
+          "Set the security context for a Container"
+        ],
+        "start_line": 444,
+        "end_line": 444
+      },
+      {
+        "type": "code_block",
+        "text": "ps aux\n",
+        "heading_path": [
+          "Set the security context for a Container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 446,
+        "end_line": 448
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the processes are running as user 2000. This is the value\nof `runAsUser` specified for the Container. It overrides the value 1000 that is\nspecified for the Pod.",
+        "heading_path": [
+          "Set the security context for a Container"
+        ],
+        "start_line": 450,
+        "end_line": 452
+      },
+      {
+        "type": "code_block",
+        "text": "USER       PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\n2000         1  0.0  0.0   4336   764 ?        Ss   20:36   0:00 /bin/sh -c node server.js\n2000         8  0.1  0.5 772124 22604 ?        Sl   20:36   0:00 node server.js\n...\n",
+        "heading_path": [
+          "Set the security context for a Container"
+        ],
+        "info": "",
+        "start_line": 454,
+        "end_line": 459
+      },
+      {
+        "type": "paragraph",
+        "text": "Exit your shell:",
+        "heading_path": [
+          "Set the security context for a Container"
+        ],
+        "start_line": 461,
+        "end_line": 461
+      },
+      {
+        "type": "code_block",
+        "text": "exit\n",
+        "heading_path": [
+          "Set the security context for a Container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 463,
+        "end_line": 465
+      },
+      {
+        "type": "paragraph",
+        "text": "With [Linux capabilities](https://man7.org/linux/man-pages/man7/capabilities.7.html),\nyou can grant certain privileges to a process without granting all the privileges\nof the root user. To add or drop Linux capabilities for a Container, include the\n`capabilities` field in the `securityContext` section of the Container manifest.",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "start_line": 469,
+        "end_line": 472
+      },
+      {
+        "type": "paragraph",
+        "text": "First, see what happens when you don't include a `capabilities` field.\nHere is configuration file that does not add or drop any Container capabilities:",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "start_line": 474,
+        "end_line": 475
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/security/security-context-3.yaml\" %}}",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/security/security-context-3.yaml\" %}}"
+          }
+        ],
+        "start_line": 477,
+        "end_line": 477
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "start_line": 479,
+        "end_line": 479
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/security/security-context-3.yaml\n",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 481,
+        "end_line": 483
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the Pod's Container is running:",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "start_line": 485,
+        "end_line": 485
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod security-context-demo-3\n",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 487,
+        "end_line": 489
+      },
+      {
+        "type": "paragraph",
+        "text": "Get a shell into the running Container:",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "start_line": 491,
+        "end_line": 491
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -it security-context-demo-3 -- sh\n",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 493,
+        "end_line": 495
+      },
+      {
+        "type": "paragraph",
+        "text": "In your shell, list the running processes:",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "start_line": 497,
+        "end_line": 497
+      },
+      {
+        "type": "code_block",
+        "text": "ps aux\n",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 499,
+        "end_line": 501
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows the process IDs (PIDs) for the Container:",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "start_line": 503,
+        "end_line": 503
+      },
+      {
+        "type": "code_block",
+        "text": "USER  PID %CPU %MEM    VSZ   RSS TTY   STAT START   TIME COMMAND\nroot    1  0.0  0.0   4336   796 ?     Ss   18:17   0:00 /bin/sh -c node server.js\nroot    5  0.1  0.5 772124 22700 ?     Sl   18:17   0:00 node server.js\n",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "info": "",
+        "start_line": 505,
+        "end_line": 509
+      },
+      {
+        "type": "paragraph",
+        "text": "In your shell, view the status for process 1:",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "start_line": 511,
+        "end_line": 511
+      },
+      {
+        "type": "code_block",
+        "text": "cd /proc/1\ncat status\n",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 513,
+        "end_line": 516
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows the capabilities bitmap for the process:",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "start_line": 518,
+        "end_line": 518
+      },
+      {
+        "type": "code_block",
+        "text": "...\nCapPrm:\t00000000a80425fb\nCapEff:\t00000000a80425fb\n...\n",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "info": "",
+        "start_line": 520,
+        "end_line": 525
+      },
+      {
+        "type": "paragraph",
+        "text": "Make a note of the capabilities bitmap, and then exit your shell:",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "start_line": 527,
+        "end_line": 527
+      },
+      {
+        "type": "code_block",
+        "text": "exit\n",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 529,
+        "end_line": 531
+      },
+      {
+        "type": "paragraph",
+        "text": "Next, run a Container that is the same as the preceding container, except\nthat it has additional capabilities set.",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "start_line": 533,
+        "end_line": 534
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is the configuration file for a Pod that runs one Container. The configuration\nadds the `CAP_NET_ADMIN` and `CAP_SYS_TIME` capabilities:",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "start_line": 536,
+        "end_line": 537
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/security/security-context-4.yaml\" %}}",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/security/security-context-4.yaml\" %}}"
+          }
+        ],
+        "start_line": 539,
+        "end_line": 539
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "start_line": 541,
+        "end_line": 541
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/security/security-context-4.yaml\n",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 543,
+        "end_line": 545
+      },
+      {
+        "type": "paragraph",
+        "text": "Get a shell into the running Container:",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "start_line": 547,
+        "end_line": 547
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -it security-context-demo-4 -- sh\n",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 549,
+        "end_line": 551
+      },
+      {
+        "type": "paragraph",
+        "text": "In your shell, view the capabilities for process 1:",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "start_line": 553,
+        "end_line": 553
+      },
+      {
+        "type": "code_block",
+        "text": "cd /proc/1\ncat status\n",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 555,
+        "end_line": 558
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows capabilities bitmap for the process:",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "start_line": 560,
+        "end_line": 560
+      },
+      {
+        "type": "code_block",
+        "text": "...\nCapPrm:\t00000000aa0435fb\nCapEff:\t00000000aa0435fb\n...\n",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "info": "",
+        "start_line": 562,
+        "end_line": 567
+      },
+      {
+        "type": "paragraph",
+        "text": "Compare the capabilities of the two Containers:",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "start_line": 569,
+        "end_line": 569
+      },
+      {
+        "type": "code_block",
+        "text": "00000000a80425fb\n00000000aa0435fb\n",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "info": "",
+        "start_line": 571,
+        "end_line": 574
+      },
+      {
+        "type": "paragraph",
+        "text": "In the capability bitmap of the first container, bits 12 and 25 are clear. In the second container,\nbits 12 and 25 are set. Bit 12 is `CAP_NET_ADMIN`, and bit 25 is `CAP_SYS_TIME`.\nSee [capability.h](https://github.com/torvalds/linux/blob/master/include/uapi/linux/capability.h)\nfor definitions of the capability constants.",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "start_line": 576,
+        "end_line": 579
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nLinux capability constants have the form `CAP_XXX`.\nBut when you list capabilities in your container manifest, you must\nomit the `CAP_` portion of the constant.\nFor example, to add `CAP_SYS_TIME`, include `SYS_TIME` in your list of capabilities.\n{{< /note >}}",
+        "heading_path": [
+          "Set capabilities for a Container"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 581,
+        "end_line": 586
+      },
+      {
+        "type": "paragraph",
+        "text": "To set the Seccomp profile for a Container, include the `seccompProfile` field\nin the `securityContext` section of your Pod or Container manifest. The\n`seccompProfile` field is a\n[SeccompProfile](/docs/reference/generated/kubernetes-api/{{< param \"version\"",
+        "heading_path": [
+          "Set the Seccomp Profile for a Container"
+        ],
+        "start_line": 590,
+        "end_line": 593
+      },
+      {
+        "type": "paragraph",
+        "text": "}}/#seccompprofile-v1-core) object consisting of `type` and `localhostProfile`.\nValid options for `type` include `RuntimeDefault`, `Unconfined`, and\n`Localhost`. `localhostProfile` must only be set if `type: Localhost`. It\nindicates the path of the pre-configured profile on the node, relative to the\nkubelet's configured Seccomp profile location (configured with the `--root-dir`\nflag).",
+        "heading_path": [
+          "Set the Seccomp Profile for a Container"
+        ],
+        "start_line": 594,
+        "end_line": 599
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is an example that sets the Seccomp profile to the node's container runtime\ndefault profile:",
+        "heading_path": [
+          "Set the Seccomp Profile for a Container"
+        ],
+        "start_line": 601,
+        "end_line": 602
+      },
+      {
+        "type": "code_block",
+        "text": "...\nsecurityContext:\n  seccompProfile:\n    type: RuntimeDefault\n",
+        "heading_path": [
+          "Set the Seccomp Profile for a Container"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 604,
+        "end_line": 609
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is an example that sets the Seccomp profile to a pre-configured file at\n`<kubelet-root-dir>/seccomp/my-profiles/profile-allow.json`:",
+        "heading_path": [
+          "Set the Seccomp Profile for a Container"
+        ],
+        "start_line": 611,
+        "end_line": 612
+      },
+      {
+        "type": "code_block",
+        "text": "...\nsecurityContext:\n  seccompProfile:\n    type: Localhost\n    localhostProfile: my-profiles/profile-allow.json\n",
+        "heading_path": [
+          "Set the Seccomp Profile for a Container"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 614,
+        "end_line": 620
+      },
+      {
+        "type": "paragraph",
+        "text": "To set the AppArmor profile for a Container, include the `appArmorProfile` field\nin the `securityContext` section of your Container. The `appArmorProfile` field\nis a\n[AppArmorProfile](/docs/reference/generated/kubernetes-api/{{< param \"version\"",
+        "heading_path": [
+          "Set the AppArmor Profile for a Container"
+        ],
+        "start_line": 624,
+        "end_line": 627
+      },
+      {
+        "type": "paragraph",
+        "text": "}}/#apparmorprofile-v1-core) object consisting of `type` and `localhostProfile`.\nValid options for `type` include `RuntimeDefault`(default), `Unconfined`, and\n`Localhost`. `localhostProfile` must only be set if `type` is `Localhost`. It\nindicates the name of the pre-configured profile on the node. The profile needs\nto be loaded onto all nodes suitable for the Pod, since you don't know where the\npod will be scheduled. \nApproaches for setting up custom profiles are discussed in\n[Setting up nodes with profiles](/docs/tutorials/security/apparmor/#setting-up-nodes-with-profiles).",
+        "heading_path": [
+          "Set the AppArmor Profile for a Container"
+        ],
+        "start_line": 628,
+        "end_line": 635
+      },
+      {
+        "type": "paragraph",
+        "text": "Note: If `containers[*].securityContext.appArmorProfile.type` is explicitly set \nto `RuntimeDefault`, then the Pod will not be admitted if AppArmor is not\nenabled on the Node. However if `containers[*].securityContext.appArmorProfile.type`\nis not specified, then the default (which is also `RuntimeDefault`) will only\nbe applied if the node has AppArmor enabled. If the node has AppArmor disabled\nthe Pod will be admitted but the Container will not be restricted by the \n`RuntimeDefault` profile.",
+        "heading_path": [
+          "Set the AppArmor Profile for a Container"
+        ],
+        "start_line": 637,
+        "end_line": 643
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is an example that sets the AppArmor profile to the node's container runtime\ndefault profile:",
+        "heading_path": [
+          "Set the AppArmor Profile for a Container"
+        ],
+        "start_line": 645,
+        "end_line": 646
+      },
+      {
+        "type": "code_block",
+        "text": "...\ncontainers:\n- name: container-1\n  securityContext:\n    appArmorProfile:\n      type: RuntimeDefault\n",
+        "heading_path": [
+          "Set the AppArmor Profile for a Container"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 648,
+        "end_line": 655
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is an example that sets the AppArmor profile to a pre-configured profile\nnamed `k8s-apparmor-example-deny-write`:",
+        "heading_path": [
+          "Set the AppArmor Profile for a Container"
+        ],
+        "start_line": 657,
+        "end_line": 658
+      },
+      {
+        "type": "code_block",
+        "text": "...\ncontainers:\n- name: container-1\n  securityContext:\n    appArmorProfile:\n      type: Localhost\n      localhostProfile: k8s-apparmor-example-deny-write\n",
+        "heading_path": [
+          "Set the AppArmor Profile for a Container"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 660,
+        "end_line": 668
+      },
+      {
+        "type": "paragraph",
+        "text": "For more details please see, [Restrict a Container's Access to Resources with AppArmor](/docs/tutorials/security/apparmor/).",
+        "heading_path": [
+          "Set the AppArmor Profile for a Container"
+        ],
+        "start_line": 670,
+        "end_line": 670
+      },
+      {
+        "type": "paragraph",
+        "text": "To assign SELinux labels to a Container, include the `seLinuxOptions` field in\nthe `securityContext` section of your Pod or Container manifest. The\n`seLinuxOptions` field is an\n[SELinuxOptions](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#selinuxoptions-v1-core)\nobject. Here's an example that applies an SELinux level:",
+        "heading_path": [
+          "Assign SELinux labels to a Container"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 674,
+        "end_line": 678
+      },
+      {
+        "type": "code_block",
+        "text": "...\nsecurityContext:\n  seLinuxOptions:\n    level: \"s0:c123,c456\"\n",
+        "heading_path": [
+          "Assign SELinux labels to a Container"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 680,
+        "end_line": 685
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nTo assign SELinux labels, the SELinux security module must be loaded on the host operating system.\nOn Windows and Linux worker nodes without SELinux support, this field and any SELinux feature gates described\nbelow have no effect.\n{{< /note >}}",
+        "heading_path": [
+          "Assign SELinux labels to a Container"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 687,
+        "end_line": 691
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"SELinuxMountReadWriteOncePod\" >}}",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"SELinuxMountReadWriteOncePod\" >}}"
+          }
+        ],
+        "start_line": 695,
+        "end_line": 695
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, Kubernetes applies the SELinux label to eligible volumes instantly by using\na mount option `-o context=<label>`.",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling"
+        ],
+        "start_line": 697,
+        "end_line": 698
+      },
+      {
+        "type": "paragraph",
+        "text": "To benefit from this speedup, all these conditions must be met:",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling"
+        ],
+        "start_line": 700,
+        "end_line": 700
+      },
+      {
+        "type": "list_item",
+        "text": "Pod must use a PersistentVolumeClaim.",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling"
+        ],
+        "start_line": 702,
+        "end_line": 702
+      },
+      {
+        "type": "list_item",
+        "text": "Pod has `spec.securityContext.seLinuxChangePolicy`\neither nil (default) or `MountOption`.",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling"
+        ],
+        "start_line": 703,
+        "end_line": 704
+      },
+      {
+        "type": "list_item",
+        "text": "Pod (or all its Containers that use the PersistentVolumeClaim) must\nhave `seLinuxOptions` set.",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling"
+        ],
+        "start_line": 705,
+        "end_line": 706
+      },
+      {
+        "type": "list_item",
+        "text": "The corresponding PersistentVolume must be either:",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling"
+        ],
+        "start_line": 707,
+        "end_line": 707
+      },
+      {
+        "type": "list_item",
+        "text": "A volume that uses the legacy in-tree `iscsi`, `rbd` or `fc` volume type.",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling"
+        ],
+        "start_line": 708,
+        "end_line": 708
+      },
+      {
+        "type": "list_item",
+        "text": "Or a volume that uses a {{< glossary_tooltip text=\"CSI\" term_id=\"csi\" >}} driver.\nThe CSI driver must announce that it supports mounting with `-o context` by setting\n`spec.seLinuxMount: true` in its CSIDriver instance.",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"CSI\" term_id=\"csi\" >}}"
+          }
+        ],
+        "start_line": 709,
+        "end_line": 711
+      },
+      {
+        "type": "paragraph",
+        "text": "When any of these conditions is not met, SELinux relabelling happens another way: the container\nruntime  recursively changes the SELinux label for all inodes (files and directories)\nin the volume. Calling out explicitly, this applies to Kubernetes ephemeral volumes like\n`secret`, `configMap` and `projected`, and all volumes whose CSIDriver instance does not\nexplicitly announce mounting with `-o context`.",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling"
+        ],
+        "start_line": 713,
+        "end_line": 717
+      },
+      {
+        "type": "paragraph",
+        "text": "When this speedup is used, all Pods that use the same applicable volume concurrently on the same node\n**must have the same SELinux label**. A Pod with a different SELinux label will fail to start and will be\n`ContainerCreating` until all Pods with other SELinux labels that use the volume are deleted.",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling"
+        ],
+        "start_line": 719,
+        "end_line": 721
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< feature-state feature_gate_name=\"SELinuxChangePolicy\" >}}\nFor Pods that want to opt-out from relabeling using mount options, they can set\n`spec.securityContext.seLinuxChangePolicy` to `Recursive`. This is required\nwhen multiple pods share a single volume on the same node, but they run with\ndifferent SELinux labels that allows simultaneous access to the volume. For example, a privileged pod\nrunning with label `spc_t` and an unprivileged pod running with the default label `container_file_t`.\nWith unset `spec.securityContext.seLinuxChangePolicy` (or with the default value `MountOption`),\nonly one of such pods is able to run on a node, the other one gets ContainerCreating with error\n`conflicting SELinux labels of volume <name of the volume>: <label of the running pod> and <label of the pod that can't start>`.",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"SELinuxChangePolicy\" >}}"
+          }
+        ],
+        "start_line": 723,
+        "end_line": 731
+      },
+      {
+        "type": "paragraph",
+        "text": "To make it easier to identify Pods that are affected by the change in SELinux volume relabeling,\na new controller called `SELinuxWarningController` has been introduced in kube-controller-manager.\nIt is disabled by default and can be enabled by either setting the `--controllers=*,selinux-warning-controller`\n[command line flag](/docs/reference/command-line-tools-reference/kube-controller-manager/),\nor by setting `genericControllerManagerConfiguration.controllers`\n[field in KubeControllerManagerConfiguration](/docs/reference/config-api/kube-controller-manager-config.v1alpha1/#controllermanager-config-k8s-io-v1alpha1-GenericControllerManagerConfiguration).\nThis controller requires `SELinuxChangePolicy` feature gate to be enabled.",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling",
+          "SELinuxWarningController"
+        ],
+        "start_line": 734,
+        "end_line": 740
+      },
+      {
+        "type": "paragraph",
+        "text": "When enabled, the controller observes running Pods and when it detects that two Pods use the same volume\nwith different SELinux labels:",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling",
+          "SELinuxWarningController"
+        ],
+        "start_line": 742,
+        "end_line": 743
+      },
+      {
+        "type": "list_item",
+        "text": "It emits an event to both of the Pods. `kubectl describe pod <pod-name>` the shows\n`SELinuxLabel \"<label on the pod>\" conflicts with pod <the other pod name> that uses the same volume as this pod\nwith SELinuxLabel \"<the other pod label>\". If both pods land on the same node, only one of them may access the volume`.",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling",
+          "SELinuxWarningController"
+        ],
+        "start_line": 744,
+        "end_line": 746
+      },
+      {
+        "type": "list_item",
+        "text": "Raise `selinux_warning_controller_selinux_volume_conflict` metric. The metric has both pod\nnames + namespaces as labels to identify the affected pods easily.",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling",
+          "SELinuxWarningController"
+        ],
+        "start_line": 747,
+        "end_line": 748
+      },
+      {
+        "type": "paragraph",
+        "text": "A cluster admin can use this information to identify pods affected by this change and\nproactively opt-out Pods from the optimization (i.e. set `spec.securityContext.seLinuxChangePolicy: Recursive`).",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling",
+          "SELinuxWarningController"
+        ],
+        "start_line": 750,
+        "end_line": 751
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< warning >}}\nWe strongly recommend clusters that use SELinux to enable this controller and make sure that\n`selinux_warning_controller_selinux_volume_conflict` metric does not report any conflicts before\nupgrading to Kubernetes v1.37 or later where `SELinuxMount` is GA and enabled by default.\n{{< /warning >}}",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling",
+          "SELinuxWarningController"
+        ],
+        "shortcodes": [
+          {
+            "name": "warning",
+            "syntax": "angle",
+            "raw": "{{< warning >}}"
+          },
+          {
+            "name": "/warning",
+            "syntax": "angle",
+            "raw": "{{< /warning >}}"
+          }
+        ],
+        "start_line": 753,
+        "end_line": 757
+      },
+      {
+        "type": "paragraph",
+        "text": "The following feature gates control the behavior of SELinux volume relabeling:",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling",
+          "Feature gates"
+        ],
+        "start_line": 761,
+        "end_line": 761
+      },
+      {
+        "type": "list_item",
+        "text": "`SELinuxMountReadWriteOncePod`: enables the optimization for volumes with `accessModes: [\"ReadWriteOncePod\"]`.\nThis is a very safe feature gate to enable, as it cannot happen that two pods can share one single volume with\nthis access mode. GA since 1.36.",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling",
+          "Feature gates"
+        ],
+        "start_line": 763,
+        "end_line": 765
+      },
+      {
+        "type": "list_item",
+        "text": "`SELinuxChangePolicy`: enables `spec.securityContext.seLinuxChangePolicy` field in Pod and related SELinuxWarningController\nin kube-controller-manager. This can be used to opt-out Pods from the mount optimization\nwhen multiple Pods with different SELinux labels share a volume. GA since 1.36.",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling",
+          "Feature gates"
+        ],
+        "start_line": 766,
+        "end_line": 768
+      },
+      {
+        "type": "list_item",
+        "text": "`SELinuxMount`: enables the optimization for all eligible volumes. GA since 1.37.\nWhen upgrading from older Kubernetes versions where `SELinuxMount` was disabled by default,\nwe recommend enabling `SELinuxChangePolicy` feature gate + SELinuxWarningController first to\ncheck the impact of the change.",
+        "heading_path": [
+          "Assign SELinux labels to a Container",
+          "Efficient SELinux volume relabeling",
+          "Feature gates"
+        ],
+        "start_line": 769,
+        "end_line": 772
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"ProcMountType\" >}}",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"ProcMountType\" >}}"
+          }
+        ],
+        "start_line": 776,
+        "end_line": 776
+      },
+      {
+        "type": "paragraph",
+        "text": "For runtimes that follow the OCI runtime specification, containers default to running in a mode where\nthere are multiple paths that are both masked and read-only.\nThe result of this is the container has these paths present inside the container's mount namespace, and they can function similarly to if\nthe container was an isolated host, but the container process cannot write to\nthem. The list of masked and read-only paths are as follows:",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "start_line": 778,
+        "end_line": 782
+      },
+      {
+        "type": "list_item",
+        "text": "Masked Paths:",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "start_line": 784,
+        "end_line": 784
+      },
+      {
+        "type": "list_item",
+        "text": "`/proc/asound`",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "start_line": 785,
+        "end_line": 785
+      },
+      {
+        "type": "list_item",
+        "text": "`/proc/acpi`",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "start_line": 786,
+        "end_line": 786
+      },
+      {
+        "type": "list_item",
+        "text": "`/proc/kcore`",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "start_line": 787,
+        "end_line": 787
+      },
+      {
+        "type": "list_item",
+        "text": "`/proc/keys`",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "start_line": 788,
+        "end_line": 788
+      },
+      {
+        "type": "list_item",
+        "text": "`/proc/latency_stats`",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "start_line": 789,
+        "end_line": 789
+      },
+      {
+        "type": "list_item",
+        "text": "`/proc/timer_list`",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "start_line": 790,
+        "end_line": 790
+      },
+      {
+        "type": "list_item",
+        "text": "`/proc/timer_stats`",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "start_line": 791,
+        "end_line": 791
+      },
+      {
+        "type": "list_item",
+        "text": "`/proc/sched_debug`",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "start_line": 792,
+        "end_line": 792
+      },
+      {
+        "type": "list_item",
+        "text": "`/proc/scsi`",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "start_line": 793,
+        "end_line": 793
+      },
+      {
+        "type": "list_item",
+        "text": "`/sys/firmware`",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "start_line": 794,
+        "end_line": 794
+      },
+      {
+        "type": "list_item",
+        "text": "`/sys/devices/virtual/powercap`",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "start_line": 795,
+        "end_line": 795
+      },
+      {
+        "type": "list_item",
+        "text": "Read-Only Paths:",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "start_line": 797,
+        "end_line": 797
+      },
+      {
+        "type": "list_item",
+        "text": "`/proc/bus`",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "start_line": 798,
+        "end_line": 798
+      },
+      {
+        "type": "list_item",
+        "text": "`/proc/fs`",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "start_line": 799,
+        "end_line": 799
+      },
+      {
+        "type": "list_item",
+        "text": "`/proc/irq`",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "start_line": 800,
+        "end_line": 800
+      },
+      {
+        "type": "list_item",
+        "text": "`/proc/sys`",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "start_line": 801,
+        "end_line": 801
+      },
+      {
+        "type": "list_item",
+        "text": "`/proc/sysrq-trigger`",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "start_line": 802,
+        "end_line": 802
+      },
+      {
+        "type": "paragraph",
+        "text": "For some Pods, you might want to bypass that default masking of paths.\nThe most common context for wanting this is if you are trying to run containers within\na Kubernetes container (within a pod).",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "start_line": 805,
+        "end_line": 807
+      },
+      {
+        "type": "paragraph",
+        "text": "The `securityContext` field `procMount` allows a user to request a container's `/proc`\nbe `Unmasked`, or be mounted as read-write by the container process. This also\napplies to `/sys/firmware` which is not in `/proc`.",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "start_line": 809,
+        "end_line": 811
+      },
+      {
+        "type": "code_block",
+        "text": "...\nsecurityContext:\n  procMount: Unmasked\n",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 813,
+        "end_line": 817
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nSetting `procMount` to Unmasked requires the `spec.hostUsers` value in the pod\nspec to be `false`. In other words: a container that wishes to have an Unmasked\n`/proc` or unmasked `/sys` must also be in a\n[user namespace](/docs/concepts/workloads/pods/user-namespaces/).\nKubernetes v1.12 to v1.29 did not enforce that requirement.\n{{< /note >}}",
+        "heading_path": [
+          "Managing access to the `/proc` filesystem"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 819,
+        "end_line": 825
+      },
+      {
+        "type": "paragraph",
+        "text": "The security context for a Pod applies to the Pod's Containers and also to\nthe Pod's Volumes when applicable. Specifically `fsGroup` and `seLinuxOptions` are\napplied to Volumes as follows:",
+        "heading_path": [
+          "Discussion"
+        ],
+        "start_line": 829,
+        "end_line": 831
+      },
+      {
+        "type": "list_item",
+        "text": "`fsGroup`: Volumes that support ownership management are modified to be owned\nand writable by the GID specified in `fsGroup`. See the\n[Ownership Management design document](https://git.k8s.io/design-proposals-archive/storage/volume-ownership-management.md)\nfor more details.",
+        "heading_path": [
+          "Discussion"
+        ],
+        "start_line": 833,
+        "end_line": 836
+      },
+      {
+        "type": "list_item",
+        "text": "`seLinuxOptions`: Volumes that support SELinux labeling are relabeled to be accessible\nby the label specified under `seLinuxOptions`. Usually you only\nneed to set the `level` section. This sets the\n[Multi-Category Security (MCS)](https://selinuxproject.org/page/NB_MLS)\nlabel given to all Containers in the Pod as well as the Volumes.",
+        "heading_path": [
+          "Discussion"
+        ],
+        "start_line": 838,
+        "end_line": 842
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< warning >}}\nAfter you specify an MCS label for a Pod, all Pods with the same label can access the Volume.\nIf you need inter-Pod protection, you must assign a unique MCS label to each Pod.\n{{< /warning >}}",
+        "heading_path": [
+          "Discussion"
+        ],
+        "shortcodes": [
+          {
+            "name": "warning",
+            "syntax": "angle",
+            "raw": "{{< warning >}}"
+          },
+          {
+            "name": "/warning",
+            "syntax": "angle",
+            "raw": "{{< /warning >}}"
+          }
+        ],
+        "start_line": 844,
+        "end_line": 847
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete the Pod:",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 851,
+        "end_line": 851
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pod security-context-demo\nkubectl delete pod security-context-demo-2\nkubectl delete pod security-context-demo-3\nkubectl delete pod security-context-demo-4\n",
+        "heading_path": [
+          "Clean up"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 853,
+        "end_line": 858
+      },
+      {
+        "type": "list_item",
+        "text": "[PodSecurityContext](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#podsecuritycontext-v1-core)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 862,
+        "end_line": 862
+      },
+      {
+        "type": "list_item",
+        "text": "[SecurityContext](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#securitycontext-v1-core)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 863,
+        "end_line": 863
+      },
+      {
+        "type": "list_item",
+        "text": "[CRI Plugin Config Guide](https://github.com/containerd/containerd/blob/main/docs/cri/config.md)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 864,
+        "end_line": 864
+      },
+      {
+        "type": "list_item",
+        "text": "[Security Contexts design document](https://git.k8s.io/design-proposals-archive/auth/security_context.md)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 865,
+        "end_line": 865
+      },
+      {
+        "type": "list_item",
+        "text": "[Ownership Management design document](https://git.k8s.io/design-proposals-archive/storage/volume-ownership-management.md)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 866,
+        "end_line": 866
+      },
+      {
+        "type": "list_item",
+        "text": "[PodSecurity Admission](/docs/concepts/security/pod-security-admission/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 867,
+        "end_line": 867
+      },
+      {
+        "type": "list_item",
+        "text": "[AllowPrivilegeEscalation design\ndocument](https://git.k8s.io/design-proposals-archive/auth/no-new-privs.md)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 868,
+        "end_line": 869
+      },
+      {
+        "type": "list_item",
+        "text": "For more information about security mechanisms in Linux, see\n[Overview of Linux Kernel Security Features](https://www.linux.com/learn/overview-linux-kernel-security-features)\n(Note: Some information is out of date)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 870,
+        "end_line": 872
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [User Namespaces](/docs/concepts/workloads/pods/user-namespaces/)\nfor Linux pods.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 873,
+        "end_line": 874
+      },
+      {
+        "type": "list_item",
+        "text": "[Masked Paths in the OCI Runtime\nSpecification](https://github.com/opencontainers/runtime-spec/blob/f66aad47309/config-linux.md#masked-paths)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 875,
+        "end_line": 876
+      }
+    ]
+  }
+}

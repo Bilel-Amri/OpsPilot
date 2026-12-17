@@ -1,0 +1,3763 @@
+diff --git a/eqg/cli.py b/eqg/cli.py
+index 68b0b7d..c3afb91 100644
+--- a/eqg/cli.py
++++ b/eqg/cli.py
+@@ -1,39 +1,199 @@
+-"""Run EQG from JSON snapshot + scenario YAML files."""
++
++"""Run EQG from a snapshot, evidence items and scenario YAML."""
+ 
+ from __future__ import annotations
+ 
+ import argparse
+ import json
+ from pathlib import Path
++from typing import Any
+ 
+ from .engine import evaluate_snapshot
+ from .freshness import FreshnessPolicy
+ 
+ 
++def non_negative_int(value: str) -> int:
++    """Argparse type that accepts integers greater than or equal to zero."""
++
++    try:
++        number = int(value)
++    except ValueError as exc:
++        raise argparse.ArgumentTypeError(
++            "Value must be an integer."
++        ) from exc
++
++    if number < 0:
++        raise argparse.ArgumentTypeError(
++            "Value must be greater than or equal to zero."
++        )
++
++    return number
++
++
++def read_json_file(
++    path: str,
++    description: str,
++    parser: argparse.ArgumentParser,
++) -> Any:
++    """Read a JSON file and report useful errors through argparse."""
++
++    file_path = Path(path)
++
++    try:
++        return json.loads(file_path.read_text(encoding="utf-8"))
++    except OSError as exc:
++        parser.error(f"Cannot read {description} '{path}': {exc}")
++    except json.JSONDecodeError as exc:
++        parser.error(
++            f"Invalid JSON in {description} '{path}': {exc}"
++        )
++
++
++def load_inputs(
++    snapshot_path: str,
++    evidence_items_path: str | None,
++    parser: argparse.ArgumentParser,
++) -> tuple[dict[str, Any], list[dict[str, Any]]]:
++    """Load the formal separate inputs, with legacy snapshot compatibility."""
++
++    snapshot = read_json_file(
++        snapshot_path,
++        "snapshot file",
++        parser,
++    )
++
++    if not isinstance(snapshot, dict):
++        parser.error("The snapshot JSON root must be an object.")
++
++    if evidence_items_path:
++        if "evidence_items" in snapshot:
++            parser.error(
++                "The snapshot contains an embedded 'evidence_items' "
++                "property while --evidence-items was also supplied. "
++                "Use one input format, not both."
++            )
++
++        evidence_items = read_json_file(
++            evidence_items_path,
++            "evidence items file",
++            parser,
++        )
++    else:
++        # Temporary compatibility for existing bundled example snapshots.
++        evidence_items = snapshot.pop("evidence_items", None)
++
++        if evidence_items is None:
++            parser.error(
++                "Evidence items are missing. Supply --evidence-items "
++                "with a JSON array, or use a legacy bundled snapshot."
++            )
++
++    if not isinstance(evidence_items, list):
++        parser.error("Evidence items JSON root must be an array.")
++
++    for index, item in enumerate(evidence_items):
++        if not isinstance(item, dict):
++            parser.error(
++                f"Evidence item #{index + 1} must be a JSON object."
++            )
++
++    return snapshot, evidence_items
++
++
+ def main() -> None:
+-    parser = argparse.ArgumentParser(description="Evaluate one OpsPilot EvidenceSnapshot.")
+-    parser.add_argument("--scenario", required=True, help="Path to scenario YAML contract")
+-    parser.add_argument("--snapshot", required=True, help="Path to JSON snapshot including evidence_items")
+-    parser.add_argument("--pod-uid", help="Expected Pod UID for this incident")
+-    parser.add_argument("--max-age-pod-status", type=int)
+-    parser.add_argument("--max-age-pod-spec", type=int)
+-    parser.add_argument("--max-age-pod-logs", type=int)
+-    parser.add_argument("--max-age-events", type=int)
++    parser = argparse.ArgumentParser(
++        description=(
++            "Evaluate an OpsPilot EvidenceSnapshot and its EvidenceItems."
++        )
++    )
++
++    parser.add_argument(
++        "--scenario",
++        required=True,
++        help="Path to the scenario YAML contract.",
++    )
++
++    parser.add_argument(
++        "--snapshot",
++        required=True,
++        help="Path to the EvidenceSnapshot JSON file.",
++    )
++
++    parser.add_argument(
++        "--evidence-items",
++        help=(
++            "Path to a JSON array containing EvidenceItems. "
++            "When omitted, legacy bundled snapshots are supported."
++        ),
++    )
++
++    parser.add_argument(
++        "--pod-uid",
++        help="Expected Pod UID for this incident.",
++    )
++
++    parser.add_argument(
++        "--max-age-pod-inventory",
++        type=non_negative_int,
++        help="Maximum age in seconds for pod inventory evidence.",
++    )
++
++    parser.add_argument(
++        "--max-age-pod-status",
++        type=non_negative_int,
++        help="Maximum age in seconds for Pod specification/status evidence.",
++    )
++
++    parser.add_argument(
++        "--max-age-pod-logs",
++        type=non_negative_int,
++        help="Maximum age in seconds for Pod log evidence.",
++    )
++
++    parser.add_argument(
++        "--max-age-pod-events",
++        type=non_negative_int,
++        help="Maximum age in seconds for Pod event evidence.",
++    )
++
+     args = parser.parse_args()
+ 
+-    snapshot = json.loads(Path(args.snapshot).read_text(encoding="utf-8"))
++    snapshot, evidence_items = load_inputs(
++        args.snapshot,
++        args.evidence_items,
++        parser,
++    )
++
+     max_ages = {}
++
+     for source, value in (
++        ("pod_inventory", args.max_age_pod_inventory),
+         ("pod_status", args.max_age_pod_status),
+-        ("pod_spec", args.max_age_pod_spec),
+         ("pod_logs", args.max_age_pod_logs),
+-        ("events", args.max_age_events),
++        ("pod_events", args.max_age_pod_events),
+     ):
+         if value is not None:
+             max_ages[source] = value
+-    policy = FreshnessPolicy(max_age_seconds_by_source=max_ages, expected_pod_uid=args.pod_uid)
+-    result = evaluate_snapshot(snapshot, args.scenario, freshness_policy=policy)
+-    print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
++
++    policy = FreshnessPolicy(
++        max_age_seconds_by_source=max_ages,
++        expected_pod_uid=args.pod_uid,
++    )
++
++    result = evaluate_snapshot(
++        snapshot=snapshot,
++        scenario=args.scenario,
++        evidence_items=evidence_items,
++        freshness_policy=policy,
++    )
++
++    print(
++        json.dumps(
++            result.to_dict(),
++            indent=2,
++            ensure_ascii=False,
++        )
++    )
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/eqg/completeness.py b/eqg/completeness.py
+index 5cf69e2..9218719 100644
+--- a/eqg/completeness.py
++++ b/eqg/completeness.py
+@@ -1,30 +1,44 @@
++
+ """Scenario-driven completeness checks."""
+ 
+ from __future__ import annotations
+ 
+ import re
+-from datetime import timedelta
+ from typing import Any
+ 
+ from .extractors import collect_field_values
+ from .models import Issue
+ from .time_utils import parse_timestamp
+ 
++
+ THRESHOLD_RE = re.compile(r"(>=|>|<=|<|==)\s*(\d+)")
+-WINDOW_RE = re.compile(r"(\d+)\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?)", re.IGNORECASE)
++WINDOW_RE = re.compile(
++    r"(\d+)\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?)",
++    re.IGNORECASE,
++)
+ 
+ 
+ def _matches_expected(actual: Any, expected: Any) -> bool:
+     if isinstance(actual, list):
+-        return any(_matches_expected(value, expected) for value in actual)
++        return any(
++            _matches_expected(value, expected)
++            for value in actual
++        )
++
+     if isinstance(actual, dict):
+         # Event rule: expected value may match event reason or message.
+         for key in ("reason", "message", "type"):
+-            if key in actual and _matches_expected(actual[key], expected):
++            if key in actual and _matches_expected(
++                actual[key],
++                expected,
++            ):
+                 return True
++
+         return False
++
+     if isinstance(actual, str) and isinstance(expected, str):
+         return actual.strip().lower() == expected.strip().lower()
++
+     return actual == expected
+ 
+ 
+@@ -32,18 +46,28 @@ def _condition_passes(value: Any, condition: Any) -> bool | None:
+     if isinstance(condition, dict):
+         operator = condition.get("operator")
+         threshold = condition.get("value")
++
+     elif isinstance(condition, str):
+         match = THRESHOLD_RE.search(condition)
++
+         if not match:
+             return None
++
+         operator, threshold = match.group(1), int(match.group(2))
++
+     else:
+         return None
++
+     try:
++        if isinstance(value, bool):
++            return False
++
+         number = float(value)
+         threshold_number = float(threshold)
++
+     except (TypeError, ValueError):
+         return False
++
+     return {
+         ">=": number >= threshold_number,
+         ">": number > threshold_number,
+@@ -56,113 +80,523 @@ def _condition_passes(value: Any, condition: Any) -> bool | None:
+ def _window_seconds(condition: Any) -> int | None:
+     if not isinstance(condition, str):
+         return None
++
+     match = WINDOW_RE.search(condition)
++
+     if not match:
+         return None
++
+     amount = int(match.group(1))
+     unit = match.group(2).lower()
++
+     if unit.startswith(("sec", "s")):
+         return amount
++
+     if unit.startswith(("min", "m")):
+         return amount * 60
++
+     return amount * 3600
+ 
+ 
+-def _temporal_condition_proven(rule: dict[str, Any], evidence_items: list[dict[str, Any]], values: list[tuple[Any, dict[str, Any]]]) -> bool | None:
+-    """Prove a threshold was crossed within a window using repeated observations.
++def _evidence_identity(
++    item: dict[str, Any],
++) -> tuple[str, str] | None:
++    """Return the Pod UID and container name for one evidence item."""
++
++    pod_uid = item.get("pod_uid")
++    container_name = item.get("container_name")
++
++    if not isinstance(pod_uid, str) or not pod_uid.strip():
++        return None
++
++    if (
++        not isinstance(container_name, str)
++        or not container_name.strip()
++    ):
++        return None
++
++    return pod_uid.strip(), container_name.strip()
++
++
++def _payload_matches_evidence_identity(
++    payload: Any,
++    identity: tuple[str, str],
++) -> bool:
++    """Check that the payload belongs to the item's Pod and container."""
++
++    if not isinstance(payload, dict):
++        return False
++
++    expected_uid, expected_container = identity
++
++    # MCP payloads normally expose pod_uid at the root.
++    # Older normalized fixtures may expose pod.uid.
++    payload_uids: list[str] = []
++
++    root_uid = payload.get("pod_uid")
++
++    if isinstance(root_uid, str) and root_uid:
++        payload_uids.append(root_uid)
++
++    pod_data = payload.get("pod")
++
++    if isinstance(pod_data, dict):
++        nested_uid = pod_data.get("uid")
++
++        if isinstance(nested_uid, str) and nested_uid:
++            payload_uids.append(nested_uid)
++
++    # Never accept a payload that contradicts its EvidenceItem identity.
++    if any(uid != expected_uid for uid in payload_uids):
++        return False
++
++    containers = payload.get("containers")
++
++    if not isinstance(containers, list):
++        return False
++
++    return any(
++        isinstance(container, dict)
++        and container.get("name") == expected_container
++        for container in containers
++    )
++
++
++def _pod_creation_timestamp(
++    payload: dict[str, Any],
++):
++    """Read the Pod creation timestamp from supported payload shapes."""
++
++    candidates: list[Any] = [
++        payload.get("creation_timestamp"),
++    ]
++
++    pod_data = payload.get("pod")
++
++    if isinstance(pod_data, dict):
++        candidates.append(pod_data.get("creation_timestamp"))
++
++    metadata = payload.get("metadata")
++
++    if isinstance(metadata, dict):
++        candidates.extend([
++            metadata.get("creationTimestamp"),
++            metadata.get("creation_timestamp"),
++        ])
++
++    for candidate in candidates:
++        parsed = parse_timestamp(candidate)
++
++        if parsed is not None:
++            return parsed
++
++    return None
++
++
++def _threshold_was_crossed(
++    first: float,
++    second: float,
++    operator: str,
++    threshold: float,
++) -> bool:
++    """Check whether two ordered values cross the requested condition."""
++
++    if operator == ">=":
++        return first < threshold <= second
++
++    if operator == ">":
++        return first <= threshold < second
++
++    if operator == "<=":
++        return first > threshold >= second
++
++    if operator == "<":
++        return first >= threshold > second
++
++    if operator == "==":
++        return first != threshold and second == threshold
++
++    return False
++
++
++def _pod_age_proves_condition(
++    rule: dict[str, Any],
++    values: list[tuple[Any, dict[str, Any]]],
++    window: int,
++) -> bool:
++    """Prove a restart threshold using Pod age and one valid observation.
++
++    A container's restart counter starts at zero for a new Pod.
++    Therefore, if the same Pod is less than the requested window old
++    when its restart counter already satisfies the threshold, the
++    observed restarts occurred within that window.
++
++    The proof requires a valid Pod UID, container name, payload identity,
++    Pod creation timestamp and evidence collection timestamp.
++    """
++
++    condition = rule.get("expected_condition")
++
++    for value, item in values:
++        if _condition_passes(value, condition) is not True:
++            continue
++
++        identity = _evidence_identity(item)
++
++        if identity is None:
++            continue
++
++        payload = item.get("payload")
++
++        if not _payload_matches_evidence_identity(
++            payload,
++            identity,
++        ):
++            continue
++
++        if not isinstance(payload, dict):
++            continue
++
++        created = _pod_creation_timestamp(payload)
++        collected = parse_timestamp(item.get("collected_at"))
++
++        if created is None or collected is None:
++            continue
++
++        age_seconds = (collected - created).total_seconds()
++
++        # Reject future creation timestamps and observations outside
++        # the requested time window.
++        if 0 <= age_seconds <= window:
++            return True
++
++    return False
++
++
++def _temporal_condition_proven(
++    rule: dict[str, Any],
++    values: list[tuple[Any, dict[str, Any]]],
++) -> str | bool | None:
++    """Prove a time-window condition using either of two methods.
+ 
+-    One restartCount value cannot prove when those restarts happened. We require
+-    two timestamped observations showing the threshold crossing within the window.
++    Method 1: two timestamped observations show a threshold crossing
++    for the same Pod UID and container.
++
++    Method 2: a threshold-satisfying observation proves that the Pod
++    is younger than the requested time window.
++
++    Returns:
++        "observed_transition" when Method 1 succeeds.
++        "pod_age" when Method 2 succeeds.
++        True when the rule has no time window.
++        None when temporal proof is unavailable.
+     """
++
+     window = _window_seconds(rule.get("expected_condition"))
++
+     if window is None:
+         return True
+-    observations: list[tuple[Any, float, str | None]] = []
++
++    condition_text = str(rule.get("expected_condition", ""))
++    threshold_match = THRESHOLD_RE.search(condition_text)
++
++    if threshold_match is None:
++        return None
++
++    operator = threshold_match.group(1)
++    threshold = float(threshold_match.group(2))
++
++    observations: list[
++        tuple[float, float, tuple[str, str]]
++    ] = []
++
++    # ------------------------------------------------------------
++    # Method 1: observed threshold crossing.
++    # ------------------------------------------------------------
++
+     for value, item in values:
+-        collected = parse_timestamp(item.get("collected_at"))
+-        if collected is None:
++        if isinstance(value, bool):
+             continue
+-        observations.append((value, collected.timestamp(), item.get("pod_uid")))
+-    observations.sort(key=lambda x: x[1])
+-    threshold_match = THRESHOLD_RE.search(str(rule.get("expected_condition", "")))
+-    threshold = int(threshold_match.group(2)) if threshold_match else None
+-    if threshold is None:
+-        return None
+-    for index, (first_value, first_time, first_uid) in enumerate(observations):
++
+         try:
+-            first_number = int(first_value)
++            number = float(value)
++
+         except (TypeError, ValueError):
+             continue
+-        for second_value, second_time, second_uid in observations[index + 1:]:
+-            if first_uid != second_uid:
+-                continue
+-            try:
+-                second_number = int(second_value)
+-            except (TypeError, ValueError):
++
++        collected = parse_timestamp(item.get("collected_at"))
++        identity = _evidence_identity(item)
++        payload = item.get("payload")
++
++        if collected is None or identity is None:
++            continue
++
++        if not _payload_matches_evidence_identity(
++            payload,
++            identity,
++        ):
++            continue
++
++        observations.append((
++            number,
++            collected.timestamp(),
++            identity,
++        ))
++
++    observations.sort(key=lambda observation: observation[1])
++
++    for index, (
++        first_value,
++        first_time,
++        first_identity,
++    ) in enumerate(observations):
++
++        for (
++            second_value,
++            second_time,
++            second_identity,
++        ) in observations[index + 1:]:
++
++            # Do not combine observations from different Pods
++            # or different containers.
++            if first_identity != second_identity:
+                 continue
++
+             elapsed = second_time - first_time
+-            if first_number < threshold <= second_number and 0 <= elapsed <= window:
+-                return True
++
++            if not 0 <= elapsed <= window:
++                continue
++
++            if _threshold_was_crossed(
++                first_value,
++                second_value,
++                operator,
++                threshold,
++            ):
++                return "observed_transition"
++
++    # ------------------------------------------------------------
++    # Method 2: Pod-age proof.
++    # ------------------------------------------------------------
++
++    if _pod_age_proves_condition(rule, values, window):
++        return "pod_age"
++
+     return None
+ 
+ 
+-def evaluate_completeness(scenario: dict[str, Any], evidence_items: list[dict[str, Any]]) -> tuple[list[Issue], list[dict[str, Any]]]:
++def evaluate_completeness(
++    scenario: dict[str, Any],
++    evidence_items: list[dict[str, Any]],
++) -> tuple[list[Issue], list[dict[str, Any]]]:
++    """Evaluate scenario-required observations against available evidence."""
++
+     issues: list[Issue] = []
+     checks: list[dict[str, Any]] = []
++
+     for rule in scenario["required_observations"]:
+         field = rule["field"]
+         source_type = rule["source_type"]
+         criticality = rule["criticality"]
+-        matches = collect_field_values(field, source_type, evidence_items)
+-        values = [value for value, _ in matches]
+-        evidence_ids = [str(item.get("evidence_id")) for _, item in matches if item.get("evidence_id")]
++
++        matches = collect_field_values(
++            field,
++            source_type,
++            evidence_items,
++        )
++
++        values = [
++            value
++            for value, _ in matches
++        ]
++
++        evidence_ids = [
++            str(item.get("evidence_id"))
++            for _, item in matches
++            if item.get("evidence_id")
++        ]
++
+         present = bool(matches)
+ 
+         if rule.get("expected_absence") is True:
+             passed = not present
+-            checks.append({"field": field, "source_type": source_type, "passed": passed, "expected_absence": True, "evidence_ids": evidence_ids})
++
++            checks.append({
++                "field": field,
++                "source_type": source_type,
++                "passed": passed,
++                "expected_absence": True,
++                "evidence_ids": evidence_ids,
++            })
++
+             if present:
+                 issues.append(Issue(
+-                    "UNEXPECTED_EVIDENCE_PRESENT", "consistency", "conflict",
+-                    f"Scenario '{scenario['scenario_id']}' expects '{field}' to be absent, but evidence was collected.",
+-                    evidence_ids, field,
++                    "UNEXPECTED_EVIDENCE_PRESENT",
++                    "consistency",
++                    "conflict",
++                    (
++                        f"Scenario '{scenario['scenario_id']}' expects "
++                        f"'{field}' to be absent, but evidence was collected."
++                    ),
++                    evidence_ids,
++                    field,
+                 ))
++
+             continue
+ 
+         if not present:
+-            allowed = rule.get("absence_policy") == "allowed" or rule.get("presence") == "optional"
+-            checks.append({"field": field, "source_type": source_type, "passed": allowed, "present": False, "evidence_ids": []})
++            allowed = (
++                rule.get("absence_policy") == "allowed"
++                or rule.get("presence") == "optional"
++            )
++
++            checks.append({
++                "field": field,
++                "source_type": source_type,
++                "passed": allowed,
++                "present": False,
++                "evidence_ids": [],
++            })
++
+             if not allowed:
+-                severity = "block" if criticality == "critical" else "warning"
++                severity = (
++                    "block"
++                    if criticality == "critical"
++                    else "warning"
++                )
++
+                 issues.append(Issue(
+-                    "CRITICAL_OBSERVATION_MISSING" if criticality == "critical" else "EXPECTED_OBSERVATION_MISSING",
+-                    "completeness", severity,
+-                    f"Required observation '{field}' from '{source_type}' is missing.", [], field,
++                    (
++                        "CRITICAL_OBSERVATION_MISSING"
++                        if criticality == "critical"
++                        else "EXPECTED_OBSERVATION_MISSING"
++                    ),
++                    "completeness",
++                    severity,
++                    (
++                        f"Required observation '{field}' "
++                        f"from '{source_type}' is missing."
++                    ),
++                    [],
++                    field,
+                 ))
++
+             continue
+ 
+         expected_value = rule.get("expected_value")
+-        if "expected_value" in rule and not any(_matches_expected(value, expected_value) for value in values):
+-            severity = "block" if criticality == "critical" else "warning"
+-            issues.append(Issue("EXPECTED_VALUE_MISMATCH", "completeness", severity,
+-                                f"Observation '{field}' does not match expected value {expected_value!r}.", evidence_ids, field))
+-            checks.append({"field": field, "source_type": source_type, "passed": False, "evidence_ids": evidence_ids})
++
++        if (
++            "expected_value" in rule
++            and not any(
++                _matches_expected(value, expected_value)
++                for value in values
++            )
++        ):
++            severity = (
++                "block"
++                if criticality == "critical"
++                else "warning"
++            )
++
++            issues.append(Issue(
++                "EXPECTED_VALUE_MISMATCH",
++                "completeness",
++                severity,
++                (
++                    f"Observation '{field}' does not match "
++                    f"expected value {expected_value!r}."
++                ),
++                evidence_ids,
++                field,
++            ))
++
++            checks.append({
++                "field": field,
++                "source_type": source_type,
++                "passed": False,
++                "evidence_ids": evidence_ids,
++            })
++
+             continue
+ 
++        temporal_proof: str | bool | None = True
++
+         if "expected_condition" in rule:
+-            condition_results = [_condition_passes(value, rule["expected_condition"]) for value in values]
++            condition_results = [
++                _condition_passes(value, rule["expected_condition"])
++                for value in values
++            ]
++
+             if not any(result is True for result in condition_results):
+-                severity = "block" if criticality == "critical" else "warning"
+-                issues.append(Issue("EXPECTED_CONDITION_NOT_MET", "completeness", severity,
+-                                    f"Observation '{field}' does not satisfy {rule['expected_condition']!r}.", evidence_ids, field))
+-                checks.append({"field": field, "source_type": source_type, "passed": False, "evidence_ids": evidence_ids})
++                severity = (
++                    "block"
++                    if criticality == "critical"
++                    else "warning"
++                )
++
++                issues.append(Issue(
++                    "EXPECTED_CONDITION_NOT_MET",
++                    "completeness",
++                    severity,
++                    (
++                        f"Observation '{field}' does not satisfy "
++                        f"{rule['expected_condition']!r}."
++                    ),
++                    evidence_ids,
++                    field,
++                ))
++
++                checks.append({
++                    "field": field,
++                    "source_type": source_type,
++                    "passed": False,
++                    "evidence_ids": evidence_ids,
++                })
++
+                 continue
+-            temporal = _temporal_condition_proven(rule, evidence_items, matches)
+-            if temporal is None:
+-                issues.append(Issue("TEMPORAL_CONDITION_UNVERIFIABLE", "completeness", "warning",
+-                                    f"'{field}' meets the numeric threshold, but a single snapshot cannot prove the requested time window. Collect repeated timestamped observations.", evidence_ids, field))
+-                checks.append({"field": field, "source_type": source_type, "passed": False, "temporal_proof": "unavailable", "evidence_ids": evidence_ids})
++
++            temporal_proof = _temporal_condition_proven(
++                rule,
++                matches,
++            )
++
++            if temporal_proof is None:
++                issues.append(Issue(
++                    "TEMPORAL_CONDITION_UNVERIFIABLE",
++                    "completeness",
++                    "warning",
++                    (
++                        f"'{field}' meets the numeric threshold, but "
++                        "available evidence does not prove that the "
++                        "condition was reached within the requested "
++                        "time window. Provide an observed threshold "
++                        "crossing or a sufficiently recent Pod "
++                        "creation timestamp."
++                    ),
++                    evidence_ids,
++                    field,
++                ))
++
++                checks.append({
++                    "field": field,
++                    "source_type": source_type,
++                    "passed": False,
++                    "temporal_proof": "unavailable",
++                    "evidence_ids": evidence_ids,
++                })
++
+                 continue
+ 
+-        checks.append({"field": field, "source_type": source_type, "passed": True, "evidence_ids": evidence_ids})
++        check = {
++            "field": field,
++            "source_type": source_type,
++            "passed": True,
++            "evidence_ids": evidence_ids,
++        }
++
++        if isinstance(temporal_proof, str):
++            check["temporal_proof"] = temporal_proof
++
++        checks.append(check)
++
+     return issues, checks
+diff --git a/eqg/consistency.py b/eqg/consistency.py
+index 746699a..e9b5355 100644
+--- a/eqg/consistency.py
++++ b/eqg/consistency.py
+@@ -1,3 +1,4 @@
++
+ """Identity and same-time contradiction checks."""
+ 
+ from __future__ import annotations
+@@ -7,8 +8,10 @@ from typing import Any
+ 
+ from .extractors import collect_field_values
+ from .models import Issue
++from .source_types import KUBERNETES_SOURCE_TYPES
+ from .time_utils import parse_timestamp
+ 
++
+ FACT_FIELDS = (
+     ("pod_status", "pod_phase"),
+     ("pod_status", "container_state_waiting_reason"),
+@@ -17,51 +20,128 @@ FACT_FIELDS = (
+ )
+ 
+ 
+-def evaluate_consistency(evidence_items: list[dict[str, Any]], same_time_window_seconds: int = 2) -> tuple[list[Issue], list[dict[str, Any]]]:
++def evaluate_consistency(
++    evidence_items: list[dict[str, Any]],
++    same_time_window_seconds: int = 2,
++) -> tuple[list[Issue], list[dict[str, Any]]]:
+     issues: list[Issue] = []
+     checks: list[dict[str, Any]] = []
+ 
+     # A Pod name can be reused. Different UIDs mean different Pod instances.
+     uids_by_pod: dict[tuple[str, str], set[str]] = defaultdict(set)
+     ids_by_pod: dict[tuple[str, str], list[str]] = defaultdict(list)
++
+     for item in evidence_items:
+-        if item.get("source_type") not in {"pod_status", "pod_spec", "pod_logs", "events"}:
++        if item.get("source_type") not in KUBERNETES_SOURCE_TYPES:
+             continue
+-        key = (str(item.get("namespace", "")), str(item.get("pod_name", "")))
++
++        key = (
++            str(item.get("namespace", "")),
++            str(item.get("pod_name", "")),
++        )
++
+         uid = item.get("pod_uid")
++
+         if uid:
+             uids_by_pod[key].add(str(uid))
++
+         if item.get("evidence_id"):
+             ids_by_pod[key].append(str(item["evidence_id"]))
++
+     for key, uids in uids_by_pod.items():
+         if len(uids) > 1:
+-            issues.append(Issue("MULTIPLE_POD_UIDS_FOR_NAME", "freshness", "stale",
+-                                f"Evidence for Pod {key[1]!r} in namespace {key[0]!r} refers to multiple Pod UIDs; it may mix Pod instances.", ids_by_pod[key]))
++            issues.append(
++                Issue(
++                    "MULTIPLE_POD_UIDS_FOR_NAME",
++                    "freshness",
++                    "stale",
++                    (
++                        f"Evidence for Pod {key[1]!r} in namespace "
++                        f"{key[0]!r} refers to multiple Pod UIDs; "
++                        "it may mix Pod instances."
++                    ),
++                    ids_by_pod[key],
++                )
++            )
+ 
+-    # Compare semantically identical facts only when identity and collection
+-    # times are almost the same. A restart at a later time is not a conflict.
++    # Compare semantically identical facts only when identity and
++    # collection times are almost the same.
++    # A restart at a later time is not a conflict.
+     for source_type, field in FACT_FIELDS:
+-        values = collect_field_values(field, source_type, evidence_items)
++        values = collect_field_values(
++            field,
++            source_type,
++            evidence_items,
++        )
++
+         for index, (left_value, left_item) in enumerate(values):
+             left_time = parse_timestamp(left_item.get("collected_at"))
++
+             for right_value, right_item in values[index + 1:]:
+                 if left_item.get("pod_uid") != right_item.get("pod_uid"):
+                     continue
+-                if left_item.get("container_name") != right_item.get("container_name"):
++
++                if left_item.get("container_name") != right_item.get(
++                    "container_name"
++                ):
+                     continue
+-                right_time = parse_timestamp(right_item.get("collected_at"))
++
++                right_time = parse_timestamp(
++                    right_item.get("collected_at")
++                )
++
+                 if not left_time or not right_time:
+                     continue
+-                if abs(left_time.timestamp() - right_time.timestamp()) > same_time_window_seconds:
++
++                elapsed = abs(
++                    left_time.timestamp() - right_time.timestamp()
++                )
++
++                if elapsed > same_time_window_seconds:
+                     continue
++
+                 if left_value != right_value:
+-                    ids = [str(left_item.get("evidence_id", "")), str(right_item.get("evidence_id", ""))]
+-                    issues.append(Issue("CONTRADICTORY_OBSERVATIONS", "consistency", "conflict",
+-                                        f"Two near-simultaneous observations disagree on '{field}' for the same Pod/container identity.",
+-                                        [x for x in ids if x], field))
+-
+-    # Different Pod phase and container state are intentionally not compared:
+-    # Running Pod + Waiting container is a valid Kubernetes state.
+-    checks.append({"code": "pod_identity", "passed": not any(i.code == "MULTIPLE_POD_UIDS_FOR_NAME" for i in issues)})
+-    checks.append({"code": "same_time_facts", "passed": not any(i.code == "CONTRADICTORY_OBSERVATIONS" for i in issues), "window_seconds": same_time_window_seconds})
++                    ids = [
++                        str(left_item.get("evidence_id", "")),
++                        str(right_item.get("evidence_id", "")),
++                    ]
++
++                    issues.append(
++                        Issue(
++                            "CONTRADICTORY_OBSERVATIONS",
++                            "consistency",
++                            "conflict",
++                            (
++                                f"Two near-simultaneous observations "
++                                f"disagree on '{field}' for the same "
++                                "Pod/container identity."
++                            ),
++                            [evidence_id for evidence_id in ids if evidence_id],
++                            field,
++                        )
++                    )
++
++    # Different Pod phase and container state are intentionally not
++    # compared: Running Pod + Waiting container is a valid Kubernetes state.
++    checks.append(
++        {
++            "code": "pod_identity",
++            "passed": not any(
++                issue.code == "MULTIPLE_POD_UIDS_FOR_NAME"
++                for issue in issues
++            ),
++        }
++    )
++
++    checks.append(
++        {
++            "code": "same_time_facts",
++            "passed": not any(
++                issue.code == "CONTRADICTORY_OBSERVATIONS"
++                for issue in issues
++            ),
++            "window_seconds": same_time_window_seconds,
++        }
++    )
++
+     return issues, checks
+diff --git a/eqg/extractors.py b/eqg/extractors.py
+index 634e090..8f3ca10 100644
+--- a/eqg/extractors.py
++++ b/eqg/extractors.py
+@@ -1,191 +1,448 @@
++
+ """Read named observations from normalized OpsPilot evidence payloads."""
+ 
+ from __future__ import annotations
+ 
+ from typing import Any
+ 
++
+ MISSING = object()
+ 
+ 
+ def _dict(value: Any) -> dict[str, Any]:
++    """Return a dictionary or an empty dictionary."""
+     return value if isinstance(value, dict) else {}
+ 
+ 
+ def _first(*values: Any) -> Any:
++    """Return the first available, non-null value."""
+     for value in values:
+         if value is not MISSING and value is not None:
+             return value
++
+     return MISSING
+ 
+ 
+ def _containers(payload: dict[str, Any]) -> list[dict[str, Any]]:
++    """Find container data in supported evidence payload structures."""
++
+     candidates = [
+         payload.get("containers"),
+         _dict(payload.get("pod")).get("containers"),
+         _dict(_dict(payload.get("spec")).get("template")).get("containers"),
+-        _dict(_dict(_dict(payload.get("spec")).get("template")).get("spec")).get("containers"),
++        _dict(
++            _dict(_dict(payload.get("spec")).get("template")).get("spec")
++        ).get("containers"),
+         _dict(payload.get("spec")).get("containers"),
+     ]
++
+     for candidate in candidates:
+         if isinstance(candidate, list):
+-            return [item for item in candidate if isinstance(item, dict)]
++            return [
++                item
++                for item in candidate
++                if isinstance(item, dict)
++            ]
++
+     return []
+ 
+ 
+-def _select_container(payload: dict[str, Any], item: dict[str, Any]) -> dict[str, Any]:
++def _select_container(
++    payload: dict[str, Any],
++    item: dict[str, Any],
++) -> dict[str, Any]:
++    """Select the container identified by the EvidenceItem."""
++
+     containers = _containers(payload)
+     wanted = item.get("container_name")
++
+     if wanted:
+         for container in containers:
+             if container.get("name") == wanted:
+                 return container
++
+     return containers[0] if len(containers) == 1 else {}
+ 
+ 
+ def _pod(payload: dict[str, Any]) -> dict[str, Any]:
++    """Get the Pod section or use the payload itself."""
++
+     pod = payload.get("pod")
++
+     return pod if isinstance(pod, dict) else payload
+ 
+ 
+ def _terminated(container: dict[str, Any]) -> dict[str, Any]:
+-    last_state = _dict(container.get("last_state") or container.get("lastState"))
++    """Read both nested and flattened terminated container states."""
++
++    last_state = _dict(
++        container.get("last_state") or container.get("lastState")
++    )
++
++    # MCP representation:
++    # {"type": "terminated", "reason": "...", "exit_code": 1}
++    if last_state.get("type") == "terminated":
++        return last_state
++
++    # Kubernetes-style normalized representation:
++    # {"terminated": {"reason": "...", "exit_code": 1}}
+     terminated = last_state.get("terminated")
++
+     if isinstance(terminated, dict):
+         return terminated
++
++    # Some payloads put the runtime status under "status".
+     status = _dict(container.get("status"))
+-    last_state = _dict(status.get("last_state") or status.get("lastState"))
++
++    last_state = _dict(
++        status.get("last_state") or status.get("lastState")
++    )
++
++    if last_state.get("type") == "terminated":
++        return last_state
++
+     terminated = last_state.get("terminated")
++
+     return terminated if isinstance(terminated, dict) else {}
+ 
+ 
+ def _waiting(container: dict[str, Any]) -> dict[str, Any]:
++    """Read both nested and flattened waiting container states."""
++
+     state = _dict(container.get("state"))
++
++    # MCP representation:
++    # {"type": "waiting", "reason": "CrashLoopBackOff"}
++    if state.get("type") == "waiting":
++        return state
++
+     waiting = state.get("waiting")
++
+     if isinstance(waiting, dict):
+         return waiting
++
++    # Support runtime status nested under "status".
+     status = _dict(container.get("status"))
+     state = _dict(status.get("state"))
++
++    if state.get("type") == "waiting":
++        return state
++
+     waiting = state.get("waiting")
++
+     return waiting if isinstance(waiting, dict) else {}
+ 
+ 
+ def _resources(container: dict[str, Any]) -> dict[str, Any]:
++    """Read container resource requests and limits."""
++
+     spec = _dict(container.get("spec"))
+     resources = container.get("resources") or spec.get("resources")
++
+     return resources if isinstance(resources, dict) else {}
+ 
+ 
+-def _events(payload: dict[str, Any], item: dict[str, Any]) -> list[dict[str, Any]]:
++def _events(
++    payload: dict[str, Any],
++    item: dict[str, Any],
++) -> list[dict[str, Any]]:
++    """Return only Events proven to belong to the expected Pod UID."""
++
+     raw = payload.get("events")
+     candidates = raw if isinstance(raw, list) else [payload]
+-    expected_uid = item.get("pod_uid") or _dict(payload.get("pod")).get("uid")
++
++    expected_uid = _first(
++        item.get("pod_uid"),
++        _dict(payload.get("pod")).get("uid"),
++        payload.get("pod_uid"),
++        payload.get("uid"),
++    )
++
+     result: list[dict[str, Any]] = []
++
+     for event in candidates:
+         if not isinstance(event, dict):
+             continue
+-        involved = event.get("involvedObject") or event.get("involved_object") or {}
+-        involved_uid = involved.get("uid") if isinstance(involved, dict) else None
++
++        involved = (
++            event.get("involvedObject")
++            or event.get("involved_object")
++            or {}
++        )
++
++        involved_uid = (
++            involved.get("uid")
++            if isinstance(involved, dict)
++            else None
++        )
++
+         if involved_uid is None:
+             involved_uid = event.get("involved_object_uid")
+-        # Event association must be demonstrated by the event object itself.
+-        # An item-level Pod UID alone does not prove that a given Event concerns it.
+-        if expected_uid and involved_uid != expected_uid:
+-            continue
++
++        # The event itself must contain the matching Pod UID.
+         if not expected_uid or not involved_uid:
+             continue
++
++        if involved_uid != expected_uid:
++            continue
++
+         result.append(event)
++
+     return result
+ 
+ 
+-def extract_field(field: str, item: dict[str, Any]) -> Any:
++def _image_pull_policy(
++    container: dict[str, Any],
++    payload: dict[str, Any],
++) -> Any:
++    """Read imagePullPolicy in MCP and Kubernetes naming formats."""
++
++    spec = _dict(container.get("spec"))
++
++    return _first(
++        container.get("image_pull_policy"),
++        container.get("imagePullPolicy"),
++        spec.get("image_pull_policy"),
++        spec.get("imagePullPolicy"),
++        payload.get("image_pull_policy"),
++        payload.get("imagePullPolicy"),
++    )
++
++
++def extract_field(
++    field: str,
++    item: dict[str, Any],
++) -> Any:
+     """Return a field value or MISSING. No missing value is fabricated."""
++
+     payload = _dict(item.get("payload"))
+     pod = _pod(payload)
++
+     container = _select_container(payload, item)
++
+     waiting = _waiting(container)
+     terminated = _terminated(container)
+     resources = _resources(container)
+ 
+     if field == "pod_uid":
+-        return _first(item.get("pod_uid"), pod.get("uid"), payload.get("uid"))
++        return _first(
++            item.get("pod_uid"),
++            pod.get("uid"),
++            payload.get("pod_uid"),
++            payload.get("uid"),
++        )
++
+     if field == "pod_phase":
+-        return _first(pod.get("phase"), payload.get("phase"))
++        return _first(
++            pod.get("phase"),
++            payload.get("phase"),
++        )
++
+     if field == "container_state_waiting_reason":
+-        return _first(waiting.get("reason"), _dict(payload.get("container_state_waiting")).get("reason"), payload.get("waiting_reason"))
++        return _first(
++            waiting.get("reason"),
++            _dict(
++                payload.get("container_state_waiting")
++            ).get("reason"),
++            payload.get("waiting_reason"),
++        )
++
+     if field == "restart_count":
+-        return _first(container.get("restart_count"), container.get("restartCount"), _dict(container.get("status")).get("restart_count"), _dict(container.get("status")).get("restartCount"), payload.get("restart_count"))
++        status = _dict(container.get("status"))
++
++        return _first(
++            container.get("restart_count"),
++            container.get("restartCount"),
++            status.get("restart_count"),
++            status.get("restartCount"),
++            payload.get("restart_count"),
++        )
++
+     if field == "last_state_terminated":
+         return terminated if terminated else MISSING
++
+     if field == "container_last_state_terminated_reason":
+         return _first(terminated.get("reason"))
++
+     if field == "exit_code":
+-        return _first(terminated.get("exit_code"), terminated.get("exitCode"))
++        return _first(
++            terminated.get("exit_code"),
++            terminated.get("exitCode"),
++        )
++
+     if field == "container_image":
+-        return _first(container.get("image"), _dict(container.get("spec")).get("image"), payload.get("image"))
+-    if field in {"resource_requests", "resource_limits", "resource_requests_limits"}:
++        spec = _dict(container.get("spec"))
++
++        return _first(
++            container.get("image"),
++            spec.get("image"),
++            payload.get("image"),
++        )
++
++    if field in {
++        "resource_requests",
++        "resource_limits",
++        "resource_requests_limits",
++    }:
+         requests = resources.get("requests")
+         limits = resources.get("limits")
++
+         if field == "resource_requests":
+-            return requests if isinstance(requests, dict) and requests else MISSING
++            return (
++                requests
++                if isinstance(requests, dict) and requests
++                else MISSING
++            )
++
+         if field == "resource_limits":
+-            return limits if isinstance(limits, dict) and limits else MISSING
++            return (
++                limits
++                if isinstance(limits, dict) and limits
++                else MISSING
++            )
++
+         combined = {}
++
+         if isinstance(requests, dict) and requests:
+             combined["requests"] = requests
++
+         if isinstance(limits, dict) and limits:
+             combined["limits"] = limits
++
+         return combined if combined else MISSING
+-    if field in {"logs_current", "logs_previous", "logs_current_or_previous"}:
++
++    if field in {
++        "logs_current",
++        "logs_previous",
++        "logs_current_or_previous",
++    }:
+         previous = payload.get("previous")
+-        available = payload.get("available")
+-        logs = _first(payload.get("logs"), payload.get("text"), payload.get("content"))
+-        if available is False or logs is MISSING:
++
++        # Support both the old test format and the actual MCP response.
++        available = _first(
++            payload.get("logs_available"),
++            payload.get("available"),
++        )
++
++        collection_status = payload.get("collection_status")
++
++        logs = _first(
++            payload.get("logs"),
++            payload.get("text"),
++            payload.get("content"),
++        )
++
++        if available is False:
++            return MISSING
++
++        if collection_status == "unavailable":
++            return MISSING
++
++        if logs is MISSING:
+             return MISSING
++
+         if field == "logs_current" and previous is not False:
+             return MISSING
++
+         if field == "logs_previous" and previous is not True:
+             return MISSING
+-        if field == "logs_current_or_previous" and not isinstance(previous, bool):
++
++        if (
++            field == "logs_current_or_previous"
++            and not isinstance(previous, bool)
++        ):
+             return MISSING
++
+         return logs
++
+     if field in {"linked_events", "event_timestamps"}:
+         events = _events(payload, item)
++
+         if field == "linked_events":
+             return events if events else MISSING
++
+         timestamps: list[dict[str, Any]] = []
+-        timestamp_keys = ("eventTime", "firstTimestamp", "lastTimestamp", "first_timestamp", "last_timestamp", "lastObservedTime")
++
++        timestamp_keys = (
++            # Actual MCP output.
++            "event_timestamp",
++            "event_time",
++            "first_timestamp",
++            "last_timestamp",
++            "series_last_observed_time",
++
++            # Legacy and Kubernetes API naming formats.
++            "eventTime",
++            "firstTimestamp",
++            "lastTimestamp",
++            "lastObservedTime",
++        )
++
+         for event in events:
+-            values = {key: event[key] for key in timestamp_keys if event.get(key) is not None}
++            values = {
++                key: event[key]
++                for key in timestamp_keys
++                if event.get(key) is not None
++            }
++
+             series = _dict(event.get("series"))
++
+             if series.get("lastObservedTime") is not None:
+-                values["series.lastObservedTime"] = series["lastObservedTime"]
++                values["series.lastObservedTime"] = (
++                    series["lastObservedTime"]
++                )
++
++            if series.get("last_observed_time") is not None:
++                values["series.last_observed_time"] = (
++                    series["last_observed_time"]
++                )
++
+             if values:
+                 timestamps.append(values)
++
+         return timestamps if timestamps else MISSING
++
+     if field == "no_errimageneverpull":
+-        pull_policy = _first(
+-            container.get("imagePullPolicy"),
+-            _dict(container.get("spec")).get("imagePullPolicy"),
+-            payload.get("imagePullPolicy"),
++        pull_policy = _image_pull_policy(
++            container,
++            payload,
+         )
+-        # Kubernetes defaults an omitted pull policy to IfNotPresent.
++
++        # Unknown configuration must not be treated as verified.
+         if pull_policy is MISSING:
+-            return True
+-        return str(pull_policy).lower() != "never"
++            return MISSING
++
++        normalized_policy = str(pull_policy).strip().lower()
++
++        # These policies attempt an image pull.
++        return normalized_policy in {"always", "ifnotpresent"}
++
+     if field == "manifest_image_pull_policy":
+-        return _first(container.get("imagePullPolicy"), _dict(container.get("spec")).get("imagePullPolicy"), payload.get("imagePullPolicy"))
++        return _image_pull_policy(
++            container,
++            payload,
++        )
+ 
+-    # Last-resort direct lookup supports additional fields added to scenario YAML.
+-    value = payload.get(field, MISSING)
+-    return value
++    # Last-resort direct lookup supports additional scenario fields.
++    return payload.get(field, MISSING)
+ 
+ 
+-def collect_field_values(field: str, source_type: str, evidence_items: list[dict[str, Any]]) -> list[tuple[Any, dict[str, Any]]]:
++def collect_field_values(
++    field: str,
++    source_type: str,
++    evidence_items: list[dict[str, Any]],
++) -> list[tuple[Any, dict[str, Any]]]:
++    """Collect values from EvidenceItems with the requested source type."""
++
+     values: list[tuple[Any, dict[str, Any]]] = []
++
+     for item in evidence_items:
+         if item.get("source_type") != source_type:
+             continue
++
+         value = extract_field(field, item)
++
+         if value is not MISSING and value is not None:
+             values.append((value, item))
++
+     return values
+diff --git a/eqg/freshness.py b/eqg/freshness.py
+index 48471df..15013ee 100644
+--- a/eqg/freshness.py
++++ b/eqg/freshness.py
+@@ -1,3 +1,4 @@
++
+ """Configurable freshness and incident-instance checks."""
+ 
+ from __future__ import annotations
+@@ -6,12 +7,14 @@ from dataclasses import dataclass, field
+ from typing import Any, Mapping
+ 
+ from .models import Issue
++from .source_types import KUBERNETES_SOURCE_TYPES
+ from .time_utils import parse_timestamp
+ 
+ 
+ @dataclass
+ class FreshnessPolicy:
+     """No universal TTL is imposed; configure limits per source/scenario."""
++
+     max_age_seconds_by_source: Mapping[str, int] = field(default_factory=dict)
+     expected_pod_uid: str | None = None
+     expected_container_id: str | None = None
+@@ -20,82 +23,224 @@ class FreshnessPolicy:
+     allowed_clock_skew_seconds: int = 120
+ 
+ 
+-def evaluate_freshness(snapshot: dict[str, Any], evidence_items: list[dict[str, Any]], policy: FreshnessPolicy | None = None) -> tuple[list[Issue], list[dict[str, Any]], str]:
++def evaluate_freshness(
++    snapshot: dict[str, Any],
++    evidence_items: list[dict[str, Any]],
++    policy: FreshnessPolicy | None = None,
++) -> tuple[list[Issue], list[dict[str, Any]], str]:
+     policy = policy or FreshnessPolicy()
++
+     issues: list[Issue] = []
+     checks: list[dict[str, Any]] = []
++
+     captured = parse_timestamp(snapshot.get("captured_at"))
+     window_start = parse_timestamp(policy.incident_window_start)
+     window_end = parse_timestamp(policy.incident_window_end)
+ 
+     configured_sources = set(policy.max_age_seconds_by_source)
++
+     observed_sources = {
+-        item.get("source_type") for item in evidence_items
+-        if isinstance(item.get("source_type"), str) and item.get("source_type")
++        item.get("source_type")
++        for item in evidence_items
++        if isinstance(item.get("source_type"), str)
++        and item.get("source_type")
+     }
+-    missing_policy_sources = sorted(observed_sources - configured_sources)
++
++    missing_policy_sources = sorted(
++        observed_sources - configured_sources
++    )
++
+     for source in missing_policy_sources:
+         source_items = [
+-            str(item.get("evidence_id")) for item in evidence_items
+-            if item.get("source_type") == source and item.get("evidence_id")
++            str(item.get("evidence_id"))
++            for item in evidence_items
++            if item.get("source_type") == source
++            and item.get("evidence_id")
+         ]
+-        issues.append(Issue(
+-            "FRESHNESS_POLICY_MISSING", "freshness", "warning",
+-            f"No maximum evidence age is configured for source '{source}'. "
+-            "Configure a scenario/source-specific threshold before treating freshness as verified.",
+-            source_items,
+-        ))
++
++        issues.append(
++            Issue(
++                "FRESHNESS_POLICY_MISSING",
++                "freshness",
++                "warning",
++                (
++                    f"No maximum evidence age is configured for source "
++                    f"'{source}'. Configure a scenario/source-specific "
++                    "threshold before treating freshness as verified."
++                ),
++                source_items,
++            )
++        )
+ 
+     for item in evidence_items:
+         eid = str(item.get("evidence_id", ""))
+         source = item.get("source_type")
++
+         collected = parse_timestamp(item.get("collected_at"))
++
+         if collected is None or captured is None:
+-            continue  # Provenance dimension reports invalid timestamps.
++            continue  # Provenance reports invalid timestamps.
++
+         age = captured.timestamp() - collected.timestamp()
++
+         max_age = policy.max_age_seconds_by_source.get(source)
++
+         if max_age is not None and age > max_age:
+-            issues.append(Issue("EVIDENCE_TOO_OLD", "freshness", "stale",
+-                                f"Evidence age ({int(age)}s) exceeds the configured {max_age}s limit for '{source}'.", [eid] if eid else []))
+-        if policy.expected_pod_uid and source in {"pod_status", "pod_spec", "pod_logs", "events"}:
++            issues.append(
++                Issue(
++                    "EVIDENCE_TOO_OLD",
++                    "freshness",
++                    "stale",
++                    (
++                        f"Evidence age ({int(age)}s) exceeds the "
++                        f"configured {max_age}s limit for '{source}'."
++                    ),
++                    [eid] if eid else [],
++                )
++            )
++
++        # All four canonical Kubernetes evidence types carry Pod identity.
++        if (
++            policy.expected_pod_uid
++            and source in KUBERNETES_SOURCE_TYPES
++        ):
+             if item.get("pod_uid") != policy.expected_pod_uid:
+-                issues.append(Issue("POD_UID_NOT_CURRENT", "freshness", "stale",
+-                                    "Evidence belongs to a different Pod UID than the incident's expected Pod instance.", [eid] if eid else []))
++                issues.append(
++                    Issue(
++                        "POD_UID_NOT_CURRENT",
++                        "freshness",
++                        "stale",
++                        (
++                            "Evidence belongs to a different Pod UID "
++                            "than the incident's expected Pod instance."
++                        ),
++                        [eid] if eid else [],
++                    )
++                )
++
+         if policy.expected_container_id and source == "pod_logs":
+             actual_container_id = item.get("container_id")
+-            if actual_container_id and actual_container_id != policy.expected_container_id:
+-                issues.append(Issue("CONTAINER_ID_NOT_CURRENT", "freshness", "stale",
+-                                    "Logs belong to a different container instance.", [eid] if eid else []))
+-        # Previous-container logs are not rejected merely because their content
+-        # predates the current container. Their collection time is what matters.
++
++            if (
++                actual_container_id
++                and actual_container_id != policy.expected_container_id
++            ):
++                issues.append(
++                    Issue(
++                        "CONTAINER_ID_NOT_CURRENT",
++                        "freshness",
++                        "stale",
++                        "Logs belong to a different container instance.",
++                        [eid] if eid else [],
++                    )
++                )
++
++        # Previous-container logs are not rejected merely because their
++        # content predates the current container. Their collection time
++        # is what matters.
+         if window_start and source != "pod_logs":
+             observed = parse_timestamp(item.get("observed_at"))
++
+             if observed and observed < window_start:
+-                issues.append(Issue("OBSERVATION_BEFORE_INCIDENT", "freshness", "stale",
+-                                    "Observation timestamp is before the configured incident window.", [eid] if eid else []))
++                issues.append(
++                    Issue(
++                        "OBSERVATION_BEFORE_INCIDENT",
++                        "freshness",
++                        "stale",
++                        (
++                            "Observation timestamp is before the "
++                            "configured incident window."
++                        ),
++                        [eid] if eid else [],
++                    )
++                )
++
+         if window_end:
+             observed = parse_timestamp(item.get("observed_at"))
++
+             if observed and observed > window_end:
+-                issues.append(Issue("OBSERVATION_AFTER_INCIDENT", "freshness", "stale",
+-                                    "Observation timestamp is after the configured incident window.", [eid] if eid else []))
++                issues.append(
++                    Issue(
++                        "OBSERVATION_AFTER_INCIDENT",
++                        "freshness",
++                        "stale",
++                        (
++                            "Observation timestamp is after the "
++                            "configured incident window."
++                        ),
++                        [eid] if eid else [],
++                    )
++                )
++
+         if age < -policy.allowed_clock_skew_seconds:
+-            issues.append(Issue("COLLECTION_AFTER_SNAPSHOT", "freshness", "stale",
+-                                "Evidence collection time is later than snapshot capture time.", [eid] if eid else []))
+-
+-    evaluated = bool(policy.max_age_seconds_by_source or policy.expected_pod_uid or policy.expected_container_id or window_start or window_end or missing_policy_sources)
+-    checks.append({
+-        "code": "freshness_policy",
+-        "passed": not issues,
+-        "evaluated": evaluated,
+-        "configured_max_age_seconds_by_source": dict(policy.max_age_seconds_by_source),
+-        "sources_missing_age_policy": missing_policy_sources,
+-        "expected_pod_uid_configured": bool(policy.expected_pod_uid),
+-        "incident_window_configured": bool(window_start or window_end),
+-    })
+-    has_stale_issue = any(issue.severity == "stale" for issue in issues)
+-    status = "fail" if has_stale_issue else ("warning" if issues else ("pass" if evaluated else "not_evaluated"))
++            issues.append(
++                Issue(
++                    "COLLECTION_AFTER_SNAPSHOT",
++                    "freshness",
++                    "stale",
++                    (
++                        "Evidence collection time is later than "
++                        "snapshot capture time."
++                    ),
++                    [eid] if eid else [],
++                )
++            )
++
++    evaluated = bool(
++        policy.max_age_seconds_by_source
++        or policy.expected_pod_uid
++        or policy.expected_container_id
++        or window_start
++        or window_end
++        or missing_policy_sources
++    )
++
++    checks.append(
++        {
++            "code": "freshness_policy",
++            "passed": not issues,
++            "evaluated": evaluated,
++            "configured_max_age_seconds_by_source": dict(
++                policy.max_age_seconds_by_source
++            ),
++            "sources_missing_age_policy": missing_policy_sources,
++            "expected_pod_uid_configured": bool(policy.expected_pod_uid),
++            "incident_window_configured": bool(
++                window_start or window_end
++            ),
++        }
++    )
++
++    has_stale_issue = any(
++        issue.severity == "stale"
++        for issue in issues
++    )
++
++    status = (
++        "fail"
++        if has_stale_issue
++        else (
++            "warning"
++            if issues
++            else ("pass" if evaluated else "not_evaluated")
++        )
++    )
++
+     if missing_policy_sources:
+-        note = "Freshness is only partially configured: every observed source needs an explicit age threshold or a documented source-specific freshness rule."
++        note = (
++            "Freshness is only partially configured: every observed "
++            "source needs an explicit age threshold or a documented "
++            "source-specific freshness rule."
++        )
+     else:
+-        note = "Freshness was checked using configured policy." if evaluated else "Timestamp format was checked under provenance, but no age/window/expected-UID policy was supplied; age-based freshness is not evaluated."
++        note = (
++            "Freshness was checked using configured policy."
++            if evaluated
++            else (
++                "Timestamp format was checked under provenance, but "
++                "no age/window/expected-UID policy was supplied; "
++                "age-based freshness is not evaluated."
++            )
++        )
++
+     return issues, checks, note
+diff --git a/eqg/provenance.py b/eqg/provenance.py
+index dbd786e..d6eecfd 100644
+--- a/eqg/provenance.py
++++ b/eqg/provenance.py
+@@ -1,3 +1,4 @@
++
+ """Provenance and payload-integrity checks for an EvidenceSnapshot."""
+ 
+ from __future__ import annotations
+@@ -7,21 +8,19 @@ from typing import Any
+ 
+ from .hashing import verify_payload_hash
+ from .models import Issue
++from .source_types import KUBERNETES_SOURCE_TYPES, SOURCE_TOOL_MAP
+ from .time_utils import parse_timestamp
+ 
+-ALLOWED_TOOLS = {
+-    "pod_status": {"get_pod_status", "list_pods"},
+-    "pod_spec": {"get_pod_status", "list_pods"},
+-    "pod_logs": {"get_pod_logs"},
+-    "events": {"get_recent_events"},
+-}
+-KUBERNETES_SOURCES = {"pod_status", "pod_spec", "pod_logs", "events"}
++
+ SHA256_RE = re.compile(r"^(?:sha256:)?[0-9a-fA-F]{64}$")
+ 
+ 
+ def validate_provenance(
+-    snapshot: dict[str, Any], evidence_items: list[dict[str, Any]]
++    snapshot: dict[str, Any],
++    evidence_items: list[dict[str, Any]],
+ ) -> tuple[list[Issue], list[dict[str, Any]]]:
++    """Validate evidence identity, source, timestamps, hashes and manifest links."""
++
+     issues: list[Issue] = []
+     checks: list[dict[str, Any]] = []
+ 
+@@ -29,87 +28,320 @@ def validate_provenance(
+     incident_id = snapshot.get("incident_id")
+     captured_at = snapshot.get("captured_at")
+     captured_dt = parse_timestamp(captured_at)
++
+     if not snapshot_id or not incident_id or captured_dt is None:
+-        issues.append(Issue(
+-            code="SNAPSHOT_METADATA_INVALID", dimension="provenance", severity="invalid",
+-            message="Snapshot must contain snapshot_id, incident_id and a timezone-aware captured_at timestamp.",
+-        ))
+-    checks.append({"code": "snapshot_metadata", "passed": not any(i.code == "SNAPSHOT_METADATA_INVALID" for i in issues)})
++        issues.append(
++            Issue(
++                code="SNAPSHOT_METADATA_INVALID",
++                dimension="provenance",
++                severity="invalid",
++                message=(
++                    "Snapshot must contain snapshot_id, incident_id "
++                    "and a timezone-aware captured_at timestamp."
++                ),
++            )
++        )
++
++    checks.append(
++        {
++            "code": "snapshot_metadata",
++            "passed": not any(
++                issue.code == "SNAPSHOT_METADATA_INVALID"
++                for issue in issues
++            ),
++        }
++    )
+ 
+     if not isinstance(evidence_items, list):
+         evidence_items = []
+-        issues.append(Issue("EVIDENCE_ITEMS_INVALID", "provenance", "invalid", "Evidence items must be a list."))
++        issues.append(
++            Issue(
++                "EVIDENCE_ITEMS_INVALID",
++                "provenance",
++                "invalid",
++                "Evidence items must be a list.",
++            )
++        )
+ 
+     seen_ids: set[str] = set()
++
+     manifest_entries = snapshot.get("source_manifest")
+     manifest_index: dict[str, set[str]] = {}
++
+     if not isinstance(manifest_entries, list):
+-        issues.append(Issue("SOURCE_MANIFEST_INVALID", "provenance", "invalid", "Snapshot source_manifest must be a list."))
++        issues.append(
++            Issue(
++                "SOURCE_MANIFEST_INVALID",
++                "provenance",
++                "invalid",
++                "Snapshot source_manifest must be a list.",
++            )
++        )
+         manifest_entries = []
++
+     elif evidence_items and not manifest_entries:
+-        issues.append(Issue("SOURCE_MANIFEST_EMPTY", "provenance", "invalid", "Snapshot contains evidence but source_manifest is empty."))
+-    if isinstance(manifest_entries, list):
+-        for entry in manifest_entries:
+-            if not isinstance(entry, dict):
+-                continue
+-            tool = entry.get("tool_name") or entry.get("tool")
+-            ids = entry.get("evidence_ids")
+-            if isinstance(tool, str) and isinstance(ids, list):
+-                manifest_index.setdefault(tool, set()).update(str(x) for x in ids)
++        issues.append(
++            Issue(
++                "SOURCE_MANIFEST_EMPTY",
++                "provenance",
++                "invalid",
++                "Snapshot contains evidence but source_manifest is empty.",
++            )
++        )
++
++    for entry in manifest_entries:
++        if not isinstance(entry, dict):
++            continue
++
++        tool = entry.get("tool_name") or entry.get("tool")
++        ids = entry.get("evidence_ids")
++
++        if isinstance(tool, str) and isinstance(ids, list):
++            manifest_index.setdefault(tool, set()).update(
++                str(evidence_id) for evidence_id in ids
++            )
+ 
+     for item in evidence_items:
+         if not isinstance(item, dict):
+-            issues.append(Issue("EVIDENCE_ITEM_NOT_OBJECT", "provenance", "invalid", "An evidence item is not an object."))
++            issues.append(
++                Issue(
++                    "EVIDENCE_ITEM_NOT_OBJECT",
++                    "provenance",
++                    "invalid",
++                    "An evidence item is not an object.",
++                )
++            )
+             continue
++
+         evidence_id = item.get("evidence_id")
+         eid = str(evidence_id) if evidence_id is not None else ""
++
+         source = item.get("source_type")
+         tool = item.get("tool_name")
+ 
++        source_is_valid = (
++            isinstance(source, str)
++            and source in KUBERNETES_SOURCE_TYPES
++        )
++
++        # Evidence ID uniqueness.
+         if not eid:
+-            issues.append(Issue("EVIDENCE_ID_MISSING", "provenance", "invalid", "Evidence item has no evidence_id."))
++            issues.append(
++                Issue(
++                    "EVIDENCE_ID_MISSING",
++                    "provenance",
++                    "invalid",
++                    "Evidence item has no evidence_id.",
++                )
++            )
+         elif eid in seen_ids:
+-            issues.append(Issue("DUPLICATE_EVIDENCE_ID", "provenance", "invalid", f"Duplicate evidence_id '{eid}'.", [eid]))
++            issues.append(
++                Issue(
++                    "DUPLICATE_EVIDENCE_ID",
++                    "provenance",
++                    "invalid",
++                    f"Duplicate evidence_id '{eid}'.",
++                    [eid],
++                )
++            )
+         else:
+             seen_ids.add(eid)
+ 
++        # Snapshot and incident linkage.
+         if item.get("snapshot_id") != snapshot_id:
+-            issues.append(Issue("SNAPSHOT_ID_MISMATCH", "provenance", "invalid", "Evidence belongs to a different snapshot.", [eid] if eid else []))
++            issues.append(
++                Issue(
++                    "SNAPSHOT_ID_MISMATCH",
++                    "provenance",
++                    "invalid",
++                    "Evidence belongs to a different snapshot.",
++                    [eid] if eid else [],
++                )
++            )
++
+         if item.get("incident_id") != incident_id:
+-            issues.append(Issue("INCIDENT_ID_MISMATCH", "provenance", "invalid", "Evidence belongs to a different incident.", [eid] if eid else []))
++            issues.append(
++                Issue(
++                    "INCIDENT_ID_MISMATCH",
++                    "provenance",
++                    "invalid",
++                    "Evidence belongs to a different incident.",
++                    [eid] if eid else [],
++                )
++            )
++
++        # Only the four canonical Kubernetes evidence sources are accepted.
++        if not source_is_valid:
++            issues.append(
++                Issue(
++                    "SOURCE_TYPE_INVALID",
++                    "provenance",
++                    "invalid",
++                    f"Unsupported source_type: {source!r}.",
++                    [eid] if eid else [],
++                )
++            )
+ 
+-        if source not in KUBERNETES_SOURCES | {"manifest"}:
+-            issues.append(Issue("SOURCE_TYPE_INVALID", "provenance", "invalid", f"Unsupported source_type: {source!r}.", [eid] if eid else []))
++        # Validate the tool name and its exact source-type relationship.
+         if not isinstance(tool, str) or not tool.strip():
+-            issues.append(Issue("TOOL_NAME_MISSING", "provenance", "invalid", "Evidence has no tool_name.", [eid] if eid else []))
+-        elif source in ALLOWED_TOOLS and tool not in ALLOWED_TOOLS[source]:
+-            issues.append(Issue("TOOL_SOURCE_MISMATCH", "provenance", "invalid", f"Tool '{tool}' is not allowed for source_type '{source}'.", [eid] if eid else []))
++            issues.append(
++                Issue(
++                    "TOOL_NAME_MISSING",
++                    "provenance",
++                    "invalid",
++                    "Evidence has no tool_name.",
++                    [eid] if eid else [],
++                )
++            )
++        elif source_is_valid and tool not in SOURCE_TOOL_MAP[source]:
++            allowed_tools = ", ".join(
++                sorted(SOURCE_TOOL_MAP[source])
++            )
++            issues.append(
++                Issue(
++                    "TOOL_SOURCE_MISMATCH",
++                    "provenance",
++                    "invalid",
++                    (
++                        f"Tool '{tool}' is not allowed for source_type "
++                        f"'{source}'. Expected: {allowed_tools}."
++                    ),
++                    [eid] if eid else [],
++                )
++            )
++
++        # Kubernetes identity must be present for every canonical source.
++        if source_is_valid:
++            for key in ("namespace", "pod_name"):
++                value = item.get(key)
++
++                if not isinstance(value, str) or not value.strip():
++                    issues.append(
++                        Issue(
++                            f"{key.upper()}_MISSING",
++                            "provenance",
++                            "invalid",
++                            f"Kubernetes evidence is missing {key}.",
++                            [eid] if eid else [],
++                        )
++                    )
++
++            pod_uid = item.get("pod_uid")
+ 
+-        for key in ("namespace", "pod_name"):
+-            if source in KUBERNETES_SOURCES and not (isinstance(item.get(key), str) and item[key].strip()):
+-                issues.append(Issue(f"{key.upper()}_MISSING", "provenance", "invalid", f"Kubernetes evidence is missing {key}.", [eid] if eid else []))
+-        if source in KUBERNETES_SOURCES and not (isinstance(item.get("pod_uid"), str) and item["pod_uid"].strip()):
+-            issues.append(Issue("POD_UID_MISSING", "provenance", "invalid", "Kubernetes evidence is missing the Pod UID.", [eid] if eid else []))
++            if not isinstance(pod_uid, str) or not pod_uid.strip():
++                issues.append(
++                    Issue(
++                        "POD_UID_MISSING",
++                        "provenance",
++                        "invalid",
++                        "Kubernetes evidence is missing the Pod UID.",
++                        [eid] if eid else [],
++                    )
++                )
+ 
++        # Collection timestamp must be timezone-aware.
+         collected_dt = parse_timestamp(item.get("collected_at"))
++
+         if collected_dt is None:
+-            issues.append(Issue("COLLECTED_AT_INVALID", "provenance", "invalid", "collected_at must be a timezone-aware ISO-8601 timestamp.", [eid] if eid else []))
+-        elif captured_dt and collected_dt.timestamp() > captured_dt.timestamp() + 120:
+-            issues.append(Issue("COLLECTED_AFTER_SNAPSHOT", "provenance", "invalid", "Evidence was collected more than 120 seconds after the snapshot capture time.", [eid] if eid else []))
++            issues.append(
++                Issue(
++                    "COLLECTED_AT_INVALID",
++                    "provenance",
++                    "invalid",
++                    (
++                        "collected_at must be a timezone-aware "
++                        "ISO-8601 timestamp."
++                    ),
++                    [eid] if eid else [],
++                )
++            )
++
++        elif captured_dt and collected_dt.timestamp() > (
++            captured_dt.timestamp() + 120
++        ):
++            issues.append(
++                Issue(
++                    "COLLECTED_AFTER_SNAPSHOT",
++                    "provenance",
++                    "invalid",
++                    (
++                        "Evidence was collected more than 120 seconds "
++                        "after the snapshot capture time."
++                    ),
++                    [eid] if eid else [],
++                )
++            )
+ 
++        # Validate payload structure and SHA-256 integrity.
+         payload = item.get("payload")
+         payload_hash = item.get("payload_hash")
++
+         if not isinstance(payload, dict):
+-            issues.append(Issue("PAYLOAD_INVALID", "provenance", "invalid", "Evidence payload must be a JSON object.", [eid] if eid else []))
+-        if not isinstance(payload_hash, str) or not SHA256_RE.fullmatch(payload_hash):
+-            issues.append(Issue("PAYLOAD_HASH_INVALID", "provenance", "invalid", "payload_hash must be a 64-character SHA-256 hex digest.", [eid] if eid else []))
+-        elif isinstance(payload, dict) and not verify_payload_hash(payload, payload_hash):
+-            issues.append(Issue("PAYLOAD_HASH_MISMATCH", "provenance", "invalid", "The payload does not match its SHA-256 hash.", [eid] if eid else []))
++            issues.append(
++                Issue(
++                    "PAYLOAD_INVALID",
++                    "provenance",
++                    "invalid",
++                    "Evidence payload must be a JSON object.",
++                    [eid] if eid else [],
++                )
++            )
+ 
+-        # The snapshot manifest is authoritative when it records evidence IDs.
++        if not isinstance(payload_hash, str) or not SHA256_RE.fullmatch(
++            payload_hash
++        ):
++            issues.append(
++                Issue(
++                    "PAYLOAD_HASH_INVALID",
++                    "provenance",
++                    "invalid",
++                    (
++                        "payload_hash must be a 64-character "
++                        "SHA-256 hex digest."
++                    ),
++                    [eid] if eid else [],
++                )
++            )
++
++        elif isinstance(payload, dict) and not verify_payload_hash(
++            payload,
++            payload_hash,
++        ):
++            issues.append(
++                Issue(
++                    "PAYLOAD_HASH_MISMATCH",
++                    "provenance",
++                    "invalid",
++                    "The payload does not match its SHA-256 hash.",
++                    [eid] if eid else [],
++                )
++            )
++
++        # The snapshot source manifest must record this evidence ID
++        # under the same MCP tool that collected it.
+         if manifest_index and eid:
+-            if tool not in manifest_index or eid not in manifest_index.get(tool, set()):
+-                issues.append(Issue("SOURCE_MANIFEST_MISMATCH", "provenance", "invalid", "Evidence ID/tool is not recorded in the snapshot source_manifest.", [eid]))
++            if tool not in manifest_index or eid not in manifest_index.get(
++                tool, set()
++            ):
++                issues.append(
++                    Issue(
++                        "SOURCE_MANIFEST_MISMATCH",
++                        "provenance",
++                        "invalid",
++                        (
++                            "Evidence ID/tool is not recorded in "
++                            "the snapshot source_manifest."
++                        ),
++                        [eid],
++                    )
++                )
++
++    checks.append(
++        {
++            "code": "evidence_provenance",
++            "passed": len(issues) == 0,
++            "items_checked": len(evidence_items),
++        }
++    )
+ 
+-    checks.append({"code": "evidence_provenance", "passed": len(issues) == 0, "items_checked": len(evidence_items)})
+     return issues, checks
+diff --git a/eqg/scenario.py b/eqg/scenario.py
+index a7fa293..02cb8ab 100644
+--- a/eqg/scenario.py
++++ b/eqg/scenario.py
+@@ -1,3 +1,4 @@
++
+ """Load and validate a scenario contract YAML file."""
+ 
+ from __future__ import annotations
+@@ -7,9 +8,10 @@ from typing import Any
+ 
+ import yaml
+ 
++from .source_types import ALLOWED_SOURCE_TYPES
++
+ 
+ ALLOWED_CRITICALITY = {"critical", "expected"}
+-ALLOWED_SOURCE_TYPES = {"pod_status", "pod_spec", "pod_logs", "events", "manifest"}
+ 
+ 
+ class ScenarioContractError(ValueError):
+@@ -19,47 +21,92 @@ class ScenarioContractError(ValueError):
+ def validate_scenario(scenario: dict[str, Any]) -> dict[str, Any]:
+     if not isinstance(scenario, dict):
+         raise ScenarioContractError("Scenario root must be a YAML object.")
++
+     for key in ("scenario_id", "title", "family", "required_observations"):
+         if key not in scenario:
+-            raise ScenarioContractError(f"Scenario is missing required key: {key}")
++            raise ScenarioContractError(
++                f"Scenario is missing required key: {key}"
++            )
++
+     rules = scenario["required_observations"]
++
+     if not isinstance(rules, list) or not rules:
+-        raise ScenarioContractError("required_observations must be a non-empty list.")
++        raise ScenarioContractError(
++            "required_observations must be a non-empty list."
++        )
+ 
+     seen: set[str] = set()
++
+     for index, rule in enumerate(rules):
+         if not isinstance(rule, dict):
+-            raise ScenarioContractError(f"Observation rule #{index + 1} must be an object.")
++            raise ScenarioContractError(
++                f"Observation rule #{index + 1} must be an object."
++            )
++
+         for key in ("field", "source_type", "criticality"):
+             if key not in rule:
+-                raise ScenarioContractError(f"Rule #{index + 1} is missing '{key}'.")
++                raise ScenarioContractError(
++                    f"Rule #{index + 1} is missing '{key}'."
++                )
++
+         field = rule["field"]
+         source_type = rule["source_type"]
+         criticality = rule["criticality"]
++
+         if not isinstance(field, str) or not field.strip():
+-            raise ScenarioContractError(f"Rule #{index + 1} has an invalid field name.")
++            raise ScenarioContractError(
++                f"Rule #{index + 1} has an invalid field name."
++            )
++
+         if field in seen:
+-            raise ScenarioContractError(f"Duplicate observation field in scenario: {field}")
++            raise ScenarioContractError(
++                f"Duplicate observation field in scenario: {field}"
++            )
++
+         seen.add(field)
+-        if source_type not in ALLOWED_SOURCE_TYPES:
++
++        if (
++            not isinstance(source_type, str)
++            or source_type not in ALLOWED_SOURCE_TYPES
++        ):
+             raise ScenarioContractError(
+-                f"Rule '{field}' uses unsupported source_type '{source_type}'."
++                f"Rule '{field}' uses unsupported source_type "
++                f"'{source_type}'. Allowed values: "
++                f"{', '.join(sorted(ALLOWED_SOURCE_TYPES))}."
+             )
+-        if criticality not in ALLOWED_CRITICALITY:
++
++        if (
++            not isinstance(criticality, str)
++            or criticality not in ALLOWED_CRITICALITY
++        ):
+             raise ScenarioContractError(
+-                f"Rule '{field}' criticality must be 'critical' or 'expected'."
++                f"Rule '{field}' criticality must be "
++                "'critical' or 'expected'."
+             )
+-        if rule.get("absence_policy", "required") not in {"required", "allowed"}:
++
++        absence_policy = rule.get("absence_policy", "required")
++
++        if (
++            not isinstance(absence_policy, str)
++            or absence_policy not in {"required", "allowed"}
++        ):
+             raise ScenarioContractError(
+-                f"Rule '{field}' absence_policy must be 'required' or 'allowed'."
++                f"Rule '{field}' absence_policy must be "
++                "'required' or 'allowed'."
+             )
++
+     return scenario
+ 
+ 
+ def load_scenario(path: str | Path) -> dict[str, Any]:
+     scenario_path = Path(path)
++
+     if not scenario_path.is_file():
+-        raise FileNotFoundError(f"Scenario file not found: {scenario_path}")
++        raise FileNotFoundError(
++            f"Scenario file not found: {scenario_path}"
++        )
++
+     with scenario_path.open("r", encoding="utf-8-sig") as file:
+         data = yaml.safe_load(file)
++
+     return validate_scenario(data)
+diff --git a/examples/scenarios/sc-01-crashloopbackoff/scenario.yaml b/examples/scenarios/sc-01-crashloopbackoff/scenario.yaml
+index b7e60ae..1fb6c69 100644
+--- a/examples/scenarios/sc-01-crashloopbackoff/scenario.yaml
++++ b/examples/scenarios/sc-01-crashloopbackoff/scenario.yaml
+@@ -21,10 +21,10 @@ required_observations:
+     source_type: pod_status
+     criticality: expected
+   - field: container_image
+-    source_type: pod_spec
++    source_type: pod_status
+     criticality: critical
+   - field: resource_requests_limits
+-    source_type: pod_spec
++    source_type: pod_status
+     criticality: expected
+   - field: logs_current
+     source_type: pod_logs
+@@ -33,5 +33,5 @@ required_observations:
+     source_type: pod_logs
+     criticality: expected
+   - field: linked_events
+-    source_type: events
+-    criticality: expected
++    source_type: pod_events
++    criticality: expected
+\ No newline at end of file
+diff --git a/examples/scenarios/sc-01-crashloopbackoff/snapshot.json b/examples/scenarios/sc-01-crashloopbackoff/snapshot.json
+index ed24ee8..18d2358 100644
+--- a/examples/scenarios/sc-01-crashloopbackoff/snapshot.json
++++ b/examples/scenarios/sc-01-crashloopbackoff/snapshot.json
+@@ -116,7 +116,7 @@
+       "evidence_id": "E-SC01-003",
+       "snapshot_id": "SNAP-SC01-DEMO-001",
+       "incident_id": "INC-SC01-DEMO-001",
+-      "source_type": "pod_spec",
++      "source_type": "pod_status",
+       "tool_name": "get_pod_status",
+       "namespace": "opspilot-lab",
+       "pod_name": "demo-api",
+@@ -199,7 +199,7 @@
+       "evidence_id": "E-SC01-006",
+       "snapshot_id": "SNAP-SC01-DEMO-001",
+       "incident_id": "INC-SC01-DEMO-001",
+-      "source_type": "events",
++      "source_type": "pod_events",
+       "tool_name": "get_recent_events",
+       "namespace": "opspilot-lab",
+       "pod_name": "demo-api",
+diff --git a/examples/scenarios/sc-01-crashloopbackoff/snapshot_bad_hash.json b/examples/scenarios/sc-01-crashloopbackoff/snapshot_bad_hash.json
+index 3894cd1..4f7e1e0 100644
+--- a/examples/scenarios/sc-01-crashloopbackoff/snapshot_bad_hash.json
++++ b/examples/scenarios/sc-01-crashloopbackoff/snapshot_bad_hash.json
+@@ -116,7 +116,7 @@
+       "evidence_id": "E-SC01-003",
+       "snapshot_id": "SNAP-SC01-DEMO-001",
+       "incident_id": "INC-SC01-DEMO-001",
+-      "source_type": "pod_spec",
++      "source_type": "pod_status",
+       "tool_name": "get_pod_status",
+       "namespace": "opspilot-lab",
+       "pod_name": "demo-api",
+@@ -199,7 +199,7 @@
+       "evidence_id": "E-SC01-006",
+       "snapshot_id": "SNAP-SC01-DEMO-001",
+       "incident_id": "INC-SC01-DEMO-001",
+-      "source_type": "events",
++      "source_type": "pod_events",
+       "tool_name": "get_recent_events",
+       "namespace": "opspilot-lab",
+       "pod_name": "demo-api",
+@@ -231,4 +231,4 @@
+       "payload_hash": "fb9929a5b9600c0e8b57c2114df0afd4b692f35a9124e9ed81ef38972228b337"
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/examples/scenarios/sc-01-crashloopbackoff/snapshot_conflicted.json b/examples/scenarios/sc-01-crashloopbackoff/snapshot_conflicted.json
+index bd57222..4332192 100644
+--- a/examples/scenarios/sc-01-crashloopbackoff/snapshot_conflicted.json
++++ b/examples/scenarios/sc-01-crashloopbackoff/snapshot_conflicted.json
+@@ -117,7 +117,7 @@
+       "evidence_id": "E-SC01-003",
+       "snapshot_id": "SNAP-SC01-DEMO-001",
+       "incident_id": "INC-SC01-DEMO-001",
+-      "source_type": "pod_spec",
++      "source_type": "pod_status",
+       "tool_name": "get_pod_status",
+       "namespace": "opspilot-lab",
+       "pod_name": "demo-api",
+@@ -200,7 +200,7 @@
+       "evidence_id": "E-SC01-006",
+       "snapshot_id": "SNAP-SC01-DEMO-001",
+       "incident_id": "INC-SC01-DEMO-001",
+-      "source_type": "events",
++      "source_type": "pod_events",
+       "tool_name": "get_recent_events",
+       "namespace": "opspilot-lab",
+       "pod_name": "demo-api",
+@@ -273,4 +273,4 @@
+       "payload_hash": "eeeb196b6e31692e8ac0f3b7368237a794f161516de1d50dfbebe3929d6d4827"
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/examples/scenarios/sc-01-crashloopbackoff/snapshot_missing_previous_logs.json b/examples/scenarios/sc-01-crashloopbackoff/snapshot_missing_previous_logs.json
+index 9ee2841..0530f16 100644
+--- a/examples/scenarios/sc-01-crashloopbackoff/snapshot_missing_previous_logs.json
++++ b/examples/scenarios/sc-01-crashloopbackoff/snapshot_missing_previous_logs.json
+@@ -115,7 +115,7 @@
+       "evidence_id": "E-SC01-003",
+       "snapshot_id": "SNAP-SC01-DEMO-001",
+       "incident_id": "INC-SC01-DEMO-001",
+-      "source_type": "pod_spec",
++      "source_type": "pod_status",
+       "tool_name": "get_pod_status",
+       "namespace": "opspilot-lab",
+       "pod_name": "demo-api",
+@@ -177,7 +177,7 @@
+       "evidence_id": "E-SC01-006",
+       "snapshot_id": "SNAP-SC01-DEMO-001",
+       "incident_id": "INC-SC01-DEMO-001",
+-      "source_type": "events",
++      "source_type": "pod_events",
+       "tool_name": "get_recent_events",
+       "namespace": "opspilot-lab",
+       "pod_name": "demo-api",
+@@ -209,4 +209,4 @@
+       "payload_hash": "fb9929a5b9600c0e8b57c2114df0afd4b692f35a9124e9ed81ef38972228b337"
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/examples/scenarios/sc-01-crashloopbackoff/snapshot_stale_previous_logs.json b/examples/scenarios/sc-01-crashloopbackoff/snapshot_stale_previous_logs.json
+index b213191..4c75500 100644
+--- a/examples/scenarios/sc-01-crashloopbackoff/snapshot_stale_previous_logs.json
++++ b/examples/scenarios/sc-01-crashloopbackoff/snapshot_stale_previous_logs.json
+@@ -116,7 +116,7 @@
+       "evidence_id": "E-SC01-003",
+       "snapshot_id": "SNAP-SC01-DEMO-001",
+       "incident_id": "INC-SC01-DEMO-001",
+-      "source_type": "pod_spec",
++      "source_type": "pod_status",
+       "tool_name": "get_pod_status",
+       "namespace": "opspilot-lab",
+       "pod_name": "demo-api",
+@@ -199,7 +199,7 @@
+       "evidence_id": "E-SC01-006",
+       "snapshot_id": "SNAP-SC01-DEMO-001",
+       "incident_id": "INC-SC01-DEMO-001",
+-      "source_type": "events",
++      "source_type": "pod_events",
+       "tool_name": "get_recent_events",
+       "namespace": "opspilot-lab",
+       "pod_name": "demo-api",
+@@ -231,4 +231,4 @@
+       "payload_hash": "fb9929a5b9600c0e8b57c2114df0afd4b692f35a9124e9ed81ef38972228b337"
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/examples/scenarios/sc-02-imagepullbackoff/scenario.yaml b/examples/scenarios/sc-02-imagepullbackoff/scenario.yaml
+index f6723c6..b73c48e 100644
+--- a/examples/scenarios/sc-02-imagepullbackoff/scenario.yaml
++++ b/examples/scenarios/sc-02-imagepullbackoff/scenario.yaml
+@@ -14,18 +14,19 @@ required_observations:
+     expected_value: ImagePullBackOff
+     criticality: critical
+   - field: container_image
+-    source_type: pod_spec
++    source_type: pod_status
+     criticality: critical
+   - field: linked_events
+-    source_type: events
++    source_type: pod_events
+     expected_value: ErrImagePull
+     criticality: critical
+   - field: event_timestamps
+-    source_type: events
++    source_type: pod_events
+     criticality: expected
+   - field: no_errimageneverpull
+-    source_type: manifest
++    source_type: pod_status
+     criticality: critical
++    note: Verify the actual Pod imagePullPolicy. Always and IfNotPresent attempt pulls; Never does not.
+   - field: logs_current
+     source_type: pod_logs
+     criticality: expected
+@@ -35,4 +36,4 @@ required_observations:
+     source_type: pod_logs
+     criticality: expected
+     expected_absence: true
+-    absence_policy: allowed
++    absence_policy: allowed
+\ No newline at end of file
+diff --git a/examples/scenarios/sc-04-oomkilled/scenario.yaml b/examples/scenarios/sc-04-oomkilled/scenario.yaml
+index f73eb65..2bddebe 100644
+--- a/examples/scenarios/sc-04-oomkilled/scenario.yaml
++++ b/examples/scenarios/sc-04-oomkilled/scenario.yaml
+@@ -18,14 +18,14 @@ required_observations:
+     expected_condition: ">= 2"
+     criticality: critical
+   - field: resource_limits
+-    source_type: pod_spec
++    source_type: pod_status
+     criticality: critical
+   - field: resource_requests
+-    source_type: pod_spec
++    source_type: pod_status
+     criticality: expected
+   - field: logs_current_or_previous
+     source_type: pod_logs
+     criticality: expected
+   - field: linked_events
+-    source_type: events
+-    criticality: expected
++    source_type: pod_events
++    criticality: expected
+\ No newline at end of file
+diff --git a/scenarios/sc-01-crashloopbackoff/scenario.yaml b/scenarios/sc-01-crashloopbackoff/scenario.yaml
+index 4821583..a3046cf 100644
+--- a/scenarios/sc-01-crashloopbackoff/scenario.yaml
++++ b/scenarios/sc-01-crashloopbackoff/scenario.yaml
+@@ -1,12 +1,13 @@
+-# Scenario contract - SC-01 CrashLoopBackOff (spec §10.6 row 1)
++
++# Scenario contract - SC-01 CrashLoopBackOff
+ #
+ # This file is a contract for observers/EQG (S3), NOT a source of fabricated data:
+ # missing fields must stay null/unavailable in collected evidence (NFR-01).
+ scenario_id: SC-01
+ title: CrashLoopBackOff (container Waiting reason)
+ family: crashloopbackoff
+-status: implemented-untested   # becomes tested after G1 (S1-06)
+-spec_reference: "Cahier des charges §9.3, §10.6 row 1; S1 milestone §17.2"
++status: implemented-untested
++spec_reference: "Cahier des charges section 9.3, section 10.6 row 1; S1 milestone section 17.2"
+ demo_behavior: demo-app/app.py SCENARIO=crashloop (logs startup, sleeps 3s, exits 1)
+ deployment: sc-01-crashloopbackoff/deployment.yaml
+ 
+@@ -28,27 +29,27 @@ required_observations:
+     source_type: pod_status
+     expected_condition: ">= 3 within ~3 minutes"
+     criticality: critical
+-  - field: last_state_terminated   # e.g. reason Error / exit code 1
++  - field: last_state_terminated
+     source_type: pod_status
+     criticality: expected
+   - field: container_image
+-    source_type: pod_spec
++    source_type: pod_status
+     criticality: critical
+   - field: resource_requests_limits
+-    source_type: pod_spec
++    source_type: pod_status
+     criticality: expected
+   - field: logs_current
+     source_type: pod_logs
+     criticality: expected
+-  - field: logs_previous          # "previous" log = most useful proof (spec §10.4)
++  - field: logs_previous
+     source_type: pod_logs
+     criticality: expected
+-    note: absence does NOT authorize inventing the root cause (spec §10.6)
+-  - field: linked_events           # e.g. BackOff / Unhealthy, bound to Pod UID
+-    source_type: events
++    note: absence does NOT authorize inventing the root cause (section 10.6)
++  - field: linked_events
++    source_type: pod_events
+     criticality: expected
+ 
+-# Pedagogical trap this scenario documents (spec §9.3 / §10.4):
++# Pedagogical trap this scenario documents:
+ # The POD PHASE typically stays "Running" while the CONTAINER state is
+ # "Waiting - CrashLoopBackOff". CrashLoopBackOff is never a Pod phase.
+ expected_pitfall: pod_phase_running_with_container_waiting_crashloopbackoff
+diff --git a/scenarios/sc-02-imagepullbackoff/scenario.yaml b/scenarios/sc-02-imagepullbackoff/scenario.yaml
+index 36f312b..0e9e7a8 100644
+--- a/scenarios/sc-02-imagepullbackoff/scenario.yaml
++++ b/scenarios/sc-02-imagepullbackoff/scenario.yaml
+@@ -1,52 +1,52 @@
+-# Scenario contract - SC-02 ImagePullBackOff (spec §10.6 row 2)
++
++# Scenario contract - SC-02 ImagePullBackOff
+ scenario_id: SC-02
+ title: ImagePullBackOff (kubelet pull attempts fail on an unresolvable registry host)
+ family: imagepullbackoff
+-status: implemented-untested   # tested after the real run (S1)
+-spec_reference: "Cahier des charges §9.2, §10.6 row 2"
+-demo_behavior: "manifest-only: image on the reserved .invalid host (RFC 2606) with imagePullPolicy: Always -> the kubelet genuinely attempts pulls; ErrImagePull first, then the ImagePullBackOff back-off cycle. Correction of the earlier `Never` design, which yielded ErrImageNeverPull instead (never pull attempted)."
++status: implemented-untested
++spec_reference: "Cahier des charges section 9.2, section 10.6 row 2"
++demo_behavior: "manifest-only: image on the reserved .invalid host (RFC 2606) with imagePullPolicy: Always -> the kubelet genuinely attempts pulls; ErrImagePull first, then the ImagePullBackOff back-off cycle. Correction of the earlier Never design, which yielded ErrImageNeverPull instead."
+ deployment: sc-02-imagepullbackoff/deployment.yaml
+ 
+ required_observations:
+   - field: pod_uid
+     source_type: pod_status
+     criticality: critical
+-  - field: pod_phase                # expected Pending: container never starts
++  - field: pod_phase
+     source_type: pod_status
+     criticality: critical
+   - field: container_state_waiting_reason
+     source_type: pod_status
+-    expected_value: ImagePullBackOff # ErrImagePull on first attempt, then back-off cycling
++    expected_value: ImagePullBackOff
+     criticality: critical
+-  - field: container_image          # image declared in spec must match the manifest
+-    source_type: pod_spec
++  - field: container_image
++    source_type: pod_status
+     criticality: critical
+-  - field: linked_events            # Warning/Failed: ErrImagePull, then ImagePullBackOff
+-    source_type: events
++  - field: linked_events
++    source_type: pod_events
+     expected_value: ErrImagePull
+     criticality: critical
+-  - field: event_timestamps         # firstTimestamp/lastTimestamp/count preserved
+-    source_type: events
++  - field: event_timestamps
++    source_type: pod_events
+     criticality: expected
+-  - field: no_errimageneverpull     # static guard on the pull design
+-    source_type: manifest
++  - field: no_errimageneverpull
++    source_type: pod_status
+     criticality: critical
+-    note: imagePullPolicy must attempt pulls (Always/IfNotPresent); policy Never yields ErrImageNeverPull, which is NOT this scenario's family
++    note: Verify the actual Pod imagePullPolicy. Always and IfNotPresent attempt pulls; Never does not.
+   - field: logs_current
+     source_type: pod_logs
+     criticality: expected
+     expected_absence: true
+     absence_policy: allowed
+-    note: absence is normal because the container never started; unexpected application logs are a contradiction to investigate
+-
++    note: Absence is normal because the container never started; unexpected application logs are a contradiction to investigate.
+   - field: logs_previous
+     source_type: pod_logs
+     criticality: expected
+     expected_absence: true
+     absence_policy: allowed
+-    note: absence is normal because the container never started
++    note: Absence is normal because the container never started.
+ 
+ expected_pitfall: |
+   (1) using imagePullPolicy: Never and mistaking ErrImageNeverPull for a genuine
+-  ImagePullBackOff cycle (corrected by this review); (2) inventing app logs for a
+-  container that never started (absence must be recorded as unavailable, NFR-01).
++  ImagePullBackOff cycle; (2) inventing app logs for a container that never started.
++  Absence must be recorded as unavailable (NFR-01).
+diff --git a/scenarios/sc-04-oomkilled/scenario.yaml b/scenarios/sc-04-oomkilled/scenario.yaml
+index 795dde5..bd58212 100644
+--- a/scenarios/sc-04-oomkilled/scenario.yaml
++++ b/scenarios/sc-04-oomkilled/scenario.yaml
+@@ -1,9 +1,10 @@
+-# Scenario contract - SC-04 OOMKilled (spec §10.6 row 3)
++
++# Scenario contract - SC-04 OOMKilled
+ scenario_id: SC-04
+ title: OOMKilled (container terminated beyond the memory limit)
+ family: oomkilled
+ status: implemented-untested
+-spec_reference: "Cahier des charges §9.2, §10.6 row 3"
++spec_reference: "Cahier des charges section 9.2, section 10.6 row 3"
+ demo_behavior: demo-app/app.py SCENARIO=oom (unbounded allocation under a 64Mi container limit)
+ deployment: sc-04-oomkilled/deployment.yaml
+ 
+@@ -15,26 +16,26 @@ required_observations:
+     source_type: pod_status
+     expected_value: OOMKilled
+     criticality: critical
+-  - field: exit_code               # must be OBSERVED; 137 = SIGKILL expected but NOT presumed (spec §10.6)
++  - field: exit_code
+     source_type: pod_status
+     criticality: critical
+-    note: "the exit code must never be assumed — report only what the API actually returned"
++    note: "The exit code must be observed from the Kubernetes API. Exit code 137 must never be presumed."
+   - field: restart_count
+     source_type: pod_status
+     expected_condition: ">= 2"
+     criticality: critical
+-  - field: resource_limits         # memory limits read from the container SPEC (spec §10.4)
+-    source_type: pod_spec
++  - field: resource_limits
++    source_type: pod_status
+     criticality: critical
+   - field: resource_requests
+-    source_type: pod_spec
++    source_type: pod_status
+     criticality: expected
+-  - field: logs_current_or_previous # current and previous logs, if retained
++  - field: logs_current_or_previous
+     source_type: pod_logs
+     criticality: expected
+-    note: absence does not authorize assuming OOM (the kill is proven by lastState, not by logs)
+-  - field: linked_events           # e.g. OOMKilling/OOMKilled node events, when exposed
+-    source_type: events
++    note: Absence does not authorize assuming OOM. The kill is proven by lastState, not by logs.
++  - field: linked_events
++    source_type: pod_events
+     criticality: expected
+ 
+ expected_pitfall: presuming_exit_code_137_without_observation
+diff --git a/tests/eqg/test_engine.py b/tests/eqg/test_engine.py
+index d4a7613..a87f501 100644
+--- a/tests/eqg/test_engine.py
++++ b/tests/eqg/test_engine.py
+@@ -1,121 +1,364 @@
++
+ from copy import deepcopy
+ 
+ from eqg import FreshnessPolicy, evaluate_snapshot
+ from eqg.hashing import calculate_payload_hash
+-from tests.eqg.helpers import crashloop_payload, make_item, make_snapshot, small_scenario
++from tests.eqg.helpers import (
++    crashloop_payload,
++    make_item,
++    make_snapshot,
++    small_scenario,
++)
+ 
+ 
+ def base_items():
+-    status = make_item("E-001", "pod_status", "get_pod_status", crashloop_payload())
+-    logs = make_item("E-002", "pod_logs", "get_pod_logs", {"previous": True, "available": True, "logs": "startup failed"})
++    status = make_item(
++        "E-001",
++        "pod_status",
++        "get_pod_status",
++        crashloop_payload(),
++    )
++    logs = make_item(
++        "E-002",
++        "pod_logs",
++        "get_pod_logs",
++        {
++            "previous": True,
++            "available": True,
++            "logs": "startup failed",
++        },
++    )
+     return [status, logs]
+ 
+ 
+ def test_complete_evidence_returns_sufficient():
+     items = base_items()
+-    result = evaluate_snapshot(make_snapshot(items), small_scenario(), freshness_policy=FreshnessPolicy(max_age_seconds_by_source={"pod_status": 600, "pod_logs": 600}))
++
++    result = evaluate_snapshot(
++        make_snapshot(items),
++        small_scenario(),
++        freshness_policy=FreshnessPolicy(
++            max_age_seconds_by_source={
++                "pod_status": 600,
++                "pod_logs": 600,
++            }
++        ),
++    )
++
+     assert result.decision == "SUFFICIENT"
+     assert result.permission.startswith("confirmed_diagnosis_allowed")
+ 
+ 
+ def test_missing_critical_observation_returns_partial_not_invalid_provenance():
+     scenario = small_scenario()
+-    items = [make_item("E-001", "pod_status", "get_pod_status", {"pod": {"name": "demo-api", "uid": "pod-uid-1", "namespace": "opspilot-lab", "phase": "Running"}})]
+-    result = evaluate_snapshot(make_snapshot(items), scenario)
++
++    items = [
++        make_item(
++            "E-001",
++            "pod_status",
++            "get_pod_status",
++            {
++                "pod": {
++                    "name": "demo-api",
++                    "uid": "pod-uid-1",
++                    "namespace": "opspilot-lab",
++                    "phase": "Running",
++                }
++            },
++        )
++    ]
++
++    result = evaluate_snapshot(
++        make_snapshot(items),
++        scenario,
++    )
++
+     assert result.decision == "PARTIAL"
+-    assert any(issue.code == "CRITICAL_OBSERVATION_MISSING" for issue in result.issues)
++    assert any(
++        issue.code == "CRITICAL_OBSERVATION_MISSING"
++        for issue in result.issues
++    )
+ 
+ 
+ def test_optional_absence_does_not_make_evidence_partial():
+     scenario = small_scenario()
+     scenario["required_observations"][-1]["absence_policy"] = "allowed"
+-    items = [make_item("E-001", "pod_status", "get_pod_status", crashloop_payload())]
+-    result = evaluate_snapshot(make_snapshot(items), scenario, freshness_policy=FreshnessPolicy(max_age_seconds_by_source={"pod_status": 600}))
++
++    items = [
++        make_item(
++            "E-001",
++            "pod_status",
++            "get_pod_status",
++            crashloop_payload(),
++        )
++    ]
++
++    result = evaluate_snapshot(
++        make_snapshot(items),
++        scenario,
++        freshness_policy=FreshnessPolicy(
++            max_age_seconds_by_source={"pod_status": 600}
++        ),
++    )
++
+     assert result.decision == "SUFFICIENT"
+ 
+ 
+ def test_expected_absence_passes_when_absent():
+     scenario = {
+-        "scenario_id": "SC-02-TEST", "title": "Image pull", "family": "imagepullbackoff",
++        "scenario_id": "SC-02-TEST",
++        "title": "Image pull",
++        "family": "imagepullbackoff",
+         "required_observations": [
+-            {"field": "logs_current", "source_type": "pod_logs", "criticality": "expected", "expected_absence": True, "absence_policy": "allowed"}
++            {
++                "field": "logs_current",
++                "source_type": "pod_logs",
++                "criticality": "expected",
++                "expected_absence": True,
++                "absence_policy": "allowed",
++            }
+         ],
+     }
+-    items = [make_item("E-001", "pod_status", "get_pod_status", {"pod": {"name": "demo-api", "uid": "pod-uid-1", "namespace": "opspilot-lab", "phase": "Pending"}})]
+-    result = evaluate_snapshot(make_snapshot(items), scenario, freshness_policy=FreshnessPolicy(max_age_seconds_by_source={"pod_status": 600}))
++
++    items = [
++        make_item(
++            "E-001",
++            "pod_status",
++            "get_pod_status",
++            {
++                "pod": {
++                    "name": "demo-api",
++                    "uid": "pod-uid-1",
++                    "namespace": "opspilot-lab",
++                    "phase": "Pending",
++                }
++            },
++        )
++    ]
++
++    result = evaluate_snapshot(
++        make_snapshot(items),
++        scenario,
++        freshness_policy=FreshnessPolicy(
++            max_age_seconds_by_source={"pod_status": 600}
++        ),
++    )
++
+     assert result.decision == "SUFFICIENT"
+ 
+ 
+ def test_unexpected_logs_when_absence_is_expected_returns_conflicted():
+     scenario = {
+-        "scenario_id": "SC-02-TEST", "title": "Image pull", "family": "imagepullbackoff",
++        "scenario_id": "SC-02-TEST",
++        "title": "Image pull",
++        "family": "imagepullbackoff",
+         "required_observations": [
+-            {"field": "logs_current", "source_type": "pod_logs", "criticality": "expected", "expected_absence": True, "absence_policy": "allowed"}
++            {
++                "field": "logs_current",
++                "source_type": "pod_logs",
++                "criticality": "expected",
++                "expected_absence": True,
++                "absence_policy": "allowed",
++            }
+         ],
+     }
++
+     items = [
+-        make_item("E-001", "pod_status", "get_pod_status", {"pod": {"name": "demo-api", "uid": "pod-uid-1", "namespace": "opspilot-lab", "phase": "Pending"}}),
+-        make_item("E-002", "pod_logs", "get_pod_logs", {"previous": False, "available": True, "logs": "application started"}),
++        make_item(
++            "E-001",
++            "pod_status",
++            "get_pod_status",
++            {
++                "pod": {
++                    "name": "demo-api",
++                    "uid": "pod-uid-1",
++                    "namespace": "opspilot-lab",
++                    "phase": "Pending",
++                }
++            },
++        ),
++        make_item(
++            "E-002",
++            "pod_logs",
++            "get_pod_logs",
++            {
++                "previous": False,
++                "available": True,
++                "logs": "application started",
++            },
++        ),
+     ]
+-    result = evaluate_snapshot(make_snapshot(items), scenario)
++
++    result = evaluate_snapshot(
++        make_snapshot(items),
++        scenario,
++    )
++
+     assert result.decision == "CONFLICTED"
+-    assert any(issue.code == "UNEXPECTED_EVIDENCE_PRESENT" for issue in result.issues)
++    assert any(
++        issue.code == "UNEXPECTED_EVIDENCE_PRESENT"
++        for issue in result.issues
++    )
+ 
+ 
+ def test_hash_mismatch_returns_invalid_provenance():
+     items = base_items()
+-    items[0]["payload"]["pod"]["phase"] = "Failed"  # Do not recompute the hash.
+-    result = evaluate_snapshot(make_snapshot(items), small_scenario())
++    items[0]["payload"]["pod"]["phase"] = "Failed"
++
++    # Do not recompute the hash: this test deliberately corrupts integrity.
++    result = evaluate_snapshot(
++        make_snapshot(items),
++        small_scenario(),
++    )
++
+     assert result.decision == "INVALID_PROVENANCE"
+-    assert any(issue.code == "PAYLOAD_HASH_MISMATCH" for issue in result.issues)
++    assert any(
++        issue.code == "PAYLOAD_HASH_MISMATCH"
++        for issue in result.issues
++    )
+ 
+ 
+ def test_incident_mismatch_returns_invalid_provenance():
+     items = base_items()
+     items[0]["incident_id"] = "INC-OTHER"
+-    result = evaluate_snapshot(make_snapshot(items), small_scenario())
++
++    result = evaluate_snapshot(
++        make_snapshot(items),
++        small_scenario(),
++    )
++
+     assert result.decision == "INVALID_PROVENANCE"
+-    assert any(issue.code == "INCIDENT_ID_MISMATCH" for issue in result.issues)
++    assert any(
++        issue.code == "INCIDENT_ID_MISMATCH"
++        for issue in result.issues
++    )
+ 
+ 
+ def test_old_evidence_with_configured_max_age_returns_stale():
+-    items = [make_item("E-001", "pod_status", "get_pod_status", crashloop_payload(), collected_at="2026-11-12T23:00:00Z")]
+-    result = evaluate_snapshot(make_snapshot(items), small_scenario(), freshness_policy=FreshnessPolicy(max_age_seconds_by_source={"pod_status": 300}))
++    items = [
++        make_item(
++            "E-001",
++            "pod_status",
++            "get_pod_status",
++            crashloop_payload(),
++            collected_at="2026-11-12T23:00:00Z",
++        )
++    ]
++
++    result = evaluate_snapshot(
++        make_snapshot(items),
++        small_scenario(),
++        freshness_policy=FreshnessPolicy(
++            max_age_seconds_by_source={"pod_status": 300}
++        ),
++    )
++
+     assert result.decision == "STALE"
+-    assert any(issue.code == "EVIDENCE_TOO_OLD" for issue in result.issues)
++    assert any(
++        issue.code == "EVIDENCE_TOO_OLD"
++        for issue in result.issues
++    )
+ 
+ 
+ def test_wrong_pod_uid_returns_stale():
+     items = base_items()
+-    result = evaluate_snapshot(make_snapshot(items), small_scenario(), freshness_policy=FreshnessPolicy(expected_pod_uid="a-different-uid"))
++
++    result = evaluate_snapshot(
++        make_snapshot(items),
++        small_scenario(),
++        freshness_policy=FreshnessPolicy(
++            expected_pod_uid="a-different-uid"
++        ),
++    )
++
+     assert result.decision == "STALE"
+-    assert any(issue.code == "POD_UID_NOT_CURRENT" for issue in result.issues)
++    assert any(
++        issue.code == "POD_UID_NOT_CURRENT"
++        for issue in result.issues
++    )
+ 
+ 
+ def test_two_different_pod_uids_for_same_pod_name_returns_stale():
+-    first = make_item("E-001", "pod_status", "get_pod_status", crashloop_payload())
++    first = make_item(
++        "E-001",
++        "pod_status",
++        "get_pod_status",
++        crashloop_payload(),
++    )
++
+     second_payload = crashloop_payload()
+     second_payload["pod"]["uid"] = "pod-uid-2"
+-    second = make_item("E-002", "pod_status", "get_pod_status", second_payload, pod_uid="pod-uid-2", collected_at="2026-11-13T00:00:01Z")
+-    result = evaluate_snapshot(make_snapshot([first, second]), small_scenario())
++
++    second = make_item(
++        "E-002",
++        "pod_status",
++        "get_pod_status",
++        second_payload,
++        pod_uid="pod-uid-2",
++        collected_at="2026-11-13T00:00:01Z",
++    )
++
++    result = evaluate_snapshot(
++        make_snapshot([first, second]),
++        small_scenario(),
++    )
++
+     assert result.decision == "STALE"
+-    assert any(issue.code == "MULTIPLE_POD_UIDS_FOR_NAME" for issue in result.issues)
++    assert any(
++        issue.code == "MULTIPLE_POD_UIDS_FOR_NAME"
++        for issue in result.issues
++    )
+ 
+ 
+ def test_same_time_conflicting_container_wait_reason_returns_conflicted():
+-    first = make_item("E-001", "pod_status", "get_pod_status", crashloop_payload())
++    first = make_item(
++        "E-001",
++        "pod_status",
++        "get_pod_status",
++        crashloop_payload(),
++    )
++
+     second_payload = crashloop_payload()
+-    second_payload["containers"][0]["state"]["waiting"]["reason"] = "ImagePullBackOff"
+-    second = make_item("E-002", "pod_status", "get_pod_status", second_payload, collected_at="2026-11-13T00:00:01Z")
+-    result = evaluate_snapshot(make_snapshot([first, second]), small_scenario())
++    second_payload["containers"][0]["state"]["waiting"]["reason"] = (
++        "ImagePullBackOff"
++    )
++
++    second = make_item(
++        "E-002",
++        "pod_status",
++        "get_pod_status",
++        second_payload,
++        collected_at="2026-11-13T00:00:01Z",
++    )
++
++    result = evaluate_snapshot(
++        make_snapshot([first, second]),
++        small_scenario(),
++    )
++
+     assert result.decision == "CONFLICTED"
+-    assert any(issue.code == "CONTRADICTORY_OBSERVATIONS" for issue in result.issues)
++    assert any(
++        issue.code == "CONTRADICTORY_OBSERVATIONS"
++        for issue in result.issues
++    )
+ 
+ 
+ def test_running_pod_with_waiting_crashloop_is_not_a_conflict():
+-    items = [make_item("E-001", "pod_status", "get_pod_status", crashloop_payload())]
+-    result = evaluate_snapshot(make_snapshot(items), small_scenario())
+-    assert result.decision == "PARTIAL"  # previous logs are missing, not a consistency failure
++    items = [
++        make_item(
++            "E-001",
++            "pod_status",
++            "get_pod_status",
++            crashloop_payload(),
++        )
++    ]
++
++    result = evaluate_snapshot(
++        make_snapshot(items),
++        small_scenario(),
++    )
++
++    assert result.decision == "PARTIAL"
+     assert result.dimensions["consistency"].status == "pass"
+ 
+ 
+@@ -123,81 +366,226 @@ def test_resource_version_is_not_used_as_a_clock():
+     items = base_items()
+     items[0]["resource_version"] = "999999999999"
+     items[1]["resource_version"] = "1"
+-    result = evaluate_snapshot(make_snapshot(items), small_scenario(), freshness_policy=FreshnessPolicy(max_age_seconds_by_source={"pod_status": 600, "pod_logs": 600}))
++
++    result = evaluate_snapshot(
++        make_snapshot(items),
++        small_scenario(),
++        freshness_policy=FreshnessPolicy(
++            max_age_seconds_by_source={
++                "pod_status": 600,
++                "pod_logs": 600,
++            }
++        ),
++    )
++
+     assert result.decision == "SUFFICIENT"
+ 
+ 
+ def test_naive_collected_at_is_invalid_provenance():
+     items = base_items()
+     items[0]["collected_at"] = "2026-11-13T00:00:00"
+-    result = evaluate_snapshot(make_snapshot(items), small_scenario())
++
++    result = evaluate_snapshot(
++        make_snapshot(items),
++        small_scenario(),
++    )
++
+     assert result.decision == "INVALID_PROVENANCE"
+-    assert any(issue.code == "COLLECTED_AT_INVALID" for issue in result.issues)
++    assert any(
++        issue.code == "COLLECTED_AT_INVALID"
++        for issue in result.issues
++    )
+ 
+ 
+ def test_source_tool_mismatch_is_invalid_provenance():
+     items = base_items()
+     items[1]["tool_name"] = "get_pod_status"
+     items[1]["payload_hash"] = calculate_payload_hash(items[1]["payload"])
++
+     snapshot = make_snapshot(items)
+-    result = evaluate_snapshot(snapshot, small_scenario())
++    result = evaluate_snapshot(
++        snapshot,
++        small_scenario(),
++    )
++
+     assert result.decision == "INVALID_PROVENANCE"
+-    assert any(issue.code == "TOOL_SOURCE_MISMATCH" for issue in result.issues)
++    assert any(
++        issue.code == "TOOL_SOURCE_MISMATCH"
++        for issue in result.issues
++    )
+ 
+ 
+ def test_restart_count_time_window_requires_multiple_timestamped_observations():
+     scenario = small_scenario()
+     scenario["required_observations"] = [
+-        {"field": "restart_count", "source_type": "pod_status", "expected_condition": ">= 3 within ~3 minutes", "criticality": "critical"}
++        {
++            "field": "restart_count",
++            "source_type": "pod_status",
++            "expected_condition": ">= 3 within ~3 minutes",
++            "criticality": "critical",
++        }
+     ]
+-    one = make_item("E-001", "pod_status", "get_pod_status", crashloop_payload(3))
+-    result = evaluate_snapshot(make_snapshot([one]), scenario)
++
++    one = make_item(
++        "E-001",
++        "pod_status",
++        "get_pod_status",
++        crashloop_payload(3),
++    )
++
++    result = evaluate_snapshot(
++        make_snapshot([one]),
++        scenario,
++    )
++
+     assert result.decision == "PARTIAL"
+-    assert any(issue.code == "TEMPORAL_CONDITION_UNVERIFIABLE" for issue in result.issues)
++    assert any(
++        issue.code == "TEMPORAL_CONDITION_UNVERIFIABLE"
++        for issue in result.issues
++    )
+ 
+ 
+ def test_restart_count_threshold_crossing_within_window_is_sufficient():
+     scenario = small_scenario()
+     scenario["required_observations"] = [
+-        {"field": "restart_count", "source_type": "pod_status", "expected_condition": ">= 3 within ~3 minutes", "criticality": "critical"}
++        {
++            "field": "restart_count",
++            "source_type": "pod_status",
++            "expected_condition": ">= 3 within ~3 minutes",
++            "criticality": "critical",
++        }
+     ]
+-    first = make_item("E-001", "pod_status", "get_pod_status", crashloop_payload(2), collected_at="2026-11-13T00:00:00Z")
+-    second = make_item("E-002", "pod_status", "get_pod_status", crashloop_payload(3), collected_at="2026-11-13T00:02:00Z")
+-    result = evaluate_snapshot(make_snapshot([first, second]), scenario, freshness_policy=FreshnessPolicy(max_age_seconds_by_source={"pod_status": 600}))
++
++    first = make_item(
++        "E-001",
++        "pod_status",
++        "get_pod_status",
++        crashloop_payload(2),
++        collected_at="2026-11-13T00:00:00Z",
++    )
++
++    second = make_item(
++        "E-002",
++        "pod_status",
++        "get_pod_status",
++        crashloop_payload(3),
++        collected_at="2026-11-13T00:02:00Z",
++    )
++
++    result = evaluate_snapshot(
++        make_snapshot([first, second]),
++        scenario,
++        freshness_policy=FreshnessPolicy(
++            max_age_seconds_by_source={"pod_status": 600}
++        ),
++    )
++
+     assert result.decision == "SUFFICIENT"
+ 
+ 
+ def test_event_without_matching_involved_object_uid_is_not_linked_to_pod():
+     scenario = {
+-        "scenario_id": "SC-EVENT", "title": "Event linkage", "family": "imagepullbackoff",
++        "scenario_id": "SC-EVENT",
++        "title": "Event linkage",
++        "family": "imagepullbackoff",
+         "required_observations": [
+-            {"field": "linked_events", "source_type": "events", "criticality": "critical", "expected_value": "ErrImagePull"}
++            {
++                "field": "linked_events",
++                "source_type": "pod_events",
++                "criticality": "critical",
++                "expected_value": "ErrImagePull",
++            }
+         ],
+     }
+-    item = make_item("E-001", "events", "get_recent_events", {
+-        "events": [{"reason": "ErrImagePull", "message": "pull failed", "involvedObject": {"kind": "Pod", "name": "demo-api"}}]
+-    })
+-    result = evaluate_snapshot(make_snapshot([item]), scenario)
++
++    item = make_item(
++        "E-001",
++        "pod_events",
++        "get_recent_events",
++        {
++            "events": [
++                {
++                    "reason": "ErrImagePull",
++                    "message": "pull failed",
++                    "involvedObject": {
++                        "kind": "Pod",
++                        "name": "demo-api",
++                    },
++                }
++            ]
++        },
++    )
++
++    result = evaluate_snapshot(
++        make_snapshot([item]),
++        scenario,
++    )
++
+     assert result.decision == "PARTIAL"
+-    assert any(issue.code == "CRITICAL_OBSERVATION_MISSING" for issue in result.issues)
++    assert any(
++        issue.code == "CRITICAL_OBSERVATION_MISSING"
++        for issue in result.issues
++    )
+ 
+ 
+ def test_event_with_matching_involved_object_uid_is_linked():
+     scenario = {
+-        "scenario_id": "SC-EVENT", "title": "Event linkage", "family": "imagepullbackoff",
++        "scenario_id": "SC-EVENT",
++        "title": "Event linkage",
++        "family": "imagepullbackoff",
+         "required_observations": [
+-            {"field": "linked_events", "source_type": "events", "criticality": "critical", "expected_value": "ErrImagePull"}
++            {
++                "field": "linked_events",
++                "source_type": "pod_events",
++                "criticality": "critical",
++                "expected_value": "ErrImagePull",
++            }
+         ],
+     }
+-    item = make_item("E-001", "events", "get_recent_events", {
+-        "events": [{"reason": "ErrImagePull", "message": "pull failed", "involvedObject": {"kind": "Pod", "name": "demo-api", "uid": "pod-uid-1"}}]
+-    })
+-    result = evaluate_snapshot(make_snapshot([item]), scenario, freshness_policy=FreshnessPolicy(max_age_seconds_by_source={"events": 600}))
++
++    item = make_item(
++        "E-001",
++        "pod_events",
++        "get_recent_events",
++        {
++            "events": [
++                {
++                    "reason": "ErrImagePull",
++                    "message": "pull failed",
++                    "involvedObject": {
++                        "kind": "Pod",
++                        "name": "demo-api",
++                        "uid": "pod-uid-1",
++                    },
++                }
++            ]
++        },
++    )
++
++    result = evaluate_snapshot(
++        make_snapshot([item]),
++        scenario,
++        freshness_policy=FreshnessPolicy(
++            max_age_seconds_by_source={"pod_events": 600}
++        ),
++    )
++
+     assert result.decision == "SUFFICIENT"
+ 
+ 
+ def test_missing_source_specific_freshness_policy_blocks_sufficient_decision():
+     items = base_items()
+-    result = evaluate_snapshot(make_snapshot(items), small_scenario(), freshness_policy=FreshnessPolicy(max_age_seconds_by_source={"pod_status": 600}))
++
++    result = evaluate_snapshot(
++        make_snapshot(items),
++        small_scenario(),
++        freshness_policy=FreshnessPolicy(
++            max_age_seconds_by_source={"pod_status": 600}
++        ),
++    )
++
+     assert result.decision == "PARTIAL"
+-    assert any(issue.code == "FRESHNESS_POLICY_MISSING" for issue in result.issues)
++    assert any(
++        issue.code == "FRESHNESS_POLICY_MISSING"
++        for issue in result.issues
++    )
+diff --git a/tests/eqg/test_scenario_evaluations.py b/tests/eqg/test_scenario_evaluations.py
+index 9ee4050..ac02fb1 100644
+--- a/tests/eqg/test_scenario_evaluations.py
++++ b/tests/eqg/test_scenario_evaluations.py
+@@ -1,3 +1,4 @@
++
+ """End-to-end scenario evaluation tests using synthetic SC-01 evidence."""
+ 
+ from __future__ import annotations
+@@ -14,7 +15,14 @@ from eqg.hashing import calculate_payload_hash
+ 
+ 
+ ROOT = Path(__file__).resolve().parents[2]
+-SCENARIO_PATH = ROOT / "scenarios" / "sc-01-crashloopbackoff" / "scenario.yaml"
++
++SCENARIO_PATH = (
++    ROOT
++    / "scenarios"
++    / "sc-01-crashloopbackoff"
++    / "scenario.yaml"
++)
++
+ SNAPSHOT_PATH = (
+     ROOT
+     / "examples"
+@@ -22,14 +30,15 @@ SNAPSHOT_PATH = (
+     / "sc-01-crashloopbackoff"
+     / "snapshot.json"
+ )
++
+ POD_UID = "pod-uid-sc01-demo-001"
+ 
++
+ FRESHNESS_POLICY = FreshnessPolicy(
+     max_age_seconds_by_source={
+         "pod_status": 180,
+-        "pod_spec": 900,
+         "pod_logs": 900,
+-        "events": 600,
++        "pod_events": 600,
+     },
+     expected_pod_uid=POD_UID,
+ )
+@@ -38,16 +47,21 @@ FRESHNESS_POLICY = FreshnessPolicy(
+ @pytest.fixture
+ def base_snapshot():
+     """Load a fresh copy of the valid synthetic snapshot for every test."""
+-    return json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
++
++    return json.loads(
++        SNAPSHOT_PATH.read_text(encoding="utf-8")
++    )
+ 
+ 
+ def evaluate(snapshot):
+     """Run the actual EQG engine against the SC-01 contract."""
++
+     report = evaluate_snapshot(
+         snapshot=snapshot,
+         scenario=SCENARIO_PATH,
+         freshness_policy=FRESHNESS_POLICY,
+     )
++
+     return report.to_dict()
+ 
+ 
+@@ -64,14 +78,26 @@ def test_complete_evidence_returns_sufficient(base_snapshot):
+ 
+     assert result["decision"] == "SUFFICIENT"
+     assert result["issues"] == []
+-    for dimension in ("provenance", "completeness", "freshness", "consistency"):
++
++    for dimension in (
++        "provenance",
++        "completeness",
++        "freshness",
++        "consistency",
++    ):
+         assert result["dimensions"][dimension]["status"] == "pass"
+ 
+ 
+-def test_modified_payload_hash_returns_invalid_provenance(base_snapshot):
++def test_modified_payload_hash_returns_invalid_provenance(
++    base_snapshot,
++):
+     item = base_snapshot["evidence_items"][0]
+     original_hash = item["payload_hash"]
+-    item["payload_hash"] = ("0" if original_hash[0] != "0" else "1") + original_hash[1:]
++
++    item["payload_hash"] = (
++        ("0" if original_hash[0] != "0" else "1")
++        + original_hash[1:]
++    )
+ 
+     result = evaluate(base_snapshot)
+ 
+@@ -84,16 +110,20 @@ def test_modified_payload_hash_returns_invalid_provenance(base_snapshot):
+ 
+ def test_missing_previous_logs_returns_partial(base_snapshot):
+     missing_id = "E-SC01-005"
++
+     base_snapshot["evidence_items"] = [
+         item
+         for item in base_snapshot["evidence_items"]
+         if item["evidence_id"] != missing_id
+     ]
++
+     # Keep the source manifest aligned with the evidence actually present.
+     for entry in base_snapshot["source_manifest"]:
+         if entry["tool_name"] == "get_pod_logs":
+             entry["evidence_ids"] = [
+-                eid for eid in entry["evidence_ids"] if eid != missing_id
++                evidence_id
++                for evidence_id in entry["evidence_ids"]
++                if evidence_id != missing_id
+             ]
+ 
+     result = evaluate(base_snapshot)
+@@ -119,17 +149,25 @@ def test_old_previous_logs_returns_stale(base_snapshot):
+     )
+ 
+ 
+-def test_near_simultaneous_conflicting_reasons_return_conflicted(base_snapshot):
++def test_near_simultaneous_conflicting_reasons_return_conflicted(
++    base_snapshot,
++):
+     original = find_item(base_snapshot, "E-SC01-002")
++
+     conflicting = copy.deepcopy(original)
+     conflicting["evidence_id"] = "E-SC01-007"
+     conflicting["collected_at"] = "2026-11-14T12:02:31Z"
+     conflicting["resource_version"] = "opaque-E-SC01-007"
++
+     conflicting["payload"]["containers"][0]["state"]["waiting"][
+         "reason"
+     ] = "ImagePullBackOff"
+-    # Recalculate the hash: this test targets consistency, not hash integrity.
+-    conflicting["payload_hash"] = calculate_payload_hash(conflicting["payload"])
++
++    # This test targets consistency, not hash integrity.
++    conflicting["payload_hash"] = calculate_payload_hash(
++        conflicting["payload"]
++    )
++
+     base_snapshot["evidence_items"].append(conflicting)
+ 
+     status_manifest = next(
+@@ -137,8 +175,10 @@ def test_near_simultaneous_conflicting_reasons_return_conflicted(base_snapshot):
+         for entry in base_snapshot["source_manifest"]
+         if entry["tool_name"] == "get_pod_status"
+     )
++
+     status_manifest["evidence_ids"].append("E-SC01-007")
+     status_manifest["evidence_ids"].sort()
++
+     base_snapshot["captured_at"] = "2026-11-14T12:02:31Z"
+ 
+     result = evaluate(base_snapshot)
+diff --git a/tests/mcp/smoke_test_client.py b/tests/mcp/smoke_test_client.py
+index 7df58a6..36d1fc9 100644
+--- a/tests/mcp/smoke_test_client.py
++++ b/tests/mcp/smoke_test_client.py
+@@ -6,46 +6,51 @@ import json
+ 
+ from mcp import Client
+ 
++
+ MCP_URL = "http://127.0.0.1:8001/mcp"
+ 
++EXPECTED_TOOLS = {
++    "list_pods",
++    "get_pod_status",
++    "get_pod_logs",
++    "get_recent_events",
++}
++
+ 
+-async def main():
++async def main() -> None:
+     async with Client(MCP_URL) as client:
+ 
+-        # 1. Discover all registered tools.
++        # 1. Discover all registered MCP tools.
+         tools_result = await client.list_tools()
+         tool_names = {tool.name for tool in tools_result.tools}
+ 
+-        expected_tools = {
+-            "list_pods",
+-            "get_pod_status",
+-            "get_pod_logs",
+-            "get_recent_events",
+-        }
+-
+         print("Available tools:", sorted(tool_names))
+ 
+-        missing = expected_tools - tool_names
++        missing = EXPECTED_TOOLS - tool_names
+ 
+         if missing:
+-            raise RuntimeError(f"Missing MCP tools: {missing}")
++            raise RuntimeError(f"Missing MCP tools: {sorted(missing)}")
+ 
+-        # 2. Discover a real Pod.
++        # 2. Discover a real Kubernetes Pod.
+         pods_result = await client.call_tool("list_pods", {})
++
+         if pods_result.is_error:
+             raise RuntimeError("list_pods failed")
+ 
+         pods = pods_result.structured_content
+-        if not pods or not pods["pods"]:
+-            raise RuntimeError("No Pods found")
++
++        if not isinstance(pods, dict) or not pods.get("pods"):
++            raise RuntimeError("No Pods found in the Kubernetes namespace")
+ 
+         pod = pods["pods"][0]
+         pod_name = pod["name"]
+ 
+         print("\nlist_pods: SUCCESS")
+         print("Pod:", pod_name)
++        print("Namespace:", pod.get("namespace"))
++        print("Pod UID:", pod.get("uid"))
+ 
+-        # 3. Get detailed status.
++        # 3. Get detailed Pod and container status.
+         status_result = await client.call_tool(
+             "get_pod_status",
+             {"pod_name": pod_name},
+@@ -56,13 +61,37 @@ async def main():
+ 
+         status = status_result.structured_content
+ 
+-        container_name = status["containers"][0]["name"]
++        if not isinstance(status, dict):
++            raise RuntimeError("get_pod_status returned invalid structured content")
+ 
+         print("\nget_pod_status: SUCCESS")
+-        print("Phase:", status["phase"])
+-        print("Container:", container_name)
+ 
+-        # 4. Read current logs.
++        # Display the complete raw status returned by MCP.
++        print("\n========== FULL MCP POD STATUS ==========")
++        print(json.dumps(status, indent=2, default=str))
++        print("=========================================")
++
++        print("\nPod phase:", status.get("phase"))
++
++        containers = status.get("containers") or []
++
++        if not containers:
++            raise RuntimeError("No container statuses returned")
++
++        # Display current and previous states separately.
++        for container in containers:
++            print("\nContainer:", container.get("name"))
++            print("Image:", container.get("image"))
++            print("Restart count:", container.get("restart_count"))
++            print("Current state:")
++            print(json.dumps(container.get("state"), indent=2))
++            print("Previous state:")
++            print(json.dumps(container.get("last_state"), indent=2))
++
++        # Use the first container for the remaining tool checks.
++        container_name = containers[0]["name"]
++
++        # 4. Collect current container logs.
+         logs_result = await client.call_tool(
+             "get_pod_logs",
+             {
+@@ -79,13 +108,20 @@ async def main():
+ 
+         logs = logs_result.structured_content
+ 
+-        if logs["collection_status"] != "success":
+-            raise RuntimeError("Current log collection was unsuccessful")
++        if not isinstance(logs, dict):
++            raise RuntimeError("get_pod_logs returned invalid structured content")
++
++        if logs.get("collection_status") != "success":
++            raise RuntimeError(
++                f"Current log collection failed: {logs}"
++            )
+ 
+         print("\nget_pod_logs: SUCCESS")
+-        print("Lines:", logs["log_line_count"])
++        print("Lines:", logs.get("log_line_count"))
++        print("Current logs:")
++        print(logs.get("logs"))
+ 
+-        # 5. Collect recent Events for the selected Pod.
++        # 5. Collect recent Kubernetes Events for the selected Pod.
+         events_result = await client.call_tool(
+             "get_recent_events",
+             {
+@@ -100,14 +136,23 @@ async def main():
+ 
+         events = events_result.structured_content
+ 
++        if not isinstance(events, dict):
++            raise RuntimeError("get_recent_events returned invalid structured content")
++
+         print("\nget_recent_events: SUCCESS")
+-        print("Events returned:", events["events_returned"])
+-        print("Unknown timestamps:", events["events_with_unknown_timestamp"])
++        print("Events returned:", events.get("events_returned"))
++        print(
++            "Unknown timestamps:",
++            events.get("events_with_unknown_timestamp"),
++        )
+ 
+-        print("\nALL FOUR MCP TOOLS PASSED")
++        # Final result.
++        print("\n" + "=" * 45)
++        print("ALL FOUR MCP TOOLS PASSED")
++        print("=" * 45)
+ 
+         print("\nEvent response example:")
+-        print(json.dumps(events, indent=2))
++        print(json.dumps(events, indent=2, default=str))
+ 
+ 
+ if __name__ == "__main__":

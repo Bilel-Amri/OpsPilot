@@ -1,0 +1,918 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-administer-cluster-configure-feature-gates",
+  "topic": "configure-feature-gates",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/administer-cluster/configure-feature-gates.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/administer-cluster/configure-feature-gates.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/administer-cluster/configure-feature-gates.md",
+  "git_blob_sha": "6138913c296ef0a934ef94dd6f2cf124d3c853e1",
+  "size_bytes": 7938,
+  "retrieved_at_utc": "2026-11-20T21:55:32+00:00",
+  "sha256": "d3b09acb561911e456b298b732782ac7a851d9274ff29d026b53cdaa36a8241c",
+  "front_matter": {
+    "title": "Enable Or Disable Feature Gates",
+    "content_type": "task",
+    "weight": 60
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Enable Or Disable Feature Gates",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "level": 2,
+        "text": "Understand feature gate maturity",
+        "raw_text": "Understand feature gate maturity",
+        "heading_path": [
+          "Understand feature gate maturity"
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "level": 2,
+        "text": "Identify which components need the feature gate",
+        "raw_text": "Identify which components need the feature gate",
+        "heading_path": [
+          "Identify which components need the feature gate"
+        ],
+        "start_line": 52,
+        "end_line": 52
+      },
+      {
+        "level": 2,
+        "text": "Configuration",
+        "raw_text": "Configuration",
+        "heading_path": [
+          "Configuration"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "level": 3,
+        "text": "During cluster initialization",
+        "raw_text": "During cluster initialization",
+        "heading_path": [
+          "Configuration",
+          "During cluster initialization"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "level": 3,
+        "text": "On an existing cluster",
+        "raw_text": "On an existing cluster",
+        "heading_path": [
+          "Configuration",
+          "On an existing cluster"
+        ],
+        "start_line": 95,
+        "end_line": 95
+      },
+      {
+        "level": 2,
+        "text": "Configure multiple feature gates",
+        "raw_text": "Configure multiple feature gates",
+        "heading_path": [
+          "Configure multiple feature gates"
+        ],
+        "start_line": 149,
+        "end_line": 149
+      },
+      {
+        "level": 2,
+        "text": "Verify feature gate configuration",
+        "raw_text": "Verify feature gate configuration",
+        "heading_path": [
+          "Verify feature gate configuration"
+        ],
+        "start_line": 176,
+        "end_line": 176
+      },
+      {
+        "level": 3,
+        "text": "Check control plane component manifests",
+        "raw_text": "Check control plane component manifests",
+        "heading_path": [
+          "Verify feature gate configuration",
+          "Check control plane component manifests"
+        ],
+        "start_line": 181,
+        "end_line": 181
+      },
+      {
+        "level": 3,
+        "text": "Check kubelet configuration",
+        "raw_text": "Check kubelet configuration",
+        "heading_path": [
+          "Verify feature gate configuration",
+          "Check kubelet configuration"
+        ],
+        "start_line": 188,
+        "end_line": 188
+      },
+      {
+        "level": 3,
+        "text": "Check via metrics endpoint",
+        "raw_text": "Check via metrics endpoint",
+        "heading_path": [
+          "Verify feature gate configuration",
+          "Check via metrics endpoint"
+        ],
+        "start_line": 201,
+        "end_line": 201
+      },
+      {
+        "level": 3,
+        "text": "Check via /flagz endpoint",
+        "raw_text": "Check via /flagz endpoint",
+        "heading_path": [
+          "Verify feature gate configuration",
+          "Check via /flagz endpoint"
+        ],
+        "start_line": 222,
+        "end_line": 222
+      },
+      {
+        "level": 2,
+        "text": "Understanding component-specific requirements",
+        "raw_text": "Understanding component-specific requirements",
+        "heading_path": [
+          "Understanding component-specific requirements"
+        ],
+        "start_line": 235,
+        "end_line": 235
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 251,
+        "end_line": 251
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to enable or disable feature gates to control specific Kubernetes \nfeatures in your cluster. Enabling feature gates allows you to test and use Alpha or \nBeta features before they become generally available.",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 11
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nFor some stable (GA) gates, you can also disable them, usually for one minor release \nafter GA; however if you do that, your cluster may not be conformant as Kubernetes.\n{{< /note >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 13,
+        "end_line": 16
+      },
+      {
+        "type": "html_comment",
+        "text": "<!--\nChanges from original PR proposal:\n- Added note about conformance implications when disabling stable gates\n- Corrected --help behavior: all components show all gates due to shared definitions\n- Clarified that not all components support configuration files (e.g., kube-controller-manager)\n- Specified that verification methods apply to kubeadm static pod deployments\n- Added context about kubeadm's distributed configuration approach\n-->\n",
+        "heading_path": [],
+        "start_line": 18,
+        "end_line": 25
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "paragraph",
+        "text": "You also need:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "list_item",
+        "text": "Administrative access to your cluster",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "list_item",
+        "text": "Knowledge of which feature gate you want to enable (see the [Feature Gates reference](/docs/reference/command-line-tools-reference/feature-gates/))",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nGA (stable) features are always enabled by default. You typically configure gates for \nAlpha or Beta features.\n{{< /note >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 36,
+        "end_line": 39
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "paragraph",
+        "text": "Before enabling a feature gate, check the [Feature Gates reference](/docs/reference/command-line-tools-reference/feature-gates/) \nfor the feature's maturity level:",
+        "heading_path": [
+          "Understand feature gate maturity"
+        ],
+        "start_line": 45,
+        "end_line": 46
+      },
+      {
+        "type": "list_item",
+        "text": "**Alpha**: Disabled by default, may be buggy. Use only in test clusters.",
+        "heading_path": [
+          "Understand feature gate maturity"
+        ],
+        "start_line": 48,
+        "end_line": 48
+      },
+      {
+        "type": "list_item",
+        "text": "**Beta**: Usually enabled by default, well-tested.",
+        "heading_path": [
+          "Understand feature gate maturity"
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "type": "list_item",
+        "text": "**GA**: Always enabled by default; can sometimes be disabled for one release after GA.",
+        "heading_path": [
+          "Understand feature gate maturity"
+        ],
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "type": "paragraph",
+        "text": "Different feature gates affect different Kubernetes components:",
+        "heading_path": [
+          "Identify which components need the feature gate"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "type": "list_item",
+        "text": "Some features require enabling the gate on **multiple components** (e.g., API server and controller manager)",
+        "heading_path": [
+          "Identify which components need the feature gate"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "list_item",
+        "text": "Other features only need the gate on a **single component** (e.g., only kubelet)",
+        "heading_path": [
+          "Identify which components need the feature gate"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "type": "paragraph",
+        "text": "The [Feature Gates reference](/docs/reference/command-line-tools-reference/feature-gates/) \ntypically indicates which components are affected by each gate. All Kubernetes components \nshare the same feature gate definitions, so all gates appear in help output, but only \nrelevant gates affect each component's behavior.",
+        "heading_path": [
+          "Identify which components need the feature gate"
+        ],
+        "start_line": 59,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a configuration file to enable feature gates across relevant components:",
+        "heading_path": [
+          "Configuration",
+          "During cluster initialization"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: kubeadm.k8s.io/v1beta4\nkind: ClusterConfiguration\napiServer:\n  extraArgs:\n    feature-gates: \"FeatureName=true\"\ncontrollerManager:\n  extraArgs:\n    feature-gates: \"FeatureName=true\"\nscheduler:\n  extraArgs:\n    feature-gates: \"FeatureName=true\"\n---\napiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\nfeatureGates:\n  FeatureName: true\n",
+        "heading_path": [
+          "Configuration",
+          "During cluster initialization"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 70,
+        "end_line": 87
+      },
+      {
+        "type": "paragraph",
+        "text": "Initialize the cluster:",
+        "heading_path": [
+          "Configuration",
+          "During cluster initialization"
+        ],
+        "start_line": 89,
+        "end_line": 89
+      },
+      {
+        "type": "code_block",
+        "text": "kubeadm init --config kubeadm-config.yaml\n",
+        "heading_path": [
+          "Configuration",
+          "During cluster initialization"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 91,
+        "end_line": 93
+      },
+      {
+        "type": "paragraph",
+        "text": "For kubeadm clusters, feature gate configuration can be set in several locations \nincluding manifest files, configuration files, and kubeadm configuration.",
+        "heading_path": [
+          "Configuration",
+          "On an existing cluster"
+        ],
+        "start_line": 97,
+        "end_line": 98
+      },
+      {
+        "type": "paragraph",
+        "text": "Edit control plane component manifests in `/etc/kubernetes/manifests/`:",
+        "heading_path": [
+          "Configuration",
+          "On an existing cluster"
+        ],
+        "start_line": 100,
+        "end_line": 100
+      },
+      {
+        "type": "list_item",
+        "text": "For kube-apiserver, kube-controller-manager, or kube-scheduler, add the flag to the command:",
+        "heading_path": [
+          "Configuration",
+          "On an existing cluster"
+        ],
+        "start_line": 102,
+        "end_line": 102
+      },
+      {
+        "type": "code_block",
+        "text": "spec:\n  containers:\n  - command:\n    - kube-apiserver\n    - --feature-gates=FeatureName=true\n    # ... other flags\n",
+        "heading_path": [
+          "Configuration",
+          "On an existing cluster"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 104,
+        "end_line": 111
+      },
+      {
+        "type": "list_item",
+        "text": "Save the file. The pod restarts automatically.",
+        "heading_path": [
+          "Configuration",
+          "On an existing cluster"
+        ],
+        "start_line": 113,
+        "end_line": 113
+      },
+      {
+        "type": "list_item",
+        "text": "For kubelet, edit `/var/lib/kubelet/config.yaml`:",
+        "heading_path": [
+          "Configuration",
+          "On an existing cluster"
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\nfeatureGates:\n  FeatureName: true\n",
+        "heading_path": [
+          "Configuration",
+          "On an existing cluster"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 117,
+        "end_line": 122
+      },
+      {
+        "type": "list_item",
+        "text": "Restart kubelet:",
+        "heading_path": [
+          "Configuration",
+          "On an existing cluster"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "code_block",
+        "text": "sudo systemctl restart kubelet\n",
+        "heading_path": [
+          "Configuration",
+          "On an existing cluster"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 126,
+        "end_line": 128
+      },
+      {
+        "type": "list_item",
+        "text": "For kube-proxy, edit the ConfigMap:",
+        "heading_path": [
+          "Configuration",
+          "On an existing cluster"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl -n kube-system edit configmap kube-proxy\n",
+        "heading_path": [
+          "Configuration",
+          "On an existing cluster"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 132,
+        "end_line": 134
+      },
+      {
+        "type": "list_item",
+        "text": "Add feature gates to the configuration:",
+        "heading_path": [
+          "Configuration",
+          "On an existing cluster"
+        ],
+        "start_line": 136,
+        "end_line": 136
+      },
+      {
+        "type": "code_block",
+        "text": "featureGates:\n  FeatureName: true\n",
+        "heading_path": [
+          "Configuration",
+          "On an existing cluster"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 138,
+        "end_line": 141
+      },
+      {
+        "type": "list_item",
+        "text": "Restart the DaemonSet:",
+        "heading_path": [
+          "Configuration",
+          "On an existing cluster"
+        ],
+        "start_line": 143,
+        "end_line": 143
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl -n kube-system rollout restart daemonset kube-proxy\n",
+        "heading_path": [
+          "Configuration",
+          "On an existing cluster"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 145,
+        "end_line": 147
+      },
+      {
+        "type": "paragraph",
+        "text": "Use comma-separated lists for command-line flags:",
+        "heading_path": [
+          "Configure multiple feature gates"
+        ],
+        "start_line": 151,
+        "end_line": 151
+      },
+      {
+        "type": "code_block",
+        "text": "--feature-gates=FeatureA=true,FeatureB=false,FeatureC=true\n",
+        "heading_path": [
+          "Configure multiple feature gates"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 153,
+        "end_line": 155
+      },
+      {
+        "type": "paragraph",
+        "text": "For components that support configuration files (kubelet, kube-proxy):",
+        "heading_path": [
+          "Configure multiple feature gates"
+        ],
+        "start_line": 157,
+        "end_line": 157
+      },
+      {
+        "type": "code_block",
+        "text": "featureGates:\n  FeatureA: true\n  FeatureB: false\n  FeatureC: true\n",
+        "heading_path": [
+          "Configure multiple feature gates"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 159,
+        "end_line": 164
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIn kubeadm clusters, control plane components (kube-apiserver, kube-controller-manager, \nand kube-scheduler) are typically configured via command-line flags in their static pod \nmanifests located at `/etc/kubernetes/manifests/`. While these components support \nconfiguration files via the `--config` flag, kubeadm primarily uses command-line flags.\n{{< /note >}}",
+        "heading_path": [
+          "Configure multiple feature gates"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 166,
+        "end_line": 171
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- discussion -->\n",
+        "heading_path": [
+          "Configure multiple feature gates"
+        ],
+        "start_line": 174,
+        "end_line": 174
+      },
+      {
+        "type": "paragraph",
+        "text": "After configuring, verify the feature gates are active. The following methods apply \nto kubeadm clusters where control plane components run as static pods.",
+        "heading_path": [
+          "Verify feature gate configuration"
+        ],
+        "start_line": 178,
+        "end_line": 179
+      },
+      {
+        "type": "paragraph",
+        "text": "View the feature gates configured in the static pod manifest:",
+        "heading_path": [
+          "Verify feature gate configuration",
+          "Check control plane component manifests"
+        ],
+        "start_line": 183,
+        "end_line": 183
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl -n kube-system get pod kube-apiserver-<node-name> -o yaml | grep feature-gates\n",
+        "heading_path": [
+          "Verify feature gate configuration",
+          "Check control plane component manifests"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 184,
+        "end_line": 186
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the kubelet's configz endpoint:",
+        "heading_path": [
+          "Verify feature gate configuration",
+          "Check kubelet configuration"
+        ],
+        "start_line": 190,
+        "end_line": 190
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl proxy --port=8001 &\ncurl -sSL \"http://localhost:8001/api/v1/nodes/<node-name>/proxy/configz\" | grep featureGates -A 5\n",
+        "heading_path": [
+          "Verify feature gate configuration",
+          "Check kubelet configuration"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 191,
+        "end_line": 194
+      },
+      {
+        "type": "paragraph",
+        "text": "Or check the configuration file directly on the node:",
+        "heading_path": [
+          "Verify feature gate configuration",
+          "Check kubelet configuration"
+        ],
+        "start_line": 196,
+        "end_line": 196
+      },
+      {
+        "type": "code_block",
+        "text": "cat /var/lib/kubelet/config.yaml | grep -A 10 featureGates\n",
+        "heading_path": [
+          "Verify feature gate configuration",
+          "Check kubelet configuration"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 197,
+        "end_line": 199
+      },
+      {
+        "type": "paragraph",
+        "text": "Feature gate status is exposed in Prometheus-style metrics by Kubernetes components \n(available in Kubernetes 1.26+). Query the metrics endpoint to verify which feature \ngates are enabled:",
+        "heading_path": [
+          "Verify feature gate configuration",
+          "Check via metrics endpoint"
+        ],
+        "start_line": 203,
+        "end_line": 205
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get --raw /metrics | grep kubernetes_feature_enabled\n",
+        "heading_path": [
+          "Verify feature gate configuration",
+          "Check via metrics endpoint"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 206,
+        "end_line": 208
+      },
+      {
+        "type": "paragraph",
+        "text": "To check a specific feature gate:",
+        "heading_path": [
+          "Verify feature gate configuration",
+          "Check via metrics endpoint"
+        ],
+        "start_line": 210,
+        "end_line": 210
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get --raw /metrics | grep kubernetes_feature_enabled | grep FeatureName\n",
+        "heading_path": [
+          "Verify feature gate configuration",
+          "Check via metrics endpoint"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 211,
+        "end_line": 213
+      },
+      {
+        "type": "paragraph",
+        "text": "The metric shows `1` for enabled gates and `0` for disabled gates.",
+        "heading_path": [
+          "Verify feature gate configuration",
+          "Check via metrics endpoint"
+        ],
+        "start_line": 215,
+        "end_line": 215
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIn kubeadm clusters, verify all relevant locations where feature gates might be \nconfigured, as the configuration is distributed across multiple files and locations.\n{{< /note >}}",
+        "heading_path": [
+          "Verify feature gate configuration",
+          "Check via metrics endpoint"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 217,
+        "end_line": 220
+      },
+      {
+        "type": "paragraph",
+        "text": "If you have access to a component's debugging endpoints, and the `ComponentFlagz`\nfeature gate is enabled for that component, you can inspect the command-line flags\nthat were used to start the component by visiting the `/flagz` endpoint. Feature\ngates configured using command-line flags appear in this output.",
+        "heading_path": [
+          "Verify feature gate configuration",
+          "Check via /flagz endpoint"
+        ],
+        "start_line": 224,
+        "end_line": 227
+      },
+      {
+        "type": "paragraph",
+        "text": "The `/flagz` endpoint is part of Kubernetes *z-pages*, which provide human-readable\nruntime debugging information for core components.",
+        "heading_path": [
+          "Verify feature gate configuration",
+          "Check via /flagz endpoint"
+        ],
+        "start_line": 229,
+        "end_line": 230
+      },
+      {
+        "type": "paragraph",
+        "text": "For more information, see the\n[z-pages documentation](/docs/reference/instrumentation/zpages/).",
+        "heading_path": [
+          "Verify feature gate configuration",
+          "Check via /flagz endpoint"
+        ],
+        "start_line": 232,
+        "end_line": 233
+      },
+      {
+        "type": "paragraph",
+        "text": "Some examples of component-specific feature gates:",
+        "heading_path": [
+          "Understanding component-specific requirements"
+        ],
+        "start_line": 237,
+        "end_line": 237
+      },
+      {
+        "type": "list_item",
+        "text": "**API server-focused**: Features like `StructuredAuthenticationConfiguration` primarily affect kube-apiserver",
+        "heading_path": [
+          "Understanding component-specific requirements"
+        ],
+        "start_line": 239,
+        "end_line": 239
+      },
+      {
+        "type": "list_item",
+        "text": "**Kubelet-focused**: Features like `GracefulNodeShutdown` primarily affect kubelet",
+        "heading_path": [
+          "Understanding component-specific requirements"
+        ],
+        "start_line": 240,
+        "end_line": 240
+      },
+      {
+        "type": "list_item",
+        "text": "**Multiple components**: Some features require coordination between components",
+        "heading_path": [
+          "Understanding component-specific requirements"
+        ],
+        "start_line": 241,
+        "end_line": 241
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< caution >}}\nWhen a feature requires multiple components, you must enable the gate on all relevant \ncomponents. Enabling it on only some components may result in unexpected behavior or errors.\n{{< /caution >}}",
+        "heading_path": [
+          "Understanding component-specific requirements"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          },
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 243,
+        "end_line": 246
+      },
+      {
+        "type": "paragraph",
+        "text": "Always test feature gates in non-production environments first. Alpha features may be \nremoved without notice.",
+        "heading_path": [
+          "Understanding component-specific requirements"
+        ],
+        "start_line": 248,
+        "end_line": 249
+      },
+      {
+        "type": "list_item",
+        "text": "Read the [Feature Gates reference](/docs/reference/command-line-tools-reference/feature-gates/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 253,
+        "end_line": 253
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about [Feature Stages](/docs/reference/command-line-tools-reference/feature-gates/#feature-stages)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 254,
+        "end_line": 254
+      },
+      {
+        "type": "list_item",
+        "text": "Review [kubeadm configuration](/docs/reference/config-api/kubeadm-config.v1beta4/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 255,
+        "end_line": 255
+      }
+    ]
+  }
+}

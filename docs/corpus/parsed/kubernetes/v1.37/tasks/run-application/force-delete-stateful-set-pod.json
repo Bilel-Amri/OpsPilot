@@ -1,0 +1,348 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-run-application-force-delete-stateful-set-pod",
+  "topic": "force-delete-stateful-set-pod",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/run-application/force-delete-stateful-set-pod.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/run-application/force-delete-stateful-set-pod.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/run-application/force-delete-stateful-set-pod.md",
+  "git_blob_sha": "1a13c3f3f5243c4dfe81de9289955dc11b4f156a",
+  "size_bytes": 5144,
+  "retrieved_at_utc": "2026-11-20T21:59:27+00:00",
+  "sha256": "694dddb1affd73f84b639b91115eb368a9cd677ddb06c937f8a04214752ef59f",
+  "front_matter": {
+    "reviewers": [
+      "bprashanth",
+      "erictune",
+      "foxish",
+      "smarterclayton"
+    ],
+    "title": "Force Delete StatefulSet Pods",
+    "content_type": "task",
+    "weight": 70
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 10
+  },
+  "title": "Force Delete StatefulSet Pods",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "level": 2,
+        "text": "StatefulSet considerations",
+        "raw_text": "StatefulSet considerations",
+        "heading_path": [
+          "StatefulSet considerations"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "level": 2,
+        "text": "Delete Pods",
+        "raw_text": "Delete Pods",
+        "heading_path": [
+          "Delete Pods"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "level": 3,
+        "text": "Force Deletion",
+        "raw_text": "Force Deletion",
+        "heading_path": [
+          "Delete Pods",
+          "Force Deletion"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to delete Pods which are part of a\n{{< glossary_tooltip text=\"stateful set\" term_id=\"StatefulSet\" >}},\nand explains the considerations to keep in mind when doing so.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"stateful set\" term_id=\"StatefulSet\" >}}"
+          }
+        ],
+        "start_line": 13,
+        "end_line": 15
+      },
+      {
+        "type": "list_item",
+        "text": "This is a fairly advanced task and has the potential to violate some of the properties\ninherent to StatefulSet.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 19,
+        "end_line": 20
+      },
+      {
+        "type": "list_item",
+        "text": "Before proceeding, make yourself familiar with the considerations enumerated below.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "paragraph",
+        "text": "In normal operation of a StatefulSet, there is **never** a need to force delete a StatefulSet Pod.\nThe [StatefulSet controller](/docs/concepts/workloads/controllers/statefulset/) is responsible for\ncreating, scaling and deleting members of the StatefulSet. It tries to ensure that the specified\nnumber of Pods from ordinal 0 through N-1 are alive and ready. StatefulSet ensures that, at any time,\nthere is at most one Pod with a given identity running in a cluster. This is referred to as\n*at most one* semantics provided by a StatefulSet.",
+        "heading_path": [
+          "StatefulSet considerations"
+        ],
+        "start_line": 27,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "Manual force deletion should be undertaken with caution, as it has the potential to violate the\nat most one semantics inherent to StatefulSet. StatefulSets may be used to run distributed and\nclustered applications which have a need for a stable network identity and stable storage.\nThese applications often have configuration which relies on an ensemble of a fixed number of\nmembers with fixed identities. Having multiple members with the same identity can be disastrous\nand may lead to data loss (e.g. split brain scenario in quorum-based systems).",
+        "heading_path": [
+          "StatefulSet considerations"
+        ],
+        "start_line": 34,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "You can perform a graceful pod deletion with the following command:",
+        "heading_path": [
+          "Delete Pods"
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pods <pod>\n",
+        "heading_path": [
+          "Delete Pods"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 45,
+        "end_line": 47
+      },
+      {
+        "type": "paragraph",
+        "text": "For the above to lead to graceful termination, the Pod **must not** specify a\n`pod.Spec.TerminationGracePeriodSeconds` of 0. The practice of setting a\n`pod.Spec.TerminationGracePeriodSeconds` of 0 seconds is unsafe and strongly discouraged\nfor StatefulSet Pods. Graceful deletion is safe and will ensure that the Pod\n[shuts down gracefully](/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination)\nbefore the kubelet deletes the name from the apiserver.",
+        "heading_path": [
+          "Delete Pods"
+        ],
+        "start_line": 49,
+        "end_line": 54
+      },
+      {
+        "type": "paragraph",
+        "text": "A Pod is not deleted automatically when a node is unreachable.\nThe Pods running on an unreachable Node enter the 'Terminating' or 'Unknown' state after a\n[timeout](/docs/concepts/architecture/nodes/#condition).\nPods may also enter these states when the user attempts graceful deletion of a Pod\non an unreachable Node.\nThe only ways in which a Pod in such a state can be removed from the apiserver are as follows:",
+        "heading_path": [
+          "Delete Pods"
+        ],
+        "start_line": 56,
+        "end_line": 61
+      },
+      {
+        "type": "list_item",
+        "text": "The Node object is deleted (either by you, or by the\n[Node Controller](/docs/concepts/architecture/nodes/#node-controller)).",
+        "heading_path": [
+          "Delete Pods"
+        ],
+        "start_line": 63,
+        "end_line": 64
+      },
+      {
+        "type": "list_item",
+        "text": "The kubelet on the unresponsive Node starts responding, kills the Pod and removes the entry\n from the apiserver.",
+        "heading_path": [
+          "Delete Pods"
+        ],
+        "start_line": 65,
+        "end_line": 66
+      },
+      {
+        "type": "list_item",
+        "text": "Force deletion of the Pod by the user.",
+        "heading_path": [
+          "Delete Pods"
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "type": "paragraph",
+        "text": "The recommended best practice is to use the first or second approach. If a Node is confirmed\nto be dead (e.g. permanently disconnected from the network, powered down, etc), then delete\nthe Node object. If the Node is suffering from a network partition, then try to resolve this\nor wait for it to resolve. When the partition heals, the kubelet will complete the deletion\nof the Pod and free up its name in the apiserver.",
+        "heading_path": [
+          "Delete Pods"
+        ],
+        "start_line": 69,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "Normally, the system completes the deletion once the Pod is no longer running on a Node, or\nthe Node is deleted by an administrator. You may override this by force deleting the Pod.",
+        "heading_path": [
+          "Delete Pods"
+        ],
+        "start_line": 75,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "Force deletions **do not** wait for confirmation from the kubelet that the Pod has been terminated.\nIrrespective of whether a force deletion is successful in killing a Pod, it will immediately\nfree up the name from the apiserver. This would let the StatefulSet controller create a replacement\nPod with that same identity; this can lead to the duplication of a still-running Pod,\nand if said Pod can still communicate with the other members of the StatefulSet,\nwill violate the at most one semantics that StatefulSet is designed to guarantee.",
+        "heading_path": [
+          "Delete Pods",
+          "Force Deletion"
+        ],
+        "start_line": 80,
+        "end_line": 85
+      },
+      {
+        "type": "paragraph",
+        "text": "When you force delete a StatefulSet pod, you are asserting that the Pod in question will never\nagain make contact with other Pods in the StatefulSet and its name can be safely freed up for a\nreplacement to be created.",
+        "heading_path": [
+          "Delete Pods",
+          "Force Deletion"
+        ],
+        "start_line": 87,
+        "end_line": 89
+      },
+      {
+        "type": "paragraph",
+        "text": "If you want to delete a Pod forcibly using kubectl version >= 1.5, do the following:",
+        "heading_path": [
+          "Delete Pods",
+          "Force Deletion"
+        ],
+        "start_line": 91,
+        "end_line": 91
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pods <pod> --grace-period=0 --force\n",
+        "heading_path": [
+          "Delete Pods",
+          "Force Deletion"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 93,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "If you're using any version of kubectl <= 1.4, you should omit the `--force` option and use:",
+        "heading_path": [
+          "Delete Pods",
+          "Force Deletion"
+        ],
+        "start_line": 97,
+        "end_line": 97
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pods <pod> --grace-period=0\n",
+        "heading_path": [
+          "Delete Pods",
+          "Force Deletion"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 99,
+        "end_line": 101
+      },
+      {
+        "type": "paragraph",
+        "text": "If even after these commands the pod is stuck on `Unknown` state, use the following command to\nremove the pod from the cluster:",
+        "heading_path": [
+          "Delete Pods",
+          "Force Deletion"
+        ],
+        "start_line": 103,
+        "end_line": 104
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch pod <pod> -p '{\"metadata\":{\"finalizers\":null}}'\n",
+        "heading_path": [
+          "Delete Pods",
+          "Force Deletion"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 106,
+        "end_line": 108
+      },
+      {
+        "type": "paragraph",
+        "text": "Always perform force deletion of StatefulSet Pods carefully and with complete knowledge of the risks involved.",
+        "heading_path": [
+          "Delete Pods",
+          "Force Deletion"
+        ],
+        "start_line": 110,
+        "end_line": 110
+      },
+      {
+        "type": "paragraph",
+        "text": "Learn more about [debugging a StatefulSet](/docs/tasks/debug/debug-application/debug-statefulset/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      }
+    ]
+  }
+}

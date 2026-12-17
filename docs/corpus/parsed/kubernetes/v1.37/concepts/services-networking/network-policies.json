@@ -1,0 +1,1454 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-services-networking-network-policies",
+  "topic": "network-policies",
+  "domain_ids": [
+    "networking-and-services"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/services-networking/network-policies.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/services-networking/network-policies.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/services-networking/network-policies.md",
+  "git_blob_sha": "22f3515ce15eb97378d7b5bf70c5a8cfab2fdb77",
+  "size_bytes": 23084,
+  "retrieved_at_utc": "2026-11-20T21:57:44+00:00",
+  "sha256": "c5ab165e6c6d91f6abff48b06d57a57a600d7e8c5e91c3ced2cf0cf777e409a9",
+  "front_matter": {
+    "reviewers": [
+      "thockin",
+      "caseydavenport",
+      "danwinship"
+    ],
+    "title": "Network Policies",
+    "content_type": "concept",
+    "api_metadata": [
+      {
+        "apiVersion": "networking.k8s.io/v1",
+        "kind": "NetworkPolicy"
+      }
+    ],
+    "weight": 70,
+    "description": "If you want to control traffic flow at the IP address or port level (OSI layer 3 or 4), NetworkPolicies allow you to specify rules for traffic flow within your cluster, and also between Pods and the outside world. Your cluster must use a network plugin that supports NetworkPolicy enforcement."
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 17
+  },
+  "title": "Network Policies",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Prerequisites",
+        "raw_text": "Prerequisites",
+        "heading_path": [
+          "Prerequisites"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "level": 2,
+        "text": "The two sorts of pod isolation",
+        "raw_text": "The two sorts of pod isolation",
+        "heading_path": [
+          "The two sorts of pod isolation"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "level": 2,
+        "text": "The NetworkPolicy resource",
+        "raw_text": "The NetworkPolicy resource {#networkpolicy-resource}",
+        "heading_path": [
+          "The NetworkPolicy resource"
+        ],
+        "anchor_id": "networkpolicy-resource",
+        "start_line": 83,
+        "end_line": 83
+      },
+      {
+        "level": 2,
+        "text": "Behavior of `to` and `from` selectors",
+        "raw_text": "Behavior of `to` and `from` selectors",
+        "heading_path": [
+          "Behavior of `to` and `from` selectors"
+        ],
+        "start_line": 142,
+        "end_line": 142
+      },
+      {
+        "level": 2,
+        "text": "Default policies",
+        "raw_text": "Default policies",
+        "heading_path": [
+          "Default policies"
+        ],
+        "start_line": 208,
+        "end_line": 208
+      },
+      {
+        "level": 3,
+        "text": "Default deny all ingress traffic",
+        "raw_text": "Default deny all ingress traffic",
+        "heading_path": [
+          "Default policies",
+          "Default deny all ingress traffic"
+        ],
+        "start_line": 214,
+        "end_line": 214
+      },
+      {
+        "level": 3,
+        "text": "Allow all ingress traffic",
+        "raw_text": "Allow all ingress traffic",
+        "heading_path": [
+          "Default policies",
+          "Allow all ingress traffic"
+        ],
+        "start_line": 224,
+        "end_line": 224
+      },
+      {
+        "level": 3,
+        "text": "Default deny all egress traffic",
+        "raw_text": "Default deny all egress traffic",
+        "heading_path": [
+          "Default policies",
+          "Default deny all egress traffic"
+        ],
+        "start_line": 234,
+        "end_line": 234
+      },
+      {
+        "level": 3,
+        "text": "Allow all egress traffic",
+        "raw_text": "Allow all egress traffic",
+        "heading_path": [
+          "Default policies",
+          "Allow all egress traffic"
+        ],
+        "start_line": 250,
+        "end_line": 250
+      },
+      {
+        "level": 3,
+        "text": "Default deny all ingress and all egress traffic",
+        "raw_text": "Default deny all ingress and all egress traffic",
+        "heading_path": [
+          "Default policies",
+          "Default deny all ingress and all egress traffic"
+        ],
+        "start_line": 260,
+        "end_line": 260
+      },
+      {
+        "level": 2,
+        "text": "Network traffic filtering",
+        "raw_text": "Network traffic filtering",
+        "heading_path": [
+          "Network traffic filtering"
+        ],
+        "start_line": 270,
+        "end_line": 270
+      },
+      {
+        "level": 2,
+        "text": "Targeting a range of ports",
+        "raw_text": "Targeting a range of ports",
+        "heading_path": [
+          "Targeting a range of ports"
+        ],
+        "start_line": 287,
+        "end_line": 287
+      },
+      {
+        "level": 2,
+        "text": "Targeting multiple namespaces by label",
+        "raw_text": "Targeting multiple namespaces by label",
+        "heading_path": [
+          "Targeting multiple namespaces by label"
+        ],
+        "start_line": 315,
+        "end_line": 315
+      },
+      {
+        "level": 2,
+        "text": "Targeting a Namespace by its name",
+        "raw_text": "Targeting a Namespace by its name",
+        "heading_path": [
+          "Targeting a Namespace by its name"
+        ],
+        "start_line": 353,
+        "end_line": 353
+      },
+      {
+        "level": 2,
+        "text": "Pod lifecycle",
+        "raw_text": "Pod lifecycle",
+        "heading_path": [
+          "Pod lifecycle"
+        ],
+        "start_line": 361,
+        "end_line": 361
+      },
+      {
+        "level": 2,
+        "text": "NetworkPolicy and `hostNetwork` pods",
+        "raw_text": "NetworkPolicy and `hostNetwork` pods",
+        "heading_path": [
+          "NetworkPolicy and `hostNetwork` pods"
+        ],
+        "start_line": 402,
+        "end_line": 402
+      },
+      {
+        "level": 2,
+        "text": "What you can't do with network policies (at least, not yet)",
+        "raw_text": "What you can't do with network policies (at least, not yet)",
+        "heading_path": [
+          "What you can't do with network policies (at least, not yet)"
+        ],
+        "start_line": 444,
+        "end_line": 444
+      },
+      {
+        "level": 2,
+        "text": "NetworkPolicy's impact on existing connections",
+        "raw_text": "NetworkPolicy's impact on existing connections",
+        "heading_path": [
+          "NetworkPolicy's impact on existing connections"
+        ],
+        "start_line": 470,
+        "end_line": 470
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 480,
+        "end_line": 480
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "If you want to control traffic flow at the IP address or port level for TCP, UDP, and SCTP protocols,\nthen you might consider using Kubernetes NetworkPolicies for particular applications in your cluster.\nNetworkPolicies are an application-centric construct which allow you to specify how a\n{{< glossary_tooltip text=\"pod\" term_id=\"pod\">}} is allowed to communicate with various network\n\"entities\" (we use the word \"entity\" here to avoid overloading the more common terms such as\n\"endpoints\" and \"services\", which have specific Kubernetes connotations) over the network.\nNetworkPolicies apply to a connection with a pod on one or both ends, and are not relevant to\nother connections.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"pod\" term_id=\"pod\">}}"
+          }
+        ],
+        "start_line": 21,
+        "end_line": 28
+      },
+      {
+        "type": "paragraph",
+        "text": "The entities that a Pod can communicate with are identified through a combination of the following\nthree identifiers:",
+        "heading_path": [],
+        "start_line": 30,
+        "end_line": 31
+      },
+      {
+        "type": "list_item",
+        "text": "Other pods that are allowed (exception: a pod cannot block access to itself)",
+        "heading_path": [],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "list_item",
+        "text": "Namespaces that are allowed",
+        "heading_path": [],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "IP blocks (exception: traffic to and from the node where a Pod is running is always allowed,\nregardless of the IP address of the Pod or the node)",
+        "heading_path": [],
+        "start_line": 35,
+        "end_line": 36
+      },
+      {
+        "type": "paragraph",
+        "text": "When defining a pod- or namespace-based NetworkPolicy, you use a\n{{< glossary_tooltip text=\"selector\" term_id=\"selector\">}} to specify what traffic is allowed to\nand from the Pod(s) that match the selector.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"selector\" term_id=\"selector\">}}"
+          }
+        ],
+        "start_line": 38,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "Meanwhile, when IP-based NetworkPolicies are created, we define policies based on IP blocks (CIDR ranges).",
+        "heading_path": [],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "paragraph",
+        "text": "Network policies are implemented by the [network plugin](/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/).\nTo use network policies, you must be using a networking solution which supports NetworkPolicy.\nCreating a NetworkPolicy resource without a controller that implements it will have no effect.",
+        "heading_path": [
+          "Prerequisites"
+        ],
+        "start_line": 47,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "There are two sorts of isolation for a pod: isolation for egress, and isolation for ingress.\nThey concern what connections may be established. \"Isolation\" here is not absolute, rather it\nmeans \"some restrictions apply\". The alternative, \"non-isolated for $direction\", means that no\nrestrictions apply in the stated direction. The two sorts of isolation (or not) are declared\nindependently, and are both relevant for a connection from one pod to another.",
+        "heading_path": [
+          "The two sorts of pod isolation"
+        ],
+        "start_line": 53,
+        "end_line": 57
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, a pod is non-isolated for egress; all outbound connections are allowed.\nA pod is isolated for egress if there is any NetworkPolicy that both selects the pod and has\n\"Egress\" in its `policyTypes`; we say that such a policy applies to the pod for egress.\nWhen a pod is isolated for egress, the only allowed connections from the pod are those allowed by\nthe `egress` list of some NetworkPolicy that applies to the pod for egress. Reply traffic for those\nallowed connections will also be implicitly allowed.\nThe effects of those `egress` lists combine additively.",
+        "heading_path": [
+          "The two sorts of pod isolation"
+        ],
+        "start_line": 59,
+        "end_line": 65
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, a pod is non-isolated for ingress; all inbound connections are allowed.\nA pod is isolated for ingress if there is any NetworkPolicy that both selects the pod and\nhas \"Ingress\" in its `policyTypes`; we say that such a policy applies to the pod for ingress.\nWhen a pod is isolated for ingress, the only allowed connections into the pod are those from\nthe pod's node and those allowed by the `ingress` list of some NetworkPolicy that applies to\nthe pod for ingress. Reply traffic for those allowed connections will also be implicitly allowed.\nThe effects of those `ingress` lists combine additively.",
+        "heading_path": [
+          "The two sorts of pod isolation"
+        ],
+        "start_line": 67,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "Network policies do not conflict; they are additive. If any policy or policies apply to a given\npod for a given direction, the connections allowed in that direction from that pod is the union of\nwhat the applicable policies allow. Thus, order of evaluation does not affect the policy result.",
+        "heading_path": [
+          "The two sorts of pod isolation"
+        ],
+        "start_line": 75,
+        "end_line": 77
+      },
+      {
+        "type": "paragraph",
+        "text": "For a connection from a source pod to a destination pod to be allowed, both the egress policy on\nthe source pod and the ingress policy on the destination pod need to allow the connection. If\neither side does not allow the connection, it will not happen.",
+        "heading_path": [
+          "The two sorts of pod isolation"
+        ],
+        "start_line": 79,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "See the [NetworkPolicy](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#networkpolicy-v1-networking-k8s-io)\nreference for a full definition of the resource.",
+        "heading_path": [
+          "The NetworkPolicy resource"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 85,
+        "end_line": 86
+      },
+      {
+        "type": "paragraph",
+        "text": "An example NetworkPolicy might look like this:",
+        "heading_path": [
+          "The NetworkPolicy resource"
+        ],
+        "start_line": 88,
+        "end_line": 88
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"service/networking/networkpolicy.yaml\" %}}",
+        "heading_path": [
+          "The NetworkPolicy resource"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"service/networking/networkpolicy.yaml\" %}}"
+          }
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nPOSTing this to the API server for your cluster will have no effect unless your chosen networking\nsolution supports network policy.\n{{< /note >}}",
+        "heading_path": [
+          "The NetworkPolicy resource"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 92,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "__Mandatory Fields__: As with all other Kubernetes config, a NetworkPolicy needs `apiVersion`,\n`kind`, and `metadata` fields. For general information about working with config files, see\n[Configure a Pod to Use a ConfigMap](/docs/tasks/configure-pod-container/configure-pod-configmap/),\nand [Object Management](/docs/concepts/overview/working-with-objects/object-management).",
+        "heading_path": [
+          "The NetworkPolicy resource"
+        ],
+        "start_line": 97,
+        "end_line": 100
+      },
+      {
+        "type": "paragraph",
+        "text": "**spec**: NetworkPolicy [spec](https://github.com/kubernetes/community/blob/main/contributors/devel/sig-architecture/api-conventions.md#spec-and-status)\nhas all the information needed to define a particular network policy in the given namespace.",
+        "heading_path": [
+          "The NetworkPolicy resource"
+        ],
+        "start_line": 102,
+        "end_line": 103
+      },
+      {
+        "type": "paragraph",
+        "text": "**podSelector**: Each NetworkPolicy includes a `podSelector` which selects the grouping of pods to\nwhich the policy applies. The example policy selects pods with the label \"role=db\". An empty\n`podSelector` selects all pods in the namespace.",
+        "heading_path": [
+          "The NetworkPolicy resource"
+        ],
+        "start_line": 105,
+        "end_line": 107
+      },
+      {
+        "type": "paragraph",
+        "text": "**policyTypes**: Each NetworkPolicy includes a `policyTypes` list which may include either\n`Ingress`, `Egress`, or both. The `policyTypes` field indicates whether or not the given policy\napplies to ingress traffic to selected pod, egress traffic from selected pods, or both. If no\n`policyTypes` are specified on a NetworkPolicy then by default `Ingress` will always be set and\n`Egress` will be set if the NetworkPolicy has any egress rules.",
+        "heading_path": [
+          "The NetworkPolicy resource"
+        ],
+        "start_line": 109,
+        "end_line": 113
+      },
+      {
+        "type": "paragraph",
+        "text": "**ingress**: Each NetworkPolicy may include a list of allowed `ingress` rules. Each rule allows\ntraffic which matches both the `from` and `ports` sections. The example policy contains a single\nrule, which matches traffic on a single port, from one of three sources, the first specified via\nan `ipBlock`, the second via a `namespaceSelector` and the third via a `podSelector`.",
+        "heading_path": [
+          "The NetworkPolicy resource"
+        ],
+        "start_line": 115,
+        "end_line": 118
+      },
+      {
+        "type": "paragraph",
+        "text": "**egress**: Each NetworkPolicy may include a list of allowed `egress` rules. Each rule allows\ntraffic which matches both the `to` and `ports` sections. The example policy contains a single\nrule, which matches traffic on a single port to any destination in `10.0.0.0/24`.",
+        "heading_path": [
+          "The NetworkPolicy resource"
+        ],
+        "start_line": 120,
+        "end_line": 122
+      },
+      {
+        "type": "paragraph",
+        "text": "So, the example NetworkPolicy:",
+        "heading_path": [
+          "The NetworkPolicy resource"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "list_item",
+        "text": "isolates `role=db` pods in the `default` namespace for both ingress and egress traffic\n(if they weren't already isolated)",
+        "heading_path": [
+          "The NetworkPolicy resource"
+        ],
+        "start_line": 126,
+        "end_line": 127
+      },
+      {
+        "type": "list_item",
+        "text": "(Ingress rules) allows connections to all pods in the `default` namespace with the label\n`role=db` on TCP port 6379 from:",
+        "heading_path": [
+          "The NetworkPolicy resource"
+        ],
+        "start_line": 128,
+        "end_line": 129
+      },
+      {
+        "type": "list_item",
+        "text": "any pod in the `default` namespace with the label `role=frontend`",
+        "heading_path": [
+          "The NetworkPolicy resource"
+        ],
+        "start_line": 131,
+        "end_line": 131
+      },
+      {
+        "type": "list_item",
+        "text": "any pod in a namespace with the label `project=myproject`",
+        "heading_path": [
+          "The NetworkPolicy resource"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "type": "list_item",
+        "text": "IP addresses in the ranges `172.17.0.0`–`172.17.0.255` and `172.17.2.0`–`172.17.255.255`\n(ie, all of `172.17.0.0/16` except `172.17.1.0/24`)",
+        "heading_path": [
+          "The NetworkPolicy resource"
+        ],
+        "start_line": 133,
+        "end_line": 134
+      },
+      {
+        "type": "list_item",
+        "text": "(Egress rules) allows connections from any pod in the `default` namespace with the label\n`role=db` to CIDR `10.0.0.0/24` on TCP port 5978",
+        "heading_path": [
+          "The NetworkPolicy resource"
+        ],
+        "start_line": 136,
+        "end_line": 137
+      },
+      {
+        "type": "paragraph",
+        "text": "See the [Declare Network Policy](/docs/tasks/administer-cluster/declare-network-policy/)\nwalkthrough for further examples.",
+        "heading_path": [
+          "The NetworkPolicy resource"
+        ],
+        "start_line": 139,
+        "end_line": 140
+      },
+      {
+        "type": "paragraph",
+        "text": "There are four kinds of selectors that can be specified in an `ingress` `from` section or `egress`\n`to` section:",
+        "heading_path": [
+          "Behavior of `to` and `from` selectors"
+        ],
+        "start_line": 144,
+        "end_line": 145
+      },
+      {
+        "type": "paragraph",
+        "text": "**podSelector**: This selects particular Pods in the same namespace as the NetworkPolicy which\nshould be allowed as ingress sources or egress destinations.",
+        "heading_path": [
+          "Behavior of `to` and `from` selectors"
+        ],
+        "start_line": 147,
+        "end_line": 148
+      },
+      {
+        "type": "paragraph",
+        "text": "**namespaceSelector**: This selects particular namespaces for which all Pods should be allowed as\ningress sources or egress destinations.",
+        "heading_path": [
+          "Behavior of `to` and `from` selectors"
+        ],
+        "start_line": 150,
+        "end_line": 151
+      },
+      {
+        "type": "paragraph",
+        "text": "**namespaceSelector** *and* **podSelector**: A single `to`/`from` entry that specifies both\n`namespaceSelector` and `podSelector` selects particular Pods within particular namespaces. Be\ncareful to use correct YAML syntax. For example:",
+        "heading_path": [
+          "Behavior of `to` and `from` selectors"
+        ],
+        "start_line": 153,
+        "end_line": 155
+      },
+      {
+        "type": "code_block",
+        "text": "  ...\n  ingress:\n  - from:\n    - namespaceSelector:\n        matchLabels:\n          user: alice\n      podSelector:\n        matchLabels:\n          role: client\n  ...\n",
+        "heading_path": [
+          "Behavior of `to` and `from` selectors"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 157,
+        "end_line": 168
+      },
+      {
+        "type": "paragraph",
+        "text": "This policy contains a single `from` element allowing connections from Pods with the label\n`role=client` in namespaces with the label `user=alice`. But the following policy is different:",
+        "heading_path": [
+          "Behavior of `to` and `from` selectors"
+        ],
+        "start_line": 170,
+        "end_line": 171
+      },
+      {
+        "type": "code_block",
+        "text": "  ...\n  ingress:\n  - from:\n    - namespaceSelector:\n        matchLabels:\n          user: alice\n    - podSelector:\n        matchLabels:\n          role: client\n  ...\n",
+        "heading_path": [
+          "Behavior of `to` and `from` selectors"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 173,
+        "end_line": 184
+      },
+      {
+        "type": "paragraph",
+        "text": "It contains two elements in the `from` array, and allows connections from Pods in the local\nNamespace with the label `role=client`, *or* from any Pod in any namespace with the label\n`user=alice`.",
+        "heading_path": [
+          "Behavior of `to` and `from` selectors"
+        ],
+        "start_line": 186,
+        "end_line": 188
+      },
+      {
+        "type": "paragraph",
+        "text": "When in doubt, use `kubectl describe` to see how Kubernetes has interpreted the policy.",
+        "heading_path": [
+          "Behavior of `to` and `from` selectors"
+        ],
+        "start_line": 190,
+        "end_line": 190
+      },
+      {
+        "type": "paragraph",
+        "text": "<a name=\"behavior-of-ipblock-selectors\"></a>\n**ipBlock**: This selects particular IP CIDR ranges to allow as ingress sources or egress\ndestinations. These should be cluster-external IPs, since Pod IPs are ephemeral and unpredictable.",
+        "heading_path": [
+          "Behavior of `to` and `from` selectors"
+        ],
+        "start_line": 192,
+        "end_line": 194
+      },
+      {
+        "type": "paragraph",
+        "text": "Cluster ingress and egress mechanisms often require rewriting the source or destination IP\nof packets. In cases where this happens, it is not defined whether this happens before or\nafter NetworkPolicy processing, and the behavior may be different for different\ncombinations of network plugin, cloud provider, `Service` implementation, etc.",
+        "heading_path": [
+          "Behavior of `to` and `from` selectors"
+        ],
+        "start_line": 196,
+        "end_line": 199
+      },
+      {
+        "type": "paragraph",
+        "text": "In the case of ingress, this means that in some cases you may be able to filter incoming\npackets based on the actual original source IP, while in other cases, the \"source IP\" that\nthe NetworkPolicy acts on may be the IP of a `LoadBalancer` or of the Pod's node, etc.",
+        "heading_path": [
+          "Behavior of `to` and `from` selectors"
+        ],
+        "start_line": 201,
+        "end_line": 203
+      },
+      {
+        "type": "paragraph",
+        "text": "For egress, this means that connections from pods to `Service` IPs that get rewritten to\ncluster-external IPs may or may not be subject to `ipBlock`-based policies.",
+        "heading_path": [
+          "Behavior of `to` and `from` selectors"
+        ],
+        "start_line": 205,
+        "end_line": 206
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, if no policies exist in a namespace, then all ingress and egress traffic is allowed to\nand from pods in that namespace. The following examples let you change the default behavior\nin that namespace.",
+        "heading_path": [
+          "Default policies"
+        ],
+        "start_line": 210,
+        "end_line": 212
+      },
+      {
+        "type": "paragraph",
+        "text": "You can create a \"default\" ingress isolation policy for a namespace by creating a NetworkPolicy\nthat selects all pods but does not allow any ingress traffic to those pods.",
+        "heading_path": [
+          "Default policies",
+          "Default deny all ingress traffic"
+        ],
+        "start_line": 216,
+        "end_line": 217
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"service/networking/network-policy-default-deny-ingress.yaml\" %}}",
+        "heading_path": [
+          "Default policies",
+          "Default deny all ingress traffic"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"service/networking/network-policy-default-deny-ingress.yaml\" %}}"
+          }
+        ],
+        "start_line": 219,
+        "end_line": 219
+      },
+      {
+        "type": "paragraph",
+        "text": "This ensures that even pods that aren't selected by any other NetworkPolicy will still be isolated\nfor ingress. This policy does not affect isolation for egress from any pod.",
+        "heading_path": [
+          "Default policies",
+          "Default deny all ingress traffic"
+        ],
+        "start_line": 221,
+        "end_line": 222
+      },
+      {
+        "type": "paragraph",
+        "text": "If you want to allow all incoming connections to all pods in a namespace, you can create a policy\nthat explicitly allows that.",
+        "heading_path": [
+          "Default policies",
+          "Allow all ingress traffic"
+        ],
+        "start_line": 226,
+        "end_line": 227
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"service/networking/network-policy-allow-all-ingress.yaml\" %}}",
+        "heading_path": [
+          "Default policies",
+          "Allow all ingress traffic"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"service/networking/network-policy-allow-all-ingress.yaml\" %}}"
+          }
+        ],
+        "start_line": 229,
+        "end_line": 229
+      },
+      {
+        "type": "paragraph",
+        "text": "With this policy in place, no additional policy or policies can cause any incoming connection to\nthose pods to be denied. This policy has no effect on isolation for egress from any pod.",
+        "heading_path": [
+          "Default policies",
+          "Allow all ingress traffic"
+        ],
+        "start_line": 231,
+        "end_line": 232
+      },
+      {
+        "type": "paragraph",
+        "text": "You can create a \"default\" egress isolation policy for a namespace by creating a NetworkPolicy\nthat selects all pods but does not allow any egress traffic from those pods.",
+        "heading_path": [
+          "Default policies",
+          "Default deny all egress traffic"
+        ],
+        "start_line": 236,
+        "end_line": 237
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"service/networking/network-policy-default-deny-egress.yaml\" %}}",
+        "heading_path": [
+          "Default policies",
+          "Default deny all egress traffic"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"service/networking/network-policy-default-deny-egress.yaml\" %}}"
+          }
+        ],
+        "start_line": 239,
+        "end_line": 239
+      },
+      {
+        "type": "paragraph",
+        "text": "This ensures that even pods that aren't selected by any other NetworkPolicy will not be allowed\negress traffic. This policy does not change the ingress isolation behavior of any pod.",
+        "heading_path": [
+          "Default policies",
+          "Default deny all egress traffic"
+        ],
+        "start_line": 241,
+        "end_line": 242
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< caution >}}\nA default deny-all egress policy also blocks DNS traffic. If your workloads need DNS\nresolution, you must add a separate NetworkPolicy that allows egress to your\ncluster's DNS service.\n{{< /caution >}}",
+        "heading_path": [
+          "Default policies",
+          "Default deny all egress traffic"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          },
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 244,
+        "end_line": 248
+      },
+      {
+        "type": "paragraph",
+        "text": "If you want to allow all connections from all pods in a namespace, you can create a policy that\nexplicitly allows all outgoing connections from pods in that namespace.",
+        "heading_path": [
+          "Default policies",
+          "Allow all egress traffic"
+        ],
+        "start_line": 252,
+        "end_line": 253
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"service/networking/network-policy-allow-all-egress.yaml\" %}}",
+        "heading_path": [
+          "Default policies",
+          "Allow all egress traffic"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"service/networking/network-policy-allow-all-egress.yaml\" %}}"
+          }
+        ],
+        "start_line": 255,
+        "end_line": 255
+      },
+      {
+        "type": "paragraph",
+        "text": "With this policy in place, no additional policy or policies can cause any outgoing connection from\nthose pods to be denied. This policy has no effect on isolation for ingress to any pod.",
+        "heading_path": [
+          "Default policies",
+          "Allow all egress traffic"
+        ],
+        "start_line": 257,
+        "end_line": 258
+      },
+      {
+        "type": "paragraph",
+        "text": "You can create a \"default\" policy for a namespace which prevents all ingress AND egress traffic by\ncreating the following NetworkPolicy in that namespace.",
+        "heading_path": [
+          "Default policies",
+          "Default deny all ingress and all egress traffic"
+        ],
+        "start_line": 262,
+        "end_line": 263
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"service/networking/network-policy-default-deny-all.yaml\" %}}",
+        "heading_path": [
+          "Default policies",
+          "Default deny all ingress and all egress traffic"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"service/networking/network-policy-default-deny-all.yaml\" %}}"
+          }
+        ],
+        "start_line": 265,
+        "end_line": 265
+      },
+      {
+        "type": "paragraph",
+        "text": "This ensures that even pods that aren't selected by any other NetworkPolicy will not be allowed\ningress or egress traffic.",
+        "heading_path": [
+          "Default policies",
+          "Default deny all ingress and all egress traffic"
+        ],
+        "start_line": 267,
+        "end_line": 268
+      },
+      {
+        "type": "paragraph",
+        "text": "NetworkPolicy is defined for [layer 4](https://en.wikipedia.org/wiki/OSI_model#Layer_4:_Transport_layer)\nconnections (TCP, UDP, and optionally SCTP). For all the other protocols, the behaviour may vary\nacross network plugins.",
+        "heading_path": [
+          "Network traffic filtering"
+        ],
+        "start_line": 272,
+        "end_line": 274
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nYou must be using a {{< glossary_tooltip text=\"CNI\" term_id=\"cni\" >}} plugin that supports SCTP\nprotocol NetworkPolicies.\n{{< /note >}}",
+        "heading_path": [
+          "Network traffic filtering"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"CNI\" term_id=\"cni\" >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 276,
+        "end_line": 279
+      },
+      {
+        "type": "paragraph",
+        "text": "When a `deny all` network policy is defined, it is only guaranteed to deny TCP, UDP and SCTP\nconnections. For other protocols, such as ARP or ICMP, the behaviour is undefined.\nThe same applies to allow rules: when a specific pod is allowed as ingress source or egress destination,\nit is undefined what happens with (for example) ICMP packets. Protocols such as ICMP may be allowed by some\nnetwork plugins and denied by others.",
+        "heading_path": [
+          "Network traffic filtering"
+        ],
+        "start_line": 281,
+        "end_line": 285
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.25\" state=\"stable\" >}}",
+        "heading_path": [
+          "Targeting a range of ports"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.25\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 289,
+        "end_line": 289
+      },
+      {
+        "type": "paragraph",
+        "text": "When writing a NetworkPolicy, you can target a range of ports instead of a single port.",
+        "heading_path": [
+          "Targeting a range of ports"
+        ],
+        "start_line": 291,
+        "end_line": 291
+      },
+      {
+        "type": "paragraph",
+        "text": "This is achievable with the usage of the `endPort` field, as the following example:",
+        "heading_path": [
+          "Targeting a range of ports"
+        ],
+        "start_line": 293,
+        "end_line": 293
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"service/networking/networkpolicy-multiport-egress.yaml\" %}}",
+        "heading_path": [
+          "Targeting a range of ports"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"service/networking/networkpolicy-multiport-egress.yaml\" %}}"
+          }
+        ],
+        "start_line": 295,
+        "end_line": 295
+      },
+      {
+        "type": "paragraph",
+        "text": "The above rule allows any Pod with label `role=db` on the namespace `default` to communicate\nwith any IP within the range `10.0.0.0/24` over TCP, provided that the target\nport is between the range 32000 and 32768.",
+        "heading_path": [
+          "Targeting a range of ports"
+        ],
+        "start_line": 297,
+        "end_line": 299
+      },
+      {
+        "type": "paragraph",
+        "text": "The following restrictions apply when using this field:",
+        "heading_path": [
+          "Targeting a range of ports"
+        ],
+        "start_line": 301,
+        "end_line": 301
+      },
+      {
+        "type": "list_item",
+        "text": "The `endPort` field must be equal to or greater than the `port` field.",
+        "heading_path": [
+          "Targeting a range of ports"
+        ],
+        "start_line": 303,
+        "end_line": 303
+      },
+      {
+        "type": "list_item",
+        "text": "`endPort` can only be defined if `port` is also defined.",
+        "heading_path": [
+          "Targeting a range of ports"
+        ],
+        "start_line": 304,
+        "end_line": 304
+      },
+      {
+        "type": "list_item",
+        "text": "Both ports must be numeric.",
+        "heading_path": [
+          "Targeting a range of ports"
+        ],
+        "start_line": 305,
+        "end_line": 305
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nYour cluster must be using a {{< glossary_tooltip text=\"CNI\" term_id=\"cni\" >}} plugin that\nsupports the `endPort` field in NetworkPolicy specifications.\nIf your [network plugin](/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/)\ndoes not support the `endPort` field and you specify a NetworkPolicy with that,\nthe policy will be applied only for the single `port` field.\n{{< /note >}}",
+        "heading_path": [
+          "Targeting a range of ports"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"CNI\" term_id=\"cni\" >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 307,
+        "end_line": 313
+      },
+      {
+        "type": "paragraph",
+        "text": "In this scenario, your `Egress` NetworkPolicy targets more than one namespace using their\nlabel names. For this to work, you need to label the target namespaces. For example:",
+        "heading_path": [
+          "Targeting multiple namespaces by label"
+        ],
+        "start_line": 317,
+        "end_line": 318
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl label namespace frontend namespace=frontend\nkubectl label namespace backend namespace=backend\n",
+        "heading_path": [
+          "Targeting multiple namespaces by label"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 320,
+        "end_line": 323
+      },
+      {
+        "type": "paragraph",
+        "text": "Add the labels under `namespaceSelector` in your NetworkPolicy document. For example:",
+        "heading_path": [
+          "Targeting multiple namespaces by label"
+        ],
+        "start_line": 325,
+        "end_line": 325
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: egress-namespaces\nspec:\n  podSelector:\n    matchLabels:\n      app: myapp\n  policyTypes:\n  - Egress\n  egress:\n  - to:\n    - namespaceSelector:\n        matchExpressions:\n        - key: namespace\n          operator: In\n          values: [\"frontend\", \"backend\"]\n",
+        "heading_path": [
+          "Targeting multiple namespaces by label"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 327,
+        "end_line": 345
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIt is not possible to directly specify the name of the namespaces in a NetworkPolicy.\nYou must use a `namespaceSelector` with `matchLabels` or `matchExpressions` to select the\nnamespaces based on their labels.\n{{< /note >}}",
+        "heading_path": [
+          "Targeting multiple namespaces by label"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 347,
+        "end_line": 351
+      },
+      {
+        "type": "paragraph",
+        "text": "The Kubernetes control plane sets an immutable label `kubernetes.io/metadata.name` on all\nnamespaces, the value of the label is the namespace name.",
+        "heading_path": [
+          "Targeting a Namespace by its name"
+        ],
+        "start_line": 355,
+        "end_line": 356
+      },
+      {
+        "type": "paragraph",
+        "text": "While NetworkPolicy cannot target a namespace by its name with some object field, you can use the\nstandardized label to target a specific namespace.",
+        "heading_path": [
+          "Targeting a Namespace by its name"
+        ],
+        "start_line": 358,
+        "end_line": 359
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe following applies to clusters with a conformant networking plugin and a conformant implementation of\nNetworkPolicy.\n{{< /note >}}",
+        "heading_path": [
+          "Pod lifecycle"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 363,
+        "end_line": 366
+      },
+      {
+        "type": "paragraph",
+        "text": "When a new NetworkPolicy object is created, it may take some time for a network plugin\nto handle the new object. If a pod that is affected by a NetworkPolicy\nis created before the network plugin has completed NetworkPolicy handling,\nthat pod may be started unprotected, and isolation rules will be applied when\nthe NetworkPolicy handling is completed.",
+        "heading_path": [
+          "Pod lifecycle"
+        ],
+        "start_line": 368,
+        "end_line": 372
+      },
+      {
+        "type": "paragraph",
+        "text": "Once the NetworkPolicy is handled by a network plugin,",
+        "heading_path": [
+          "Pod lifecycle"
+        ],
+        "start_line": 374,
+        "end_line": 374
+      },
+      {
+        "type": "list_item",
+        "text": "All newly created pods affected by a given NetworkPolicy will be isolated before they are started.\nImplementations of NetworkPolicy must ensure that filtering is effective throughout\nthe Pod lifecycle, even from the very first instant that any container in that Pod is started.\nBecause they are applied at Pod level, NetworkPolicies apply equally to init containers,\nsidecar containers, and regular containers.",
+        "heading_path": [
+          "Pod lifecycle"
+        ],
+        "start_line": 376,
+        "end_line": 380
+      },
+      {
+        "type": "list_item",
+        "text": "Allow rules will be applied eventually after the isolation rules (or may be applied at the same time).\nIn the worst case, a newly created pod may have no network connectivity at all when it is first started, if\nisolation rules were already applied, but no allow rules were applied yet.",
+        "heading_path": [
+          "Pod lifecycle"
+        ],
+        "start_line": 382,
+        "end_line": 384
+      },
+      {
+        "type": "paragraph",
+        "text": "Every created NetworkPolicy will be handled by a network plugin eventually, but there is no\nway to tell from the Kubernetes API when exactly that happens.",
+        "heading_path": [
+          "Pod lifecycle"
+        ],
+        "start_line": 386,
+        "end_line": 387
+      },
+      {
+        "type": "paragraph",
+        "text": "Therefore, pods must be resilient against being started up with different network\nconnectivity than expected. If you need to make sure the pod can reach certain destinations\nbefore being started, you can use an [init container](/docs/concepts/workloads/pods/init-containers/)\nto wait for those destinations to be reachable before kubelet starts the app containers.",
+        "heading_path": [
+          "Pod lifecycle"
+        ],
+        "start_line": 389,
+        "end_line": 392
+      },
+      {
+        "type": "paragraph",
+        "text": "Every NetworkPolicy will be applied to all selected pods eventually.\nBecause the network plugin may implement NetworkPolicy in a distributed manner,\nit is possible that pods may see a slightly inconsistent view of network policies\nwhen the pod is first created, or when pods or policies change.\nFor example, a newly-created pod that is supposed to be able to reach both Pod A\non Node 1 and Pod B on Node 2 may find that it can reach Pod A immediately,\nbut cannot reach Pod B until a few seconds later.",
+        "heading_path": [
+          "Pod lifecycle"
+        ],
+        "start_line": 394,
+        "end_line": 400
+      },
+      {
+        "type": "paragraph",
+        "text": "NetworkPolicy behaviour for `hostNetwork` pods is undefined, but it should be limited to 2 possibilities:",
+        "heading_path": [
+          "NetworkPolicy and `hostNetwork` pods"
+        ],
+        "start_line": 404,
+        "end_line": 404
+      },
+      {
+        "type": "list_item",
+        "text": "The network plugin can distinguish `hostNetwork` pod traffic from all other traffic\n(including being able to distinguish traffic from different `hostNetwork` pods on\nthe same node), and will apply NetworkPolicy to `hostNetwork` pods just like it does\nto pod-network pods.",
+        "heading_path": [
+          "NetworkPolicy and `hostNetwork` pods"
+        ],
+        "start_line": 406,
+        "end_line": 409
+      },
+      {
+        "type": "list_item",
+        "text": "The network plugin cannot properly distinguish `hostNetwork` pod traffic,\nand so it ignores `hostNetwork` pods when matching `podSelector` and `namespaceSelector`.\nTraffic to/from `hostNetwork` pods is treated the same as all other traffic to/from the node IP.\n(This is the most common implementation.)",
+        "heading_path": [
+          "NetworkPolicy and `hostNetwork` pods"
+        ],
+        "start_line": 410,
+        "end_line": 413
+      },
+      {
+        "type": "paragraph",
+        "text": "This applies when",
+        "heading_path": [
+          "NetworkPolicy and `hostNetwork` pods"
+        ],
+        "start_line": 415,
+        "end_line": 415
+      },
+      {
+        "type": "list_item",
+        "text": "a `hostNetwork` pod is selected by `spec.podSelector`.",
+        "heading_path": [
+          "NetworkPolicy and `hostNetwork` pods"
+        ],
+        "start_line": 417,
+        "end_line": 417
+      },
+      {
+        "type": "code_block",
+        "text": "  ...\n  spec:\n    podSelector:\n      matchLabels:\n        role: client\n  ...\n",
+        "heading_path": [
+          "NetworkPolicy and `hostNetwork` pods"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 419,
+        "end_line": 426
+      },
+      {
+        "type": "list_item",
+        "text": "a `hostNetwork` pod is selected by a `podSelector` or `namespaceSelector` in an `ingress` or `egress` rule.",
+        "heading_path": [
+          "NetworkPolicy and `hostNetwork` pods"
+        ],
+        "start_line": 428,
+        "end_line": 428
+      },
+      {
+        "type": "code_block",
+        "text": "  ...\n  ingress:\n    - from:\n      - podSelector:\n          matchLabels:\n            role: client\n  ...\n",
+        "heading_path": [
+          "NetworkPolicy and `hostNetwork` pods"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 430,
+        "end_line": 438
+      },
+      {
+        "type": "paragraph",
+        "text": "At the same time, since `hostNetwork` pods have the same IP addresses as the nodes they reside on,\ntheir connections will be treated as node connections. For example, you can allow traffic\nfrom a `hostNetwork` Pod using an `ipBlock` rule.",
+        "heading_path": [
+          "NetworkPolicy and `hostNetwork` pods"
+        ],
+        "start_line": 440,
+        "end_line": 442
+      },
+      {
+        "type": "paragraph",
+        "text": "As of Kubernetes {{< skew currentVersion >}}, the following functionality does not exist in the\nNetworkPolicy API, but you might be able to implement workarounds using Operating System\ncomponents (such as SELinux, OpenVSwitch, IPTables, and so on) or Layer 7 technologies (Ingress\ncontrollers, Service Mesh implementations) or admission controllers. In case you are new to\nnetwork security in Kubernetes, its worth noting that the following User Stories cannot (yet) be\nimplemented using the NetworkPolicy API.",
+        "heading_path": [
+          "What you can't do with network policies (at least, not yet)"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 446,
+        "end_line": 451
+      },
+      {
+        "type": "list_item",
+        "text": "Forcing internal cluster traffic to go through a common gateway (this might be best served with\na service mesh or other proxy).",
+        "heading_path": [
+          "What you can't do with network policies (at least, not yet)"
+        ],
+        "start_line": 453,
+        "end_line": 454
+      },
+      {
+        "type": "list_item",
+        "text": "Anything TLS related (use a service mesh or ingress controller for this).",
+        "heading_path": [
+          "What you can't do with network policies (at least, not yet)"
+        ],
+        "start_line": 455,
+        "end_line": 455
+      },
+      {
+        "type": "list_item",
+        "text": "Node specific policies (you can use CIDR notation for these, but you cannot target nodes by\ntheir Kubernetes identities specifically).",
+        "heading_path": [
+          "What you can't do with network policies (at least, not yet)"
+        ],
+        "start_line": 456,
+        "end_line": 457
+      },
+      {
+        "type": "list_item",
+        "text": "Targeting of services by name (you can, however, target pods or namespaces by their\n{{< glossary_tooltip text=\"labels\" term_id=\"label\" >}}, which is often a viable workaround).",
+        "heading_path": [
+          "What you can't do with network policies (at least, not yet)"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"labels\" term_id=\"label\" >}}"
+          }
+        ],
+        "start_line": 458,
+        "end_line": 459
+      },
+      {
+        "type": "list_item",
+        "text": "Creation or management of \"Policy requests\" that are fulfilled by a third party.",
+        "heading_path": [
+          "What you can't do with network policies (at least, not yet)"
+        ],
+        "start_line": 460,
+        "end_line": 460
+      },
+      {
+        "type": "list_item",
+        "text": "Default policies which are applied to all namespaces or pods (there are some third party\nKubernetes distributions and projects which can do this).",
+        "heading_path": [
+          "What you can't do with network policies (at least, not yet)"
+        ],
+        "start_line": 461,
+        "end_line": 462
+      },
+      {
+        "type": "list_item",
+        "text": "Advanced policy querying and reachability tooling.",
+        "heading_path": [
+          "What you can't do with network policies (at least, not yet)"
+        ],
+        "start_line": 463,
+        "end_line": 463
+      },
+      {
+        "type": "list_item",
+        "text": "The ability to log network security events (for example connections that are blocked or accepted).",
+        "heading_path": [
+          "What you can't do with network policies (at least, not yet)"
+        ],
+        "start_line": 464,
+        "end_line": 464
+      },
+      {
+        "type": "list_item",
+        "text": "The ability to explicitly deny policies (currently the model for NetworkPolicies are deny by\ndefault, with only the ability to add allow rules).",
+        "heading_path": [
+          "What you can't do with network policies (at least, not yet)"
+        ],
+        "start_line": 465,
+        "end_line": 466
+      },
+      {
+        "type": "list_item",
+        "text": "The ability to prevent loopback or incoming host traffic (Pods cannot currently block localhost\naccess, nor do they have the ability to block access from their resident node).",
+        "heading_path": [
+          "What you can't do with network policies (at least, not yet)"
+        ],
+        "start_line": 467,
+        "end_line": 468
+      },
+      {
+        "type": "paragraph",
+        "text": "When the set of NetworkPolicies that applies to an existing connection changes - this could happen\neither due to a change in NetworkPolicies or if the relevant labels of the namespaces/pods selected by the\npolicy (both subject and peers) are changed in the middle of an existing connection - it is\nimplementation defined as to whether the change will take effect for that existing connection or not.\nExample: A policy is created that leads to denying a previously allowed connection, the underlying network plugin\nimplementation is responsible for defining if that new policy will close the existing connections or not.\nIt is recommended not to modify policies/pods/namespaces in ways that might affect existing connections.",
+        "heading_path": [
+          "NetworkPolicy's impact on existing connections"
+        ],
+        "start_line": 472,
+        "end_line": 478
+      },
+      {
+        "type": "list_item",
+        "text": "See the [Declare Network Policy](/docs/tasks/administer-cluster/declare-network-policy/)\nwalkthrough for further examples.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 482,
+        "end_line": 483
+      },
+      {
+        "type": "list_item",
+        "text": "See more [recipes](https://github.com/ahmetb/kubernetes-network-policy-recipes) for common\nscenarios enabled by the NetworkPolicy resource.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 484,
+        "end_line": 485
+      }
+    ]
+  }
+}

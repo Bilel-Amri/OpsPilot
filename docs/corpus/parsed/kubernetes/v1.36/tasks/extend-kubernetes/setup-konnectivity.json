@@ -1,0 +1,281 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-extend-kubernetes-setup-konnectivity",
+  "topic": "setup-konnectivity",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/extend-kubernetes/setup-konnectivity.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/extend-kubernetes/setup-konnectivity.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/extend-kubernetes/setup-konnectivity.md",
+  "git_blob_sha": "68e3b9133e1dc7e1ef054bc2cfbb5b830428cb22",
+  "size_bytes": 3996,
+  "retrieved_at_utc": "2026-11-20T21:56:24+00:00",
+  "sha256": "593471bb64dede0603dcb52241ce10cf548f1f52b2a5167fa2ccc19412133cb6",
+  "front_matter": {
+    "title": "Set up Konnectivity service",
+    "content_type": "task",
+    "weight": 70
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Set up Konnectivity service",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "level": 2,
+        "text": "Configure the Konnectivity service",
+        "raw_text": "Configure the Konnectivity service",
+        "heading_path": [
+          "Configure the Konnectivity service"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "The Konnectivity service provides a TCP level proxy for the control plane to cluster\ncommunication.",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "You need to have a Kubernetes cluster, and the kubectl command-line tool must\nbe configured to communicate with your cluster. It is recommended to run this\ntutorial on a cluster with at least two nodes that are not acting as control\nplane hosts. If you do not already have a cluster, you can create one by using\n[minikube](https://minikube.sigs.k8s.io/docs/tutorials/multi_node/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 14,
+        "end_line": 18
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "paragraph",
+        "text": "The following steps require an egress configuration, for example:",
+        "heading_path": [
+          "Configure the Konnectivity service"
+        ],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"admin/konnectivity/egress-selector-configuration.yaml\" %}}",
+        "heading_path": [
+          "Configure the Konnectivity service"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"admin/konnectivity/egress-selector-configuration.yaml\" %}}"
+          }
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "You need to configure the API Server to use the Konnectivity service\nand direct the network traffic to the cluster nodes:",
+        "heading_path": [
+          "Configure the Konnectivity service"
+        ],
+        "start_line": 28,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "Make sure that\n[Service Account Token Volume Projection](/docs/tasks/configure-pod-container/configure-service-account/#serviceaccount-token-volume-projection)\nfeature enabled in your cluster. It is enabled by default since Kubernetes v1.20.",
+        "heading_path": [
+          "Configure the Konnectivity service"
+        ],
+        "start_line": 31,
+        "end_line": 33
+      },
+      {
+        "type": "list_item",
+        "text": "Create an egress configuration file such as `admin/konnectivity/egress-selector-configuration.yaml`.",
+        "heading_path": [
+          "Configure the Konnectivity service"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "Set the `--egress-selector-config-file` flag of the API Server to the path of\nyour API Server egress configuration file.",
+        "heading_path": [
+          "Configure the Konnectivity service"
+        ],
+        "start_line": 35,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "If you use UDS connection, add volumes config to the kube-apiserver:",
+        "heading_path": [
+          "Configure the Konnectivity service"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "code_block",
+        "text": "spec:\n  containers:\n    volumeMounts:\n    - name: konnectivity-uds\n      mountPath: /etc/kubernetes/konnectivity-server\n      readOnly: false\n  volumes:\n  - name: konnectivity-uds\n    hostPath:\n      path: /etc/kubernetes/konnectivity-server\n      type: DirectoryOrCreate\n",
+        "heading_path": [
+          "Configure the Konnectivity service"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 38,
+        "end_line": 50
+      },
+      {
+        "type": "paragraph",
+        "text": "Generate or obtain a certificate and kubeconfig for konnectivity-server.\nFor example, you can use the OpenSSL command line tool to issue a X.509 certificate,\nusing the cluster CA certificate `/etc/kubernetes/pki/ca.crt` from a control-plane host.",
+        "heading_path": [
+          "Configure the Konnectivity service"
+        ],
+        "start_line": 52,
+        "end_line": 54
+      },
+      {
+        "type": "code_block",
+        "text": "openssl req -subj \"/CN=system:konnectivity-server\" -new -newkey rsa:2048 -noenc -out konnectivity.csr -keyout konnectivity.key\nopenssl x509 -req -in konnectivity.csr -CA /etc/kubernetes/pki/ca.crt -CAkey /etc/kubernetes/pki/ca.key -CAcreateserial -out konnectivity.crt -days 375 -sha256\nSERVER=$(kubectl config view -o jsonpath='{.clusters..server}')\nkubectl --kubeconfig /etc/kubernetes/konnectivity-server.conf config set-credentials system:konnectivity-server --client-certificate konnectivity.crt --client-key konnectivity.key --embed-certs=true\nkubectl --kubeconfig /etc/kubernetes/konnectivity-server.conf config set-cluster kubernetes --server \"$SERVER\" --certificate-authority /etc/kubernetes/pki/ca.crt --embed-certs=true\nkubectl --kubeconfig /etc/kubernetes/konnectivity-server.conf config set-context system:konnectivity-server@kubernetes --cluster kubernetes --user system:konnectivity-server\nkubectl --kubeconfig /etc/kubernetes/konnectivity-server.conf config use-context system:konnectivity-server@kubernetes\nrm -f konnectivity.crt konnectivity.key konnectivity.csr\n",
+        "heading_path": [
+          "Configure the Konnectivity service"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 56,
+        "end_line": 65
+      },
+      {
+        "type": "paragraph",
+        "text": "Next, you need to deploy the Konnectivity server and agents.\n[kubernetes-sigs/apiserver-network-proxy](https://github.com/kubernetes-sigs/apiserver-network-proxy)\nis a reference implementation.",
+        "heading_path": [
+          "Configure the Konnectivity service"
+        ],
+        "start_line": 67,
+        "end_line": 69
+      },
+      {
+        "type": "paragraph",
+        "text": "Deploy the Konnectivity server on your control plane node. The provided\n`konnectivity-server.yaml` manifest assumes\nthat the Kubernetes components are deployed as a {{< glossary_tooltip text=\"static Pod\"\nterm_id=\"static-pod\" >}} in your cluster. If not, you can deploy the Konnectivity\nserver as a DaemonSet.",
+        "heading_path": [
+          "Configure the Konnectivity service"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"static Pod\"\nterm_id=\"static-pod\" >}}"
+          }
+        ],
+        "start_line": 71,
+        "end_line": 75
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"admin/konnectivity/konnectivity-server.yaml\" %}}",
+        "heading_path": [
+          "Configure the Konnectivity service"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"admin/konnectivity/konnectivity-server.yaml\" %}}"
+          }
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "type": "paragraph",
+        "text": "Then deploy the Konnectivity agents in your cluster:",
+        "heading_path": [
+          "Configure the Konnectivity service"
+        ],
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"admin/konnectivity/konnectivity-agent.yaml\" %}}",
+        "heading_path": [
+          "Configure the Konnectivity service"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"admin/konnectivity/konnectivity-agent.yaml\" %}}"
+          }
+        ],
+        "start_line": 81,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "Last, if RBAC is enabled in your cluster, create the relevant RBAC rules:",
+        "heading_path": [
+          "Configure the Konnectivity service"
+        ],
+        "start_line": 83,
+        "end_line": 83
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"admin/konnectivity/konnectivity-rbac.yaml\" %}}",
+        "heading_path": [
+          "Configure the Konnectivity service"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"admin/konnectivity/konnectivity-rbac.yaml\" %}}"
+          }
+        ],
+        "start_line": 85,
+        "end_line": 85
+      }
+    ]
+  }
+}

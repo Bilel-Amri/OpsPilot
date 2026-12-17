@@ -1,0 +1,1244 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-job-pod-failure-policy",
+  "topic": "pod-failure-policy",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/job/pod-failure-policy.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/job/pod-failure-policy.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/job/pod-failure-policy.md",
+  "git_blob_sha": "174f6cab3f93c4ebcd80dba403094493c1988bc2",
+  "size_bytes": 11173,
+  "retrieved_at_utc": "2026-11-20T21:56:30+00:00",
+  "sha256": "af4d9b00398e34f06d089da2a5e696dd068b6c639023f0d658f27f8f2a0738dc",
+  "front_matter": {
+    "title": "Handling retriable and non-retriable pod failures with Pod failure policy",
+    "content_type": "task",
+    "min-kubernetes-server-version": "v1.25",
+    "weight": 60
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 6
+  },
+  "title": "Handling retriable and non-retriable pod failures with Pod failure policy",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "level": 2,
+        "text": "Usage scenarios",
+        "raw_text": "Usage scenarios",
+        "heading_path": [
+          "Usage scenarios"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "level": 3,
+        "text": "Using Pod failure policy to avoid unnecessary Pod retries",
+        "raw_text": "Using Pod failure policy to avoid unnecessary Pod retries {#pod-failure-policy-failjob}",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries"
+        ],
+        "anchor_id": "pod-failure-policy-failjob",
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "level": 4,
+        "text": "Clean up",
+        "raw_text": "Clean up",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries",
+          "Clean up"
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "level": 3,
+        "text": "Using Pod failure policy to ignore Pod disruptions",
+        "raw_text": "Using Pod failure policy to ignore Pod disruptions {#pod-failure-policy-ignore}",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to ignore Pod disruptions"
+        ],
+        "anchor_id": "pod-failure-policy-ignore",
+        "start_line": 87,
+        "end_line": 87
+      },
+      {
+        "level": 4,
+        "text": "Cleaning up",
+        "raw_text": "Cleaning up",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to ignore Pod disruptions",
+          "Cleaning up"
+        ],
+        "start_line": 138,
+        "end_line": 138
+      },
+      {
+        "level": 3,
+        "text": "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions",
+        "raw_text": "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions {#pod-failure-policy-config-issue}",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "anchor_id": "pod-failure-policy-config-issue",
+        "start_line": 148,
+        "end_line": 148
+      },
+      {
+        "level": 4,
+        "text": "Cleaning up",
+        "raw_text": "Cleaning up",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions",
+          "Cleaning up"
+        ],
+        "start_line": 246,
+        "end_line": 246
+      },
+      {
+        "level": 3,
+        "text": "Using Pod Failure Policy to avoid unnecessary Pod retries per index",
+        "raw_text": "Using Pod Failure Policy to avoid unnecessary Pod retries per index {#backoff-limit-per-index-failindex}",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod Failure Policy to avoid unnecessary Pod retries per index"
+        ],
+        "anchor_id": "backoff-limit-per-index-failindex",
+        "start_line": 256,
+        "end_line": 256
+      },
+      {
+        "level": 4,
+        "text": "Cleaning up",
+        "raw_text": "Cleaning up",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod Failure Policy to avoid unnecessary Pod retries per index",
+          "Cleaning up"
+        ],
+        "start_line": 306,
+        "end_line": 306
+      },
+      {
+        "level": 2,
+        "text": "Alternatives",
+        "raw_text": "Alternatives",
+        "heading_path": [
+          "Alternatives"
+        ],
+        "start_line": 316,
+        "end_line": 316
+      }
+    ],
+    "blocks": [
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"JobPodFailurePolicy\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"JobPodFailurePolicy\" >}}"
+          }
+        ],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "This document shows you how to use the\n[Pod failure policy](/docs/concepts/workloads/controllers/job#pod-failure-policy),\nin combination with the default\n[Pod backoff failure policy](/docs/concepts/workloads/controllers/job#pod-backoff-failure-policy),\nto improve the control over the handling of container- or Pod-level failure\nwithin a {{<glossary_tooltip text=\"Job\" term_id=\"job\">}}.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"Job\" term_id=\"job\">}}"
+          }
+        ],
+        "start_line": 12,
+        "end_line": 17
+      },
+      {
+        "type": "paragraph",
+        "text": "The definition of Pod failure policy may help you to:",
+        "heading_path": [],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "list_item",
+        "text": "better utilize the computational resources by avoiding unnecessary Pod retries.",
+        "heading_path": [],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "list_item",
+        "text": "avoid Job failures due to Pod disruptions (such {{<glossary_tooltip text=\"preemption\" term_id=\"preemption\" >}},\n{{<glossary_tooltip text=\"API-initiated eviction\" term_id=\"api-eviction\" >}}\nor {{<glossary_tooltip text=\"taint\" term_id=\"taint\" >}}-based eviction).",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"preemption\" term_id=\"preemption\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"API-initiated eviction\" term_id=\"api-eviction\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"taint\" term_id=\"taint\" >}}"
+          }
+        ],
+        "start_line": 21,
+        "end_line": 23
+      },
+      {
+        "type": "paragraph",
+        "text": "You should already be familiar with the basic use of [Job](/docs/concepts/workloads/controllers/job/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "paragraph",
+        "text": "Consider the following usage scenarios for Jobs that define a Pod failure policy :",
+        "heading_path": [
+          "Usage scenarios"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "list_item",
+        "text": "[Avoiding unnecessary Pod retries](#pod-failure-policy-failjob)",
+        "heading_path": [
+          "Usage scenarios"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "[Ignoring Pod disruptions](#pod-failure-policy-ignore)",
+        "heading_path": [
+          "Usage scenarios"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "list_item",
+        "text": "[Avoiding unnecessary Pod retries based on custom Pod Conditions](#pod-failure-policy-config-issue)",
+        "heading_path": [
+          "Usage scenarios"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "[Avoiding unnecessary Pod retries per index](#backoff-limit-per-index-failindex)",
+        "heading_path": [
+          "Usage scenarios"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "paragraph",
+        "text": "With the following example, you can learn how to use Pod failure policy to\navoid unnecessary Pod restarts when a Pod failure indicates a non-retriable\nsoftware bug.",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries"
+        ],
+        "start_line": 41,
+        "end_line": 43
+      },
+      {
+        "type": "list_item",
+        "text": "Examine the following manifest:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "type": "list_item",
+        "text": "{{% code_sample file=\"/controllers/job-pod-failure-policy-failjob.yaml\" %}}",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"/controllers/job-pod-failure-policy-failjob.yaml\" %}}"
+          }
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "type": "list_item",
+        "text": "Apply the manifest:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries"
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create -f https://k8s.io/examples/controllers/job-pod-failure-policy-failjob.yaml\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 51,
+        "end_line": 53
+      },
+      {
+        "type": "list_item",
+        "text": "After around 30 seconds the entire Job should be terminated. Inspect the status of the Job by running:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get jobs -l job-name=job-pod-failure-policy-failjob -o yaml\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 57,
+        "end_line": 59
+      },
+      {
+        "type": "list_item",
+        "text": "In the Job status, the following conditions display:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries"
+        ],
+        "start_line": 61,
+        "end_line": 61
+      },
+      {
+        "type": "list_item",
+        "text": "`FailureTarget` condition: has a `reason` field set to `PodFailurePolicy` and\na `message` field with more information about the termination, like\n`Container main for pod default/job-pod-failure-policy-failjob-8ckj8 failed with exit code 42 matching FailJob rule at index 0`.\nThe Job controller adds this condition as soon as the Job is considered a failure.\nFor details, see [Termination of Job Pods](/docs/concepts/workloads/controllers/job/#termination-of-job-pods).",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries"
+        ],
+        "start_line": 62,
+        "end_line": 66
+      },
+      {
+        "type": "list_item",
+        "text": "`Failed` condition: same `reason` and `message` as the `FailureTarget`\ncondition. The Job controller adds this condition after all of the Job's Pods\nare terminated.",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries"
+        ],
+        "start_line": 67,
+        "end_line": 69
+      },
+      {
+        "type": "list_item",
+        "text": "For comparison, if the Pod failure policy were disabled, the Job would\nretry until reaching the `backoffLimit` (6 failures). Because retries\nuse exponential backoff and, with `parallelism: 2`, failures occur in\npairs, the delay between attempts increases with each retry. As a result,\nthis example would take at least 9 minutes before the Job fails.",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries"
+        ],
+        "start_line": 71,
+        "end_line": 75
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete the Job you created:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries",
+          "Clean up"
+        ],
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete jobs/job-pod-failure-policy-failjob\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries",
+          "Clean up"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 81,
+        "end_line": 83
+      },
+      {
+        "type": "paragraph",
+        "text": "The cluster automatically cleans up the Pods.",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries",
+          "Clean up"
+        ],
+        "start_line": 85,
+        "end_line": 85
+      },
+      {
+        "type": "paragraph",
+        "text": "With the following example, you can learn how to use Pod failure policy to\nignore Pod disruptions from incrementing the Pod retry counter towards the\n`.spec.backoffLimit` limit.",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to ignore Pod disruptions"
+        ],
+        "start_line": 89,
+        "end_line": 91
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< caution >}}\nTiming is important for this example, so you may want to read the steps before\nexecution. In order to trigger a Pod disruption it is important to drain the\nnode while the Pod is running on it (within 90s since the Pod is scheduled).\n{{< /caution >}}",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to ignore Pod disruptions"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          },
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 93,
+        "end_line": 97
+      },
+      {
+        "type": "list_item",
+        "text": "Examine the following manifest:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to ignore Pod disruptions"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "type": "list_item",
+        "text": "{{% code_sample file=\"/controllers/job-pod-failure-policy-ignore.yaml\" %}}",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to ignore Pod disruptions"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"/controllers/job-pod-failure-policy-ignore.yaml\" %}}"
+          }
+        ],
+        "start_line": 101,
+        "end_line": 101
+      },
+      {
+        "type": "list_item",
+        "text": "Apply the manifest:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to ignore Pod disruptions"
+        ],
+        "start_line": 103,
+        "end_line": 103
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create -f https://k8s.io/examples/controllers/job-pod-failure-policy-ignore.yaml\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to ignore Pod disruptions"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 105,
+        "end_line": 107
+      },
+      {
+        "type": "list_item",
+        "text": "Run this command to check the `nodeName` the Pod is scheduled to:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to ignore Pod disruptions"
+        ],
+        "start_line": 109,
+        "end_line": 109
+      },
+      {
+        "type": "code_block",
+        "text": "nodeName=$(kubectl get pods -l job-name=job-pod-failure-policy-ignore -o jsonpath='{.items[0].spec.nodeName}')\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to ignore Pod disruptions"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 111,
+        "end_line": 113
+      },
+      {
+        "type": "list_item",
+        "text": "Drain the node to evict the Pod before it completes (within 90s):",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to ignore Pod disruptions"
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl drain nodes/$nodeName --ignore-daemonsets --grace-period=0\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to ignore Pod disruptions"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 117,
+        "end_line": 119
+      },
+      {
+        "type": "list_item",
+        "text": "Inspect the `.status.failed` to check the counter for the Job is not incremented:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to ignore Pod disruptions"
+        ],
+        "start_line": 121,
+        "end_line": 121
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get jobs -l job-name=job-pod-failure-policy-ignore -o yaml\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to ignore Pod disruptions"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 123,
+        "end_line": 125
+      },
+      {
+        "type": "list_item",
+        "text": "Uncordon the node:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to ignore Pod disruptions"
+        ],
+        "start_line": 127,
+        "end_line": 127
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl uncordon nodes/$nodeName\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to ignore Pod disruptions"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 129,
+        "end_line": 131
+      },
+      {
+        "type": "paragraph",
+        "text": "The Job resumes and succeeds.",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to ignore Pod disruptions"
+        ],
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "type": "paragraph",
+        "text": "For comparison, if the Pod failure policy was disabled the Pod disruption would\nresult in terminating the entire Job (as the `.spec.backoffLimit` is set to 0).",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to ignore Pod disruptions"
+        ],
+        "start_line": 135,
+        "end_line": 136
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete the Job you created:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to ignore Pod disruptions",
+          "Cleaning up"
+        ],
+        "start_line": 140,
+        "end_line": 140
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete jobs/job-pod-failure-policy-ignore\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to ignore Pod disruptions",
+          "Cleaning up"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 142,
+        "end_line": 144
+      },
+      {
+        "type": "paragraph",
+        "text": "The cluster automatically cleans up the Pods.",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to ignore Pod disruptions",
+          "Cleaning up"
+        ],
+        "start_line": 146,
+        "end_line": 146
+      },
+      {
+        "type": "paragraph",
+        "text": "With the following example, you can learn how to use Pod failure policy to\navoid unnecessary Pod restarts based on custom Pod Conditions.",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "start_line": 150,
+        "end_line": 151
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe example below works since version 1.27 as it relies on transitioning of\ndeleted pods, in the `Pending` phase, to a terminal phase\n(see: [Pod Phase](/docs/concepts/workloads/pods/pod-lifecycle/#pod-phase)).\n{{< /note >}}",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 153,
+        "end_line": 157
+      },
+      {
+        "type": "list_item",
+        "text": "Examine the following manifest:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "start_line": 159,
+        "end_line": 159
+      },
+      {
+        "type": "list_item",
+        "text": "{{% code_sample file=\"/controllers/job-pod-failure-policy-config-issue.yaml\" %}}",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"/controllers/job-pod-failure-policy-config-issue.yaml\" %}}"
+          }
+        ],
+        "start_line": 161,
+        "end_line": 161
+      },
+      {
+        "type": "list_item",
+        "text": "Apply the manifest:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "start_line": 163,
+        "end_line": 163
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create -f https://k8s.io/examples/controllers/job-pod-failure-policy-config-issue.yaml\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 165,
+        "end_line": 167
+      },
+      {
+        "type": "list_item",
+        "text": "Note that, the image is misconfigured, as it does not exist.",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "start_line": 169,
+        "end_line": 169
+      },
+      {
+        "type": "list_item",
+        "text": "Inspect the status of the job's Pods by running:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "start_line": 171,
+        "end_line": 171
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l job-name=job-pod-failure-policy-config-issue -o yaml\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 173,
+        "end_line": 175
+      },
+      {
+        "type": "list_item",
+        "text": "You will see output similar to this:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "start_line": 177,
+        "end_line": 177
+      },
+      {
+        "type": "code_block",
+        "text": "containerStatuses:\n- image: non-existing-repo/non-existing-image:example\n   ...\n   state:\n   waiting:\n      message: Back-off pulling image \"non-existing-repo/non-existing-image:example\"\n      reason: ImagePullBackOff\n      ...\nphase: Pending\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 178,
+        "end_line": 188
+      },
+      {
+        "type": "list_item",
+        "text": "Note that the pod remains in the `Pending` phase as it fails to pull the\nmisconfigured image. This, in principle, could be a transient issue and the\nimage could get pulled. However, in this case, the image does not exist so\nwe indicate this fact by a custom condition.",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "start_line": 190,
+        "end_line": 193
+      },
+      {
+        "type": "list_item",
+        "text": "Add the custom condition. First prepare the patch by running:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "start_line": 195,
+        "end_line": 195
+      },
+      {
+        "type": "code_block",
+        "text": "cat <<EOF > patch.yaml\nstatus:\n  conditions:\n  - type: ConfigIssue\n    status: \"True\"\n    reason: \"NonExistingImage\"\n    lastTransitionTime: \"$(date -u +\"%Y-%m-%dT%H:%M:%SZ\")\"\nEOF\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 197,
+        "end_line": 206
+      },
+      {
+        "type": "list_item",
+        "text": "Second, select one of the pods created by the job by running:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "start_line": 207,
+        "end_line": 207
+      },
+      {
+        "type": "code_block",
+        "text": "podName=$(kubectl get pods -l job-name=job-pod-failure-policy-config-issue -o jsonpath='{.items[0].metadata.name}')\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "info": "",
+        "start_line": 208,
+        "end_line": 210
+      },
+      {
+        "type": "list_item",
+        "text": "Then, apply the patch on one of the pods by running the following command:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "start_line": 212,
+        "end_line": 212
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch pod $podName --subresource=status --patch-file=patch.yaml\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 214,
+        "end_line": 216
+      },
+      {
+        "type": "list_item",
+        "text": "If applied successfully, you will get a notification like this:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "start_line": 218,
+        "end_line": 218
+      },
+      {
+        "type": "code_block",
+        "text": "pod/job-pod-failure-policy-config-issue-k6pvp patched\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 220,
+        "end_line": 222
+      },
+      {
+        "type": "list_item",
+        "text": "Delete the pod to transition it to `Failed` phase, by running the command:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "start_line": 224,
+        "end_line": 224
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pods/$podName\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 226,
+        "end_line": 228
+      },
+      {
+        "type": "list_item",
+        "text": "Inspect the status of the Job by running:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "start_line": 230,
+        "end_line": 230
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get jobs -l job-name=job-pod-failure-policy-config-issue -o yaml\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 232,
+        "end_line": 234
+      },
+      {
+        "type": "list_item",
+        "text": "In the Job status, see a job `Failed` condition with the field `reason`\nequal `PodFailurePolicy`. Additionally, the `message` field contains a\nmore detailed information about the Job termination, such as:\n`Pod default/job-pod-failure-policy-config-issue-k6pvp has condition ConfigIssue matching FailJob rule at index 0`.",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "start_line": 236,
+        "end_line": 239
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIn a production environment, the steps 3 and 4 should be automated by a\nuser-provided controller.\n{{< /note >}}",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 241,
+        "end_line": 244
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete the Job you created:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions",
+          "Cleaning up"
+        ],
+        "start_line": 248,
+        "end_line": 248
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete jobs/job-pod-failure-policy-config-issue\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions",
+          "Cleaning up"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 250,
+        "end_line": 252
+      },
+      {
+        "type": "paragraph",
+        "text": "The cluster automatically cleans up the Pods.",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod failure policy to avoid unnecessary Pod retries based on custom Pod Conditions",
+          "Cleaning up"
+        ],
+        "start_line": 254,
+        "end_line": 254
+      },
+      {
+        "type": "paragraph",
+        "text": "To avoid unnecessary Pod restarts per index, you can use the _Pod failure policy_ and\n_backoff limit per index_ features. This section of the page shows how to use these features\ntogether.",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod Failure Policy to avoid unnecessary Pod retries per index"
+        ],
+        "start_line": 258,
+        "end_line": 260
+      },
+      {
+        "type": "list_item",
+        "text": "Examine the following manifest:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod Failure Policy to avoid unnecessary Pod retries per index"
+        ],
+        "start_line": 262,
+        "end_line": 262
+      },
+      {
+        "type": "list_item",
+        "text": "{{% code_sample file=\"/controllers/job-backoff-limit-per-index-failindex.yaml\" %}}",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod Failure Policy to avoid unnecessary Pod retries per index"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"/controllers/job-backoff-limit-per-index-failindex.yaml\" %}}"
+          }
+        ],
+        "start_line": 264,
+        "end_line": 264
+      },
+      {
+        "type": "list_item",
+        "text": "Apply the manifest:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod Failure Policy to avoid unnecessary Pod retries per index"
+        ],
+        "start_line": 266,
+        "end_line": 266
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create -f https://k8s.io/examples/controllers/job-backoff-limit-per-index-failindex.yaml\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod Failure Policy to avoid unnecessary Pod retries per index"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 268,
+        "end_line": 270
+      },
+      {
+        "type": "list_item",
+        "text": "After around 15 seconds, inspect the status of the Pods for the Job. You can do that by running:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod Failure Policy to avoid unnecessary Pod retries per index"
+        ],
+        "start_line": 272,
+        "end_line": 272
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l job-name=job-backoff-limit-per-index-failindex -o yaml\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod Failure Policy to avoid unnecessary Pod retries per index"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 274,
+        "end_line": 276
+      },
+      {
+        "type": "list_item",
+        "text": "You will see output similar to this:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod Failure Policy to avoid unnecessary Pod retries per index"
+        ],
+        "start_line": 278,
+        "end_line": 278
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                                            READY   STATUS      RESTARTS   AGE\njob-backoff-limit-per-index-failindex-0-4g4cm   0/1     Error       0          4s\njob-backoff-limit-per-index-failindex-0-fkdzq   0/1     Error       0          15s\njob-backoff-limit-per-index-failindex-1-2bgdj   0/1     Error       0          15s\njob-backoff-limit-per-index-failindex-2-vs6lt   0/1     Completed   0          11s\njob-backoff-limit-per-index-failindex-3-s7s47   0/1     Completed   0          6s\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod Failure Policy to avoid unnecessary Pod retries per index"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 280,
+        "end_line": 287
+      },
+      {
+        "type": "list_item",
+        "text": "Note that the output shows the following:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod Failure Policy to avoid unnecessary Pod retries per index"
+        ],
+        "start_line": 289,
+        "end_line": 289
+      },
+      {
+        "type": "list_item",
+        "text": "Two Pods have index 0, because of the backoff limit allowed for one retry\nof the index.",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod Failure Policy to avoid unnecessary Pod retries per index"
+        ],
+        "start_line": 291,
+        "end_line": 292
+      },
+      {
+        "type": "list_item",
+        "text": "Only one Pod has index 1, because the exit code of the failed Pod matched\nthe Pod failure policy with the `FailIndex` action.",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod Failure Policy to avoid unnecessary Pod retries per index"
+        ],
+        "start_line": 293,
+        "end_line": 294
+      },
+      {
+        "type": "list_item",
+        "text": "Inspect the status of the Job by running:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod Failure Policy to avoid unnecessary Pod retries per index"
+        ],
+        "start_line": 296,
+        "end_line": 296
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get jobs -l job-name=job-backoff-limit-per-index-failindex -o yaml\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod Failure Policy to avoid unnecessary Pod retries per index"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 298,
+        "end_line": 300
+      },
+      {
+        "type": "list_item",
+        "text": "In the Job status, see that the `failedIndexes` field shows \"0,1\", because\nboth indexes failed. Because the index 1 was not retried the number of failed\nPods, indicated by the status field \"failed\" equals 3.",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod Failure Policy to avoid unnecessary Pod retries per index"
+        ],
+        "start_line": 302,
+        "end_line": 304
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete the Job you created:",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod Failure Policy to avoid unnecessary Pod retries per index",
+          "Cleaning up"
+        ],
+        "start_line": 308,
+        "end_line": 308
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete jobs/job-backoff-limit-per-index-failindex\n",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod Failure Policy to avoid unnecessary Pod retries per index",
+          "Cleaning up"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 310,
+        "end_line": 312
+      },
+      {
+        "type": "paragraph",
+        "text": "The cluster automatically cleans up the Pods.",
+        "heading_path": [
+          "Usage scenarios",
+          "Using Pod Failure Policy to avoid unnecessary Pod retries per index",
+          "Cleaning up"
+        ],
+        "start_line": 314,
+        "end_line": 314
+      },
+      {
+        "type": "paragraph",
+        "text": "You could rely solely on the\n[Pod backoff failure policy](/docs/concepts/workloads/controllers/job#pod-backoff-failure-policy),\nby specifying the Job's `.spec.backoffLimit` field. However, in many situations\nit is problematic to find a balance between setting a low value for `.spec.backoffLimit`\n to avoid unnecessary Pod retries, yet high enough to make sure the Job would\nnot be terminated by Pod disruptions.",
+        "heading_path": [
+          "Alternatives"
+        ],
+        "start_line": 318,
+        "end_line": 323
+      }
+    ]
+  }
+}

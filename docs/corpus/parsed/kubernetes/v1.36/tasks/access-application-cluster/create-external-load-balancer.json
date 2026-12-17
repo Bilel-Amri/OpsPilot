@@ -1,0 +1,566 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-access-application-cluster-create-external-load-balancer",
+  "topic": "create-external-load-balancer",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/access-application-cluster/create-external-load-balancer.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/access-application-cluster/create-external-load-balancer.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/access-application-cluster/create-external-load-balancer.md",
+  "git_blob_sha": "6c0c7584676d9431ad9dcabcb80c86483cd9bb02",
+  "size_bytes": 7385,
+  "retrieved_at_utc": "2026-11-20T21:55:27+00:00",
+  "sha256": "5852b6ea386970540971ed1a2a0223ee1382be31728346a26e6dc1e7fcbb1512",
+  "front_matter": {
+    "title": "Create an External Load Balancer",
+    "content_type": "task",
+    "weight": 80
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Create an External Load Balancer",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "level": 2,
+        "text": "Create a Service",
+        "raw_text": "Create a Service",
+        "heading_path": [
+          "Create a Service"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "level": 3,
+        "text": "Create a Service from a manifest",
+        "raw_text": "Create a Service from a manifest",
+        "heading_path": [
+          "Create a Service",
+          "Create a Service from a manifest"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "level": 3,
+        "text": "Create a Service using kubectl",
+        "raw_text": "Create a Service using kubectl",
+        "heading_path": [
+          "Create a Service",
+          "Create a Service using kubectl"
+        ],
+        "start_line": 60,
+        "end_line": 60
+      },
+      {
+        "level": 2,
+        "text": "Finding your IP address",
+        "raw_text": "Finding your IP address",
+        "heading_path": [
+          "Finding your IP address"
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "level": 2,
+        "text": "Preserving the client source IP",
+        "raw_text": "Preserving the client source IP",
+        "heading_path": [
+          "Preserving the client source IP"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      },
+      {
+        "level": 3,
+        "text": "Caveats and limitations when preserving source IPs",
+        "raw_text": "Caveats and limitations when preserving source IPs",
+        "heading_path": [
+          "Preserving the client source IP",
+          "Caveats and limitations when preserving source IPs"
+        ],
+        "start_line": 159,
+        "end_line": 159
+      },
+      {
+        "level": 2,
+        "text": "Garbage collecting load balancers",
+        "raw_text": "Garbage collecting load balancers",
+        "heading_path": [
+          "Garbage collecting load balancers"
+        ],
+        "start_line": 172,
+        "end_line": 172
+      },
+      {
+        "level": 2,
+        "text": "External load balancer providers",
+        "raw_text": "External load balancer providers",
+        "heading_path": [
+          "External load balancer providers"
+        ],
+        "start_line": 189,
+        "end_line": 189
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 199,
+        "end_line": 199
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to create an external load balancer.",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "When creating a {{< glossary_tooltip text=\"Service\" term_id=\"service\" >}}, you have\nthe option of automatically creating a cloud load balancer. This provides an\nexternally-accessible IP address that sends traffic to the correct port on your cluster\nnodes,\n_provided your cluster runs in a supported environment and is configured with\nthe correct cloud load balancer provider package_.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Service\" term_id=\"service\" >}}"
+          }
+        ],
+        "start_line": 11,
+        "end_line": 16
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also use an {{< glossary_tooltip term_id=\"ingress\" >}} in place of Service.\nFor more information, check the [Ingress](/docs/concepts/services-networking/ingress/)\ndocumentation.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"ingress\" >}}"
+          }
+        ],
+        "start_line": 18,
+        "end_line": 20
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "Your cluster must be running in a cloud or other environment that already has support\nfor configuring external load balancers.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 27,
+        "end_line": 28
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "paragraph",
+        "text": "To create an external load balancer, add the following line to your\nService manifest:",
+        "heading_path": [
+          "Create a Service",
+          "Create a Service from a manifest"
+        ],
+        "start_line": 37,
+        "end_line": 38
+      },
+      {
+        "type": "code_block",
+        "text": "    type: LoadBalancer\n",
+        "heading_path": [
+          "Create a Service",
+          "Create a Service from a manifest"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 40,
+        "end_line": 42
+      },
+      {
+        "type": "paragraph",
+        "text": "Your manifest might then look like:",
+        "heading_path": [
+          "Create a Service",
+          "Create a Service from a manifest"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Service\nmetadata:\n  name: example-service\nspec:\n  selector:\n    app: example\n  ports:\n    - port: 8765\n      targetPort: 9376\n  type: LoadBalancer\n",
+        "heading_path": [
+          "Create a Service",
+          "Create a Service from a manifest"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 46,
+        "end_line": 58
+      },
+      {
+        "type": "paragraph",
+        "text": "You can alternatively create the service with the `kubectl expose` command and\nits `--type=LoadBalancer` flag:",
+        "heading_path": [
+          "Create a Service",
+          "Create a Service using kubectl"
+        ],
+        "start_line": 62,
+        "end_line": 63
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl expose deployment example --port=8765 --target-port=9376 \\\n        --name=example-service --type=LoadBalancer\n",
+        "heading_path": [
+          "Create a Service",
+          "Create a Service using kubectl"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 65,
+        "end_line": 68
+      },
+      {
+        "type": "paragraph",
+        "text": "This command creates a new Service using the same selectors as the referenced\nresource (in the case of the example above, a\n{{< glossary_tooltip text=\"Deployment\" term_id=\"deployment\" >}} named `example`).",
+        "heading_path": [
+          "Create a Service",
+          "Create a Service using kubectl"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Deployment\" term_id=\"deployment\" >}}"
+          }
+        ],
+        "start_line": 70,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "For more information, including optional flags, refer to the\n[`kubectl expose` reference](/docs/reference/generated/kubectl/kubectl-commands/#expose).",
+        "heading_path": [
+          "Create a Service",
+          "Create a Service using kubectl"
+        ],
+        "start_line": 74,
+        "end_line": 75
+      },
+      {
+        "type": "paragraph",
+        "text": "You can find the IP address created for your service by getting the service\ninformation through `kubectl`:",
+        "heading_path": [
+          "Finding your IP address"
+        ],
+        "start_line": 79,
+        "end_line": 80
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe services example-service\n",
+        "heading_path": [
+          "Finding your IP address"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 82,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "which should produce output similar to:",
+        "heading_path": [
+          "Finding your IP address"
+        ],
+        "start_line": 86,
+        "end_line": 86
+      },
+      {
+        "type": "code_block",
+        "text": "Name:                     example-service\nNamespace:                default\nLabels:                   app=example\nAnnotations:              <none>\nSelector:                 app=example\nType:                     LoadBalancer\nIP Families:              <none>\nIP:                       10.3.22.96\nIPs:                      10.3.22.96\nLoadBalancer Ingress:     192.0.2.89\nPort:                     <unset>  8765/TCP\nTargetPort:               9376/TCP\nNodePort:                 <unset>  30593/TCP\nEndpoints:                172.17.0.3:9376\nSession Affinity:         None\nExternal Traffic Policy:  Cluster\nEvents:                   <none>\n",
+        "heading_path": [
+          "Finding your IP address"
+        ],
+        "info": "",
+        "start_line": 88,
+        "end_line": 106
+      },
+      {
+        "type": "paragraph",
+        "text": "The load balancer's IP address is listed next to `LoadBalancer Ingress`.",
+        "heading_path": [
+          "Finding your IP address"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nIf you are running your service on Minikube, you can find the assigned IP address and port with:",
+        "heading_path": [
+          "Finding your IP address"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 110,
+        "end_line": 111
+      },
+      {
+        "type": "code_block",
+        "text": "minikube service example-service --url\n",
+        "heading_path": [
+          "Finding your IP address"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 113,
+        "end_line": 115
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /note >}}",
+        "heading_path": [
+          "Finding your IP address"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 116,
+        "end_line": 116
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, the source IP seen in the target container is *not the original\nsource IP* of the client. To enable preservation of the client IP, the following\nfields can be configured in the `.spec` of the Service:",
+        "heading_path": [
+          "Preserving the client source IP"
+        ],
+        "start_line": 120,
+        "end_line": 122
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.externalTrafficPolicy` - denotes if this Service desires to route\nexternal traffic to node-local or cluster-wide endpoints. There are two available\noptions: `Cluster` (default) and `Local`. `Cluster` obscures the client source\nIP and may cause a second hop to another node, but should have good overall\nload-spreading. `Local` preserves the client source IP and avoids a second hop\nfor LoadBalancer and NodePort type Services, but risks potentially imbalanced\ntraffic spreading.",
+        "heading_path": [
+          "Preserving the client source IP"
+        ],
+        "start_line": 124,
+        "end_line": 130
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.healthCheckNodePort` - specifies the health check node port\n(numeric port number) for the service. If you don't specify\n`healthCheckNodePort`, the service controller allocates a port from your\ncluster's NodePort range.  \nYou can configure that range by setting an API server command line option,\n`--service-node-port-range`. The Service will use the user-specified\n`healthCheckNodePort` value if you specify it, provided that the\nService `type` is set to LoadBalancer and `externalTrafficPolicy` is set\nto `Local`.",
+        "heading_path": [
+          "Preserving the client source IP"
+        ],
+        "start_line": 131,
+        "end_line": 139
+      },
+      {
+        "type": "paragraph",
+        "text": "Setting `externalTrafficPolicy` to Local in the Service manifest\nactivates this feature. For example:",
+        "heading_path": [
+          "Preserving the client source IP"
+        ],
+        "start_line": 141,
+        "end_line": 142
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Service\nmetadata:\n  name: example-service\nspec:\n  selector:\n    app: example\n  ports:\n    - port: 8765\n      targetPort: 9376\n  externalTrafficPolicy: Local\n  type: LoadBalancer\n",
+        "heading_path": [
+          "Preserving the client source IP"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 144,
+        "end_line": 157
+      },
+      {
+        "type": "paragraph",
+        "text": "Load balancing services from some cloud providers do not let you configure different weights for each target.",
+        "heading_path": [
+          "Preserving the client source IP",
+          "Caveats and limitations when preserving source IPs"
+        ],
+        "start_line": 161,
+        "end_line": 161
+      },
+      {
+        "type": "paragraph",
+        "text": "With each target weighted equally in terms of sending traffic to Nodes, external\ntraffic is not equally load balanced across different Pods. The external load balancer\nis unaware of the number of Pods on each node that are used as a target.",
+        "heading_path": [
+          "Preserving the client source IP",
+          "Caveats and limitations when preserving source IPs"
+        ],
+        "start_line": 163,
+        "end_line": 165
+      },
+      {
+        "type": "paragraph",
+        "text": "Where `NumServicePods <<  NumNodes` or `NumServicePods >> NumNodes`, a fairly close-to-equal\ndistribution will be seen, even without weights.",
+        "heading_path": [
+          "Preserving the client source IP",
+          "Caveats and limitations when preserving source IPs"
+        ],
+        "start_line": 167,
+        "end_line": 168
+      },
+      {
+        "type": "paragraph",
+        "text": "Internal pod to pod traffic should behave similar to ClusterIP services, with equal probability across all pods.",
+        "heading_path": [
+          "Preserving the client source IP",
+          "Caveats and limitations when preserving source IPs"
+        ],
+        "start_line": 170,
+        "end_line": 170
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.17\" state=\"stable\" >}}",
+        "heading_path": [
+          "Garbage collecting load balancers"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.17\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 174,
+        "end_line": 174
+      },
+      {
+        "type": "paragraph",
+        "text": "In usual case, the correlating load balancer resources in cloud provider should\nbe cleaned up soon after a LoadBalancer type Service is deleted. But it is known\nthat there are various corner cases where cloud resources are orphaned after the\nassociated Service is deleted. Finalizer Protection for Service LoadBalancers was\nintroduced to prevent this from happening. By using finalizers, a Service resource\nwill never be deleted until the correlating load balancer resources are also deleted.",
+        "heading_path": [
+          "Garbage collecting load balancers"
+        ],
+        "start_line": 176,
+        "end_line": 181
+      },
+      {
+        "type": "paragraph",
+        "text": "Specifically, if a Service has `type` LoadBalancer, the service controller will attach\na finalizer named `service.kubernetes.io/load-balancer-cleanup`.\nThe finalizer will only be removed after the load balancer resource is cleaned up.\nThis prevents dangling load balancer resources even in corner cases such as the\nservice controller crashing.",
+        "heading_path": [
+          "Garbage collecting load balancers"
+        ],
+        "start_line": 183,
+        "end_line": 187
+      },
+      {
+        "type": "paragraph",
+        "text": "It is important to note that the datapath for this functionality is provided by a load balancer external to the Kubernetes cluster.",
+        "heading_path": [
+          "External load balancer providers"
+        ],
+        "start_line": 191,
+        "end_line": 191
+      },
+      {
+        "type": "paragraph",
+        "text": "When the Service `type` is set to LoadBalancer, Kubernetes provides functionality equivalent to `type` equals ClusterIP to pods\nwithin the cluster and extends it by programming the (external to Kubernetes) load balancer with entries for the nodes\nhosting the relevant Kubernetes pods. The Kubernetes control plane automates the creation of the external load balancer,\nhealth checks (if needed), and packet filtering rules (if needed). Once the cloud provider allocates an IP address for the load\nbalancer, the control plane looks up that external IP address and populates it into the Service object.",
+        "heading_path": [
+          "External load balancer providers"
+        ],
+        "start_line": 193,
+        "end_line": 197
+      },
+      {
+        "type": "list_item",
+        "text": "Follow the [Connecting Applications with Services](/docs/tutorials/services/connect-applications-service/) tutorial",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 201,
+        "end_line": 201
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [Service](/docs/concepts/services-networking/service/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 202,
+        "end_line": 202
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [Ingress](/docs/concepts/services-networking/ingress/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 203,
+        "end_line": 203
+      }
+    ]
+  }
+}
