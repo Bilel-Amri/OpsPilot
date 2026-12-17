@@ -1,0 +1,571 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-extend-kubernetes-operator",
+  "topic": "operator",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/extend-kubernetes/operator.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/extend-kubernetes/operator.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/extend-kubernetes/operator.md",
+  "git_blob_sha": "3bd5483006fca5cf5bbbed702a3cb66a7fcbadb6",
+  "size_bytes": 6709,
+  "retrieved_at_utc": "2026-11-20T21:54:26+00:00",
+  "sha256": "1ddb2aa884aa80a56ffacacaf9a4163541e18f2dc6095696d5219104c5bdce55",
+  "front_matter": {
+    "title": "Operator pattern",
+    "content_type": "concept",
+    "weight": 30
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Operator pattern",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Motivation",
+        "raw_text": "Motivation",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "level": 2,
+        "text": "Operators in Kubernetes",
+        "raw_text": "Operators in Kubernetes",
+        "heading_path": [
+          "Operators in Kubernetes"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "level": 2,
+        "text": "An example operator",
+        "raw_text": "An example operator {#example}",
+        "heading_path": [
+          "An example operator"
+        ],
+        "anchor_id": "example",
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "level": 2,
+        "text": "Deploying operators",
+        "raw_text": "Deploying operators",
+        "heading_path": [
+          "Deploying operators"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "level": 2,
+        "text": "Using an operator",
+        "raw_text": "Using an operator {#using-operators}",
+        "heading_path": [
+          "Using an operator"
+        ],
+        "anchor_id": "using-operators",
+        "start_line": 87,
+        "end_line": 87
+      },
+      {
+        "level": 2,
+        "text": "Writing your own operator",
+        "raw_text": "Writing your own operator {#writing-operator}",
+        "heading_path": [
+          "Writing your own operator"
+        ],
+        "anchor_id": "writing-operator",
+        "start_line": 102,
+        "end_line": 102
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 127,
+        "end_line": 127
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "Operators are software extensions to Kubernetes that make use of\n[custom resources](/docs/concepts/extend-kubernetes/api-extension/custom-resources/)\nto manage applications and their components. Operators follow\nKubernetes principles, notably the [control loop](/docs/concepts/architecture/controller).",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 12
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "The _operator pattern_ aims to capture the key aim of a human operator who\nis managing a service or set of services. Human operators who look after\nspecific applications and services have deep knowledge of how the system\nought to behave, how to deploy it, and how to react if there are problems.",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 18,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "People who run workloads on Kubernetes often like to use automation to take\ncare of repeatable tasks. The operator pattern captures how you can write\ncode to automate a task beyond what Kubernetes itself provides.",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 23,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes is designed for automation. Out of the box, you get lots of\nbuilt-in automation from the core of Kubernetes. You can use Kubernetes\nto automate deploying and running workloads, *and* you can automate how\nKubernetes does that.",
+        "heading_path": [
+          "Operators in Kubernetes"
+        ],
+        "start_line": 29,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes' {{< glossary_tooltip text=\"operator pattern\" term_id=\"operator-pattern\" >}}\nconcept lets you extend the cluster's behaviour without modifying the code of Kubernetes\nitself by linking {{< glossary_tooltip text=\"controllers\" term_id=\"controller\" >}} to\none or more custom resources. Operators are clients of the Kubernetes API that act as\ncontrollers for a [Custom Resource](/docs/concepts/extend-kubernetes/api-extension/custom-resources/).",
+        "heading_path": [
+          "Operators in Kubernetes"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"operator pattern\" term_id=\"operator-pattern\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"controllers\" term_id=\"controller\" >}}"
+          }
+        ],
+        "start_line": 34,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "Some of the things that you can use an operator to automate include:",
+        "heading_path": [
+          "An example operator"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "deploying an application on demand",
+        "heading_path": [
+          "An example operator"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "list_item",
+        "text": "taking and restoring backups of that application's state",
+        "heading_path": [
+          "An example operator"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "type": "list_item",
+        "text": "handling upgrades of the application code alongside related changes such\nas database schemas or extra configuration settings",
+        "heading_path": [
+          "An example operator"
+        ],
+        "start_line": 46,
+        "end_line": 47
+      },
+      {
+        "type": "list_item",
+        "text": "publishing a Service to applications that don't support Kubernetes APIs to\ndiscover them",
+        "heading_path": [
+          "An example operator"
+        ],
+        "start_line": 48,
+        "end_line": 49
+      },
+      {
+        "type": "list_item",
+        "text": "simulating failure in all or part of your cluster to test its resilience",
+        "heading_path": [
+          "An example operator"
+        ],
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "type": "list_item",
+        "text": "choosing a leader for a distributed application without an internal\nmember election process",
+        "heading_path": [
+          "An example operator"
+        ],
+        "start_line": 51,
+        "end_line": 52
+      },
+      {
+        "type": "paragraph",
+        "text": "What might an operator look like in more detail? Here's an example:",
+        "heading_path": [
+          "An example operator"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "type": "list_item",
+        "text": "A custom resource named SampleDB, that you can configure into the cluster.",
+        "heading_path": [
+          "An example operator"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "list_item",
+        "text": "A Deployment that makes sure a Pod is running that contains the\ncontroller part of the operator.",
+        "heading_path": [
+          "An example operator"
+        ],
+        "start_line": 57,
+        "end_line": 58
+      },
+      {
+        "type": "list_item",
+        "text": "A container image of the operator code.",
+        "heading_path": [
+          "An example operator"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "type": "list_item",
+        "text": "Controller code that queries the control plane to find out what SampleDB\nresources are configured.",
+        "heading_path": [
+          "An example operator"
+        ],
+        "start_line": 60,
+        "end_line": 61
+      },
+      {
+        "type": "list_item",
+        "text": "The core of the operator is code to tell the API server how to make\nreality match the configured resources.",
+        "heading_path": [
+          "An example operator"
+        ],
+        "start_line": 62,
+        "end_line": 63
+      },
+      {
+        "type": "list_item",
+        "text": "If you add a new SampleDB, the operator sets up PersistentVolumeClaims\nto provide durable database storage, a StatefulSet to run SampleDB and\na Job to handle initial configuration.",
+        "heading_path": [
+          "An example operator"
+        ],
+        "start_line": 64,
+        "end_line": 66
+      },
+      {
+        "type": "list_item",
+        "text": "If you delete it, the operator takes a snapshot, then makes sure that\nthe StatefulSet and Volumes are also removed.",
+        "heading_path": [
+          "An example operator"
+        ],
+        "start_line": 67,
+        "end_line": 68
+      },
+      {
+        "type": "list_item",
+        "text": "The operator also manages regular database backups. For each SampleDB\nresource, the operator determines when to create a Pod that can connect\nto the database and take backups. These Pods would rely on a ConfigMap\nand / or a Secret that has database connection details and credentials.",
+        "heading_path": [
+          "An example operator"
+        ],
+        "start_line": 69,
+        "end_line": 72
+      },
+      {
+        "type": "list_item",
+        "text": "Because the operator aims to provide robust automation for the resource\nit manages, there would be additional supporting code. For this example,\ncode checks to see if the database is running an old version and, if so,\ncreates Job objects that upgrade it for you.",
+        "heading_path": [
+          "An example operator"
+        ],
+        "start_line": 73,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "The most common way to deploy an operator is to add the\nCustom Resource Definition and its associated Controller to your cluster.\nThe Controller will normally run outside of the\n{{< glossary_tooltip text=\"control plane\" term_id=\"control-plane\" >}},\nmuch as you would run any containerized application.\nFor example, you can run the controller in your cluster as a Deployment.",
+        "heading_path": [
+          "Deploying operators"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"control plane\" term_id=\"control-plane\" >}}"
+          }
+        ],
+        "start_line": 80,
+        "end_line": 85
+      },
+      {
+        "type": "paragraph",
+        "text": "Once you have an operator deployed, you'd use it by adding, modifying or\ndeleting the kind of resource that the operator uses. Following the above\nexample, you would set up a Deployment for the operator itself, and then:",
+        "heading_path": [
+          "Using an operator"
+        ],
+        "start_line": 89,
+        "end_line": 91
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get SampleDB                   # find configured databases\n\nkubectl edit SampleDB/example-database # manually change some settings\n",
+        "heading_path": [
+          "Using an operator"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 93,
+        "end_line": 97
+      },
+      {
+        "type": "paragraph",
+        "text": "&hellip;and that's it! The operator will take care of applying the changes\nas well as keeping the existing service in good shape.",
+        "heading_path": [
+          "Using an operator"
+        ],
+        "start_line": 99,
+        "end_line": 100
+      },
+      {
+        "type": "paragraph",
+        "text": "If there isn't an operator in the ecosystem that implements the behavior you\nwant, you can code your own.",
+        "heading_path": [
+          "Writing your own operator"
+        ],
+        "start_line": 104,
+        "end_line": 105
+      },
+      {
+        "type": "paragraph",
+        "text": "You also implement an operator (that is, a Controller) using any language / runtime\nthat can act as a [client for the Kubernetes API](/docs/reference/using-api/client-libraries/).",
+        "heading_path": [
+          "Writing your own operator"
+        ],
+        "start_line": 107,
+        "end_line": 108
+      },
+      {
+        "type": "paragraph",
+        "text": "Following are a few libraries and tools you can use to write your own cloud native\noperator.",
+        "heading_path": [
+          "Writing your own operator"
+        ],
+        "start_line": 110,
+        "end_line": 111
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% thirdparty-content %}}",
+        "heading_path": [
+          "Writing your own operator"
+        ],
+        "shortcodes": [
+          {
+            "name": "thirdparty-content",
+            "syntax": "percent",
+            "raw": "{{% thirdparty-content %}}"
+          }
+        ],
+        "start_line": 113,
+        "end_line": 113
+      },
+      {
+        "type": "list_item",
+        "text": "[Charmed Operator Framework](https://juju.is/)",
+        "heading_path": [
+          "Writing your own operator"
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "type": "list_item",
+        "text": "[Java Operator SDK](https://github.com/operator-framework/java-operator-sdk)",
+        "heading_path": [
+          "Writing your own operator"
+        ],
+        "start_line": 116,
+        "end_line": 116
+      },
+      {
+        "type": "list_item",
+        "text": "[Kopf](https://github.com/nolar/kopf) (Kubernetes Operator Pythonic Framework)",
+        "heading_path": [
+          "Writing your own operator"
+        ],
+        "start_line": 117,
+        "end_line": 117
+      },
+      {
+        "type": "list_item",
+        "text": "[kube-rs](https://kube.rs/) (Rust)",
+        "heading_path": [
+          "Writing your own operator"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      },
+      {
+        "type": "list_item",
+        "text": "[kubebuilder](https://book.kubebuilder.io/)",
+        "heading_path": [
+          "Writing your own operator"
+        ],
+        "start_line": 119,
+        "end_line": 119
+      },
+      {
+        "type": "list_item",
+        "text": "[KubeOps](https://dotnet.github.io/dotnet-operator-sdk/) (.NET operator SDK)",
+        "heading_path": [
+          "Writing your own operator"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "list_item",
+        "text": "[Mast](https://docs.ansi.services/mast/user_guide/operator/)",
+        "heading_path": [
+          "Writing your own operator"
+        ],
+        "start_line": 121,
+        "end_line": 121
+      },
+      {
+        "type": "list_item",
+        "text": "[Metacontroller](https://metacontroller.github.io/metacontroller/intro.html) along with WebHooks that\nyou implement yourself",
+        "heading_path": [
+          "Writing your own operator"
+        ],
+        "start_line": 122,
+        "end_line": 123
+      },
+      {
+        "type": "list_item",
+        "text": "[Operator Framework](https://operatorframework.io)",
+        "heading_path": [
+          "Writing your own operator"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "list_item",
+        "text": "[shell-operator](https://github.com/flant/shell-operator)",
+        "heading_path": [
+          "Writing your own operator"
+        ],
+        "start_line": 125,
+        "end_line": 125
+      },
+      {
+        "type": "list_item",
+        "text": "Read the {{< glossary_tooltip text=\"CNCF\" term_id=\"cncf\" >}}\n[Operator White Paper](https://github.com/cncf/tag-app-delivery/blob/163962c4b1cd70d085107fc579e3e04c2e14d59c/operator-wg/whitepaper/Operator-WhitePaper_v1-0.md).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"CNCF\" term_id=\"cncf\" >}}"
+          }
+        ],
+        "start_line": 130,
+        "end_line": 131
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [Custom Resources](/docs/concepts/extend-kubernetes/api-extension/custom-resources/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "type": "list_item",
+        "text": "Find ready-made operators on [OperatorHub.io](https://operatorhub.io/) to suit your use case",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "type": "list_item",
+        "text": "[Publish](https://operatorhub.io/) your operator for other people to use",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 134,
+        "end_line": 134
+      },
+      {
+        "type": "list_item",
+        "text": "Read [CoreOS' original article](https://web.archive.org/web/20170129131616/https://coreos.com/blog/introducing-operators.html)\nthat introduced the operator pattern (this is an archived version of the original article).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 135,
+        "end_line": 136
+      },
+      {
+        "type": "list_item",
+        "text": "Read an [article](https://cloud.google.com/blog/products/containers-kubernetes/best-practices-for-building-kubernetes-operators-and-stateful-apps)\nfrom Google Cloud about best practices for building operators",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 137,
+        "end_line": 138
+      }
+    ]
+  }
+}

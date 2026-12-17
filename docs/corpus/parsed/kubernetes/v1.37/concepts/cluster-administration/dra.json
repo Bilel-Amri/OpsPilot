@@ -1,0 +1,605 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-cluster-administration-dra",
+  "topic": "dra",
+  "domain_ids": [
+    "monitoring-and-debugging",
+    "nodes-and-cluster"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/cluster-administration/dra.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/cluster-administration/dra.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/cluster-administration/dra.md",
+  "git_blob_sha": "c4c8564fe975676c19e8990d13598b5f895a47c5",
+  "size_bytes": 10543,
+  "retrieved_at_utc": "2026-11-20T21:57:05+00:00",
+  "sha256": "e7276174878ae491cbd2249bc02e77b608e4cd6ca491d271ccc57191e15d6a44",
+  "front_matter": {
+    "title": "Good practices for Dynamic Resource Allocation as a Cluster Admin",
+    "content_type": "concept",
+    "weight": 60
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Good practices for Dynamic Resource Allocation as a Cluster Admin",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Separate permissions to DRA related APIs",
+        "raw_text": "Separate permissions to DRA related APIs",
+        "heading_path": [
+          "Separate permissions to DRA related APIs"
+        ],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "level": 2,
+        "text": "DRA driver deployment and maintenance",
+        "raw_text": "DRA driver deployment and maintenance",
+        "heading_path": [
+          "DRA driver deployment and maintenance"
+        ],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "level": 3,
+        "text": "Use drivers with seamless upgrade if available",
+        "raw_text": "Use drivers with seamless upgrade if available",
+        "heading_path": [
+          "DRA driver deployment and maintenance",
+          "Use drivers with seamless upgrade if available"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "level": 3,
+        "text": "Confirm your DRA driver exposes a liveness probe and utilize it",
+        "raw_text": "Confirm your DRA driver exposes a liveness probe and utilize it",
+        "heading_path": [
+          "DRA driver deployment and maintenance",
+          "Confirm your DRA driver exposes a liveness probe and utilize it"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "level": 3,
+        "text": "When draining a node, drain the DRA driver as late as possible",
+        "raw_text": "When draining a node, drain the DRA driver as late as possible",
+        "heading_path": [
+          "DRA driver deployment and maintenance",
+          "When draining a node, drain the DRA driver as late as possible"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "level": 2,
+        "text": "Monitor and tune components for higher load, especially in high scale environments",
+        "raw_text": "Monitor and tune components for higher load, especially in high scale environments",
+        "heading_path": [
+          "Monitor and tune components for higher load, especially in high scale environments"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "level": 3,
+        "text": "`kube-controller-manager` metrics",
+        "raw_text": "`kube-controller-manager` metrics",
+        "heading_path": [
+          "Monitor and tune components for higher load, especially in high scale environments",
+          "`kube-controller-manager` metrics"
+        ],
+        "start_line": 116,
+        "end_line": 116
+      },
+      {
+        "level": 3,
+        "text": "`kube-scheduler` metrics",
+        "raw_text": "`kube-scheduler` metrics",
+        "heading_path": [
+          "Monitor and tune components for higher load, especially in high scale environments",
+          "`kube-scheduler` metrics"
+        ],
+        "start_line": 143,
+        "end_line": 143
+      },
+      {
+        "level": 3,
+        "text": "`kubelet` metrics",
+        "raw_text": "`kubelet` metrics",
+        "heading_path": [
+          "Monitor and tune components for higher load, especially in high scale environments",
+          "`kubelet` metrics"
+        ],
+        "start_line": 158,
+        "end_line": 158
+      },
+      {
+        "level": 3,
+        "text": "DRA kubeletplugin operations",
+        "raw_text": "DRA kubeletplugin operations",
+        "heading_path": [
+          "Monitor and tune components for higher load, especially in high scale environments",
+          "DRA kubeletplugin operations"
+        ],
+        "start_line": 172,
+        "end_line": 172
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 189,
+        "end_line": 189
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This page describes good practices when configuring a Kubernetes cluster\nutilizing Dynamic Resource Allocation (DRA). These instructions are for cluster\nadministrators.",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 10
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "DRA is orchestrated through a number of different APIs. Use authorization tools\n(like RBAC, or another solution) to control access to the right APIs depending\non the persona of your user.",
+        "heading_path": [
+          "Separate permissions to DRA related APIs"
+        ],
+        "start_line": 15,
+        "end_line": 17
+      },
+      {
+        "type": "paragraph",
+        "text": "In general, DeviceClasses and ResourceSlices should be restricted to admins and\nthe DRA drivers. Cluster operators that will be deploying Pods with claims will\nneed access to ResourceClaim and ResourceClaimTemplate APIs; both of these APIs\nare namespace scoped.",
+        "heading_path": [
+          "Separate permissions to DRA related APIs"
+        ],
+        "start_line": 19,
+        "end_line": 22
+      },
+      {
+        "type": "paragraph",
+        "text": "DRA drivers are third-party applications that run on each node of your cluster\nto interface with the hardware of that node and Kubernetes' native DRA\ncomponents. The installation procedure depends on the driver you choose, but is\nlikely deployed as a DaemonSet to all or a selection of the nodes (using node\nselectors or similar mechanisms) in your cluster.",
+        "heading_path": [
+          "DRA driver deployment and maintenance"
+        ],
+        "start_line": 26,
+        "end_line": 30
+      },
+      {
+        "type": "paragraph",
+        "text": "DRA drivers implement the [`kubeletplugin` package\ninterface](https://pkg.go.dev/k8s.io/dynamic-resource-allocation/kubeletplugin).\nYour driver may support _seamless upgrades_ by implementing a property of this\ninterface that allows two versions of the same DRA driver to coexist for a short\ntime. This is only available for kubelet versions 1.33 and above and may not be\nsupported by your driver for heterogeneous clusters with attached nodes running\nolder versions of Kubernetes - check your driver's documentation to be sure.",
+        "heading_path": [
+          "DRA driver deployment and maintenance",
+          "Use drivers with seamless upgrade if available"
+        ],
+        "start_line": 34,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "If seamless upgrades are available for your situation, consider using it to\nminimize scheduling delays when your driver updates.",
+        "heading_path": [
+          "DRA driver deployment and maintenance",
+          "Use drivers with seamless upgrade if available"
+        ],
+        "start_line": 42,
+        "end_line": 43
+      },
+      {
+        "type": "paragraph",
+        "text": "If you cannot use seamless upgrades, during driver downtime for upgrades you may\nobserve that:",
+        "heading_path": [
+          "DRA driver deployment and maintenance",
+          "Use drivers with seamless upgrade if available"
+        ],
+        "start_line": 45,
+        "end_line": 46
+      },
+      {
+        "type": "list_item",
+        "text": "Pods cannot start unless the claims they depend on were already prepared for\nuse.",
+        "heading_path": [
+          "DRA driver deployment and maintenance",
+          "Use drivers with seamless upgrade if available"
+        ],
+        "start_line": 47,
+        "end_line": 48
+      },
+      {
+        "type": "list_item",
+        "text": "Cleanup after the last pod which used a claim gets delayed until the driver is\navailable again. The pod is not marked as terminated. This prevents reusing\nthe resources used by the pod for other pods.",
+        "heading_path": [
+          "DRA driver deployment and maintenance",
+          "Use drivers with seamless upgrade if available"
+        ],
+        "start_line": 49,
+        "end_line": 51
+      },
+      {
+        "type": "list_item",
+        "text": "Running pods will continue to run.",
+        "heading_path": [
+          "DRA driver deployment and maintenance",
+          "Use drivers with seamless upgrade if available"
+        ],
+        "start_line": 52,
+        "end_line": 52
+      },
+      {
+        "type": "paragraph",
+        "text": "Your DRA driver likely implements a gRPC socket for healthchecks as part of DRA\ndriver good practices. The easiest way to utilize this grpc socket is to\nconfigure it as a liveness probe for the DaemonSet deploying your DRA driver.\nYour driver's documentation or deployment tooling may already include this, but\nif you are building your configuration separately or not running your DRA driver\nas a Kubernetes pod, be sure that your orchestration tooling restarts the DRA\ndriver on failed healthchecks to this grpc socket. Doing so will minimize any\naccidental downtime of the DRA driver and give it more opportunities to self\nheal, reducing scheduling delays or troubleshooting time.",
+        "heading_path": [
+          "DRA driver deployment and maintenance",
+          "Confirm your DRA driver exposes a liveness probe and utilize it"
+        ],
+        "start_line": 56,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "The DRA driver is responsible for unpreparing any devices that were allocated to\nPods, and if the DRA driver is {{< glossary_tooltip text=\"drained\"\nterm_id=\"drain\" >}} before Pods with claims have been deleted, it will not be\nable to finalize its cleanup. If you implement custom drain logic for nodes,\nconsider checking that there are no allocated/reserved ResourceClaim or\nResourceClaimTemplates before terminating the DRA driver itself.",
+        "heading_path": [
+          "DRA driver deployment and maintenance",
+          "When draining a node, drain the DRA driver as late as possible"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"drained\"\nterm_id=\"drain\" >}}"
+          }
+        ],
+        "start_line": 68,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "Control plane component {{< glossary_tooltip text=\"kube-scheduler\"\nterm_id=\"kube-scheduler\" >}} and the internal ResourceClaim controller\norchestrated by the component {{< glossary_tooltip\ntext=\"kube-controller-manager\" term_id=\"kube-controller-manager\" >}} do the\nheavy lifting during scheduling of Pods with claims based on metadata stored in\nthe DRA APIs. Compared to non-DRA scheduled Pods, the number of API server\ncalls, memory, and CPU utilization needed by these components is increased for\nPods using DRA claims. In addition, node local components like the DRA driver\nand kubelet utilize DRA APIs to allocated the hardware request at Pod sandbox\ncreation time. Especially in high scale environments where clusters have many\nnodes, and/or deploy many workloads that heavily utilize DRA defined resource\nclaims, the cluster administrator should configure the relevant components to\nanticipate the increased load.",
+        "heading_path": [
+          "Monitor and tune components for higher load, especially in high scale environments"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"kube-scheduler\"\nterm_id=\"kube-scheduler\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip\ntext=\"kube-controller-manager\" term_id=\"kube-controller-manager\" >}}"
+          }
+        ],
+        "start_line": 78,
+        "end_line": 90
+      },
+      {
+        "type": "paragraph",
+        "text": "The effects of mistuned components can have direct or snowballing affects\ncausing different symptoms during the Pod lifecycle. If the `kube-scheduler`\ncomponent's QPS and burst configurations are too low, the scheduler might\nquickly identify a suitable node for a Pod but take longer to bind the Pod to\nthat node. With DRA, during Pod scheduling, the QPS and Burst parameters in the\nclient-go configuration within `kube-controller-manager` are critical.",
+        "heading_path": [
+          "Monitor and tune components for higher load, especially in high scale environments"
+        ],
+        "start_line": 92,
+        "end_line": 97
+      },
+      {
+        "type": "paragraph",
+        "text": "The specific values to tune your cluster to depend on a variety of factors like\nnumber of nodes/pods, rate of pod creation, churn, even in non-DRA environments;\nsee the [SIG Scalability README on Kubernetes scalability\n thresholds](https://github.com/kubernetes/community/blob/main/sig-scalability/configs-and-limits/thresholds.md)\nfor more information. In scale tests performed against a DRA enabled cluster\nwith 100 nodes, involving 720 long-lived pods (90% saturation) and 80 churn pods\n(10% churn, 10 times), with a job creation QPS of 10, `kube-controller-manager`\nQPS could be set to as low as 75 and Burst to 150 to meet equivalent metric\ntargets for non-DRA deployments. At this lower bound, it was observed that the\nclient side rate limiter was triggered enough to protect the API server from\nexplosive burst but was high enough that pod startup SLOs were not impacted.\nWhile this is a good starting point, you can get a better idea of how to tune\nthe different components that have the biggest effect on DRA performance for\nyour deployment by monitoring the following metrics. For more information on all\nthe stable metrics in Kubernetes, see the [Kubernetes Metrics\nReference](/docs/reference/instrumentation/metrics/).",
+        "heading_path": [
+          "Monitor and tune components for higher load, especially in high scale environments"
+        ],
+        "start_line": 99,
+        "end_line": 114
+      },
+      {
+        "type": "paragraph",
+        "text": "The following metrics look closely at the internal ResourceClaim controller\nmanaged by the `kube-controller-manager` component.",
+        "heading_path": [
+          "Monitor and tune components for higher load, especially in high scale environments",
+          "`kube-controller-manager` metrics"
+        ],
+        "start_line": 118,
+        "end_line": 119
+      },
+      {
+        "type": "list_item",
+        "text": "Workqueue Add Rate: Monitor {{< highlight promql \"hl_inline=true\"  >}} sum(rate(workqueue_adds_total{name=\"resource_claim\"}[5m])) {{< /highlight >}} to gauge how quickly items are added to the ResourceClaim controller.",
+        "heading_path": [
+          "Monitor and tune components for higher load, especially in high scale environments",
+          "`kube-controller-manager` metrics"
+        ],
+        "shortcodes": [
+          {
+            "name": "highlight",
+            "syntax": "angle",
+            "raw": "{{< highlight promql \"hl_inline=true\"  >}}"
+          },
+          {
+            "name": "/highlight",
+            "syntax": "angle",
+            "raw": "{{< /highlight >}}"
+          }
+        ],
+        "start_line": 121,
+        "end_line": 121
+      },
+      {
+        "type": "list_item",
+        "text": "Workqueue Depth: Track\n{{< highlight promql \"hl_inline=true\" >}}sum(workqueue_depth{endpoint=\"kube-controller-manager\",\nname=\"resource_claim\"}){{< /highlight >}} to identify any backlogs in the ResourceClaim\ncontroller.",
+        "heading_path": [
+          "Monitor and tune components for higher load, especially in high scale environments",
+          "`kube-controller-manager` metrics"
+        ],
+        "shortcodes": [
+          {
+            "name": "highlight",
+            "syntax": "angle",
+            "raw": "{{< highlight promql \"hl_inline=true\" >}}"
+          },
+          {
+            "name": "/highlight",
+            "syntax": "angle",
+            "raw": "{{< /highlight >}}"
+          }
+        ],
+        "start_line": 122,
+        "end_line": 125
+      },
+      {
+        "type": "list_item",
+        "text": "Workqueue Work Duration: Observe {{< highlight promql \"hl_inline=true\">}}histogram_quantile(0.99,\nsum(rate(workqueue_work_duration_seconds_bucket{name=\"resource_claim\"}[5m]))\nby (le)){{< /highlight >}} to understand the speed at which the ResourceClaim controller\nprocesses work.",
+        "heading_path": [
+          "Monitor and tune components for higher load, especially in high scale environments",
+          "`kube-controller-manager` metrics"
+        ],
+        "shortcodes": [
+          {
+            "name": "highlight",
+            "syntax": "angle",
+            "raw": "{{< highlight promql \"hl_inline=true\">}}"
+          },
+          {
+            "name": "/highlight",
+            "syntax": "angle",
+            "raw": "{{< /highlight >}}"
+          }
+        ],
+        "start_line": 126,
+        "end_line": 129
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are experiencing low Workqueue Add Rate, high Workqueue Depth, and/or\nhigh Workqueue Work Duration, this suggests the controller isn't performing\noptimally. Consider tuning parameters like QPS, burst, and CPU/memory\nconfigurations.",
+        "heading_path": [
+          "Monitor and tune components for higher load, especially in high scale environments",
+          "`kube-controller-manager` metrics"
+        ],
+        "start_line": 131,
+        "end_line": 134
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are experiencing high Workequeue Add Rate, high Workqueue Depth, but\nreasonable Workqueue Work Duration, this indicates the controller is processing\nwork, but concurrency might be insufficient. Concurrency is hardcoded in the\ncontroller, so as a cluster administrator, you can tune for this by reducing the\npod creation QPS, so the add rate to the resource claim workqueue is more\nmanageable.",
+        "heading_path": [
+          "Monitor and tune components for higher load, especially in high scale environments",
+          "`kube-controller-manager` metrics"
+        ],
+        "start_line": 136,
+        "end_line": 141
+      },
+      {
+        "type": "paragraph",
+        "text": "The following scheduler metrics are high level metrics aggregating performance\nacross all Pods scheduled, not just those using DRA. It is important to note\nthat the end-to-end metrics are ultimately influenced by the\n`kube-controller-manager`'s performance in creating ResourceClaims from\nResourceClainTemplates in deployments that heavily use ResourceClainTemplates.",
+        "heading_path": [
+          "Monitor and tune components for higher load, especially in high scale environments",
+          "`kube-scheduler` metrics"
+        ],
+        "start_line": 145,
+        "end_line": 149
+      },
+      {
+        "type": "list_item",
+        "text": "Scheduler End-to-End Duration: Monitor {{< highlight promql \"hl_inline=true\" >}}histogram_quantile(0.99,\nsum(increase(scheduler_pod_scheduling_sli_duration_seconds_bucket[5m])) by\n(le)){{< /highlight >}}.",
+        "heading_path": [
+          "Monitor and tune components for higher load, especially in high scale environments",
+          "`kube-scheduler` metrics"
+        ],
+        "shortcodes": [
+          {
+            "name": "highlight",
+            "syntax": "angle",
+            "raw": "{{< highlight promql \"hl_inline=true\" >}}"
+          },
+          {
+            "name": "/highlight",
+            "syntax": "angle",
+            "raw": "{{< /highlight >}}"
+          }
+        ],
+        "start_line": 151,
+        "end_line": 153
+      },
+      {
+        "type": "list_item",
+        "text": "Scheduler Algorithm Latency: Track {{< highlight promql \"hl_inline=true\" >}}histogram_quantile(0.99,\nsum(increase(scheduler_scheduling_algorithm_duration_seconds_bucket[5m])) by\n(le)){{< /highlight >}}.",
+        "heading_path": [
+          "Monitor and tune components for higher load, especially in high scale environments",
+          "`kube-scheduler` metrics"
+        ],
+        "shortcodes": [
+          {
+            "name": "highlight",
+            "syntax": "angle",
+            "raw": "{{< highlight promql \"hl_inline=true\" >}}"
+          },
+          {
+            "name": "/highlight",
+            "syntax": "angle",
+            "raw": "{{< /highlight >}}"
+          }
+        ],
+        "start_line": 154,
+        "end_line": 156
+      },
+      {
+        "type": "paragraph",
+        "text": "When a Pod bound to a node must have a ResourceClaim satisfied, kubelet calls\nthe `NodePrepareResources` and `NodeUnprepareResources` methods of the DRA\ndriver. You can observe this behavior from the kubelet's point of view with the\nfollowing metrics.",
+        "heading_path": [
+          "Monitor and tune components for higher load, especially in high scale environments",
+          "`kubelet` metrics"
+        ],
+        "start_line": 160,
+        "end_line": 163
+      },
+      {
+        "type": "list_item",
+        "text": "Kubelet NodePrepareResources: Monitor {{< highlight promql \"hl_inline=true\" >}}histogram_quantile(0.99,\nsum(rate(dra_operations_duration_seconds_bucket{operation_name=\"PrepareResources\"}[5m]))\nby (le)){{< /highlight >}}.",
+        "heading_path": [
+          "Monitor and tune components for higher load, especially in high scale environments",
+          "`kubelet` metrics"
+        ],
+        "shortcodes": [
+          {
+            "name": "highlight",
+            "syntax": "angle",
+            "raw": "{{< highlight promql \"hl_inline=true\" >}}"
+          },
+          {
+            "name": "/highlight",
+            "syntax": "angle",
+            "raw": "{{< /highlight >}}"
+          }
+        ],
+        "start_line": 165,
+        "end_line": 167
+      },
+      {
+        "type": "list_item",
+        "text": "Kubelet NodeUnprepareResources: Track {{< highlight promql \"hl_inline=true\" >}}histogram_quantile(0.99,\nsum(rate(dra_operations_duration_seconds_bucket{operation_name=\"UnprepareResources\"}[5m]))\nby (le)){{< /highlight >}}.",
+        "heading_path": [
+          "Monitor and tune components for higher load, especially in high scale environments",
+          "`kubelet` metrics"
+        ],
+        "shortcodes": [
+          {
+            "name": "highlight",
+            "syntax": "angle",
+            "raw": "{{< highlight promql \"hl_inline=true\" >}}"
+          },
+          {
+            "name": "/highlight",
+            "syntax": "angle",
+            "raw": "{{< /highlight >}}"
+          }
+        ],
+        "start_line": 168,
+        "end_line": 170
+      },
+      {
+        "type": "paragraph",
+        "text": "DRA drivers implement the [`kubeletplugin` package\ninterface](https://pkg.go.dev/k8s.io/dynamic-resource-allocation/kubeletplugin)\nwhich surfaces its own metric for the underlying gRPC operation\n`NodePrepareResources` and `NodeUnprepareResources`. You can observe this\nbehavior from the point of view of the internal kubeletplugin with the following\nmetrics.",
+        "heading_path": [
+          "Monitor and tune components for higher load, especially in high scale environments",
+          "DRA kubeletplugin operations"
+        ],
+        "start_line": 174,
+        "end_line": 179
+      },
+      {
+        "type": "list_item",
+        "text": "DRA kubeletplugin gRPC NodePrepareResources operation: Observe {{< highlight promql \"hl_inline=true\" >}}histogram_quantile(0.99,\nsum(rate(dra_grpc_operations_duration_seconds_bucket{method_name=~\".*NodePrepareResources\"}[5m]))\nby (le)){{< /highlight >}}.",
+        "heading_path": [
+          "Monitor and tune components for higher load, especially in high scale environments",
+          "DRA kubeletplugin operations"
+        ],
+        "shortcodes": [
+          {
+            "name": "highlight",
+            "syntax": "angle",
+            "raw": "{{< highlight promql \"hl_inline=true\" >}}"
+          },
+          {
+            "name": "/highlight",
+            "syntax": "angle",
+            "raw": "{{< /highlight >}}"
+          }
+        ],
+        "start_line": 181,
+        "end_line": 183
+      },
+      {
+        "type": "list_item",
+        "text": "DRA kubeletplugin gRPC NodeUnprepareResources operation: Observe {{< highlight promql \"hl_inline=true\" >}} histogram_quantile(0.99,\nsum(rate(dra_grpc_operations_duration_seconds_bucket{method_name=~\".*NodeUnprepareResources\"}[5m]))\nby (le)){{< /highlight >}}.",
+        "heading_path": [
+          "Monitor and tune components for higher load, especially in high scale environments",
+          "DRA kubeletplugin operations"
+        ],
+        "shortcodes": [
+          {
+            "name": "highlight",
+            "syntax": "angle",
+            "raw": "{{< highlight promql \"hl_inline=true\" >}}"
+          },
+          {
+            "name": "/highlight",
+            "syntax": "angle",
+            "raw": "{{< /highlight >}}"
+          }
+        ],
+        "start_line": 184,
+        "end_line": 186
+      },
+      {
+        "type": "list_item",
+        "text": "[Learn more about\nDRA](/docs/concepts/scheduling-eviction/dynamic-resource-allocation/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 191,
+        "end_line": 192
+      },
+      {
+        "type": "list_item",
+        "text": "Read the [Kubernetes Metrics\nReference](/docs/reference/instrumentation/metrics/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 193,
+        "end_line": 194
+      }
+    ]
+  }
+}

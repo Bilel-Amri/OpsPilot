@@ -1,0 +1,482 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-configure-pod-container-extended-resource",
+  "topic": "extended-resource",
+  "domain_ids": [
+    "configuration"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/configure-pod-container/extended-resource.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/configure-pod-container/extended-resource.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/configure-pod-container/extended-resource.md",
+  "git_blob_sha": "1aa0ddb89482f7bce231a62836e7f209b93e433e",
+  "size_bytes": 3294,
+  "retrieved_at_utc": "2026-11-20T21:56:08+00:00",
+  "sha256": "5597704fc4596bb5182d44451cd5cc7660e0bccfd9cf3978748357f62f9514f0",
+  "front_matter": {
+    "title": "Assign Extended Resources to a Container",
+    "content_type": "task",
+    "weight": 70
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Assign Extended Resources to a Container",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "level": 2,
+        "text": "Assign an extended resource to a Pod",
+        "raw_text": "Assign an extended resource to a Pod",
+        "heading_path": [
+          "Assign an extended resource to a Pod"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "level": 2,
+        "text": "Attempt to create a second Pod",
+        "raw_text": "Attempt to create a second Pod",
+        "heading_path": [
+          "Attempt to create a second Pod"
+        ],
+        "start_line": 71,
+        "end_line": 71
+      },
+      {
+        "level": 2,
+        "text": "Clean up",
+        "raw_text": "Clean up",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 122,
+        "end_line": 122
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "level": 3,
+        "text": "For application developers",
+        "raw_text": "For application developers",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For application developers"
+        ],
+        "start_line": 136,
+        "end_line": 136
+      },
+      {
+        "level": 3,
+        "text": "For cluster administrators",
+        "raw_text": "For cluster administrators",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 141,
+        "end_line": 141
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state state=\"stable\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to assign extended resources to a Container.",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "Before you do this exercise, do the exercise in\n[Advertise Extended Resources for a Node](/docs/tasks/administer-cluster/extended-resource-node/).\nThat will configure one of your Nodes to advertise a dongle resource.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 21,
+        "end_line": 23
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "paragraph",
+        "text": "To request an extended resource, include the `resources.requests.<resource_name>` field\nin the container manifest.\n`*.kubernetes.io/`. Valid extended resource names have the form `example.com/foo` where\n`example.com` is replaced with your organization's domain and `foo` is a\ndescriptive resource name.",
+        "heading_path": [
+          "Assign an extended resource to a Pod"
+        ],
+        "start_line": 32,
+        "end_line": 36
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is the configuration file for a Pod that has one Container:",
+        "heading_path": [
+          "Assign an extended resource to a Pod"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/resource/extended-resource-pod.yaml\" %}}",
+        "heading_path": [
+          "Assign an extended resource to a Pod"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/resource/extended-resource-pod.yaml\" %}}"
+          }
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "In the configuration file, you can see that the Container requests 3 dongles.",
+        "heading_path": [
+          "Assign an extended resource to a Pod"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a Pod:",
+        "heading_path": [
+          "Assign an extended resource to a Pod"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/resource/extended-resource-pod.yaml\n",
+        "heading_path": [
+          "Assign an extended resource to a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 46,
+        "end_line": 48
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the Pod is running:",
+        "heading_path": [
+          "Assign an extended resource to a Pod"
+        ],
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod extended-resource-demo\n",
+        "heading_path": [
+          "Assign an extended resource to a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 52,
+        "end_line": 54
+      },
+      {
+        "type": "paragraph",
+        "text": "Describe the Pod:",
+        "heading_path": [
+          "Assign an extended resource to a Pod"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe pod extended-resource-demo\n",
+        "heading_path": [
+          "Assign an extended resource to a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 58,
+        "end_line": 60
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows dongle requests:",
+        "heading_path": [
+          "Assign an extended resource to a Pod"
+        ],
+        "start_line": 62,
+        "end_line": 62
+      },
+      {
+        "type": "code_block",
+        "text": "Limits:\n  example.com/dongle: 3\nRequests:\n  example.com/dongle: 3\n",
+        "heading_path": [
+          "Assign an extended resource to a Pod"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 64,
+        "end_line": 69
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is the configuration file for a Pod that has one Container. The Container requests\ntwo dongles.",
+        "heading_path": [
+          "Attempt to create a second Pod"
+        ],
+        "start_line": 73,
+        "end_line": 74
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/resource/extended-resource-pod-2.yaml\" %}}",
+        "heading_path": [
+          "Attempt to create a second Pod"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/resource/extended-resource-pod-2.yaml\" %}}"
+          }
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes will not be able to satisfy the request for two dongles, because the first Pod\nused three of the four available dongles.",
+        "heading_path": [
+          "Attempt to create a second Pod"
+        ],
+        "start_line": 78,
+        "end_line": 79
+      },
+      {
+        "type": "paragraph",
+        "text": "Attempt to create a Pod:",
+        "heading_path": [
+          "Attempt to create a second Pod"
+        ],
+        "start_line": 81,
+        "end_line": 81
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/resource/extended-resource-pod-2.yaml\n",
+        "heading_path": [
+          "Attempt to create a second Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 83,
+        "end_line": 85
+      },
+      {
+        "type": "paragraph",
+        "text": "Describe the Pod",
+        "heading_path": [
+          "Attempt to create a second Pod"
+        ],
+        "start_line": 87,
+        "end_line": 87
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe pod extended-resource-demo-2\n",
+        "heading_path": [
+          "Attempt to create a second Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 89,
+        "end_line": 91
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the Pod cannot be scheduled, because there is no Node that has\n2 dongles available:",
+        "heading_path": [
+          "Attempt to create a second Pod"
+        ],
+        "start_line": 93,
+        "end_line": 94
+      },
+      {
+        "type": "code_block",
+        "text": "Conditions:\n  Type    Status\n  PodScheduled  False\n...\nEvents:\n  ...\n  ... Warning   FailedScheduling  pod (extended-resource-demo-2) failed to fit in any node\nfit failure summary on nodes : Insufficient example.com/dongle (1)\n",
+        "heading_path": [
+          "Attempt to create a second Pod"
+        ],
+        "info": "",
+        "start_line": 97,
+        "end_line": 106
+      },
+      {
+        "type": "paragraph",
+        "text": "View the Pod status:",
+        "heading_path": [
+          "Attempt to create a second Pod"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod extended-resource-demo-2\n",
+        "heading_path": [
+          "Attempt to create a second Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 110,
+        "end_line": 112
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the Pod was created, but not scheduled to run on a Node.\nIt has a status of Pending:",
+        "heading_path": [
+          "Attempt to create a second Pod"
+        ],
+        "start_line": 114,
+        "end_line": 115
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                       READY     STATUS    RESTARTS   AGE\nextended-resource-demo-2   0/1       Pending   0          6m\n",
+        "heading_path": [
+          "Attempt to create a second Pod"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 117,
+        "end_line": 120
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete the Pods that you created for this exercise:",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pod extended-resource-demo\nkubectl delete pod extended-resource-demo-2\n",
+        "heading_path": [
+          "Clean up"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 126,
+        "end_line": 129
+      },
+      {
+        "type": "list_item",
+        "text": "[Assign Memory Resources to Containers and Pods](/docs/tasks/configure-pod-container/assign-memory-resource/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For application developers"
+        ],
+        "start_line": 138,
+        "end_line": 138
+      },
+      {
+        "type": "list_item",
+        "text": "[Assign CPU Resources to Containers and Pods](/docs/tasks/configure-pod-container/assign-cpu-resource/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For application developers"
+        ],
+        "start_line": 139,
+        "end_line": 139
+      },
+      {
+        "type": "list_item",
+        "text": "[Advertise Extended Resources for a Node](/docs/tasks/administer-cluster/extended-resource-node/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 143,
+        "end_line": 143
+      }
+    ]
+  }
+}

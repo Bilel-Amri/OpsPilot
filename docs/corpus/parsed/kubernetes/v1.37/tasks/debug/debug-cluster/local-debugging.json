@@ -1,0 +1,282 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-debug-debug-cluster-local-debugging",
+  "topic": "local-debugging",
+  "domain_ids": [
+    "monitoring-and-debugging"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/debug/debug-cluster/local-debugging.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/debug/debug-cluster/local-debugging.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/debug/debug-cluster/local-debugging.md",
+  "git_blob_sha": "2bbf59a22e362a5b35786e300456d67ebc16b199",
+  "size_bytes": 3750,
+  "retrieved_at_utc": "2026-11-20T21:59:08+00:00",
+  "sha256": "c19d8845e64c402b968925c7ad06f2ae6a72ae89e6c973c1f157420c9774b5bf",
+  "front_matter": {
+    "title": "Developing and debugging services locally using telepresence",
+    "content_type": "task"
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 4
+  },
+  "title": "Developing and debugging services locally using telepresence",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "level": 2,
+        "text": "Connecting your local machine to a remote Kubernetes cluster",
+        "raw_text": "Connecting your local machine to a remote Kubernetes cluster",
+        "heading_path": [
+          "Connecting your local machine to a remote Kubernetes cluster"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "level": 2,
+        "text": "Developing or debugging an existing service",
+        "raw_text": "Developing or debugging an existing service",
+        "heading_path": [
+          "Developing or debugging an existing service"
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "level": 2,
+        "text": "How does Telepresence work?",
+        "raw_text": "How does Telepresence work?",
+        "heading_path": [
+          "How does Telepresence work?"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 83,
+        "end_line": 83
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 6,
+        "end_line": 6
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% thirdparty-content %}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "thirdparty-content",
+            "syntax": "percent",
+            "raw": "{{% thirdparty-content %}}"
+          }
+        ],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes applications usually consist of multiple, separate services,\neach running in its own container. Developing and debugging these services\non a remote Kubernetes cluster can be cumbersome, requiring you to\n[get a shell on a running container](/docs/tasks/debug/debug-application/get-shell-running-container/)\nin order to run debugging tools.",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "`telepresence` is a tool to ease the process of developing and debugging\nservices locally while proxying the service to a remote Kubernetes cluster.\nUsing `telepresence` allows you to use custom tools, such as a debugger and\nIDE, for a local service and provides the service full access to ConfigMap,\nsecrets, and the services running on the remote cluster.",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 20
+      },
+      {
+        "type": "paragraph",
+        "text": "This document describes using `telepresence` to develop and debug services\nrunning on a remote cluster locally.",
+        "heading_path": [],
+        "start_line": 22,
+        "end_line": 23
+      },
+      {
+        "type": "list_item",
+        "text": "Kubernetes cluster is installed",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "list_item",
+        "text": "`kubectl` is configured to communicate with the cluster",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "[Telepresence](https://www.telepresence.io/docs/latest/quick-start/) is installed",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "After installing `telepresence`, run `telepresence connect` to launch\nits Daemon and connect your local workstation to the cluster.",
+        "heading_path": [
+          "Connecting your local machine to a remote Kubernetes cluster"
+        ],
+        "start_line": 36,
+        "end_line": 37
+      },
+      {
+        "type": "code_block",
+        "text": "$ telepresence connect\n \nLaunching Telepresence Daemon\n...\nConnected to context default (https://<cluster public IP>)\n",
+        "heading_path": [
+          "Connecting your local machine to a remote Kubernetes cluster"
+        ],
+        "info": "",
+        "start_line": 39,
+        "end_line": 45
+      },
+      {
+        "type": "paragraph",
+        "text": "You can curl services using the Kubernetes syntax e.g. `curl -ik https://kubernetes.default`",
+        "heading_path": [
+          "Connecting your local machine to a remote Kubernetes cluster"
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "type": "paragraph",
+        "text": "When developing an application on Kubernetes, you typically program\nor debug a single service. The service might require access to other\nservices for testing and debugging. One option is to use the continuous\ndeployment pipeline, but even the fastest deployment pipeline introduces\na delay in the program or debug cycle.",
+        "heading_path": [
+          "Developing or debugging an existing service"
+        ],
+        "start_line": 51,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the `telepresence intercept $SERVICE_NAME --port $LOCAL_PORT:$REMOTE_PORT`\ncommand to create an \"intercept\" for rerouting remote service traffic.",
+        "heading_path": [
+          "Developing or debugging an existing service"
+        ],
+        "start_line": 57,
+        "end_line": 58
+      },
+      {
+        "type": "paragraph",
+        "text": "Where:",
+        "heading_path": [
+          "Developing or debugging an existing service"
+        ],
+        "start_line": 60,
+        "end_line": 60
+      },
+      {
+        "type": "list_item",
+        "text": "`$SERVICE_NAME`  is the name of your local service",
+        "heading_path": [
+          "Developing or debugging an existing service"
+        ],
+        "start_line": 62,
+        "end_line": 62
+      },
+      {
+        "type": "list_item",
+        "text": "`$LOCAL_PORT` is the port that your service is running on your local workstation",
+        "heading_path": [
+          "Developing or debugging an existing service"
+        ],
+        "start_line": 63,
+        "end_line": 63
+      },
+      {
+        "type": "list_item",
+        "text": "And `$REMOTE_PORT` is the port your service listens to in the cluster",
+        "heading_path": [
+          "Developing or debugging an existing service"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "Running this command tells Telepresence to send remote traffic to your\nlocal service instead of the service in the remote Kubernetes cluster.\nMake edits to your service source code locally, save, and see the corresponding\nchanges when accessing your remote application take effect immediately.\nYou can also run your local service using a debugger or any other local development tool.",
+        "heading_path": [
+          "Developing or debugging an existing service"
+        ],
+        "start_line": 66,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "Telepresence installs a traffic-agent sidecar next to your existing\napplication's container running in the remote cluster. It then captures\nall traffic requests going into the Pod, and instead of forwarding this\nto the application in the remote cluster, it routes all traffic (when you\ncreate a [global intercept](https://www.getambassador.io/docs/telepresence/latest/concepts/intercepts/#global-intercept)\nor a subset of the traffic (when you create a\n[personal intercept](https://www.getambassador.io/docs/telepresence/latest/concepts/intercepts/#personal-intercept))\nto your local development environment.",
+        "heading_path": [
+          "How does Telepresence work?"
+        ],
+        "start_line": 74,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "If you're interested in a hands-on tutorial, check out\n[this tutorial](https://cloud.google.com/community/tutorials/developing-services-with-k8s)\nthat walks through locally developing the Guestbook application on Google Kubernetes Engine.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 85,
+        "end_line": 87
+      },
+      {
+        "type": "paragraph",
+        "text": "For further reading, visit the [Telepresence website](https://www.telepresence.io).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 89,
+        "end_line": 89
+      }
+    ]
+  }
+}

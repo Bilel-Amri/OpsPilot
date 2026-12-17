@@ -1,0 +1,528 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-administer-cluster-cluster-upgrade",
+  "topic": "cluster-upgrade",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/administer-cluster/cluster-upgrade.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/administer-cluster/cluster-upgrade.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/administer-cluster/cluster-upgrade.md",
+  "git_blob_sha": "18bc8524fbc4533301e3d2fae26aee453f2afe96",
+  "size_bytes": 4643,
+  "retrieved_at_utc": "2026-11-20T21:58:22+00:00",
+  "sha256": "a28767d6e96565e8a7b43cce7bbda46249cd09f7537001200387095bce97fc6b",
+  "front_matter": {
+    "title": "Upgrade A Cluster",
+    "content_type": "task",
+    "weight": 350
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Upgrade A Cluster",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "level": 2,
+        "text": "Upgrade approaches",
+        "raw_text": "Upgrade approaches",
+        "heading_path": [
+          "Upgrade approaches"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "level": 3,
+        "text": "kubeadm",
+        "raw_text": "kubeadm {#upgrade-kubeadm}",
+        "heading_path": [
+          "Upgrade approaches",
+          "kubeadm"
+        ],
+        "anchor_id": "upgrade-kubeadm",
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "level": 3,
+        "text": "Manual deployments",
+        "raw_text": "Manual deployments",
+        "heading_path": [
+          "Upgrade approaches",
+          "Manual deployments"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "level": 3,
+        "text": "Other deployments",
+        "raw_text": "Other deployments {#upgrade-other}",
+        "heading_path": [
+          "Upgrade approaches",
+          "Other deployments"
+        ],
+        "anchor_id": "upgrade-other",
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "level": 2,
+        "text": "Post-upgrade tasks",
+        "raw_text": "Post-upgrade tasks",
+        "heading_path": [
+          "Post-upgrade tasks"
+        ],
+        "start_line": 83,
+        "end_line": 83
+      },
+      {
+        "level": 3,
+        "text": "Switch your cluster's storage API version",
+        "raw_text": "Switch your cluster's storage API version",
+        "heading_path": [
+          "Post-upgrade tasks",
+          "Switch your cluster's storage API version"
+        ],
+        "start_line": 85,
+        "end_line": 85
+      },
+      {
+        "level": 3,
+        "text": "Update manifests",
+        "raw_text": "Update manifests",
+        "heading_path": [
+          "Post-upgrade tasks",
+          "Update manifests"
+        ],
+        "start_line": 98,
+        "end_line": 98
+      },
+      {
+        "level": 3,
+        "text": "Device Plugins",
+        "raw_text": "Device Plugins",
+        "heading_path": [
+          "Post-upgrade tasks",
+          "Device Plugins"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This page provides an overview of the steps you should follow to upgrade a\nKubernetes cluster.",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "The Kubernetes project recommends upgrading to the latest patch releases promptly, and\nto ensure that you are running a supported minor release of Kubernetes.\nFollowing this recommendation helps you to stay secure.",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "The way that you upgrade a cluster depends on how you initially deployed it\nand on any subsequent changes.",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 16
+      },
+      {
+        "type": "paragraph",
+        "text": "At a high level, the steps you perform are:",
+        "heading_path": [],
+        "start_line": 18,
+        "end_line": 18
+      },
+      {
+        "type": "list_item",
+        "text": "Upgrade the {{< glossary_tooltip text=\"control plane\" term_id=\"control-plane\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"control plane\" term_id=\"control-plane\" >}}"
+          }
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "list_item",
+        "text": "Upgrade the nodes in your cluster",
+        "heading_path": [],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "list_item",
+        "text": "Upgrade clients such as {{< glossary_tooltip text=\"kubectl\" term_id=\"kubectl\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"kubectl\" term_id=\"kubectl\" >}}"
+          }
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "type": "list_item",
+        "text": "Adjust manifests and other resources based on the API changes that accompany the\nnew Kubernetes version",
+        "heading_path": [],
+        "start_line": 23,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "You must have an existing cluster. This page is about upgrading from Kubernetes\n{{< skew currentVersionAddMinor -1 >}} to Kubernetes {{< skew currentVersion >}}. If your cluster\nis not currently running Kubernetes {{< skew currentVersionAddMinor -1 >}} then please check\nthe documentation for the version of Kubernetes that you plan to upgrade to.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersionAddMinor -1 >}}"
+          },
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          },
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersionAddMinor -1 >}}"
+          }
+        ],
+        "start_line": 28,
+        "end_line": 31
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nOn Linux nodes, the kubelet defaults to supporting only cgroups v2.\nFor Kubernetes {{< skew currentVersion >}} the `FailCgroupV1` kubelet configuration option is set to `true` by default.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 33,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "To learn more, refer to the [Kubernetes cgroup v1 deprecation documentation](/docs/concepts/architecture/cgroups/#deprecation-of-cgroup-v1).\n{{</ note >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "/",
+            "syntax": "angle",
+            "raw": "{{</ note >}}"
+          }
+        ],
+        "start_line": 37,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "If your cluster was deployed using the `kubeadm` tool, refer to \n[Upgrading kubeadm clusters](/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/)\nfor detailed information on how to upgrade the cluster.",
+        "heading_path": [
+          "Upgrade approaches",
+          "kubeadm"
+        ],
+        "start_line": 44,
+        "end_line": 46
+      },
+      {
+        "type": "paragraph",
+        "text": "Once you have upgraded the cluster, remember to\n[install the latest version of `kubectl`](/docs/tasks/tools/).",
+        "heading_path": [
+          "Upgrade approaches",
+          "kubeadm"
+        ],
+        "start_line": 48,
+        "end_line": 49
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< caution >}}\nThese steps do not account for third-party extensions such as network and storage\nplugins.\n{{< /caution >}}",
+        "heading_path": [
+          "Upgrade approaches",
+          "Manual deployments"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          },
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 53,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "You should manually update the control plane following this sequence:",
+        "heading_path": [
+          "Upgrade approaches",
+          "Manual deployments"
+        ],
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "type": "list_item",
+        "text": "etcd (all instances)",
+        "heading_path": [
+          "Upgrade approaches",
+          "Manual deployments"
+        ],
+        "start_line": 60,
+        "end_line": 60
+      },
+      {
+        "type": "list_item",
+        "text": "kube-apiserver (all control plane hosts)",
+        "heading_path": [
+          "Upgrade approaches",
+          "Manual deployments"
+        ],
+        "start_line": 61,
+        "end_line": 61
+      },
+      {
+        "type": "list_item",
+        "text": "kube-controller-manager",
+        "heading_path": [
+          "Upgrade approaches",
+          "Manual deployments"
+        ],
+        "start_line": 62,
+        "end_line": 62
+      },
+      {
+        "type": "list_item",
+        "text": "kube-scheduler",
+        "heading_path": [
+          "Upgrade approaches",
+          "Manual deployments"
+        ],
+        "start_line": 63,
+        "end_line": 63
+      },
+      {
+        "type": "list_item",
+        "text": "cloud controller manager, if you use one",
+        "heading_path": [
+          "Upgrade approaches",
+          "Manual deployments"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "At this point you should\n[install the latest version of `kubectl`](/docs/tasks/tools/).",
+        "heading_path": [
+          "Upgrade approaches",
+          "Manual deployments"
+        ],
+        "start_line": 66,
+        "end_line": 67
+      },
+      {
+        "type": "paragraph",
+        "text": "For each node in your cluster, [drain](/docs/tasks/administer-cluster/safely-drain-node/)\nthat node and then either replace it with a new node that uses the {{< skew currentVersion >}}\nkubelet, or upgrade the kubelet on that node and bring the node back into service.",
+        "heading_path": [
+          "Upgrade approaches",
+          "Manual deployments"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 69,
+        "end_line": 71
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< caution >}}\nDraining nodes before upgrading kubelet ensures that pods are re-admitted and containers are\nre-created, which may be necessary to resolve some security issues or other important bugs.\n{{</ caution >}}",
+        "heading_path": [
+          "Upgrade approaches",
+          "Manual deployments"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          },
+          {
+            "name": "/",
+            "syntax": "angle",
+            "raw": "{{</ caution >}}"
+          }
+        ],
+        "start_line": 73,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "Refer to the documentation for your cluster deployment tool to learn the recommended set\nup steps for maintenance.",
+        "heading_path": [
+          "Upgrade approaches",
+          "Other deployments"
+        ],
+        "start_line": 80,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "The objects that are serialized into etcd for a cluster's internal\nrepresentation of the Kubernetes resources active in the cluster are\nwritten using a particular version of the API.",
+        "heading_path": [
+          "Post-upgrade tasks",
+          "Switch your cluster's storage API version"
+        ],
+        "start_line": 87,
+        "end_line": 89
+      },
+      {
+        "type": "paragraph",
+        "text": "When the supported API changes, these objects may need to be rewritten\nin the newer API. Failure to do this will eventually result in resources\nthat are no longer decodable or usable by the Kubernetes API server.",
+        "heading_path": [
+          "Post-upgrade tasks",
+          "Switch your cluster's storage API version"
+        ],
+        "start_line": 91,
+        "end_line": 93
+      },
+      {
+        "type": "paragraph",
+        "text": "For each affected object, fetch it using the latest supported API and then\nwrite it back also using the latest supported API.",
+        "heading_path": [
+          "Post-upgrade tasks",
+          "Switch your cluster's storage API version"
+        ],
+        "start_line": 95,
+        "end_line": 96
+      },
+      {
+        "type": "paragraph",
+        "text": "Upgrading to a new Kubernetes version can provide new APIs.",
+        "heading_path": [
+          "Post-upgrade tasks",
+          "Update manifests"
+        ],
+        "start_line": 100,
+        "end_line": 100
+      },
+      {
+        "type": "paragraph",
+        "text": "You can use `kubectl convert` command to convert manifests between different API versions.\nFor example:",
+        "heading_path": [
+          "Post-upgrade tasks",
+          "Update manifests"
+        ],
+        "start_line": 102,
+        "end_line": 103
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl convert -f pod.yaml --output-version v1\n",
+        "heading_path": [
+          "Post-upgrade tasks",
+          "Update manifests"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 105,
+        "end_line": 107
+      },
+      {
+        "type": "paragraph",
+        "text": "The `kubectl` tool replaces the contents of `pod.yaml` with a manifest that sets `kind` to\nPod (unchanged), but with a revised `apiVersion`.",
+        "heading_path": [
+          "Post-upgrade tasks",
+          "Update manifests"
+        ],
+        "start_line": 109,
+        "end_line": 110
+      },
+      {
+        "type": "paragraph",
+        "text": "If your cluster is running device plugins and the node needs to be upgraded to a Kubernetes\nrelease with a newer device plugin API version, device plugins must be upgraded to support\nboth version before the node is upgraded in order to guarantee that device allocations\ncontinue to complete successfully during the upgrade.",
+        "heading_path": [
+          "Post-upgrade tasks",
+          "Device Plugins"
+        ],
+        "start_line": 114,
+        "end_line": 117
+      },
+      {
+        "type": "paragraph",
+        "text": "Refer to [API compatibility](/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/#api-compatibility) and [Kubelet Device Manager API Versions](/docs/reference/node/device-plugin-api-versions/) for more details.",
+        "heading_path": [
+          "Post-upgrade tasks",
+          "Device Plugins"
+        ],
+        "start_line": 119,
+        "end_line": 119
+      }
+    ]
+  }
+}

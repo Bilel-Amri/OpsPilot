@@ -1,0 +1,877 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-administer-cluster-dns-horizontal-autoscaling",
+  "topic": "dns-horizontal-autoscaling",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/administer-cluster/dns-horizontal-autoscaling.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/administer-cluster/dns-horizontal-autoscaling.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/administer-cluster/dns-horizontal-autoscaling.md",
+  "git_blob_sha": "01b697eeecb1a9339cdc29be0a59273ae1cc5d37",
+  "size_bytes": 7083,
+  "retrieved_at_utc": "2026-11-20T21:58:27+00:00",
+  "sha256": "a91f520896d54c9ac0120419a518b53f60dac1e684c00d36cc5ddd48a9ccb437",
+  "front_matter": {
+    "title": "Autoscale the DNS Service in a Cluster",
+    "content_type": "task",
+    "weight": 80
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Autoscale the DNS Service in a Cluster",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "level": 2,
+        "text": "Determine whether DNS horizontal autoscaling is already enabled",
+        "raw_text": "Determine whether DNS horizontal autoscaling is already enabled {#determining-whether-dns-horizontal-autoscaling-is-already-enabled}",
+        "heading_path": [
+          "Determine whether DNS horizontal autoscaling is already enabled"
+        ],
+        "anchor_id": "determining-whether-dns-horizontal-autoscaling-is-already-enabled",
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "level": 2,
+        "text": "Get the name of your DNS Deployment",
+        "raw_text": "Get the name of your DNS Deployment {#find-scaling-target}",
+        "heading_path": [
+          "Get the name of your DNS Deployment"
+        ],
+        "anchor_id": "find-scaling-target",
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "level": 2,
+        "text": "Enable DNS horizontal autoscaling",
+        "raw_text": "Enable DNS horizontal autoscaling {#enablng-dns-horizontal-autoscaling}",
+        "heading_path": [
+          "Enable DNS horizontal autoscaling"
+        ],
+        "anchor_id": "enablng-dns-horizontal-autoscaling",
+        "start_line": 82,
+        "end_line": 82
+      },
+      {
+        "level": 2,
+        "text": "Tune DNS autoscaling parameters",
+        "raw_text": "Tune DNS autoscaling parameters {#tuning-autoscaling-parameters}",
+        "heading_path": [
+          "Tune DNS autoscaling parameters"
+        ],
+        "anchor_id": "tuning-autoscaling-parameters",
+        "start_line": 106,
+        "end_line": 106
+      },
+      {
+        "level": 2,
+        "text": "Disable DNS horizontal autoscaling",
+        "raw_text": "Disable DNS horizontal autoscaling",
+        "heading_path": [
+          "Disable DNS horizontal autoscaling"
+        ],
+        "start_line": 149,
+        "end_line": 149
+      },
+      {
+        "level": 3,
+        "text": "Option 1: Scale down the kube-dns-autoscaler deployment to 0 replicas",
+        "raw_text": "Option 1: Scale down the kube-dns-autoscaler deployment to 0 replicas",
+        "heading_path": [
+          "Disable DNS horizontal autoscaling",
+          "Option 1: Scale down the kube-dns-autoscaler deployment to 0 replicas"
+        ],
+        "start_line": 154,
+        "end_line": 154
+      },
+      {
+        "level": 3,
+        "text": "Option 2: Delete the kube-dns-autoscaler deployment",
+        "raw_text": "Option 2: Delete the kube-dns-autoscaler deployment",
+        "heading_path": [
+          "Disable DNS horizontal autoscaling",
+          "Option 2: Delete the kube-dns-autoscaler deployment"
+        ],
+        "start_line": 179,
+        "end_line": 179
+      },
+      {
+        "level": 3,
+        "text": "Option 3: Delete the kube-dns-autoscaler manifest file from the master node",
+        "raw_text": "Option 3: Delete the kube-dns-autoscaler manifest file from the master node",
+        "heading_path": [
+          "Disable DNS horizontal autoscaling",
+          "Option 3: Delete the kube-dns-autoscaler manifest file from the master node"
+        ],
+        "start_line": 192,
+        "end_line": 192
+      },
+      {
+        "level": 2,
+        "text": "Understanding how DNS horizontal autoscaling works",
+        "raw_text": "Understanding how DNS horizontal autoscaling works",
+        "heading_path": [
+          "Understanding how DNS horizontal autoscaling works"
+        ],
+        "start_line": 210,
+        "end_line": 210
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 233,
+        "end_line": 233
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to enable and configure autoscaling of the DNS service in\nyour Kubernetes cluster.",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 9
+      },
+      {
+        "type": "list_item",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "list_item",
+        "text": "This guide assumes your nodes use the AMD64 or Intel 64 CPU architecture.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "type": "list_item",
+        "text": "Make sure [Kubernetes DNS](/docs/concepts/services-networking/dns-pod-service/) is enabled.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "paragraph",
+        "text": "List the {{< glossary_tooltip text=\"Deployments\" term_id=\"deployment\" >}}\nin your cluster in the kube-system {{< glossary_tooltip text=\"namespace\" term_id=\"namespace\" >}}:",
+        "heading_path": [
+          "Determine whether DNS horizontal autoscaling is already enabled"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Deployments\" term_id=\"deployment\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"namespace\" term_id=\"namespace\" >}}"
+          }
+        ],
+        "start_line": 27,
+        "end_line": 28
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deployment --namespace=kube-system\n",
+        "heading_path": [
+          "Determine whether DNS horizontal autoscaling is already enabled"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 30,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Determine whether DNS horizontal autoscaling is already enabled"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                   READY   UP-TO-DATE   AVAILABLE   AGE\n...\nkube-dns-autoscaler    1/1     1            1           ...\n...\n",
+        "heading_path": [
+          "Determine whether DNS horizontal autoscaling is already enabled"
+        ],
+        "info": "",
+        "start_line": 36,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "If you see \"kube-dns-autoscaler\" in the output, DNS horizontal autoscaling is\nalready enabled, and you can skip to\n[Tuning autoscaling parameters](#tuning-autoscaling-parameters).",
+        "heading_path": [
+          "Determine whether DNS horizontal autoscaling is already enabled"
+        ],
+        "start_line": 41,
+        "end_line": 43
+      },
+      {
+        "type": "paragraph",
+        "text": "List the DNS deployments in your cluster in the kube-system namespace:",
+        "heading_path": [
+          "Get the name of your DNS Deployment"
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deployment -l k8s-app=kube-dns --namespace=kube-system\n",
+        "heading_path": [
+          "Get the name of your DNS Deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 49,
+        "end_line": 51
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Get the name of your DNS Deployment"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      READY   UP-TO-DATE   AVAILABLE   AGE\n...\ncoredns   2/2     2            2           ...\n...\n",
+        "heading_path": [
+          "Get the name of your DNS Deployment"
+        ],
+        "info": "",
+        "start_line": 55,
+        "end_line": 58
+      },
+      {
+        "type": "paragraph",
+        "text": "If you don't see a Deployment for DNS services, you can also look for it by name:",
+        "heading_path": [
+          "Get the name of your DNS Deployment"
+        ],
+        "start_line": 60,
+        "end_line": 60
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deployment --namespace=kube-system\n",
+        "heading_path": [
+          "Get the name of your DNS Deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 62,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "and look for a deployment named `coredns` or `kube-dns`.",
+        "heading_path": [
+          "Get the name of your DNS Deployment"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "Your scale target is",
+        "heading_path": [
+          "Get the name of your DNS Deployment"
+        ],
+        "start_line": 69,
+        "end_line": 69
+      },
+      {
+        "type": "code_block",
+        "text": "Deployment/<your-deployment-name>\n",
+        "heading_path": [
+          "Get the name of your DNS Deployment"
+        ],
+        "info": "",
+        "start_line": 71,
+        "end_line": 71
+      },
+      {
+        "type": "paragraph",
+        "text": "where `<your-deployment-name>` is the name of your DNS Deployment. For example, if\nthe name of your Deployment for DNS is coredns, your scale target is Deployment/coredns.",
+        "heading_path": [
+          "Get the name of your DNS Deployment"
+        ],
+        "start_line": 73,
+        "end_line": 74
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nCoreDNS is the default DNS service for Kubernetes. CoreDNS sets the label\n`k8s-app=kube-dns` so that it can work in clusters that originally used\nkube-dns.\n{{< /note >}}",
+        "heading_path": [
+          "Get the name of your DNS Deployment"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 76,
+        "end_line": 80
+      },
+      {
+        "type": "paragraph",
+        "text": "In this section, you create a new Deployment. The Pods in the Deployment run a\ncontainer based on the `cluster-proportional-autoscaler-amd64` image.",
+        "heading_path": [
+          "Enable DNS horizontal autoscaling"
+        ],
+        "start_line": 84,
+        "end_line": 85
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a file named `dns-horizontal-autoscaler.yaml` with this content:",
+        "heading_path": [
+          "Enable DNS horizontal autoscaling"
+        ],
+        "start_line": 87,
+        "end_line": 87
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"admin/dns/dns-horizontal-autoscaler.yaml\" %}}",
+        "heading_path": [
+          "Enable DNS horizontal autoscaling"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"admin/dns/dns-horizontal-autoscaler.yaml\" %}}"
+          }
+        ],
+        "start_line": 89,
+        "end_line": 89
+      },
+      {
+        "type": "paragraph",
+        "text": "In the file, replace `<SCALE_TARGET>` with your scale target.",
+        "heading_path": [
+          "Enable DNS horizontal autoscaling"
+        ],
+        "start_line": 91,
+        "end_line": 91
+      },
+      {
+        "type": "paragraph",
+        "text": "Go to the directory that contains your configuration file, and enter this\ncommand to create the Deployment:",
+        "heading_path": [
+          "Enable DNS horizontal autoscaling"
+        ],
+        "start_line": 93,
+        "end_line": 94
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f dns-horizontal-autoscaler.yaml\n",
+        "heading_path": [
+          "Enable DNS horizontal autoscaling"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 96,
+        "end_line": 98
+      },
+      {
+        "type": "paragraph",
+        "text": "The output of a successful command is:",
+        "heading_path": [
+          "Enable DNS horizontal autoscaling"
+        ],
+        "start_line": 100,
+        "end_line": 100
+      },
+      {
+        "type": "code_block",
+        "text": "deployment.apps/kube-dns-autoscaler created\n",
+        "heading_path": [
+          "Enable DNS horizontal autoscaling"
+        ],
+        "info": "",
+        "start_line": 102,
+        "end_line": 102
+      },
+      {
+        "type": "paragraph",
+        "text": "DNS horizontal autoscaling is now enabled.",
+        "heading_path": [
+          "Enable DNS horizontal autoscaling"
+        ],
+        "start_line": 104,
+        "end_line": 104
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the kube-dns-autoscaler {{< glossary_tooltip text=\"ConfigMap\" term_id=\"configmap\" >}} exists:",
+        "heading_path": [
+          "Tune DNS autoscaling parameters"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"ConfigMap\" term_id=\"configmap\" >}}"
+          }
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get configmap --namespace=kube-system\n",
+        "heading_path": [
+          "Tune DNS autoscaling parameters"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 110,
+        "end_line": 112
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Tune DNS autoscaling parameters"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                  DATA      AGE\n...\nkube-dns-autoscaler   1         ...\n...\n",
+        "heading_path": [
+          "Tune DNS autoscaling parameters"
+        ],
+        "info": "",
+        "start_line": 116,
+        "end_line": 119
+      },
+      {
+        "type": "paragraph",
+        "text": "Modify the data in the ConfigMap:",
+        "heading_path": [
+          "Tune DNS autoscaling parameters"
+        ],
+        "start_line": 121,
+        "end_line": 121
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl edit configmap kube-dns-autoscaler --namespace=kube-system\n",
+        "heading_path": [
+          "Tune DNS autoscaling parameters"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 123,
+        "end_line": 125
+      },
+      {
+        "type": "paragraph",
+        "text": "Look for this line:",
+        "heading_path": [
+          "Tune DNS autoscaling parameters"
+        ],
+        "start_line": 127,
+        "end_line": 127
+      },
+      {
+        "type": "code_block",
+        "text": "linear: '{\"coresPerReplica\":256,\"min\":1,\"nodesPerReplica\":16}'\n",
+        "heading_path": [
+          "Tune DNS autoscaling parameters"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 129,
+        "end_line": 131
+      },
+      {
+        "type": "paragraph",
+        "text": "Modify the fields according to your needs. The \"min\" field indicates the\nminimal number of DNS backends. The actual number of backends is\ncalculated using this equation:",
+        "heading_path": [
+          "Tune DNS autoscaling parameters"
+        ],
+        "start_line": 133,
+        "end_line": 135
+      },
+      {
+        "type": "code_block",
+        "text": "replicas = max( ceil( cores × 1/coresPerReplica ) , ceil( nodes × 1/nodesPerReplica ) )\n",
+        "heading_path": [
+          "Tune DNS autoscaling parameters"
+        ],
+        "info": "",
+        "start_line": 137,
+        "end_line": 137
+      },
+      {
+        "type": "paragraph",
+        "text": "Note that the values of both `coresPerReplica` and `nodesPerReplica` are\nfloats.",
+        "heading_path": [
+          "Tune DNS autoscaling parameters"
+        ],
+        "start_line": 139,
+        "end_line": 140
+      },
+      {
+        "type": "paragraph",
+        "text": "The idea is that when a cluster is using nodes that have many cores,\n`coresPerReplica` dominates. When a cluster is using nodes that have fewer\ncores, `nodesPerReplica` dominates.",
+        "heading_path": [
+          "Tune DNS autoscaling parameters"
+        ],
+        "start_line": 142,
+        "end_line": 144
+      },
+      {
+        "type": "paragraph",
+        "text": "There are other supported scaling patterns. For details, see\n[cluster-proportional-autoscaler](https://github.com/kubernetes-sigs/cluster-proportional-autoscaler).",
+        "heading_path": [
+          "Tune DNS autoscaling parameters"
+        ],
+        "start_line": 146,
+        "end_line": 147
+      },
+      {
+        "type": "paragraph",
+        "text": "There are a few options for tuning DNS horizontal autoscaling. Which option to\nuse depends on different conditions.",
+        "heading_path": [
+          "Disable DNS horizontal autoscaling"
+        ],
+        "start_line": 151,
+        "end_line": 152
+      },
+      {
+        "type": "paragraph",
+        "text": "This option works for all situations. Enter this command:",
+        "heading_path": [
+          "Disable DNS horizontal autoscaling",
+          "Option 1: Scale down the kube-dns-autoscaler deployment to 0 replicas"
+        ],
+        "start_line": 156,
+        "end_line": 156
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl scale deployment --replicas=0 kube-dns-autoscaler --namespace=kube-system\n",
+        "heading_path": [
+          "Disable DNS horizontal autoscaling",
+          "Option 1: Scale down the kube-dns-autoscaler deployment to 0 replicas"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 158,
+        "end_line": 160
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is:",
+        "heading_path": [
+          "Disable DNS horizontal autoscaling",
+          "Option 1: Scale down the kube-dns-autoscaler deployment to 0 replicas"
+        ],
+        "start_line": 162,
+        "end_line": 162
+      },
+      {
+        "type": "code_block",
+        "text": "deployment.apps/kube-dns-autoscaler scaled\n",
+        "heading_path": [
+          "Disable DNS horizontal autoscaling",
+          "Option 1: Scale down the kube-dns-autoscaler deployment to 0 replicas"
+        ],
+        "info": "",
+        "start_line": 164,
+        "end_line": 164
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the replica count is zero:",
+        "heading_path": [
+          "Disable DNS horizontal autoscaling",
+          "Option 1: Scale down the kube-dns-autoscaler deployment to 0 replicas"
+        ],
+        "start_line": 166,
+        "end_line": 166
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get rs --namespace=kube-system\n",
+        "heading_path": [
+          "Disable DNS horizontal autoscaling",
+          "Option 1: Scale down the kube-dns-autoscaler deployment to 0 replicas"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 168,
+        "end_line": 170
+      },
+      {
+        "type": "paragraph",
+        "text": "The output displays 0 in the DESIRED and CURRENT columns:",
+        "heading_path": [
+          "Disable DNS horizontal autoscaling",
+          "Option 1: Scale down the kube-dns-autoscaler deployment to 0 replicas"
+        ],
+        "start_line": 172,
+        "end_line": 172
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                                  DESIRED   CURRENT   READY   AGE\n...\nkube-dns-autoscaler-6b59789fc8        0         0         0       ...\n...\n",
+        "heading_path": [
+          "Disable DNS horizontal autoscaling",
+          "Option 1: Scale down the kube-dns-autoscaler deployment to 0 replicas"
+        ],
+        "info": "",
+        "start_line": 174,
+        "end_line": 177
+      },
+      {
+        "type": "paragraph",
+        "text": "This option works if kube-dns-autoscaler is under your own control, which means\nno one will re-create it:",
+        "heading_path": [
+          "Disable DNS horizontal autoscaling",
+          "Option 2: Delete the kube-dns-autoscaler deployment"
+        ],
+        "start_line": 181,
+        "end_line": 182
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete deployment kube-dns-autoscaler --namespace=kube-system\n",
+        "heading_path": [
+          "Disable DNS horizontal autoscaling",
+          "Option 2: Delete the kube-dns-autoscaler deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 184,
+        "end_line": 186
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is:",
+        "heading_path": [
+          "Disable DNS horizontal autoscaling",
+          "Option 2: Delete the kube-dns-autoscaler deployment"
+        ],
+        "start_line": 188,
+        "end_line": 188
+      },
+      {
+        "type": "code_block",
+        "text": "deployment.apps \"kube-dns-autoscaler\" deleted\n",
+        "heading_path": [
+          "Disable DNS horizontal autoscaling",
+          "Option 2: Delete the kube-dns-autoscaler deployment"
+        ],
+        "info": "",
+        "start_line": 190,
+        "end_line": 190
+      },
+      {
+        "type": "paragraph",
+        "text": "This option works if kube-dns-autoscaler is under control of the (deprecated)\n[Addon Manager](https://git.k8s.io/kubernetes/cluster/addons/README.md),\nand you have write access to the master node.",
+        "heading_path": [
+          "Disable DNS horizontal autoscaling",
+          "Option 3: Delete the kube-dns-autoscaler manifest file from the master node"
+        ],
+        "start_line": 194,
+        "end_line": 196
+      },
+      {
+        "type": "paragraph",
+        "text": "Sign in to the master node and delete the corresponding manifest file.\nThe common path for this kube-dns-autoscaler is:",
+        "heading_path": [
+          "Disable DNS horizontal autoscaling",
+          "Option 3: Delete the kube-dns-autoscaler manifest file from the master node"
+        ],
+        "start_line": 198,
+        "end_line": 199
+      },
+      {
+        "type": "code_block",
+        "text": "/etc/kubernetes/addons/dns-horizontal-autoscaler/dns-horizontal-autoscaler.yaml\n",
+        "heading_path": [
+          "Disable DNS horizontal autoscaling",
+          "Option 3: Delete the kube-dns-autoscaler manifest file from the master node"
+        ],
+        "info": "",
+        "start_line": 201,
+        "end_line": 201
+      },
+      {
+        "type": "paragraph",
+        "text": "After the manifest file is deleted, the Addon Manager will delete the\nkube-dns-autoscaler Deployment.",
+        "heading_path": [
+          "Disable DNS horizontal autoscaling",
+          "Option 3: Delete the kube-dns-autoscaler manifest file from the master node"
+        ],
+        "start_line": 203,
+        "end_line": 204
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- discussion -->\n",
+        "heading_path": [
+          "Disable DNS horizontal autoscaling",
+          "Option 3: Delete the kube-dns-autoscaler manifest file from the master node"
+        ],
+        "start_line": 208,
+        "end_line": 208
+      },
+      {
+        "type": "list_item",
+        "text": "The cluster-proportional-autoscaler application is deployed separately from\nthe DNS service.",
+        "heading_path": [
+          "Understanding how DNS horizontal autoscaling works"
+        ],
+        "start_line": 212,
+        "end_line": 213
+      },
+      {
+        "type": "list_item",
+        "text": "An autoscaler Pod runs a client that polls the Kubernetes API server for the\nnumber of nodes and cores in the cluster.",
+        "heading_path": [
+          "Understanding how DNS horizontal autoscaling works"
+        ],
+        "start_line": 215,
+        "end_line": 216
+      },
+      {
+        "type": "list_item",
+        "text": "A desired replica count is calculated and applied to the DNS backends based on\nthe current schedulable nodes and cores and the given scaling parameters.",
+        "heading_path": [
+          "Understanding how DNS horizontal autoscaling works"
+        ],
+        "start_line": 218,
+        "end_line": 219
+      },
+      {
+        "type": "list_item",
+        "text": "The scaling parameters and data points are provided via a ConfigMap to the\nautoscaler, and it refreshes its parameters table every poll interval to be up\nto date with the latest desired scaling parameters.",
+        "heading_path": [
+          "Understanding how DNS horizontal autoscaling works"
+        ],
+        "start_line": 221,
+        "end_line": 223
+      },
+      {
+        "type": "list_item",
+        "text": "Changes to the scaling parameters are allowed without rebuilding or restarting\nthe autoscaler Pod.",
+        "heading_path": [
+          "Understanding how DNS horizontal autoscaling works"
+        ],
+        "start_line": 225,
+        "end_line": 226
+      },
+      {
+        "type": "list_item",
+        "text": "The autoscaler provides a controller interface to support two control\npatterns: *linear* and *ladder*.",
+        "heading_path": [
+          "Understanding how DNS horizontal autoscaling works"
+        ],
+        "start_line": 228,
+        "end_line": 229
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [Guaranteed Scheduling For Critical Add-On Pods](/docs/tasks/administer-cluster/guaranteed-scheduling-critical-addon-pods/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 235,
+        "end_line": 235
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about the\n[implementation of cluster-proportional-autoscaler](https://github.com/kubernetes-sigs/cluster-proportional-autoscaler).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 236,
+        "end_line": 237
+      }
+    ]
+  }
+}

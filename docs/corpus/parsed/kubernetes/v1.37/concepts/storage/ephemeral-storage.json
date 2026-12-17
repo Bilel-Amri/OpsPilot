@@ -1,0 +1,930 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-storage-ephemeral-storage",
+  "topic": "ephemeral-storage",
+  "domain_ids": [
+    "storage"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/storage/ephemeral-storage.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/storage/ephemeral-storage.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/storage/ephemeral-storage.md",
+  "git_blob_sha": "edc61ce4bbb283f4bc127abdb93c89425b90b2ab",
+  "size_bytes": 12793,
+  "retrieved_at_utc": "2026-11-20T21:57:46+00:00",
+  "sha256": "502614f23cf3a94566d6e7d3b4414b97e0d6f56178fc0523b27f5ac8e1854297",
+  "front_matter": {
+    "title": "Local ephemeral storage",
+    "content_type": "concept",
+    "weight": 95
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Local ephemeral storage",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Configurations for local ephemeral storage",
+        "raw_text": "Configurations for local ephemeral storage {#configurations}",
+        "heading_path": [
+          "Configurations for local ephemeral storage"
+        ],
+        "anchor_id": "configurations",
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "level": 2,
+        "text": "Setting requests and limits for local ephemeral storage",
+        "raw_text": "Setting requests and limits for local ephemeral storage {#requests-limits}",
+        "heading_path": [
+          "Setting requests and limits for local ephemeral storage"
+        ],
+        "anchor_id": "requests-limits",
+        "start_line": 116,
+        "end_line": 116
+      },
+      {
+        "level": 2,
+        "text": "How Pods with ephemeral-storage requests are scheduled",
+        "raw_text": "How Pods with ephemeral-storage requests are scheduled",
+        "heading_path": [
+          "How Pods with ephemeral-storage requests are scheduled"
+        ],
+        "start_line": 177,
+        "end_line": 177
+      },
+      {
+        "level": 2,
+        "text": "Ephemeral storage consumption management",
+        "raw_text": "Ephemeral storage consumption management {#resource-emphemeralstorage-consumption}",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "anchor_id": "resource-emphemeralstorage-consumption",
+        "start_line": 186,
+        "end_line": 186
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 312,
+        "end_line": 312
+      }
+    ],
+    "blocks": [
+      {
+        "type": "paragraph",
+        "text": "Nodes have local ephemeral storage, backed by\nlocally-attached writeable devices or, sometimes, by RAM.\n\"Ephemeral\" means that there is no long-term guarantee about durability.",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "Pods use ephemeral local storage for scratch space, caching, and for logs.\nThe kubelet can provide scratch space to Pods using local ephemeral storage to\nmount [`emptyDir`](/docs/concepts/storage/volumes/#emptydir)\n {{< glossary_tooltip term_id=\"volume\" text=\"volumes\" >}} into containers.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"volume\" text=\"volumes\" >}}"
+          }
+        ],
+        "start_line": 11,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet also uses this kind of storage to hold\n[node-level container logs](/docs/concepts/cluster-administration/logging/#logging-at-the-node-level),\ncontainer images, and the writable layers of running containers.",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 18
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< caution >}}\nIf a node fails, the data in its ephemeral storage can be lost.\nYour applications cannot expect any performance SLAs (disk IOPS for example)\nfrom local ephemeral storage.\n{{< /caution >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          },
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 20,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nTo make the resource quota work on ephemeral-storage, two things need to be done:",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 26,
+        "end_line": 27
+      },
+      {
+        "type": "list_item",
+        "text": "An admin sets the resource quota for ephemeral-storage in a namespace.",
+        "heading_path": [],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "A user needs to specify limits for the ephemeral-storage resource in the Pod spec.",
+        "heading_path": [],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "paragraph",
+        "text": "If the user doesn't specify the ephemeral-storage resource limit in the Pod spec,\nthe resource quota is not enforced on ephemeral-storage.",
+        "heading_path": [],
+        "start_line": 32,
+        "end_line": 33
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /note >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes lets you track, reserve and limit the amount\nof ephemeral local storage a Pod can consume.",
+        "heading_path": [],
+        "start_line": 37,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes supports the following ways to configure local ephemeral storage on a\nnode:\n{{< tabs name=\"local_storage_configurations\" >}}\n{{% tab name=\"Single filesystem\" %}}\nIn this configuration, you place all different kinds of ephemeral local data\n(`emptyDir` volumes, writeable layers, container images, logs) into one filesystem.",
+        "heading_path": [
+          "Configurations for local ephemeral storage"
+        ],
+        "shortcodes": [
+          {
+            "name": "tabs",
+            "syntax": "angle",
+            "raw": "{{< tabs name=\"local_storage_configurations\" >}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Single filesystem\" %}}"
+          }
+        ],
+        "start_line": 42,
+        "end_line": 47
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet also writes\n[node-level container logs](/docs/concepts/cluster-administration/logging/#logging-at-the-node-level)\nand treats these similarly to ephemeral local storage.",
+        "heading_path": [
+          "Configurations for local ephemeral storage"
+        ],
+        "start_line": 49,
+        "end_line": 51
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet writes logs to files inside its configured log directory (`/var/log`\nby default); and has a base directory for other locally stored data\n(`/var/lib/kubelet` by default).",
+        "heading_path": [
+          "Configurations for local ephemeral storage"
+        ],
+        "start_line": 53,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "Typically, both `/var/lib/kubelet` and `/var/log` are on the system root filesystem,\nand the kubelet is designed with that layout in mind.",
+        "heading_path": [
+          "Configurations for local ephemeral storage"
+        ],
+        "start_line": 57,
+        "end_line": 58
+      },
+      {
+        "type": "paragraph",
+        "text": "Your node can have as many other filesystems, not used for Kubernetes,\nas you like.\n{{% /tab %}}\n{{% tab name=\"Runtime filesystem\" %}}\nYou use one filesystem on the node for ephemeral data from running Pods, such as\nlogs and `emptyDir` volumes. You can also use this filesystem for other data,\nsuch as system logs that are not related to Kubernetes; it can even be the root\nfilesystem.",
+        "heading_path": [
+          "Configurations for local ephemeral storage"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Runtime filesystem\" %}}"
+          }
+        ],
+        "start_line": 60,
+        "end_line": 67
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet also writes\n[node-level container logs](/docs/concepts/cluster-administration/logging/#logging-at-the-node-level)\ninto the first filesystem, and treats these similarly to ephemeral local storage.",
+        "heading_path": [
+          "Configurations for local ephemeral storage"
+        ],
+        "start_line": 69,
+        "end_line": 71
+      },
+      {
+        "type": "paragraph",
+        "text": "You also use a separate filesystem, backed by a different logical storage device.\nIn this configuration, the container runtime stores both container image layers\nand writeable layers on this second filesystem. Configure this storage location\nin your container runtime, not in the kubelet.",
+        "heading_path": [
+          "Configurations for local ephemeral storage"
+        ],
+        "start_line": 73,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "The first filesystem does not hold any image layers or writeable layers.",
+        "heading_path": [
+          "Configurations for local ephemeral storage"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "type": "paragraph",
+        "text": "Your node can have as many other filesystems, not used for Kubernetes,\nas you like.\n{{% /tab %}}\n{{% tab name=\"Split image filesystem\" %}}\nIn this configuration, container image layers are on a separate filesystem, and\ncontainer writeable layers are on the same filesystem as the kubelet's ephemeral\ndata, such as logs and `emptyDir` volumes.",
+        "heading_path": [
+          "Configurations for local ephemeral storage"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Split image filesystem\" %}}"
+          }
+        ],
+        "start_line": 80,
+        "end_line": 86
+      },
+      {
+        "type": "paragraph",
+        "text": "This layout requires support for the `containerfs` eviction signals. For details\nabout the feature gate and the container runtimes that support this layout, see\n[node-pressure eviction](/docs/concepts/scheduling-eviction/node-pressure-eviction/#filesystem-signals).\n{{% /tab %}}\n{{< /tabs >}}",
+        "heading_path": [
+          "Configurations for local ephemeral storage"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "/tabs",
+            "syntax": "angle",
+            "raw": "{{< /tabs >}}"
+          }
+        ],
+        "start_line": 88,
+        "end_line": 92
+      },
+      {
+        "type": "paragraph",
+        "text": "The [node-pressure eviction](/docs/concepts/scheduling-eviction/node-pressure-eviction/#filesystem-signals)\npage refers to these observed filesystems as `nodefs`, `imagefs`, and\n`containerfs`. Those names do not always mean separate mount points.",
+        "heading_path": [
+          "Configurations for local ephemeral storage"
+        ],
+        "start_line": 94,
+        "end_line": 96
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet can measure local storage use when you set up the node using one of\nthe supported configurations for local ephemeral storage.",
+        "heading_path": [
+          "Configurations for local ephemeral storage"
+        ],
+        "start_line": 98,
+        "end_line": 99
+      },
+      {
+        "type": "paragraph",
+        "text": "If you have a different configuration, then the kubelet does not apply resource\nlimits for ephemeral local storage.",
+        "heading_path": [
+          "Configurations for local ephemeral storage"
+        ],
+        "start_line": 101,
+        "end_line": 102
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe kubelet tracks `tmpfs` emptyDir volumes as container memory use, rather\nthan as local ephemeral storage.\n{{< /note >}}",
+        "heading_path": [
+          "Configurations for local ephemeral storage"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 104,
+        "end_line": 107
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe kubelet can only track ephemeral storage on the filesystems it observes\nthrough the supported layouts. If you mount extra filesystems under paths such as\n`/var/lib/kubelet`, `/var/log`, or the container runtime storage directory\noutside those layouts, the kubelet might not report ephemeral storage correctly.\n{{< /note >}}",
+        "heading_path": [
+          "Configurations for local ephemeral storage"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 109,
+        "end_line": 114
+      },
+      {
+        "type": "paragraph",
+        "text": "You can specify `ephemeral-storage` for managing local ephemeral storage. Each\ncontainer of a Pod can specify either or both of the following:",
+        "heading_path": [
+          "Setting requests and limits for local ephemeral storage"
+        ],
+        "start_line": 118,
+        "end_line": 119
+      },
+      {
+        "type": "list_item",
+        "text": "`spec.containers[].resources.limits.ephemeral-storage`",
+        "heading_path": [
+          "Setting requests and limits for local ephemeral storage"
+        ],
+        "start_line": 121,
+        "end_line": 121
+      },
+      {
+        "type": "list_item",
+        "text": "`spec.containers[].resources.requests.ephemeral-storage`",
+        "heading_path": [
+          "Setting requests and limits for local ephemeral storage"
+        ],
+        "start_line": 122,
+        "end_line": 122
+      },
+      {
+        "type": "paragraph",
+        "text": "Limits and requests for `ephemeral-storage` are measured in byte quantities.\nYou can express storage as a plain integer or as a fixed-point number using one of these suffixes:\nE, P, T, G, M, k. You can also use the power-of-two equivalents: Ei, Pi, Ti, Gi,\nMi, Ki. For example, the following quantities all represent roughly the same value:",
+        "heading_path": [
+          "Setting requests and limits for local ephemeral storage"
+        ],
+        "start_line": 124,
+        "end_line": 127
+      },
+      {
+        "type": "list_item",
+        "text": "`128974848`",
+        "heading_path": [
+          "Setting requests and limits for local ephemeral storage"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "type": "list_item",
+        "text": "`129e6`",
+        "heading_path": [
+          "Setting requests and limits for local ephemeral storage"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "type": "list_item",
+        "text": "`129M`",
+        "heading_path": [
+          "Setting requests and limits for local ephemeral storage"
+        ],
+        "start_line": 131,
+        "end_line": 131
+      },
+      {
+        "type": "list_item",
+        "text": "`123Mi`",
+        "heading_path": [
+          "Setting requests and limits for local ephemeral storage"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "type": "paragraph",
+        "text": "Pay attention to the case of the suffixes. If you request `400m` of ephemeral-storage, this is a request\nfor 0.4 bytes. Someone who types that probably meant to ask for 400 mebibytes (`400Mi`)\nor 400 megabytes (`400M`).",
+        "heading_path": [
+          "Setting requests and limits for local ephemeral storage"
+        ],
+        "start_line": 134,
+        "end_line": 136
+      },
+      {
+        "type": "paragraph",
+        "text": "In the following example, the Pod has two containers. Each container has a request of\n2GiB of local ephemeral storage. Each container has a limit of 4GiB of local ephemeral\nstorage. Therefore, the Pod has a request of 4GiB of local ephemeral storage, and\na limit of 8GiB of local ephemeral storage. 500Mi of that limit could be\nconsumed by the `emptyDir` volume.",
+        "heading_path": [
+          "Setting requests and limits for local ephemeral storage"
+        ],
+        "start_line": 138,
+        "end_line": 142
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: frontend\nspec:\n  containers:\n  - name: app\n    image: images.my-company.example/app:v4\n    resources:\n      requests:\n        ephemeral-storage: \"2Gi\"\n      limits:\n        ephemeral-storage: \"4Gi\"\n    volumeMounts:\n    - name: ephemeral\n      mountPath: \"/tmp\"\n  - name: log-aggregator\n    image: images.my-company.example/log-aggregator:v6\n    resources:\n      requests:\n        ephemeral-storage: \"2Gi\"\n      limits:\n        ephemeral-storage: \"4Gi\"\n    volumeMounts:\n    - name: ephemeral\n      mountPath: \"/tmp\"\n  volumes:\n    - name: ephemeral\n      emptyDir:\n        sizeLimit: 500Mi\n",
+        "heading_path": [
+          "Setting requests and limits for local ephemeral storage"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 144,
+        "end_line": 175
+      },
+      {
+        "type": "paragraph",
+        "text": "When you create a Pod, the Kubernetes scheduler selects a node for the Pod to\nrun on. Each node has a maximum amount of local ephemeral storage it can provide for Pods.\nFor more information, see\n[Node Allocatable](/docs/tasks/administer-cluster/reserve-compute-resources/#node-allocatable).",
+        "heading_path": [
+          "How Pods with ephemeral-storage requests are scheduled"
+        ],
+        "start_line": 179,
+        "end_line": 182
+      },
+      {
+        "type": "paragraph",
+        "text": "The scheduler ensures that the sum of the resource requests of the scheduled containers is less than the capacity of the node.",
+        "heading_path": [
+          "How Pods with ephemeral-storage requests are scheduled"
+        ],
+        "start_line": 184,
+        "end_line": 184
+      },
+      {
+        "type": "paragraph",
+        "text": "If the kubelet is managing local ephemeral storage as a resource, then the\nkubelet measures storage use in:",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "start_line": 188,
+        "end_line": 189
+      },
+      {
+        "type": "list_item",
+        "text": "`emptyDir` volumes, except _tmpfs_ `emptyDir` volumes",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "start_line": 191,
+        "end_line": 191
+      },
+      {
+        "type": "list_item",
+        "text": "directories holding node-level logs",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "start_line": 192,
+        "end_line": 192
+      },
+      {
+        "type": "list_item",
+        "text": "writeable container layers",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "start_line": 193,
+        "end_line": 193
+      },
+      {
+        "type": "paragraph",
+        "text": "If a Pod is using more ephemeral storage than you allow it to, the kubelet\nsets an eviction signal that triggers Pod eviction.",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "start_line": 195,
+        "end_line": 196
+      },
+      {
+        "type": "paragraph",
+        "text": "For container-level isolation, if a container's writable layer and log\nusage exceeds its storage limit, the kubelet marks the Pod for eviction.",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "start_line": 198,
+        "end_line": 199
+      },
+      {
+        "type": "paragraph",
+        "text": "For pod-level isolation the kubelet works out an overall Pod storage limit by\nsumming the limits for the containers in that Pod. In this case, if the sum of\nthe local ephemeral storage usage from all containers and also the Pod's `emptyDir`\nvolumes exceeds the overall Pod storage limit, then the kubelet also marks the Pod\nfor eviction.",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "start_line": 201,
+        "end_line": 205
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< caution >}}\nIf the kubelet is not measuring local ephemeral storage, then a Pod\nthat exceeds its local storage limit will not be evicted for breaching\nlocal storage resource limits.",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          }
+        ],
+        "start_line": 207,
+        "end_line": 210
+      },
+      {
+        "type": "paragraph",
+        "text": "However, if the filesystem space for writeable container layers, node-level logs,\nor `emptyDir` volumes falls low, the node\n{{< glossary_tooltip text=\"taints\" term_id=\"taint\" >}} itself as short on local storage\nand this taint triggers eviction for any Pods that don't specifically tolerate the taint.",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"taints\" term_id=\"taint\" >}}"
+          }
+        ],
+        "start_line": 212,
+        "end_line": 215
+      },
+      {
+        "type": "paragraph",
+        "text": "See the supported [configurations](#configurations) for ephemeral local storage.\n{{< /caution >}}",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "shortcodes": [
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 217,
+        "end_line": 218
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet supports different ways to measure Pod storage use:",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "start_line": 220,
+        "end_line": 220
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< tabs name=\"resource-emphemeralstorage-measurement\" >}}",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "shortcodes": [
+          {
+            "name": "tabs",
+            "syntax": "angle",
+            "raw": "{{< tabs name=\"resource-emphemeralstorage-measurement\" >}}"
+          }
+        ],
+        "start_line": 222,
+        "end_line": 222
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% tab name=\"Periodic scanning\" %}}",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "shortcodes": [
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Periodic scanning\" %}}"
+          }
+        ],
+        "start_line": 224,
+        "end_line": 224
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet performs regular, scheduled checks that scan each `emptyDir` volume,\ncontainer log directory, and writeable container layer.",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "start_line": 226,
+        "end_line": 227
+      },
+      {
+        "type": "paragraph",
+        "text": "The scan measures how much space is used.",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "start_line": 229,
+        "end_line": 229
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nIn this mode, the kubelet does not track open file descriptors\nfor deleted files.",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 231,
+        "end_line": 233
+      },
+      {
+        "type": "paragraph",
+        "text": "If you (or a container) create a file inside an `emptyDir` volume,\nsomething then opens that file, and you delete the file while it is still open,\nthen the inode for the deleted file stays until you close that file\nbut the kubelet does not categorize the space as in use.",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "start_line": 235,
+        "end_line": 238
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /note >}}",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 240,
+        "end_line": 240
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% /tab %}}",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          }
+        ],
+        "start_line": 242,
+        "end_line": 242
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% tab name=\"Filesystem project quota\" %}}",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "shortcodes": [
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Filesystem project quota\" %}}"
+          }
+        ],
+        "start_line": 244,
+        "end_line": 244
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"LocalStorageCapacityIsolationFSQuotaMonitoring\" >}}",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"LocalStorageCapacityIsolationFSQuotaMonitoring\" >}}"
+          }
+        ],
+        "start_line": 246,
+        "end_line": 246
+      },
+      {
+        "type": "paragraph",
+        "text": "Project quotas are an operating-system level feature for managing\nstorage use on filesystems. With Kubernetes, you can enable project\nquotas for monitoring storage use. Make sure that the filesystem\nbacking the `emptyDir` volumes, on the node, provides project quota support.\nFor example, XFS and ext4fs offer project quotas.",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "start_line": 248,
+        "end_line": 252
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nProject quotas let you monitor storage use; they do not enforce limits.\n{{< /note >}}",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 254,
+        "end_line": 256
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes uses project IDs starting from `1048576`. The IDs in use are\nregistered in `/etc/projects` and `/etc/projid`. If project IDs in\nthis range are used for other purposes on the system, those project\nIDs must be registered in `/etc/projects` and `/etc/projid` so that\nKubernetes does not use them.",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "start_line": 258,
+        "end_line": 262
+      },
+      {
+        "type": "paragraph",
+        "text": "Quotas are faster and more accurate than directory scanning.\nWhen a directory is assigned to a project, all files created under a directory\nare created in that project, and the kernel merely has to keep track of\nhow many blocks are in use by files in that project.\nIf a file is created and deleted, but has an open file descriptor,\nit continues to consume space. Quota tracking records that space accurately\nwhereas directory scans overlook the storage used by deleted files.",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "start_line": 264,
+        "end_line": 270
+      },
+      {
+        "type": "paragraph",
+        "text": "To use quotas to track a pod's resource usage, the pod must be in \na user namespace. Within user namespaces, the kernel restricts changes \nto projectIDs on the filesystem, ensuring the reliability of storage \nmetrics calculated by quotas.",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "start_line": 272,
+        "end_line": 275
+      },
+      {
+        "type": "paragraph",
+        "text": "If you want to use project quotas, you should:",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "start_line": 277,
+        "end_line": 277
+      },
+      {
+        "type": "list_item",
+        "text": "Enable the `LocalStorageCapacityIsolationFSQuotaMonitoring=true`\n[feature gate](/docs/reference/command-line-tools-reference/feature-gates/)\nusing the `featureGates` field in the\n[kubelet configuration](/docs/reference/config-api/kubelet-config.v1beta1/).",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "start_line": 279,
+        "end_line": 282
+      },
+      {
+        "type": "list_item",
+        "text": "Ensure the `UserNamespacesSupport` \n[feature gate](/docs/reference/command-line-tools-reference/feature-gates/)\nis enabled, and that the kernel, CRI implementation and OCI runtime support user namespaces.",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "start_line": 284,
+        "end_line": 286
+      },
+      {
+        "type": "list_item",
+        "text": "Ensure that the root filesystem (or optional runtime filesystem)\nhas project quotas enabled. All XFS filesystems support project quotas.\nFor ext4 filesystems, you need to enable the project quota tracking feature\nwhile the filesystem is not mounted.",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "start_line": 288,
+        "end_line": 291
+      },
+      {
+        "type": "code_block",
+        "text": "# For ext4, with /dev/block-device not mounted\nsudo tune2fs -O project -Q prjquota /dev/block-device\n",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 293,
+        "end_line": 296
+      },
+      {
+        "type": "list_item",
+        "text": "Ensure that the root filesystem (or optional runtime filesystem) is\nmounted with project quotas enabled. For both XFS and ext4fs, the\nmount option is named `prjquota`.",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "start_line": 298,
+        "end_line": 300
+      },
+      {
+        "type": "paragraph",
+        "text": "If you don't want to use project quotas, you should:",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "start_line": 302,
+        "end_line": 302
+      },
+      {
+        "type": "list_item",
+        "text": "Disable the `LocalStorageCapacityIsolationFSQuotaMonitoring`\n[feature gate](/docs/reference/command-line-tools-reference/feature-gates/)\nusing the `featureGates` field in the\n[kubelet configuration](/docs/reference/config-api/kubelet-config.v1beta1/).\n{{% /tab %}}\n{{< /tabs >}}",
+        "heading_path": [
+          "Ephemeral storage consumption management"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "/tabs",
+            "syntax": "angle",
+            "raw": "{{< /tabs >}}"
+          }
+        ],
+        "start_line": 304,
+        "end_line": 309
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [project quotas](https://www.linux.org/docs/man8/xfs_quota.html) in XFS",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 314,
+        "end_line": 314
+      }
+    ]
+  }
+}

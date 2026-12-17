@@ -1,0 +1,1309 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-cluster-administration-node-shutdown",
+  "topic": "node-shutdown",
+  "domain_ids": [
+    "monitoring-and-debugging",
+    "nodes-and-cluster"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/cluster-administration/node-shutdown.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/cluster-administration/node-shutdown.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/cluster-administration/node-shutdown.md",
+  "git_blob_sha": "1b8baec1396d6b21730fbeb46cb224cb12ff8510",
+  "size_bytes": 15816,
+  "retrieved_at_utc": "2026-11-20T21:54:16+00:00",
+  "sha256": "f3a10b72e07a7ac6a175803198aa3db6621b703f0f17074cc5f8d1ec6425dc79",
+  "front_matter": {
+    "title": "Node Shutdowns",
+    "content_type": "concept",
+    "weight": 10
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Node Shutdowns",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Graceful node shutdown",
+        "raw_text": "Graceful node shutdown {#graceful-node-shutdown}",
+        "heading_path": [
+          "Graceful node shutdown"
+        ],
+        "anchor_id": "graceful-node-shutdown",
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "level": 3,
+        "text": "Enabling graceful node shutdown",
+        "raw_text": "Enabling graceful node shutdown",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Enabling graceful node shutdown"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "level": 3,
+        "text": "Configuring graceful node shutdown",
+        "raw_text": "Configuring graceful node shutdown",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Configuring graceful node shutdown"
+        ],
+        "start_line": 85,
+        "end_line": 85
+      },
+      {
+        "level": 3,
+        "text": "Pod Priority based graceful node shutdown",
+        "raw_text": "Pod Priority based graceful node shutdown {#pod-priority-graceful-node-shutdown}",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "anchor_id": "pod-priority-graceful-node-shutdown",
+        "start_line": 155,
+        "end_line": 155
+      },
+      {
+        "level": 2,
+        "text": "Non-graceful node shutdown handling",
+        "raw_text": "Non-graceful node shutdown handling {#non-graceful-node-shutdown}",
+        "heading_path": [
+          "Non-graceful node shutdown handling"
+        ],
+        "anchor_id": "non-graceful-node-shutdown",
+        "start_line": 252,
+        "end_line": 252
+      },
+      {
+        "level": 3,
+        "text": "Forced storage detach on timeout",
+        "raw_text": "Forced storage detach on timeout {#storage-force-detach-on-timeout}",
+        "heading_path": [
+          "Non-graceful node shutdown handling",
+          "Forced storage detach on timeout"
+        ],
+        "anchor_id": "storage-force-detach-on-timeout",
+        "start_line": 296,
+        "end_line": 296
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 327,
+        "end_line": 327
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "In a Kubernetes cluster, a {{< glossary_tooltip text=\"node\" term_id=\"node\" >}}\ncan be shut down in a planned graceful way or unexpectedly because of reasons such\nas a power outage or something else external. A node shutdown could lead to workload\nfailure if the node is not drained before the shutdown. A node shutdown can be\neither **graceful** or **non-graceful**.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"node\" term_id=\"node\" >}}"
+          }
+        ],
+        "start_line": 9,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< caution >}}\nThe `unattended-upgrades` package from Debian conflicts with node graceful shutdown in\nits normal configuration.\nIf you use the default configuration of `unattended-upgrades`, which customizes the server shutdown\ngrace period, then the kubelet fails to obtain the necessary lock to handle shutdown events properly.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          }
+        ],
+        "start_line": 15,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "This happens if the `shutdownGracePeriod` value is greater than 30 seconds.\nTo avoid this, you can suppress part of the `unattended-upgrades` configuration,\nby making `/etc/systemd/logind.conf.d/unattended-upgrades-logind-maxdelay.conf` be a symbolic link\nto `/dev/null`.",
+        "heading_path": [],
+        "start_line": 21,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "For more details, refer to the\n[`logind.conf` documentation](https://www.freedesktop.org/software/systemd/man/latest/logind.conf.html).\n{{< /caution >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 26,
+        "end_line": 28
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet attempts to detect node system shutdown and terminates pods running on the node.",
+        "heading_path": [
+          "Graceful node shutdown"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubelet ensures that pods follow the normal\n[pod termination process](/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination)\nduring the node shutdown. During node shutdown, the kubelet does not accept new\nPods (even if those Pods are already bound to the node).",
+        "heading_path": [
+          "Graceful node shutdown"
+        ],
+        "start_line": 36,
+        "end_line": 39
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< tabs name=\"graceful_shutdown_os\" >}}\n{{% tab name=\"Linux\" %}}\n{{< feature-state feature_gate_name=\"GracefulNodeShutdown\" >}}",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Enabling graceful node shutdown"
+        ],
+        "shortcodes": [
+          {
+            "name": "tabs",
+            "syntax": "angle",
+            "raw": "{{< tabs name=\"graceful_shutdown_os\" >}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Linux\" %}}"
+          },
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"GracefulNodeShutdown\" >}}"
+          }
+        ],
+        "start_line": 43,
+        "end_line": 45
+      },
+      {
+        "type": "paragraph",
+        "text": "On Linux, the graceful node shutdown feature is controlled with the `GracefulNodeShutdown`\n[feature gate](/docs/reference/command-line-tools-reference/feature-gates/) which is\nenabled by default in 1.21.",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Enabling graceful node shutdown"
+        ],
+        "start_line": 47,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nThe graceful node shutdown feature depends on systemd since it takes advantage of\n[systemd inhibitor locks](https://www.freedesktop.org/wiki/Software/systemd/inhibit/) to\ndelay the node shutdown with a given duration.\n{{</ note >}}\n{{% /tab %}}",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Enabling graceful node shutdown"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/",
+            "syntax": "angle",
+            "raw": "{{</ note >}}"
+          },
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          }
+        ],
+        "start_line": 51,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "{{% tab name=\"Windows\" %}}\n{{< feature-state feature_gate_name=\"WindowsGracefulNodeShutdown\" >}}",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Enabling graceful node shutdown"
+        ],
+        "shortcodes": [
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Windows\" %}}"
+          },
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"WindowsGracefulNodeShutdown\" >}}"
+          }
+        ],
+        "start_line": 58,
+        "end_line": 59
+      },
+      {
+        "type": "paragraph",
+        "text": "On Windows, the graceful node shutdown feature is controlled with the `WindowsGracefulNodeShutdown`\n[feature gate](/docs/reference/command-line-tools-reference/feature-gates/)\nwhich is introduced in 1.32 as an alpha feature. In Kubernetes 1.34 the feature is Beta\nand is enabled by default.",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Enabling graceful node shutdown"
+        ],
+        "start_line": 61,
+        "end_line": 64
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe Windows graceful node shutdown feature depends on kubelet running as a Windows service,\nit will then have a registered [service control handler](https://learn.microsoft.com/en-us/windows/win32/services/service-control-handler-function)\nto delay the preshutdown event with a given duration.\n{{</ note >}}",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Enabling graceful node shutdown"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/",
+            "syntax": "angle",
+            "raw": "{{</ note >}}"
+          }
+        ],
+        "start_line": 66,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "Windows graceful node shutdown can not be cancelled.",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Enabling graceful node shutdown"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "If kubelet is not running as a Windows service, it will not be able to set and monitor\nthe [Preshutdown](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_preshutdown_info) event,\nthe node will have to go through the [Non-Graceful Node Shutdown](#non-graceful-node-shutdown) procedure mentioned above.",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Enabling graceful node shutdown"
+        ],
+        "start_line": 74,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "In the case where the Windows graceful node shutdown feature is enabled, but the kubelet is not\nrunning as a Windows service, the kubelet will continue running instead of failing. However,\nit will log an error indicating that it needs to be run as a Windows service.\n{{% /tab %}}",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Enabling graceful node shutdown"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          }
+        ],
+        "start_line": 78,
+        "end_line": 81
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /tabs >}}",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Enabling graceful node shutdown"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tabs",
+            "syntax": "angle",
+            "raw": "{{< /tabs >}}"
+          }
+        ],
+        "start_line": 83,
+        "end_line": 83
+      },
+      {
+        "type": "paragraph",
+        "text": "Note that by default, both configuration options described below,\n`shutdownGracePeriod` and `shutdownGracePeriodCriticalPods`, are set to zero,\nthus not activating the graceful node shutdown functionality.\nTo activate the feature, both options should be configured appropriately and\nset to non-zero values.",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Configuring graceful node shutdown"
+        ],
+        "start_line": 87,
+        "end_line": 91
+      },
+      {
+        "type": "paragraph",
+        "text": "Once the kubelet is notified of a node shutdown, it sets a `NotReady` condition on\nthe Node, with the `reason` set to `\"node is shutting down\"`. The kube-scheduler honors this condition\nand does not schedule any Pods onto the affected node; other third-party schedulers are\nexpected to follow the same logic. This means that new Pods won't be scheduled onto that node\nand therefore none will start.",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Configuring graceful node shutdown"
+        ],
+        "start_line": 93,
+        "end_line": 97
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet **also** rejects Pods during the `PodAdmission` phase if an ongoing\nnode shutdown has been detected, so that even Pods with a\n{{< glossary_tooltip text=\"toleration\" term_id=\"toleration\" >}} for\n`node.kubernetes.io/not-ready:NoSchedule` do not start there.",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Configuring graceful node shutdown"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"toleration\" term_id=\"toleration\" >}}"
+          }
+        ],
+        "start_line": 99,
+        "end_line": 102
+      },
+      {
+        "type": "paragraph",
+        "text": "When kubelet is setting that condition on its Node via the API,\nthe kubelet also begins terminating any Pods that are running locally.",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Configuring graceful node shutdown"
+        ],
+        "start_line": 104,
+        "end_line": 105
+      },
+      {
+        "type": "paragraph",
+        "text": "During a graceful shutdown, kubelet terminates pods in two phases:",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Configuring graceful node shutdown"
+        ],
+        "start_line": 107,
+        "end_line": 107
+      },
+      {
+        "type": "list_item",
+        "text": "Terminate regular pods running on the node.",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Configuring graceful node shutdown"
+        ],
+        "start_line": 109,
+        "end_line": 109
+      },
+      {
+        "type": "list_item",
+        "text": "Terminate [critical pods](/docs/tasks/administer-cluster/guaranteed-scheduling-critical-addon-pods/#marking-pod-as-critical)\nrunning on the node.",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Configuring graceful node shutdown"
+        ],
+        "start_line": 110,
+        "end_line": 111
+      },
+      {
+        "type": "paragraph",
+        "text": "The graceful node shutdown feature is configured with two\n[`KubeletConfiguration`](/docs/tasks/administer-cluster/kubelet-config-file/) options:",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Configuring graceful node shutdown"
+        ],
+        "start_line": 113,
+        "end_line": 114
+      },
+      {
+        "type": "list_item",
+        "text": "`shutdownGracePeriod`:",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Configuring graceful node shutdown"
+        ],
+        "start_line": 116,
+        "end_line": 116
+      },
+      {
+        "type": "list_item",
+        "text": "Specifies the total duration that the node should delay the shutdown by. This is the total\ngrace period for pod termination for both regular and\n[critical pods](/docs/tasks/administer-cluster/guaranteed-scheduling-critical-addon-pods/#marking-pod-as-critical).",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Configuring graceful node shutdown"
+        ],
+        "start_line": 118,
+        "end_line": 120
+      },
+      {
+        "type": "list_item",
+        "text": "`shutdownGracePeriodCriticalPods`:",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Configuring graceful node shutdown"
+        ],
+        "start_line": 122,
+        "end_line": 122
+      },
+      {
+        "type": "list_item",
+        "text": "Specifies the duration used to terminate\n[critical pods](/docs/tasks/administer-cluster/guaranteed-scheduling-critical-addon-pods/#marking-pod-as-critical)\nduring a node shutdown. This value should be less than `shutdownGracePeriod`.",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Configuring graceful node shutdown"
+        ],
+        "start_line": 124,
+        "end_line": 126
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Configuring graceful node shutdown"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 128,
+        "end_line": 128
+      },
+      {
+        "type": "paragraph",
+        "text": "There are cases when Node termination was cancelled by the system (or perhaps manually\nby an administrator). In either of those situations the Node will return to the `Ready` state.\nHowever, Pods which already started the process of termination will not be restored by kubelet\nand will need to be re-scheduled.",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Configuring graceful node shutdown"
+        ],
+        "start_line": 130,
+        "end_line": 133
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /note >}}",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Configuring graceful node shutdown"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 135,
+        "end_line": 135
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, if `shutdownGracePeriod=30s`, and\n`shutdownGracePeriodCriticalPods=10s`, kubelet will delay the node shutdown by\n30 seconds. During the shutdown, the first 20 (30-10) seconds would be reserved\nfor gracefully terminating normal pods, and the last 10 seconds would be\nreserved for terminating [critical pods](/docs/tasks/administer-cluster/guaranteed-scheduling-critical-addon-pods/#marking-pod-as-critical).",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Configuring graceful node shutdown"
+        ],
+        "start_line": 137,
+        "end_line": 141
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nWhen pods were evicted during the graceful node shutdown, they are marked as shutdown.\nRunning `kubectl get pods` shows the status of the evicted pods as `Terminated`.\nAnd `kubectl describe pod` indicates that the pod was evicted because of node shutdown:",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Configuring graceful node shutdown"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 143,
+        "end_line": 146
+      },
+      {
+        "type": "code_block",
+        "text": "Reason:         Terminated\nMessage:        Pod was terminated in response to imminent node shutdown.\n",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Configuring graceful node shutdown"
+        ],
+        "info": "",
+        "start_line": 148,
+        "end_line": 151
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /note >}}",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Configuring graceful node shutdown"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 153,
+        "end_line": 153
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"GracefulNodeShutdownBasedOnPodPriority\" >}}",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"GracefulNodeShutdownBasedOnPodPriority\" >}}"
+          }
+        ],
+        "start_line": 157,
+        "end_line": 157
+      },
+      {
+        "type": "paragraph",
+        "text": "To provide more flexibility during graceful node shutdown around the ordering\nof pods during shutdown, graceful node shutdown honors the PriorityClass for\nPods, provided that you enabled this feature in your cluster. The feature\nallows cluster administrators to explicitly define the ordering of pods\nduring graceful node shutdown based on\n[priority classes](/docs/concepts/scheduling-eviction/pod-priority-preemption/#priorityclass).",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 159,
+        "end_line": 164
+      },
+      {
+        "type": "paragraph",
+        "text": "The [Graceful Node Shutdown](#graceful-node-shutdown) feature, as described\nabove, shuts down pods in two phases, non-critical pods, followed by critical\npods. If additional flexibility is needed to explicitly define the ordering of\npods during shutdown in a more granular way, pod priority based graceful\nshutdown can be used.",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 166,
+        "end_line": 170
+      },
+      {
+        "type": "paragraph",
+        "text": "When graceful node shutdown honors pod priorities, this makes it possible to do\ngraceful node shutdown in multiple phases, each phase shutting down a\nparticular priority class of pods. The kubelet can be configured with the exact\nphases and shutdown time per phase.",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 172,
+        "end_line": 175
+      },
+      {
+        "type": "paragraph",
+        "text": "Assuming the following custom pod\n[priority classes](/docs/concepts/scheduling-eviction/pod-priority-preemption/#priorityclass)\nin a cluster,",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 177,
+        "end_line": 179
+      },
+      {
+        "type": "table_cell",
+        "text": "Pod priority class name",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 181,
+        "end_line": 181
+      },
+      {
+        "type": "table_cell",
+        "text": "Pod priority class value",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 181,
+        "end_line": 181
+      },
+      {
+        "type": "table_cell",
+        "text": "`custom-class-a`",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 183,
+        "end_line": 183
+      },
+      {
+        "type": "table_cell",
+        "text": "100000",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 183,
+        "end_line": 183
+      },
+      {
+        "type": "table_cell",
+        "text": "`custom-class-b`",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 184,
+        "end_line": 184
+      },
+      {
+        "type": "table_cell",
+        "text": "10000",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 184,
+        "end_line": 184
+      },
+      {
+        "type": "table_cell",
+        "text": "`custom-class-c`",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 185,
+        "end_line": 185
+      },
+      {
+        "type": "table_cell",
+        "text": "1000",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 185,
+        "end_line": 185
+      },
+      {
+        "type": "table_cell",
+        "text": "`regular/unset`",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 186,
+        "end_line": 186
+      },
+      {
+        "type": "table_cell",
+        "text": "0",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 186,
+        "end_line": 186
+      },
+      {
+        "type": "paragraph",
+        "text": "Within the [kubelet configuration](/docs/reference/config-api/kubelet-config.v1beta1/)\nthe settings for `shutdownGracePeriodByPodPriority` could look like:",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 188,
+        "end_line": 189
+      },
+      {
+        "type": "table_cell",
+        "text": "Pod priority class value",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 191,
+        "end_line": 191
+      },
+      {
+        "type": "table_cell",
+        "text": "Shutdown period",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 191,
+        "end_line": 191
+      },
+      {
+        "type": "table_cell",
+        "text": "100000",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 193,
+        "end_line": 193
+      },
+      {
+        "type": "table_cell",
+        "text": "10 seconds",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 193,
+        "end_line": 193
+      },
+      {
+        "type": "table_cell",
+        "text": "10000",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 194,
+        "end_line": 194
+      },
+      {
+        "type": "table_cell",
+        "text": "180 seconds",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 194,
+        "end_line": 194
+      },
+      {
+        "type": "table_cell",
+        "text": "1000",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 195,
+        "end_line": 195
+      },
+      {
+        "type": "table_cell",
+        "text": "120 seconds",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 195,
+        "end_line": 195
+      },
+      {
+        "type": "table_cell",
+        "text": "0",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 196,
+        "end_line": 196
+      },
+      {
+        "type": "table_cell",
+        "text": "60 seconds",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 196,
+        "end_line": 196
+      },
+      {
+        "type": "paragraph",
+        "text": "The corresponding kubelet config YAML configuration would be:",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 198,
+        "end_line": 198
+      },
+      {
+        "type": "code_block",
+        "text": "shutdownGracePeriodByPodPriority:\n  - priority: 100000\n    shutdownGracePeriodSeconds: 10\n  - priority: 10000\n    shutdownGracePeriodSeconds: 180\n  - priority: 1000\n    shutdownGracePeriodSeconds: 120\n  - priority: 0\n    shutdownGracePeriodSeconds: 60\n",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 200,
+        "end_line": 210
+      },
+      {
+        "type": "paragraph",
+        "text": "The above table implies that any pod with `priority` value >= 100000 will get\njust 10 seconds to shut down, any pod with value >= 10000 and < 100000 will get 180\nseconds to shut down, any pod with value >= 1000 and < 10000 will get 120 seconds to shut down.\nFinally, all other pods will get 60 seconds to shut down.",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 212,
+        "end_line": 215
+      },
+      {
+        "type": "paragraph",
+        "text": "One doesn't have to specify values corresponding to all of the classes. For\nexample, you could instead use these settings:",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 217,
+        "end_line": 218
+      },
+      {
+        "type": "table_cell",
+        "text": "Pod priority class value",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 220,
+        "end_line": 220
+      },
+      {
+        "type": "table_cell",
+        "text": "Shutdown period",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 220,
+        "end_line": 220
+      },
+      {
+        "type": "table_cell",
+        "text": "100000",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 222,
+        "end_line": 222
+      },
+      {
+        "type": "table_cell",
+        "text": "300 seconds",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 222,
+        "end_line": 222
+      },
+      {
+        "type": "table_cell",
+        "text": "1000",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 223,
+        "end_line": 223
+      },
+      {
+        "type": "table_cell",
+        "text": "120 seconds",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 223,
+        "end_line": 223
+      },
+      {
+        "type": "table_cell",
+        "text": "0",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 224,
+        "end_line": 224
+      },
+      {
+        "type": "table_cell",
+        "text": "60 seconds",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 224,
+        "end_line": 224
+      },
+      {
+        "type": "paragraph",
+        "text": "In the above case, the pods with `custom-class-b` will go into the same bucket\nas `custom-class-c` for shutdown.",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 226,
+        "end_line": 227
+      },
+      {
+        "type": "paragraph",
+        "text": "If there are no pods in a particular range, then the kubelet does not wait\nfor pods in that priority range. Instead, the kubelet immediately skips to the\nnext priority class value range.",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 229,
+        "end_line": 231
+      },
+      {
+        "type": "paragraph",
+        "text": "If this feature is enabled and no configuration is provided, then no ordering\naction will be taken.",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 233,
+        "end_line": 234
+      },
+      {
+        "type": "paragraph",
+        "text": "Using this feature requires enabling the `GracefulNodeShutdownBasedOnPodPriority`\n[feature gate](/docs/reference/command-line-tools-reference/feature-gates/),\nand setting `ShutdownGracePeriodByPodPriority` in the\n[kubelet config](/docs/reference/config-api/kubelet-config.v1beta1/)\nto the desired configuration containing the pod priority class values and\ntheir respective shutdown periods.",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 236,
+        "end_line": 241
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe ability to take Pod priority into account during graceful node shutdown was introduced\nas an Alpha feature in Kubernetes v1.23. In Kubernetes {{< skew currentVersion >}}\nthe feature is Beta and is enabled by default.\n{{< /note >}}",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 243,
+        "end_line": 247
+      },
+      {
+        "type": "paragraph",
+        "text": "Metrics `graceful_shutdown_start_time_seconds` and `graceful_shutdown_end_time_seconds`\nare emitted under the kubelet subsystem to monitor node shutdowns.",
+        "heading_path": [
+          "Graceful node shutdown",
+          "Pod Priority based graceful node shutdown"
+        ],
+        "start_line": 249,
+        "end_line": 250
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"NodeOutOfServiceVolumeDetach\" >}}",
+        "heading_path": [
+          "Non-graceful node shutdown handling"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"NodeOutOfServiceVolumeDetach\" >}}"
+          }
+        ],
+        "start_line": 254,
+        "end_line": 254
+      },
+      {
+        "type": "paragraph",
+        "text": "A node shutdown action may not be detected by kubelet's Node Shutdown Manager,\neither because the command does not trigger the inhibitor locks mechanism used by\nkubelet or because of a user error, i.e., the ShutdownGracePeriod and\nShutdownGracePeriodCriticalPods are not configured properly. Please refer to above\nsection [Graceful Node Shutdown](#graceful-node-shutdown) for more details.",
+        "heading_path": [
+          "Non-graceful node shutdown handling"
+        ],
+        "start_line": 256,
+        "end_line": 260
+      },
+      {
+        "type": "paragraph",
+        "text": "When a node is shutdown but not detected by kubelet's Node Shutdown Manager, the pods\nthat are part of a {{< glossary_tooltip text=\"StatefulSet\" term_id=\"statefulset\" >}}\nwill be stuck in terminating status on the shutdown node and cannot move to a new running node.\nThis is because kubelet on the shutdown node is not available to delete the pods so\nthe StatefulSet cannot create a new pod with the same name. If there are volumes used by the pods,\nthe VolumeAttachments will not be deleted from the original shutdown node so the volumes\nused by these pods cannot be attached to a new running node. As a result, the\napplication running on the StatefulSet cannot function properly. If the original\nshutdown node comes up, the pods will be deleted by kubelet and new pods will be\ncreated on a different running node. If the original shutdown node does not come up,\nthese pods will be stuck in terminating status on the shutdown node forever.",
+        "heading_path": [
+          "Non-graceful node shutdown handling"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"StatefulSet\" term_id=\"statefulset\" >}}"
+          }
+        ],
+        "start_line": 262,
+        "end_line": 272
+      },
+      {
+        "type": "paragraph",
+        "text": "To mitigate the above situation, a user can manually add the taint `node.kubernetes.io/out-of-service`\nwith either `NoExecute` or `NoSchedule` effect to a Node marking it out-of-service.\nIf a Node is marked out-of-service with this taint, the pods on the node will be forcefully deleted\nif there are no matching tolerations on it and volume detach operations for the pods terminating on\nthe node will happen immediately. This allows the Pods on the out-of-service node to recover quickly\non a different node.",
+        "heading_path": [
+          "Non-graceful node shutdown handling"
+        ],
+        "start_line": 274,
+        "end_line": 279
+      },
+      {
+        "type": "paragraph",
+        "text": "During a non-graceful shutdown, Pods are terminated in the two phases:",
+        "heading_path": [
+          "Non-graceful node shutdown handling"
+        ],
+        "start_line": 281,
+        "end_line": 281
+      },
+      {
+        "type": "list_item",
+        "text": "Force delete the Pods that do not have matching `out-of-service` tolerations.",
+        "heading_path": [
+          "Non-graceful node shutdown handling"
+        ],
+        "start_line": 283,
+        "end_line": 283
+      },
+      {
+        "type": "list_item",
+        "text": "Immediately perform detach volume operation for such pods.",
+        "heading_path": [
+          "Non-graceful node shutdown handling"
+        ],
+        "start_line": 284,
+        "end_line": 284
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}",
+        "heading_path": [
+          "Non-graceful node shutdown handling"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 286,
+        "end_line": 286
+      },
+      {
+        "type": "list_item",
+        "text": "Before adding the taint `node.kubernetes.io/out-of-service`, it should be verified\nthat the node is already in shutdown or power off state (not in the middle of restarting).",
+        "heading_path": [
+          "Non-graceful node shutdown handling"
+        ],
+        "start_line": 288,
+        "end_line": 289
+      },
+      {
+        "type": "list_item",
+        "text": "The user is required to manually remove the out-of-service taint after the pods are\nmoved to a new node and the user has checked that the shutdown node has been\nrecovered since the user was the one who originally added the taint.",
+        "heading_path": [
+          "Non-graceful node shutdown handling"
+        ],
+        "start_line": 290,
+        "end_line": 292
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /note >}}",
+        "heading_path": [
+          "Non-graceful node shutdown handling"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 294,
+        "end_line": 294
+      },
+      {
+        "type": "paragraph",
+        "text": "In any situation where a pod deletion has not succeeded for 6 minutes, kubernetes will\nforce detach volumes being unmounted if the node is unhealthy at that instant. Any\nworkload still running on the node that uses a force-detached volume will cause a\nviolation of the\n[CSI specification](https://github.com/container-storage-interface/spec/blob/master/spec.md#controllerunpublishvolume),\nwhich states that `ControllerUnpublishVolume` \"**must** be called after all\n`NodeUnstageVolume` and `NodeUnpublishVolume` on the volume are called and succeed\".\nIn such circumstances, volumes on the node in question might encounter data corruption.",
+        "heading_path": [
+          "Non-graceful node shutdown handling",
+          "Forced storage detach on timeout"
+        ],
+        "start_line": 298,
+        "end_line": 305
+      },
+      {
+        "type": "paragraph",
+        "text": "The forced storage detach behaviour is optional; users might opt to use the \"Non-graceful\nnode shutdown\" feature instead.",
+        "heading_path": [
+          "Non-graceful node shutdown handling",
+          "Forced storage detach on timeout"
+        ],
+        "start_line": 307,
+        "end_line": 308
+      },
+      {
+        "type": "paragraph",
+        "text": "Force storage detach on timeout can be disabled by setting the `disable-force-detach-on-timeout`\nconfig field in `kube-controller-manager`. Disabling the force detach on timeout feature means\nthat a volume that is hosted on a node that is unhealthy for more than 6 minutes will not have\nits associated\n[VolumeAttachment](/docs/reference/kubernetes-api/config-and-storage-resources/volume-attachment-v1/)\ndeleted.",
+        "heading_path": [
+          "Non-graceful node shutdown handling",
+          "Forced storage detach on timeout"
+        ],
+        "start_line": 310,
+        "end_line": 315
+      },
+      {
+        "type": "paragraph",
+        "text": "After this setting has been applied, unhealthy pods still attached to volumes must be recovered\nvia the [Non-Graceful Node Shutdown](#non-graceful-node-shutdown) procedure mentioned above.",
+        "heading_path": [
+          "Non-graceful node shutdown handling",
+          "Forced storage detach on timeout"
+        ],
+        "start_line": 317,
+        "end_line": 318
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}",
+        "heading_path": [
+          "Non-graceful node shutdown handling",
+          "Forced storage detach on timeout"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 320,
+        "end_line": 320
+      },
+      {
+        "type": "list_item",
+        "text": "Caution must be taken while using the [Non-Graceful Node Shutdown](#non-graceful-node-shutdown) procedure.",
+        "heading_path": [
+          "Non-graceful node shutdown handling",
+          "Forced storage detach on timeout"
+        ],
+        "start_line": 322,
+        "end_line": 322
+      },
+      {
+        "type": "list_item",
+        "text": "Deviation from the steps documented above can result in data corruption.",
+        "heading_path": [
+          "Non-graceful node shutdown handling",
+          "Forced storage detach on timeout"
+        ],
+        "start_line": 323,
+        "end_line": 323
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /note >}}",
+        "heading_path": [
+          "Non-graceful node shutdown handling",
+          "Forced storage detach on timeout"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 325,
+        "end_line": 325
+      },
+      {
+        "type": "paragraph",
+        "text": "Learn more about the following:",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 329,
+        "end_line": 329
+      },
+      {
+        "type": "list_item",
+        "text": "Blog: [Non-Graceful Node Shutdown](/blog/2023/08/16/kubernetes-1-28-non-graceful-node-shutdown-ga/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 331,
+        "end_line": 331
+      },
+      {
+        "type": "list_item",
+        "text": "Cluster Architecture: [Nodes](/docs/concepts/architecture/nodes/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 332,
+        "end_line": 332
+      }
+    ]
+  }
+}

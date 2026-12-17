@@ -1,0 +1,102 @@
+INFO:     Started server process [24984]
+INFO:     Waiting for application startup.
+StreamableHTTP session manager started
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8001 (Press CTRL+C to quit)
+Tool 'get_pod_logs' raised an unexpected exception
+Traceback (most recent call last):
+  File "C:\Users\bilel\Downloads\OpsPilot\mcp\server.py", line 400, in _collect_pod_logs
+    raw_logs = api.read_namespaced_pod_log(
+        name=pod_name,
+    ...<6 lines>...
+        limit_bytes=limit_bytes,
+    )
+  File "C:\Users\bilel\Downloads\OpsPilot\.venv\Lib\site-packages\pydantic\_internal\_validate_call.py", line 40, in wrapper_function
+    return wrapper(*args, **kwargs)
+  File "C:\Users\bilel\Downloads\OpsPilot\.venv\Lib\site-packages\pydantic\_internal\_validate_call.py", line 137, in __call__
+    res = self.__pydantic_validator__.validate_python(pydantic_core.ArgsKwargs(args, kwargs))
+  File "C:\Users\bilel\Downloads\OpsPilot\.venv\Lib\site-packages\kubernetes\client\api\core_v1_api.py", line 50801, in read_namespaced_pod_log
+    return self.api_client._call_with_legacy_options(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        _param,
+        ^^^^^^^
+    ...<4 lines>...
+        True,
+        ^^^^^
+    )
+    ^
+  File "C:\Users\bilel\Downloads\OpsPilot\.venv\Lib\site-packages\kubernetes\client\api_client.py", line 202, in _call_with_legacy_options
+    return call()
+  File "C:\Users\bilel\Downloads\OpsPilot\.venv\Lib\site-packages\kubernetes\client\api_client.py", line 187, in call
+    api_response = self.response_deserialize(
+        response_data=response_data,
+        response_types_map=response_types_map,
+    )
+  File "C:\Users\bilel\Downloads\OpsPilot\.venv\Lib\site-packages\kubernetes\client\api_client.py", line 432, in response_deserialize
+    raise ApiException.from_response(
+          ~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        http_resp=response_data,
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+        body=response_text,
+        ^^^^^^^^^^^^^^^^^^^
+        data=return_data,
+        ^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\bilel\Downloads\OpsPilot\.venv\Lib\site-packages\kubernetes\client\exceptions.py", line 141, in from_response
+    raise BadRequestException(http_resp=http_resp, body=body, data=data)
+kubernetes.client.exceptions.BadRequestException: (400)
+Reason: Bad Request
+HTTP response headers: HTTPHeaderDict({'Audit-Id': '1d7ba2fd-cc34-4efe-a184-dc5908ac443b', 'Cache-Control': 'no-cache, private', 'Content-Type': 'application/json', 'Date': 'Fri, 20 Nov 2026 21:08:23 GMT', 'Content-Length': '233'})
+HTTP response body: {"kind":"Status","apiVersion":"v1","metadata":{},"status":"Failure","message":"container \"api\" in pod \"demo-sc05-missing-config-7ff6f947bd-mkplb\" is waiting to start: CreateContainerConfigError","reason":"BadRequest","code":400}
+
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\bilel\Downloads\OpsPilot\.venv\Lib\site-packages\mcp\server\mcpserver\tools\base.py", line 179, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, validated, pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\bilel\Downloads\OpsPilot\.venv\Lib\site-packages\mcp\server\mcpserver\utilities\func_metadata.py", line 164, in call_fn
+    return await anyio.to_thread.run_sync(functools.partial(fn, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\bilel\Downloads\OpsPilot\.venv\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        func, args, abandon_on_cancel=abandon_on_cancel, limiter=limiter
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\bilel\Downloads\OpsPilot\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\Users\bilel\Downloads\OpsPilot\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+  File "C:\Users\bilel\Downloads\OpsPilot\mcp\server.py", line 465, in get_pod_logs
+    
+    
+    ...<6 lines>...
+        previous=previous,
+        ^
+  File "C:\Users\bilel\Downloads\OpsPilot\mcp\server.py", line 412, in _collect_pod_logs
+    raise RuntimeError(
+    ...<2 lines>...
+    ) from exc
+RuntimeError: Kubernetes API request failed: HTTP 400, Bad Request
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\bilel\Downloads\OpsPilot\.venv\Lib\site-packages\mcp\server\mcpserver\server.py", line 442, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\bilel\Downloads\OpsPilot\.venv\Lib\site-packages\mcp\server\mcpserver\server.py", line 548, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\bilel\Downloads\OpsPilot\.venv\Lib\site-packages\mcp\server\mcpserver\tools\tool_manager.py", line 87, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\bilel\Downloads\OpsPilot\.venv\Lib\site-packages\mcp\server\mcpserver\tools\base.py", line 213, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool get_pod_logs

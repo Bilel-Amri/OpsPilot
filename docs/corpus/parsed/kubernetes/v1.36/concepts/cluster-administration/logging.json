@@ -1,0 +1,1449 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-cluster-administration-logging",
+  "topic": "logging",
+  "domain_ids": [
+    "monitoring-and-debugging",
+    "nodes-and-cluster"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/cluster-administration/logging.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/cluster-administration/logging.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/cluster-administration/logging.md",
+  "git_blob_sha": "e7a3724bb1cdcdc934edabba446792ca252662bb",
+  "size_bytes": 17339,
+  "retrieved_at_utc": "2026-11-20T21:54:15+00:00",
+  "sha256": "4bdb32d8092f2dc70cd951ce64a82386f6fb4561dc9637e73a1ec8aa4afaca5b",
+  "front_matter": {
+    "reviewers": [
+      "piosz",
+      "x13n"
+    ],
+    "title": "Logging Architecture",
+    "content_type": "concept",
+    "weight": 60
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 8
+  },
+  "title": "Logging Architecture",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Pod and container logs",
+        "raw_text": "Pod and container logs {#basic-logging-in-kubernetes}",
+        "heading_path": [
+          "Pod and container logs"
+        ],
+        "anchor_id": "basic-logging-in-kubernetes",
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "level": 3,
+        "text": "Container log streams",
+        "raw_text": "Container log streams",
+        "heading_path": [
+          "Pod and container logs",
+          "Container log streams"
+        ],
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "level": 3,
+        "text": "How nodes handle container logs",
+        "raw_text": "How nodes handle container logs",
+        "heading_path": [
+          "Pod and container logs",
+          "How nodes handle container logs"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "level": 3,
+        "text": "Log rotation",
+        "raw_text": "Log rotation",
+        "heading_path": [
+          "Pod and container logs",
+          "Log rotation"
+        ],
+        "start_line": 127,
+        "end_line": 127
+      },
+      {
+        "level": 2,
+        "text": "System component logs",
+        "raw_text": "System component logs",
+        "heading_path": [
+          "System component logs"
+        ],
+        "start_line": 162,
+        "end_line": 162
+      },
+      {
+        "level": 3,
+        "text": "Log locations",
+        "raw_text": "Log locations {#log-location-node}",
+        "heading_path": [
+          "System component logs",
+          "Log locations"
+        ],
+        "anchor_id": "log-location-node",
+        "start_line": 174,
+        "end_line": 174
+      },
+      {
+        "level": 2,
+        "text": "Cluster-level logging architectures",
+        "raw_text": "Cluster-level logging architectures",
+        "heading_path": [
+          "Cluster-level logging architectures"
+        ],
+        "start_line": 257,
+        "end_line": 257
+      },
+      {
+        "level": 3,
+        "text": "Using a node logging agent",
+        "raw_text": "Using a node logging agent",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a node logging agent"
+        ],
+        "start_line": 266,
+        "end_line": 266
+      },
+      {
+        "level": 3,
+        "text": "Using a sidecar container with the logging agent",
+        "raw_text": "Using a sidecar container with the logging agent {#sidecar-container-with-logging-agent}",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent"
+        ],
+        "anchor_id": "sidecar-container-with-logging-agent",
+        "start_line": 284,
+        "end_line": 284
+      },
+      {
+        "level": 4,
+        "text": "Streaming sidecar container",
+        "raw_text": "Streaming sidecar container",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Streaming sidecar container"
+        ],
+        "start_line": 292,
+        "end_line": 292
+      },
+      {
+        "level": 4,
+        "text": "Sidecar container with a logging agent",
+        "raw_text": "Sidecar container with a logging agent",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Sidecar container with a logging agent"
+        ],
+        "start_line": 370,
+        "end_line": 370
+      },
+      {
+        "level": 3,
+        "text": "Exposing logs directly from the application",
+        "raw_text": "Exposing logs directly from the application",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Exposing logs directly from the application"
+        ],
+        "start_line": 401,
+        "end_line": 401
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 408,
+        "end_line": 408
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "Application logs can help you understand what is happening inside your application. The\nlogs are particularly useful for debugging problems and monitoring cluster activity. Most\nmodern applications have some kind of logging mechanism. Likewise, container engines\nare designed to support logging. The easiest and most adopted logging method for\ncontainerized applications is writing to standard output and standard error streams.",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 16
+      },
+      {
+        "type": "paragraph",
+        "text": "However, the native functionality provided by a container engine or runtime is usually\nnot enough for a complete logging solution.",
+        "heading_path": [],
+        "start_line": 18,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, you may want to access your application's logs if a container crashes,\na pod gets evicted, or a node dies.",
+        "heading_path": [],
+        "start_line": 21,
+        "end_line": 22
+      },
+      {
+        "type": "paragraph",
+        "text": "In a cluster, logs should have a separate storage and lifecycle independent of nodes,\npods, or containers. This concept is called\n[cluster-level logging](#cluster-level-logging-architectures).",
+        "heading_path": [],
+        "start_line": 24,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "Cluster-level logging architectures require a separate backend to store, analyze, and\nquery logs. Kubernetes does not provide a native storage solution for log data. Instead,\nthere are many logging solutions that integrate with Kubernetes. The following sections\ndescribe how to handle and store logs on nodes.",
+        "heading_path": [],
+        "start_line": 28,
+        "end_line": 31
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes captures logs from each container in a running Pod.",
+        "heading_path": [
+          "Pod and container logs"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "paragraph",
+        "text": "This example uses a manifest for a `Pod` with a container\nthat writes text to the standard output stream, once per second.",
+        "heading_path": [
+          "Pod and container logs"
+        ],
+        "start_line": 39,
+        "end_line": 40
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"debug/counter-pod.yaml\" %}}",
+        "heading_path": [
+          "Pod and container logs"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"debug/counter-pod.yaml\" %}}"
+          }
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "paragraph",
+        "text": "To run this pod, use the following command:",
+        "heading_path": [
+          "Pod and container logs"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/debug/counter-pod.yaml\n",
+        "heading_path": [
+          "Pod and container logs"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 46,
+        "end_line": 48
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is:",
+        "heading_path": [
+          "Pod and container logs"
+        ],
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "type": "code_block",
+        "text": "pod/counter created\n",
+        "heading_path": [
+          "Pod and container logs"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 52,
+        "end_line": 54
+      },
+      {
+        "type": "paragraph",
+        "text": "To fetch the logs, use the `kubectl logs` command, as follows:",
+        "heading_path": [
+          "Pod and container logs"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl logs counter\n",
+        "heading_path": [
+          "Pod and container logs"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 58,
+        "end_line": 60
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Pod and container logs"
+        ],
+        "start_line": 62,
+        "end_line": 62
+      },
+      {
+        "type": "code_block",
+        "text": "0: Fri Apr  1 11:42:23 UTC 2022\n1: Fri Apr  1 11:42:24 UTC 2022\n2: Fri Apr  1 11:42:25 UTC 2022\n",
+        "heading_path": [
+          "Pod and container logs"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 64,
+        "end_line": 68
+      },
+      {
+        "type": "paragraph",
+        "text": "You can use `kubectl logs --previous` to retrieve logs from a previous instantiation of a container.\nIf your pod has multiple containers, specify which container's logs you want to access by\nappending a container name to the command, with a `-c` flag, like so:",
+        "heading_path": [
+          "Pod and container logs"
+        ],
+        "start_line": 70,
+        "end_line": 72
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl logs counter -c count\n",
+        "heading_path": [
+          "Pod and container logs"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 74,
+        "end_line": 76
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"PodLogsQuerySplitStreams\" >}}",
+        "heading_path": [
+          "Pod and container logs",
+          "Container log streams"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"PodLogsQuerySplitStreams\" >}}"
+          }
+        ],
+        "start_line": 81,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "As an alpha feature, the kubelet can split out the logs from the two standard streams produced\nby a container: [standard output](https://en.wikipedia.org/wiki/Standard_streams#Standard_output_(stdout))\nand [standard error](https://en.wikipedia.org/wiki/Standard_streams#Standard_error_(stderr)).\nTo use this behavior, you must enable the `PodLogsQuerySplitStreams`\n[feature gate](/docs/reference/command-line-tools-reference/feature-gates/).\nWith that feature gate enabled, Kubernetes {{< skew currentVersion >}} allows access to these\nlog streams directly via the Pod API. You can fetch a specific stream by specifying the stream name (either `Stdout` or `Stderr`),\nusing the `stream` query string. You must have access to read the `log` subresource of that Pod.",
+        "heading_path": [
+          "Pod and container logs",
+          "Container log streams"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 83,
+        "end_line": 90
+      },
+      {
+        "type": "paragraph",
+        "text": "To demonstrate this feature, you can create a Pod that periodically writes text to both the standard output and error stream.",
+        "heading_path": [
+          "Pod and container logs",
+          "Container log streams"
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"debug/counter-pod-err.yaml\" %}}",
+        "heading_path": [
+          "Pod and container logs",
+          "Container log streams"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"debug/counter-pod-err.yaml\" %}}"
+          }
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "type": "paragraph",
+        "text": "To run this pod, use the following command:",
+        "heading_path": [
+          "Pod and container logs",
+          "Container log streams"
+        ],
+        "start_line": 96,
+        "end_line": 96
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/debug/counter-pod-err.yaml\n",
+        "heading_path": [
+          "Pod and container logs",
+          "Container log streams"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 98,
+        "end_line": 100
+      },
+      {
+        "type": "paragraph",
+        "text": "To fetch only the stderr log stream, you can run:",
+        "heading_path": [
+          "Pod and container logs",
+          "Container log streams"
+        ],
+        "start_line": 102,
+        "end_line": 102
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get --raw \"/api/v1/namespaces/default/pods/counter-err/log?stream=Stderr\"\n",
+        "heading_path": [
+          "Pod and container logs",
+          "Container log streams"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 104,
+        "end_line": 106
+      },
+      {
+        "type": "paragraph",
+        "text": "See the [`kubectl logs` documentation](/docs/reference/generated/kubectl/kubectl-commands#logs)\nfor more details.",
+        "heading_path": [
+          "Pod and container logs",
+          "Container log streams"
+        ],
+        "start_line": 109,
+        "end_line": 110
+      },
+      {
+        "type": "paragraph",
+        "text": "![Node level logging](/images/docs/user-guide/logging/logging-node-level.png)",
+        "heading_path": [
+          "Pod and container logs",
+          "How nodes handle container logs"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "type": "paragraph",
+        "text": "A container runtime handles and redirects any output generated to a containerized\napplication's `stdout` and `stderr` streams.\nDifferent container runtimes implement this in different ways; however, the integration\nwith the kubelet is standardized as the _CRI logging format_.",
+        "heading_path": [
+          "Pod and container logs",
+          "How nodes handle container logs"
+        ],
+        "start_line": 116,
+        "end_line": 119
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, if a container restarts, the kubelet keeps one terminated container with its logs.\nIf a pod is evicted from the node, all corresponding containers are also evicted, along with their logs.",
+        "heading_path": [
+          "Pod and container logs",
+          "How nodes handle container logs"
+        ],
+        "start_line": 121,
+        "end_line": 122
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet makes logs available to clients via a special feature of the Kubernetes API.\nThe usual way to access this is by running `kubectl logs`.",
+        "heading_path": [
+          "Pod and container logs",
+          "How nodes handle container logs"
+        ],
+        "start_line": 124,
+        "end_line": 125
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.21\" state=\"stable\" >}}",
+        "heading_path": [
+          "Pod and container logs",
+          "Log rotation"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.21\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet is responsible for rotating container logs and managing the\nlogging directory structure.\nThe kubelet sends this information to the container runtime (using CRI),\nand the runtime writes the container logs to the given location.",
+        "heading_path": [
+          "Pod and container logs",
+          "Log rotation"
+        ],
+        "start_line": 131,
+        "end_line": 134
+      },
+      {
+        "type": "paragraph",
+        "text": "You can configure two kubelet [configuration settings](/docs/reference/config-api/kubelet-config.v1beta1/),\n`containerLogMaxSize` (default 10Mi) and `containerLogMaxFiles` (default 5),\nusing the [kubelet configuration file](/docs/tasks/administer-cluster/kubelet-config-file/).\nThese settings let you configure the maximum size for each log file and the maximum number of\nfiles allowed for each container respectively.",
+        "heading_path": [
+          "Pod and container logs",
+          "Log rotation"
+        ],
+        "start_line": 136,
+        "end_line": 140
+      },
+      {
+        "type": "paragraph",
+        "text": "In order to perform an efficient log rotation in clusters where the volume of the logs generated by\nthe workload is large, kubelet also provides a mechanism to tune how the logs are rotated in\nterms of how many concurrent log rotations can be performed and the interval at which the logs are\nmonitored and rotated as required.\nYou can configure two kubelet [configuration settings](/docs/reference/config-api/kubelet-config.v1beta1/),\n`containerLogMaxWorkers` and `containerLogMonitorInterval` using the\n[kubelet configuration file](/docs/tasks/administer-cluster/kubelet-config-file/).",
+        "heading_path": [
+          "Pod and container logs",
+          "Log rotation"
+        ],
+        "start_line": 142,
+        "end_line": 148
+      },
+      {
+        "type": "paragraph",
+        "text": "When you run [`kubectl logs`](/docs/reference/generated/kubectl/kubectl-commands#logs) as in\nthe basic logging example, the kubelet on the node handles the request and\nreads directly from the log file. The kubelet returns the content of the log file.",
+        "heading_path": [
+          "Pod and container logs",
+          "Log rotation"
+        ],
+        "start_line": 151,
+        "end_line": 153
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nOnly the contents of the latest log file are available through `kubectl logs`.",
+        "heading_path": [
+          "Pod and container logs",
+          "Log rotation"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 155,
+        "end_line": 156
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, if a Pod writes 40 MiB of logs and the kubelet rotates logs\nafter 10 MiB, running `kubectl logs` returns at most 10MiB of data.\n{{< /note >}}",
+        "heading_path": [
+          "Pod and container logs",
+          "Log rotation"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 158,
+        "end_line": 160
+      },
+      {
+        "type": "paragraph",
+        "text": "There are two types of system components: those that typically run in a container,\nand those components directly involved in running containers. For example:",
+        "heading_path": [
+          "System component logs"
+        ],
+        "start_line": 164,
+        "end_line": 165
+      },
+      {
+        "type": "list_item",
+        "text": "The kubelet and container runtime do not run in containers. The kubelet runs\nyour containers (grouped together in {{< glossary_tooltip text=\"pods\" term_id=\"pod\" >}})",
+        "heading_path": [
+          "System component logs"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"pods\" term_id=\"pod\" >}}"
+          }
+        ],
+        "start_line": 167,
+        "end_line": 168
+      },
+      {
+        "type": "list_item",
+        "text": "The Kubernetes scheduler, controller manager, and API server run within pods\n(usually {{< glossary_tooltip text=\"static Pods\" term_id=\"static-pod\" >}}).\nThe etcd component runs in the control plane, and most commonly also as a static pod.\nIf your cluster uses kube-proxy, you typically run this as a `DaemonSet`.",
+        "heading_path": [
+          "System component logs"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"static Pods\" term_id=\"static-pod\" >}}"
+          }
+        ],
+        "start_line": 169,
+        "end_line": 172
+      },
+      {
+        "type": "paragraph",
+        "text": "The way that the kubelet and container runtime write logs depends on the operating\nsystem that the node uses:",
+        "heading_path": [
+          "System component logs",
+          "Log locations"
+        ],
+        "start_line": 176,
+        "end_line": 177
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< tabs name=\"log_location_node_tabs\" >}}\n{{% tab name=\"Linux\" %}}",
+        "heading_path": [
+          "System component logs",
+          "Log locations"
+        ],
+        "shortcodes": [
+          {
+            "name": "tabs",
+            "syntax": "angle",
+            "raw": "{{< tabs name=\"log_location_node_tabs\" >}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Linux\" %}}"
+          }
+        ],
+        "start_line": 179,
+        "end_line": 180
+      },
+      {
+        "type": "paragraph",
+        "text": "On Linux nodes that use systemd, the kubelet and container runtime write to journald\nby default. You use `journalctl` to read the systemd journal; for example:\n`journalctl -u kubelet`.",
+        "heading_path": [
+          "System component logs",
+          "Log locations"
+        ],
+        "start_line": 182,
+        "end_line": 184
+      },
+      {
+        "type": "paragraph",
+        "text": "If systemd is not present, the kubelet and container runtime write to `.log` files in the\n`/var/log` directory. If you want to have logs written elsewhere, you can indirectly\nrun the kubelet via a helper tool, `kube-log-runner`, and use that tool to redirect\nkubelet logs to a directory that you choose.",
+        "heading_path": [
+          "System component logs",
+          "Log locations"
+        ],
+        "start_line": 186,
+        "end_line": 189
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, kubelet directs your container runtime to write logs into directories within\n`/var/log/pods`.",
+        "heading_path": [
+          "System component logs",
+          "Log locations"
+        ],
+        "start_line": 191,
+        "end_line": 192
+      },
+      {
+        "type": "paragraph",
+        "text": "For more information on `kube-log-runner`, read [System Logs](/docs/concepts/cluster-administration/system-logs/#klog).",
+        "heading_path": [
+          "System component logs",
+          "Log locations"
+        ],
+        "start_line": 194,
+        "end_line": 194
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% /tab %}}\n{{% tab name=\"Windows\" %}}",
+        "heading_path": [
+          "System component logs",
+          "Log locations"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Windows\" %}}"
+          }
+        ],
+        "start_line": 196,
+        "end_line": 197
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, the kubelet writes logs to files within the directory `C:\\var\\logs`\n(notice that this is not `C:\\var\\log`).",
+        "heading_path": [
+          "System component logs",
+          "Log locations"
+        ],
+        "start_line": 199,
+        "end_line": 200
+      },
+      {
+        "type": "paragraph",
+        "text": "Although `C:\\var\\log` is the Kubernetes default location for these logs, several\ncluster deployment tools set up Windows nodes to log to `C:\\var\\log\\kubelet` instead.",
+        "heading_path": [
+          "System component logs",
+          "Log locations"
+        ],
+        "start_line": 202,
+        "end_line": 203
+      },
+      {
+        "type": "paragraph",
+        "text": "If you want to have logs written elsewhere, you can indirectly\nrun the kubelet via a helper tool, `kube-log-runner`, and use that tool to redirect\nkubelet logs to a directory that you choose.",
+        "heading_path": [
+          "System component logs",
+          "Log locations"
+        ],
+        "start_line": 205,
+        "end_line": 207
+      },
+      {
+        "type": "paragraph",
+        "text": "However, by default, kubelet directs your container runtime to write logs within the\ndirectory `C:\\var\\log\\pods`.",
+        "heading_path": [
+          "System component logs",
+          "Log locations"
+        ],
+        "start_line": 209,
+        "end_line": 210
+      },
+      {
+        "type": "paragraph",
+        "text": "For more information on `kube-log-runner`, read [System Logs](/docs/concepts/cluster-administration/system-logs/#klog).\n{{% /tab %}}\n{{< /tabs >}}",
+        "heading_path": [
+          "System component logs",
+          "Log locations"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "/tabs",
+            "syntax": "angle",
+            "raw": "{{< /tabs >}}"
+          }
+        ],
+        "start_line": 212,
+        "end_line": 214
+      },
+      {
+        "type": "paragraph",
+        "text": "<br /><!-- work around rendering nit -->",
+        "heading_path": [
+          "System component logs",
+          "Log locations"
+        ],
+        "start_line": 216,
+        "end_line": 216
+      },
+      {
+        "type": "paragraph",
+        "text": "For Kubernetes cluster components that run in pods, these write to files inside\nthe `/var/log` directory, bypassing the default logging mechanism (the components\ndo not write to the systemd journal). You can use Kubernetes' storage mechanisms\nto map persistent storage into the container that runs the component.",
+        "heading_path": [
+          "System component logs",
+          "Log locations"
+        ],
+        "start_line": 218,
+        "end_line": 221
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubelet allows changing the pod logs directory from default `/var/log/pods`\nto a custom path. This adjustment can be made by configuring the `podLogsDir`\nparameter in the kubelet's configuration file.",
+        "heading_path": [
+          "System component logs",
+          "Log locations"
+        ],
+        "start_line": 223,
+        "end_line": 225
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< caution >}}\nIt's important to note that the default location `/var/log/pods` has been in use for\nan extended period and certain processes might implicitly assume this path.\nTherefore, altering this parameter must be approached with caution and at your own risk.",
+        "heading_path": [
+          "System component logs",
+          "Log locations"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          }
+        ],
+        "start_line": 227,
+        "end_line": 230
+      },
+      {
+        "type": "paragraph",
+        "text": "Another caveat to keep in mind is that the kubelet supports the location being on the same\ndisk as `/var`. Otherwise, if the logs are on a separate filesystem from `/var`,\nthen the kubelet will not track that filesystem's usage, potentially leading to issues if\nit fills up.",
+        "heading_path": [
+          "System component logs",
+          "Log locations"
+        ],
+        "start_line": 232,
+        "end_line": 235
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /caution >}}",
+        "heading_path": [
+          "System component logs",
+          "Log locations"
+        ],
+        "shortcodes": [
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 237,
+        "end_line": 237
+      },
+      {
+        "type": "paragraph",
+        "text": "For details about etcd and its logs, view the [etcd documentation](https://etcd.io/docs/).\nAgain, you can use Kubernetes' storage mechanisms to map persistent storage into\nthe container that runs the component.",
+        "heading_path": [
+          "System component logs",
+          "Log locations"
+        ],
+        "start_line": 239,
+        "end_line": 241
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nIf you deploy Kubernetes cluster components (such as the scheduler) to log to\na volume shared from the parent node, you need to consider and ensure that those\nlogs are rotated. **Kubernetes does not manage that log rotation**.",
+        "heading_path": [
+          "System component logs",
+          "Log locations"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 243,
+        "end_line": 246
+      },
+      {
+        "type": "paragraph",
+        "text": "Your operating system may automatically implement some log rotation - for example,\nif you share the directory `/var/log` into a static Pod for a component, node-level\nlog rotation treats a file in that directory the same as a file written by any component\noutside Kubernetes.",
+        "heading_path": [
+          "System component logs",
+          "Log locations"
+        ],
+        "start_line": 248,
+        "end_line": 251
+      },
+      {
+        "type": "paragraph",
+        "text": "Some deploy tools account for that log rotation and automate it; others leave this\nas your responsibility.\n{{< /note >}}",
+        "heading_path": [
+          "System component logs",
+          "Log locations"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 253,
+        "end_line": 255
+      },
+      {
+        "type": "paragraph",
+        "text": "While Kubernetes does not provide a native solution for cluster-level logging, there are\nseveral common approaches you can consider. Here are some options:",
+        "heading_path": [
+          "Cluster-level logging architectures"
+        ],
+        "start_line": 259,
+        "end_line": 260
+      },
+      {
+        "type": "list_item",
+        "text": "Use a node-level logging agent that runs on every node.",
+        "heading_path": [
+          "Cluster-level logging architectures"
+        ],
+        "start_line": 262,
+        "end_line": 262
+      },
+      {
+        "type": "list_item",
+        "text": "Include a dedicated sidecar container for logging in an application pod.",
+        "heading_path": [
+          "Cluster-level logging architectures"
+        ],
+        "start_line": 263,
+        "end_line": 263
+      },
+      {
+        "type": "list_item",
+        "text": "Push logs directly to a backend from within an application.",
+        "heading_path": [
+          "Cluster-level logging architectures"
+        ],
+        "start_line": 264,
+        "end_line": 264
+      },
+      {
+        "type": "paragraph",
+        "text": "![Using a node level logging agent](/images/docs/user-guide/logging/logging-with-node-agent.png)",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a node logging agent"
+        ],
+        "start_line": 268,
+        "end_line": 268
+      },
+      {
+        "type": "paragraph",
+        "text": "You can implement cluster-level logging by including a _node-level logging agent_ on each node.\nThe logging agent is a dedicated tool that exposes logs or pushes logs to a backend.\nCommonly, the logging agent is a container that has access to a directory with log files from all of the\napplication containers on that node.",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a node logging agent"
+        ],
+        "start_line": 270,
+        "end_line": 273
+      },
+      {
+        "type": "paragraph",
+        "text": "Because the logging agent must run on every node, it is recommended to run the agent\nas a `DaemonSet`.",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a node logging agent"
+        ],
+        "start_line": 275,
+        "end_line": 276
+      },
+      {
+        "type": "paragraph",
+        "text": "Node-level logging creates only one agent per node and doesn't require any changes to the\napplications running on the node.",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a node logging agent"
+        ],
+        "start_line": 278,
+        "end_line": 279
+      },
+      {
+        "type": "paragraph",
+        "text": "Containers write to stdout and stderr, but with no agreed format. A node-level agent collects\nthese logs and forwards them for aggregation.",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a node logging agent"
+        ],
+        "start_line": 281,
+        "end_line": 282
+      },
+      {
+        "type": "paragraph",
+        "text": "You can use a sidecar container in one of the following ways:",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent"
+        ],
+        "start_line": 286,
+        "end_line": 286
+      },
+      {
+        "type": "list_item",
+        "text": "The sidecar container streams application logs to its own `stdout`.",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent"
+        ],
+        "start_line": 288,
+        "end_line": 288
+      },
+      {
+        "type": "list_item",
+        "text": "The sidecar container runs a logging agent, which is configured to pick up logs\nfrom an application container.",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent"
+        ],
+        "start_line": 289,
+        "end_line": 290
+      },
+      {
+        "type": "paragraph",
+        "text": "![Sidecar container with a streaming container](/images/docs/user-guide/logging/logging-with-streaming-sidecar.png)",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Streaming sidecar container"
+        ],
+        "start_line": 294,
+        "end_line": 294
+      },
+      {
+        "type": "paragraph",
+        "text": "By having your sidecar containers write to their own `stdout` and `stderr`\nstreams, you can take advantage of the kubelet and the logging agent that\nalready run on each node. The sidecar containers read logs from a file, a socket,\nor journald. Each sidecar container prints a log to its own `stdout` or `stderr` stream.",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Streaming sidecar container"
+        ],
+        "start_line": 296,
+        "end_line": 299
+      },
+      {
+        "type": "paragraph",
+        "text": "This approach allows you to separate several log streams from different\nparts of your application, some of which can lack support\nfor writing to `stdout` or `stderr`. The logic behind redirecting logs\nis minimal, so it's not a significant overhead. Additionally, because\n`stdout` and `stderr` are handled by the kubelet, you can use built-in tools\nlike `kubectl logs`.",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Streaming sidecar container"
+        ],
+        "start_line": 301,
+        "end_line": 306
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, a pod runs a single container, and the container\nwrites to two different log files using two different formats. Here's a\nmanifest for the Pod:",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Streaming sidecar container"
+        ],
+        "start_line": 308,
+        "end_line": 310
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"admin/logging/two-files-counter-pod.yaml\" %}}",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Streaming sidecar container"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"admin/logging/two-files-counter-pod.yaml\" %}}"
+          }
+        ],
+        "start_line": 312,
+        "end_line": 312
+      },
+      {
+        "type": "paragraph",
+        "text": "It is not recommended to write log entries with different formats to the same log\nstream, even if you managed to redirect both components to the `stdout` stream of\nthe container. Instead, you can create two sidecar containers. Each sidecar\ncontainer could tail a particular log file from a shared volume and then redirect\nthe logs to its own `stdout` stream.",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Streaming sidecar container"
+        ],
+        "start_line": 314,
+        "end_line": 318
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's a manifest for a pod that has two sidecar containers:",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Streaming sidecar container"
+        ],
+        "start_line": 320,
+        "end_line": 320
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"admin/logging/two-files-counter-pod-streaming-sidecar.yaml\" %}}",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Streaming sidecar container"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"admin/logging/two-files-counter-pod-streaming-sidecar.yaml\" %}}"
+          }
+        ],
+        "start_line": 322,
+        "end_line": 322
+      },
+      {
+        "type": "paragraph",
+        "text": "Now when you run this pod, you can access each log stream separately by\nrunning the following commands:",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Streaming sidecar container"
+        ],
+        "start_line": 324,
+        "end_line": 325
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl logs counter count-log-1\n",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Streaming sidecar container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 327,
+        "end_line": 329
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Streaming sidecar container"
+        ],
+        "start_line": 331,
+        "end_line": 331
+      },
+      {
+        "type": "code_block",
+        "text": "0: Fri Apr  1 11:42:26 UTC 2022\n1: Fri Apr  1 11:42:27 UTC 2022\n2: Fri Apr  1 11:42:28 UTC 2022\n...\n",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Streaming sidecar container"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 333,
+        "end_line": 338
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl logs counter count-log-2\n",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Streaming sidecar container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 340,
+        "end_line": 342
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Streaming sidecar container"
+        ],
+        "start_line": 344,
+        "end_line": 344
+      },
+      {
+        "type": "code_block",
+        "text": "Fri Apr  1 11:42:29 UTC 2022 INFO 0\nFri Apr  1 11:42:30 UTC 2022 INFO 0\nFri Apr  1 11:42:31 UTC 2022 INFO 0\n...\n",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Streaming sidecar container"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 346,
+        "end_line": 351
+      },
+      {
+        "type": "paragraph",
+        "text": "If you installed a node-level agent in your cluster, that agent picks up those log\nstreams automatically without any further configuration. If you like, you can configure\nthe agent to parse log lines depending on the source container.",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Streaming sidecar container"
+        ],
+        "start_line": 353,
+        "end_line": 355
+      },
+      {
+        "type": "paragraph",
+        "text": "Even for Pods that only have low CPU and memory usage (order of a couple of millicores\nfor cpu and order of several megabytes for memory), writing logs to a file and\nthen streaming them to `stdout` can double how much storage you need on the node.\nIf you have an application that writes to a single file, it's recommended to set\n`/dev/stdout` as the destination rather than implement the streaming sidecar\ncontainer approach.",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Streaming sidecar container"
+        ],
+        "start_line": 357,
+        "end_line": 362
+      },
+      {
+        "type": "paragraph",
+        "text": "Sidecar containers can also be used to rotate log files that cannot be rotated by\nthe application itself. An example of this approach is a small container running\n`logrotate` periodically.\nHowever, it's more straightforward to use `stdout` and `stderr` directly, and\nleave rotation and retention policies to the kubelet.",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Streaming sidecar container"
+        ],
+        "start_line": 364,
+        "end_line": 368
+      },
+      {
+        "type": "paragraph",
+        "text": "![Sidecar container with a logging agent](/images/docs/user-guide/logging/logging-with-sidecar-agent.png)",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Sidecar container with a logging agent"
+        ],
+        "start_line": 372,
+        "end_line": 372
+      },
+      {
+        "type": "paragraph",
+        "text": "If the node-level logging agent is not flexible enough for your situation, you\ncan create a sidecar container with a separate logging agent that you have\nconfigured specifically to run with your application.",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Sidecar container with a logging agent"
+        ],
+        "start_line": 374,
+        "end_line": 376
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nUsing a logging agent in a sidecar container can lead\nto significant resource consumption. Moreover, you won't be able to access\nthose logs using `kubectl logs` because they are not controlled\nby the kubelet.\n{{< /note >}}",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Sidecar container with a logging agent"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 378,
+        "end_line": 383
+      },
+      {
+        "type": "paragraph",
+        "text": "Here are two example manifests that you can use to implement a sidecar container with a logging agent.\nThe first manifest contains a [`ConfigMap`](/docs/tasks/configure-pod-container/configure-pod-configmap/)\nto configure fluentd.",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Sidecar container with a logging agent"
+        ],
+        "start_line": 385,
+        "end_line": 387
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"admin/logging/fluentd-sidecar-config.yaml\" %}}",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Sidecar container with a logging agent"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"admin/logging/fluentd-sidecar-config.yaml\" %}}"
+          }
+        ],
+        "start_line": 389,
+        "end_line": 389
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIn the sample configurations, you can replace fluentd with any logging agent, reading\nfrom any source inside an application container.\n{{< /note >}}",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Sidecar container with a logging agent"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 391,
+        "end_line": 394
+      },
+      {
+        "type": "paragraph",
+        "text": "The second manifest describes a pod that has a sidecar container running fluentd.\nThe pod mounts a volume where fluentd can pick up its configuration data.",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Sidecar container with a logging agent"
+        ],
+        "start_line": 396,
+        "end_line": 397
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"admin/logging/two-files-counter-pod-agent-sidecar.yaml\" %}}",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Using a sidecar container with the logging agent",
+          "Sidecar container with a logging agent"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"admin/logging/two-files-counter-pod-agent-sidecar.yaml\" %}}"
+          }
+        ],
+        "start_line": 399,
+        "end_line": 399
+      },
+      {
+        "type": "paragraph",
+        "text": "![Exposing logs directly from the application](/images/docs/user-guide/logging/logging-from-application.png)",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Exposing logs directly from the application"
+        ],
+        "start_line": 403,
+        "end_line": 403
+      },
+      {
+        "type": "paragraph",
+        "text": "Cluster-logging that exposes or pushes logs directly from every application is outside the scope\nof Kubernetes.",
+        "heading_path": [
+          "Cluster-level logging architectures",
+          "Exposing logs directly from the application"
+        ],
+        "start_line": 405,
+        "end_line": 406
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [Kubernetes system logs](/docs/concepts/cluster-administration/system-logs/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 410,
+        "end_line": 410
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about [Traces For Kubernetes System Components](/docs/concepts/cluster-administration/system-traces/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 411,
+        "end_line": 411
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how to [customise the termination message](/docs/tasks/debug/debug-application/determine-reason-pod-failure/#customizing-the-termination-message)\nthat Kubernetes records when a Pod fails",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 412,
+        "end_line": 413
+      }
+    ]
+  }
+}

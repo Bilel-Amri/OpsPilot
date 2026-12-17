@@ -1,14 +1,19 @@
-# Scenario contract - SC-01 CrashLoopBackOff (spec §10.6 row 1)
+
+# Scenario contract - SC-01 CrashLoopBackOff
 #
 # This file is a contract for observers/EQG (S3), NOT a source of fabricated data:
 # missing fields must stay null/unavailable in collected evidence (NFR-01).
 scenario_id: SC-01
 title: CrashLoopBackOff (container Waiting reason)
 family: crashloopbackoff
-status: implemented-untested   # becomes tested after G1 (S1-06)
-spec_reference: "Cahier des charges §9.3, §10.6 row 1; S1 milestone §17.2"
+category: workloads
+status: live-validated
+priority: 1
+spec_reference: "Cahier des charges section 9.3, section 10.6 row 1; S1 milestone section 17.2"
 demo_behavior: demo-app/app.py SCENARIO=crashloop (logs startup, sleeps 3s, exits 1)
 deployment: sc-01-crashloopbackoff/deployment.yaml
+cleanup: |
+  kubectl delete deployment demo-sc01-crashloop -n opspilot-lab --ignore-not-found
 
 # What a complete collection for this scenario should contain.
 # criticality levels: critical  -> EQG may block confirmed diagnosis (S3)
@@ -28,27 +33,27 @@ required_observations:
     source_type: pod_status
     expected_condition: ">= 3 within ~3 minutes"
     criticality: critical
-  - field: last_state_terminated   # e.g. reason Error / exit code 1
+  - field: last_state_terminated
     source_type: pod_status
     criticality: expected
   - field: container_image
-    source_type: pod_spec
+    source_type: pod_status
     criticality: critical
   - field: resource_requests_limits
-    source_type: pod_spec
+    source_type: pod_status
     criticality: expected
   - field: logs_current
     source_type: pod_logs
     criticality: expected
-  - field: logs_previous          # "previous" log = most useful proof (spec §10.4)
+  - field: logs_previous
     source_type: pod_logs
     criticality: expected
-    note: absence does NOT authorize inventing the root cause (spec §10.6)
-  - field: linked_events           # e.g. BackOff / Unhealthy, bound to Pod UID
-    source_type: events
+    note: absence does NOT authorize inventing the root cause (section 10.6)
+  - field: linked_events
+    source_type: pod_events
     criticality: expected
 
-# Pedagogical trap this scenario documents (spec §9.3 / §10.4):
+# Pedagogical trap this scenario documents:
 # The POD PHASE typically stays "Running" while the CONTAINER state is
 # "Waiting - CrashLoopBackOff". CrashLoopBackOff is never a Pod phase.
 expected_pitfall: pod_phase_running_with_container_waiting_crashloopbackoff

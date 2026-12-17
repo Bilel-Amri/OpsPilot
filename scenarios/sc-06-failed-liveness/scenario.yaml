@@ -1,0 +1,66 @@
+# Scenario contract - SC-06 Failed liveness probe
+#
+# This file is a contract for observers/EQG, NOT a source of fabricated data.
+# Readiness failures are deliberately NOT covered here: they remove a Pod from
+# Service endpoints and must not be presented as liveness restarts.
+scenario_id: SC-06
+title: Failed liveness probe (kubelet restarts the container)
+family: failedlivenessprobe
+category: debugging
+status: implemented-unit-tested
+priority: 5
+spec_reference: "Cahier des charges section 4.3 (optional liveness probe extension)"
+demo_behavior: "Healthy demo-app serves /healthz, but the liveness probe targets an absent path. The kubelet reports Unhealthy and restarts the container until CrashLoopBackOff."
+deployment: sc-06-failed-liveness/deployment.yaml
+cleanup: |
+  kubectl delete deployment demo-sc06-liveness -n opspilot-lab --ignore-not-found
+
+required_observations:
+  - field: pod_uid
+    source_type: pod_status
+    criticality: critical
+
+  # A liveness failure ends in kubelet-initiated restarts. CrashLoopBackOff is
+  # the observable container state after the back-off begins.
+  - field: container_state_waiting_reason
+    source_type: pod_status
+    expected_value: CrashLoopBackOff
+    criticality: critical
+
+  - field: restart_count
+    source_type: pod_status
+    expected_condition: ">= 2"
+    criticality: critical
+
+  - field: container_image
+    source_type: pod_status
+    criticality: critical
+
+  # The specific probe failure is proven by the Event message. This avoids a
+  # generic "container restarted" diagnosis and separates liveness from OOMKill.
+  - field: linked_events
+    source_type: pod_events
+    expected_value: Liveness probe failed
+    criticality: critical
+
+  - field: event_timestamps
+    source_type: pod_events
+    criticality: expected
+
+  - field: logs_current
+    source_type: pod_logs
+    criticality: expected
+    absence_policy: allowed
+    note: Supporting only. A waiting container may expose no current logs; absence does not invalidate the probe Event.
+
+  - field: logs_previous
+    source_type: pod_logs
+    criticality: expected
+    absence_policy: allowed
+    note: Supporting only. Kubernetes retention is not guaranteed; absence must never be invented.
+
+expected_pitfall: |
+  Reporting a readiness failure as a liveness restart. Readiness removes a
+  Ready Pod from Service endpoints; liveness makes the kubelet kill and restart
+  the container. Also do not report OOMKilled without an observed terminated
+  reason; a liveness kill is not an OOM kill.

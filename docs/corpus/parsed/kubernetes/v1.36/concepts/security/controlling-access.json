@@ -1,0 +1,554 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-security-controlling-access",
+  "topic": "controlling-access",
+  "domain_ids": [
+    "security-and-permissions"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/security/controlling-access.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/security/controlling-access.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/security/controlling-access.md",
+  "git_blob_sha": "62ed21d3224aa959367613ed41fd1d0563413b1e",
+  "size_bytes": 8373,
+  "retrieved_at_utc": "2026-11-20T21:54:44+00:00",
+  "sha256": "bf6f6c5c64a1e47fcbba4aebecdc7d0d361d85db7d50c68366bd4ede99f6eed2",
+  "front_matter": {
+    "reviewers": [
+      "erictune",
+      "lavalamp"
+    ],
+    "title": "Controlling Access to the Kubernetes API",
+    "content_type": "concept",
+    "weight": 50
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 8
+  },
+  "title": "Controlling Access to the Kubernetes API",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Transport security",
+        "raw_text": "Transport security",
+        "heading_path": [
+          "Transport security"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "level": 2,
+        "text": "Authentication",
+        "raw_text": "Authentication",
+        "heading_path": [
+          "Authentication"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "level": 2,
+        "text": "Authorization",
+        "raw_text": "Authorization",
+        "heading_path": [
+          "Authorization"
+        ],
+        "start_line": 69,
+        "end_line": 69
+      },
+      {
+        "level": 2,
+        "text": "Admission control",
+        "raw_text": "Admission control",
+        "heading_path": [
+          "Admission control"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "level": 2,
+        "text": "Auditing",
+        "raw_text": "Auditing",
+        "heading_path": [
+          "Auditing"
+        ],
+        "start_line": 153,
+        "end_line": 153
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 160,
+        "end_line": 160
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "This page provides an overview of controlling access to the Kubernetes API.",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "Users access the [Kubernetes API](/docs/concepts/overview/kubernetes-api/) using `kubectl`,\nclient libraries, or by making REST requests.  Both human users and\n[Kubernetes service accounts](/docs/tasks/configure-pod-container/configure-service-account/) can be\nauthorized for API access.\nWhen a request reaches the API, it goes through several stages, illustrated in the\nfollowing diagram:",
+        "heading_path": [],
+        "start_line": 14,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "![Diagram of request handling steps for Kubernetes API request](/images/docs/admin/access-control-overview.svg)",
+        "heading_path": [],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, the Kubernetes API server listens on port 6443 on the first non-localhost\nnetwork interface, protected by TLS. In a typical production Kubernetes cluster, the\nAPI serves on port 443. The port can be changed with the `--secure-port`, and the\nlistening IP address with the `--bind-address` flag.",
+        "heading_path": [
+          "Transport security"
+        ],
+        "start_line": 25,
+        "end_line": 28
+      },
+      {
+        "type": "paragraph",
+        "text": "The API server presents a certificate. This certificate may be signed using\na private certificate authority (CA), or based on a public key infrastructure linked\nto a generally recognized CA. The certificate and corresponding private key can be set\nby using the `--tls-cert-file` and `--tls-private-key-file` flags.",
+        "heading_path": [
+          "Transport security"
+        ],
+        "start_line": 30,
+        "end_line": 33
+      },
+      {
+        "type": "paragraph",
+        "text": "If your cluster uses a private certificate authority, you need a copy of that CA\ncertificate configured into your `~/.kube/config` on the client, so that you can\ntrust the connection and be confident it was not intercepted.",
+        "heading_path": [
+          "Transport security"
+        ],
+        "start_line": 35,
+        "end_line": 37
+      },
+      {
+        "type": "paragraph",
+        "text": "Your client can present a TLS client certificate at this stage.",
+        "heading_path": [
+          "Transport security"
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "Once TLS is established, the HTTP request moves to the Authentication step.\nThis is shown as step **1** in the diagram.\nThe cluster creation script or cluster admin configures the API server to run\none or more Authenticator modules.\nAuthenticators are described in more detail in\n[Authentication](/docs/reference/access-authn-authz/authentication/).",
+        "heading_path": [
+          "Authentication"
+        ],
+        "start_line": 43,
+        "end_line": 48
+      },
+      {
+        "type": "paragraph",
+        "text": "The input to the authentication step is the entire HTTP request; however, it typically\nexamines the headers and/or client certificate.",
+        "heading_path": [
+          "Authentication"
+        ],
+        "start_line": 50,
+        "end_line": 51
+      },
+      {
+        "type": "paragraph",
+        "text": "Authentication modules include client certificates, password, and plain tokens,\nbootstrap tokens, and JSON Web Tokens (used for service accounts).",
+        "heading_path": [
+          "Authentication"
+        ],
+        "start_line": 53,
+        "end_line": 54
+      },
+      {
+        "type": "paragraph",
+        "text": "Multiple authentication modules can be specified, in which case each one is tried in sequence,\nuntil one of them succeeds.",
+        "heading_path": [
+          "Authentication"
+        ],
+        "start_line": 56,
+        "end_line": 57
+      },
+      {
+        "type": "paragraph",
+        "text": "If the request cannot be authenticated, it is rejected with HTTP status code 401.\nOtherwise, the user is authenticated as a specific `username`, and the user name\nis available to subsequent steps to use in their decisions.  Some authenticators\nalso provide the group memberships of the user, while other authenticators\ndo not.",
+        "heading_path": [
+          "Authentication"
+        ],
+        "start_line": 59,
+        "end_line": 63
+      },
+      {
+        "type": "paragraph",
+        "text": "While Kubernetes uses usernames for access control decisions and in request logging,\nit does not have a `User` object nor does it store usernames or other information about\nusers in its API.",
+        "heading_path": [
+          "Authentication"
+        ],
+        "start_line": 65,
+        "end_line": 67
+      },
+      {
+        "type": "paragraph",
+        "text": "After the request is authenticated as coming from a specific user, the request must\nbe authorized. This is shown as step **2** in the diagram.",
+        "heading_path": [
+          "Authorization"
+        ],
+        "start_line": 71,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "A request must include the username of the requester, the requested action, and\nthe object affected by the action. The request is authorized if an existing policy\ndeclares that the user has permissions to complete the requested action.",
+        "heading_path": [
+          "Authorization"
+        ],
+        "start_line": 74,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, if Bob has the policy below, then he can read pods only in the namespace `projectCaribou`:",
+        "heading_path": [
+          "Authorization"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "type": "code_block",
+        "text": "{\n    \"apiVersion\": \"abac.authorization.kubernetes.io/v1beta1\",\n    \"kind\": \"Policy\",\n    \"spec\": {\n        \"user\": \"bob\",\n        \"namespace\": \"projectCaribou\",\n        \"resource\": \"pods\",\n        \"readonly\": true\n    }\n}\n",
+        "heading_path": [
+          "Authorization"
+        ],
+        "info": "json",
+        "language": "json",
+        "start_line": 80,
+        "end_line": 91
+      },
+      {
+        "type": "paragraph",
+        "text": "If Bob makes the following request, the request is authorized because he is\nallowed to read objects in the `projectCaribou` namespace:",
+        "heading_path": [
+          "Authorization"
+        ],
+        "start_line": 93,
+        "end_line": 94
+      },
+      {
+        "type": "code_block",
+        "text": "{\n  \"apiVersion\": \"authorization.k8s.io/v1beta1\",\n  \"kind\": \"SubjectAccessReview\",\n  \"spec\": {\n    \"resourceAttributes\": {\n      \"namespace\": \"projectCaribou\",\n      \"verb\": \"get\",\n      \"group\": \"unicorn.example.org\",\n      \"resource\": \"pods\"\n    }\n  }\n}\n",
+        "heading_path": [
+          "Authorization"
+        ],
+        "info": "json",
+        "language": "json",
+        "start_line": 96,
+        "end_line": 109
+      },
+      {
+        "type": "paragraph",
+        "text": "If Bob makes a request to write (`create` or `update`) to the objects in the\n`projectCaribou` namespace, his authorization is denied. If Bob makes a request\nto read (`get`) objects in a different namespace such as `projectFish`, then his authorization is denied.",
+        "heading_path": [
+          "Authorization"
+        ],
+        "start_line": 111,
+        "end_line": 113
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes authorization requires that you use common REST attributes to interact\nwith existing organization-wide or cloud-provider-wide access control systems.\nIt is important to use REST formatting because these control systems might\ninteract with other APIs besides the Kubernetes API.",
+        "heading_path": [
+          "Authorization"
+        ],
+        "start_line": 115,
+        "end_line": 118
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes supports multiple authorization modules, such as ABAC mode, RBAC Mode,\nand Webhook mode. When an administrator creates a cluster, they configure the\nauthorization modules that should be used in the API server. If more than one\nauthorization modules are configured, Kubernetes checks each module, and if\nany module authorizes the request, then the request can proceed. If all of\nthe modules deny the request, then the request is denied (HTTP status code 403).",
+        "heading_path": [
+          "Authorization"
+        ],
+        "start_line": 120,
+        "end_line": 125
+      },
+      {
+        "type": "paragraph",
+        "text": "To learn more about Kubernetes authorization, including details about creating\npolicies using the supported authorization modules, see [Authorization](/docs/reference/access-authn-authz/authorization/).",
+        "heading_path": [
+          "Authorization"
+        ],
+        "start_line": 127,
+        "end_line": 128
+      },
+      {
+        "type": "paragraph",
+        "text": "Admission Control modules are software modules that can modify or reject requests.\nIn addition to the attributes available to Authorization modules, Admission\nControl modules can access the contents of the object that is being created or modified.",
+        "heading_path": [
+          "Admission control"
+        ],
+        "start_line": 132,
+        "end_line": 134
+      },
+      {
+        "type": "paragraph",
+        "text": "Admission controllers act on requests that create, modify, delete, or connect to (proxy) an object.\nAdmission controllers do not act on requests that merely read objects.\nWhen multiple admission controllers are configured, they are called in order.",
+        "heading_path": [
+          "Admission control"
+        ],
+        "start_line": 136,
+        "end_line": 138
+      },
+      {
+        "type": "paragraph",
+        "text": "This is shown as step **3** in the diagram.",
+        "heading_path": [
+          "Admission control"
+        ],
+        "start_line": 140,
+        "end_line": 140
+      },
+      {
+        "type": "paragraph",
+        "text": "Unlike Authentication and Authorization modules, if any admission controller module\nrejects, then the request is immediately rejected.",
+        "heading_path": [
+          "Admission control"
+        ],
+        "start_line": 142,
+        "end_line": 143
+      },
+      {
+        "type": "paragraph",
+        "text": "In addition to rejecting objects, admission controllers can also set complex defaults for\nfields.",
+        "heading_path": [
+          "Admission control"
+        ],
+        "start_line": 145,
+        "end_line": 146
+      },
+      {
+        "type": "paragraph",
+        "text": "The available Admission Control modules are described in [Admission Controllers](/docs/reference/access-authn-authz/admission-controllers/).",
+        "heading_path": [
+          "Admission control"
+        ],
+        "start_line": 148,
+        "end_line": 148
+      },
+      {
+        "type": "paragraph",
+        "text": "Once a request passes all admission controllers, it is validated using the validation routines\nfor the corresponding API object, and then written to the object store (shown as step **4**).",
+        "heading_path": [
+          "Admission control"
+        ],
+        "start_line": 150,
+        "end_line": 151
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes auditing provides a security-relevant, chronological set of records documenting the sequence of actions in a cluster.\nThe cluster audits the activities generated by users, by applications that use the Kubernetes API, and by the control plane itself.",
+        "heading_path": [
+          "Auditing"
+        ],
+        "start_line": 155,
+        "end_line": 156
+      },
+      {
+        "type": "paragraph",
+        "text": "For more information, see [Auditing](/docs/tasks/debug/debug-cluster/audit/).",
+        "heading_path": [
+          "Auditing"
+        ],
+        "start_line": 158,
+        "end_line": 158
+      },
+      {
+        "type": "paragraph",
+        "text": "Read more documentation on authentication, authorization and API access control:",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 162,
+        "end_line": 162
+      },
+      {
+        "type": "list_item",
+        "text": "[Authenticating](/docs/reference/access-authn-authz/authentication/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 164,
+        "end_line": 164
+      },
+      {
+        "type": "list_item",
+        "text": "[Authenticating with Bootstrap Tokens](/docs/reference/access-authn-authz/bootstrap-tokens/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 165,
+        "end_line": 165
+      },
+      {
+        "type": "list_item",
+        "text": "[Admission Controllers](/docs/reference/access-authn-authz/admission-controllers/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 166,
+        "end_line": 166
+      },
+      {
+        "type": "list_item",
+        "text": "[Dynamic Admission Control](/docs/reference/access-authn-authz/extensible-admission-controllers/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 167,
+        "end_line": 167
+      },
+      {
+        "type": "list_item",
+        "text": "[Authorization](/docs/reference/access-authn-authz/authorization/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 168,
+        "end_line": 168
+      },
+      {
+        "type": "list_item",
+        "text": "[Role Based Access Control](/docs/reference/access-authn-authz/rbac/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 169,
+        "end_line": 169
+      },
+      {
+        "type": "list_item",
+        "text": "[Attribute Based Access Control](/docs/reference/access-authn-authz/abac/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 170,
+        "end_line": 170
+      },
+      {
+        "type": "list_item",
+        "text": "[Node Authorization](/docs/reference/access-authn-authz/node/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 171,
+        "end_line": 171
+      },
+      {
+        "type": "list_item",
+        "text": "[Webhook Authorization](/docs/reference/access-authn-authz/webhook/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 172,
+        "end_line": 172
+      },
+      {
+        "type": "list_item",
+        "text": "[Certificate Signing Requests](/docs/reference/access-authn-authz/certificate-signing-requests/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "list_item",
+        "text": "including [CSR approval](/docs/reference/access-authn-authz/certificate-signing-requests/#approval-rejection)\nand [certificate signing](/docs/reference/access-authn-authz/certificate-signing-requests/#signing)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 174,
+        "end_line": 175
+      },
+      {
+        "type": "list_item",
+        "text": "Service accounts",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 176,
+        "end_line": 176
+      },
+      {
+        "type": "list_item",
+        "text": "[Developer guide](/docs/tasks/configure-pod-container/configure-service-account/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 177,
+        "end_line": 177
+      },
+      {
+        "type": "list_item",
+        "text": "[Administration](/docs/reference/access-authn-authz/service-accounts-admin/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 178,
+        "end_line": 178
+      },
+      {
+        "type": "paragraph",
+        "text": "You can learn about:",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 180,
+        "end_line": 180
+      },
+      {
+        "type": "list_item",
+        "text": "how Pods can use\n[Secrets](/docs/concepts/configuration/secret/#service-accounts-automatically-create-and-attach-secrets-with-api-credentials)\nto obtain API credentials.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 181,
+        "end_line": 183
+      }
+    ]
+  }
+}

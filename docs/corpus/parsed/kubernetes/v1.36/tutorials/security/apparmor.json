@@ -1,0 +1,861 @@
+{
+  "document_id": "kubernetes-v1.36-tutorials-security-apparmor",
+  "topic": "apparmor",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "supplementary-tutorials",
+  "priority": "supplementary",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tutorials/security/apparmor.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tutorials/security/apparmor.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tutorials/security/apparmor.md",
+  "git_blob_sha": "d4e51d35b769f09d34772bc254c2e41241d49e7b",
+  "size_bytes": 10737,
+  "retrieved_at_utc": "2026-11-20T21:56:54+00:00",
+  "sha256": "fa5223a6cec31b0e6c4758694495a1e626289461bb739d21674d6469458025b6",
+  "front_matter": {
+    "reviewers": [
+      "stclair"
+    ],
+    "title": "Restrict a Container's Access to Resources with AppArmor",
+    "content_type": "tutorial",
+    "weight": 30
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 7
+  },
+  "title": "Restrict a Container's Access to Resources with AppArmor",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"objectives\" %}}",
+        "raw_text": "{{% heading \"objectives\" %}}",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 18,
+        "end_line": 18
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "level": 2,
+        "text": "Securing a Pod",
+        "raw_text": "Securing a Pod",
+        "heading_path": [
+          "Securing a Pod"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "level": 2,
+        "text": "Example",
+        "raw_text": "Example",
+        "heading_path": [
+          "Example"
+        ],
+        "start_line": 110,
+        "end_line": 110
+      },
+      {
+        "level": 2,
+        "text": "Administration",
+        "raw_text": "Administration",
+        "heading_path": [
+          "Administration"
+        ],
+        "start_line": 233,
+        "end_line": 233
+      },
+      {
+        "level": 3,
+        "text": "Setting up Nodes with profiles",
+        "raw_text": "Setting up Nodes with profiles",
+        "heading_path": [
+          "Administration",
+          "Setting up Nodes with profiles"
+        ],
+        "start_line": 235,
+        "end_line": 235
+      },
+      {
+        "level": 2,
+        "text": "Authoring Profiles",
+        "raw_text": "Authoring Profiles",
+        "heading_path": [
+          "Authoring Profiles"
+        ],
+        "start_line": 247,
+        "end_line": 247
+      },
+      {
+        "level": 2,
+        "text": "Specifying AppArmor confinement",
+        "raw_text": "Specifying AppArmor confinement",
+        "heading_path": [
+          "Specifying AppArmor confinement"
+        ],
+        "start_line": 264,
+        "end_line": 264
+      },
+      {
+        "level": 3,
+        "text": "AppArmor profile within security context",
+        "raw_text": "AppArmor profile within security context {#appArmorProfile}",
+        "heading_path": [
+          "Specifying AppArmor confinement",
+          "AppArmor profile within security context"
+        ],
+        "anchor_id": "appArmorProfile",
+        "start_line": 271,
+        "end_line": 271
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 296,
+        "end_line": 296
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"AppArmor\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"AppArmor\" >}}"
+          }
+        ],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows you how to load AppArmor profiles on your nodes and enforce\nthose profiles in Pods. To learn more about how Kubernetes can confine Pods using\nAppArmor, see\n[Linux kernel security constraints for Pods and containers](/docs/concepts/security/linux-kernel-security-constraints/#apparmor).",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 16
+      },
+      {
+        "type": "list_item",
+        "text": "See an example of how to load a profile on a Node",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how to enforce the profile on a Pod",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how to check that the profile is loaded",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "list_item",
+        "text": "See what happens when a profile is violated",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "type": "list_item",
+        "text": "See what happens when a profile cannot be loaded",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "AppArmor is an optional kernel module and Kubernetes feature, so verify it is supported on your\nNodes before proceeding:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 32,
+        "end_line": 33
+      },
+      {
+        "type": "list_item",
+        "text": "AppArmor kernel module is enabled -- For the Linux kernel to enforce an AppArmor profile, the\nAppArmor kernel module must be installed and enabled. Several distributions enable the module by\ndefault, such as Ubuntu and SUSE, and many others provide optional support. To check whether the\nmodule is enabled, check the `/sys/module/apparmor/parameters/enabled` file:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 35,
+        "end_line": 38
+      },
+      {
+        "type": "code_block",
+        "text": "cat /sys/module/apparmor/parameters/enabled\nY\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 40,
+        "end_line": 43
+      },
+      {
+        "type": "list_item",
+        "text": "The kubelet verifies that AppArmor is enabled on the host before admitting a pod with AppArmor\nexplicitly configured.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 45,
+        "end_line": 46
+      },
+      {
+        "type": "list_item",
+        "text": "Container runtime supports AppArmor -- All common Kubernetes-supported container\nruntimes should support AppArmor, including {{< glossary_tooltip term_id=\"containerd\" >}} and\n{{< glossary_tooltip term_id=\"cri-o\" >}}. Please refer to the corresponding runtime\ndocumentation and verify that the cluster fulfills the requirements to use AppArmor.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"containerd\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"cri-o\" >}}"
+          }
+        ],
+        "start_line": 48,
+        "end_line": 51
+      },
+      {
+        "type": "list_item",
+        "text": "Profile is loaded -- AppArmor is applied to a Pod by specifying an AppArmor profile that each\ncontainer should be run with. If any of the specified profiles are not loaded in the\nkernel, the kubelet will reject the Pod. You can view which profiles are loaded on a\nnode by checking the `/sys/kernel/security/apparmor/profiles` file. For example:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 53,
+        "end_line": 56
+      },
+      {
+        "type": "code_block",
+        "text": "ssh gke-test-default-pool-239f5d02-gyn2 \"sudo cat /sys/kernel/security/apparmor/profiles | sort\"\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 58,
+        "end_line": 60
+      },
+      {
+        "type": "code_block",
+        "text": "apparmor-test-deny-write (enforce)\napparmor-test-audit-write (enforce)\ndocker-default (enforce)\nk8s-nginx (enforce)\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "info": "",
+        "start_line": 61,
+        "end_line": 66
+      },
+      {
+        "type": "list_item",
+        "text": "For more details on loading profiles on nodes, see\n[Setting up nodes with profiles](#setting-up-nodes-with-profiles).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 68,
+        "end_line": 69
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- lessoncontent -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 71,
+        "end_line": 71
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nPrior to Kubernetes v1.30, AppArmor was specified through annotations. Use the documentation version\nselector to view the documentation with this deprecated API.\n{{< /note >}}",
+        "heading_path": [
+          "Securing a Pod"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 75,
+        "end_line": 78
+      },
+      {
+        "type": "paragraph",
+        "text": "AppArmor profiles can be specified at the pod level or container level. The container AppArmor\nprofile takes precedence over the pod profile.",
+        "heading_path": [
+          "Securing a Pod"
+        ],
+        "start_line": 80,
+        "end_line": 81
+      },
+      {
+        "type": "code_block",
+        "text": "securityContext:\n  appArmorProfile:\n    type: <profile_type>\n",
+        "heading_path": [
+          "Securing a Pod"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 83,
+        "end_line": 87
+      },
+      {
+        "type": "paragraph",
+        "text": "Where `<profile_type>` is one of:",
+        "heading_path": [
+          "Securing a Pod"
+        ],
+        "start_line": 89,
+        "end_line": 89
+      },
+      {
+        "type": "list_item",
+        "text": "`RuntimeDefault` to use the runtime's default profile",
+        "heading_path": [
+          "Securing a Pod"
+        ],
+        "start_line": 91,
+        "end_line": 91
+      },
+      {
+        "type": "list_item",
+        "text": "`Localhost` to use a profile loaded on the host (see below)",
+        "heading_path": [
+          "Securing a Pod"
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "type": "list_item",
+        "text": "`Unconfined` to run without AppArmor",
+        "heading_path": [
+          "Securing a Pod"
+        ],
+        "start_line": 93,
+        "end_line": 93
+      },
+      {
+        "type": "paragraph",
+        "text": "See [Specifying AppArmor Confinement](#specifying-apparmor-confinement) for full details on the AppArmor profile API.",
+        "heading_path": [
+          "Securing a Pod"
+        ],
+        "start_line": 95,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "To verify that the profile was applied, you can check that the container's root process is\nrunning with the correct profile by examining its proc attr:",
+        "heading_path": [
+          "Securing a Pod"
+        ],
+        "start_line": 97,
+        "end_line": 98
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec <pod_name> -- cat /proc/1/attr/current\n",
+        "heading_path": [
+          "Securing a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 100,
+        "end_line": 102
+      },
+      {
+        "type": "paragraph",
+        "text": "The output should look something like this:",
+        "heading_path": [
+          "Securing a Pod"
+        ],
+        "start_line": 104,
+        "end_line": 104
+      },
+      {
+        "type": "code_block",
+        "text": "cri-containerd.apparmor.d (enforce)\n",
+        "heading_path": [
+          "Securing a Pod"
+        ],
+        "info": "",
+        "start_line": 106,
+        "end_line": 108
+      },
+      {
+        "type": "paragraph",
+        "text": "*This example assumes you have already set up a cluster with AppArmor support.*",
+        "heading_path": [
+          "Example"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "type": "paragraph",
+        "text": "First, load the profile you want to use onto your Nodes. This profile blocks all file write operations:",
+        "heading_path": [
+          "Example"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "type": "code_block",
+        "text": "#include <tunables/global>\n\nprofile k8s-apparmor-example-deny-write flags=(attach_disconnected) {\n  #include <abstractions/base>\n\n  file,\n\n  # Deny all file writes.\n  deny /** w,\n}\n",
+        "heading_path": [
+          "Example"
+        ],
+        "info": "",
+        "start_line": 116,
+        "end_line": 127
+      },
+      {
+        "type": "paragraph",
+        "text": "The profile needs to be loaded onto all nodes, since you don't know where the pod will be scheduled.\nFor this example you can use SSH to install the profiles, but other approaches are\ndiscussed in [Setting up nodes with profiles](#setting-up-nodes-with-profiles).",
+        "heading_path": [
+          "Example"
+        ],
+        "start_line": 129,
+        "end_line": 131
+      },
+      {
+        "type": "code_block",
+        "text": "# This example assumes that node names match host names, and are reachable via SSH.\nNODES=($( kubectl get node -o jsonpath='{.items[*].status.addresses[?(.type == \"Hostname\")].address}' ))\n\nfor NODE in ${NODES[*]}; do ssh $NODE 'sudo apparmor_parser -q <<EOF\n#include <tunables/global>\n\nprofile k8s-apparmor-example-deny-write flags=(attach_disconnected) {\n  #include <abstractions/base>\n\n  file,\n\n  # Deny all file writes.\n  deny /** w,\n}\nEOF'\ndone\n",
+        "heading_path": [
+          "Example"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 133,
+        "end_line": 150
+      },
+      {
+        "type": "paragraph",
+        "text": "Next, run a simple \"Hello AppArmor\" Pod with the deny-write profile:",
+        "heading_path": [
+          "Example"
+        ],
+        "start_line": 152,
+        "end_line": 152
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/security/hello-apparmor.yaml\" %}}",
+        "heading_path": [
+          "Example"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/security/hello-apparmor.yaml\" %}}"
+          }
+        ],
+        "start_line": 154,
+        "end_line": 154
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create -f hello-apparmor.yaml\n",
+        "heading_path": [
+          "Example"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 156,
+        "end_line": 158
+      },
+      {
+        "type": "paragraph",
+        "text": "You can verify that the container is actually running with that profile by checking `/proc/1/attr/current`:",
+        "heading_path": [
+          "Example"
+        ],
+        "start_line": 160,
+        "end_line": 160
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec hello-apparmor -- cat /proc/1/attr/current\n",
+        "heading_path": [
+          "Example"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 162,
+        "end_line": 164
+      },
+      {
+        "type": "paragraph",
+        "text": "The output should be:",
+        "heading_path": [
+          "Example"
+        ],
+        "start_line": 166,
+        "end_line": 166
+      },
+      {
+        "type": "code_block",
+        "text": "k8s-apparmor-example-deny-write (enforce)\n",
+        "heading_path": [
+          "Example"
+        ],
+        "info": "",
+        "start_line": 167,
+        "end_line": 169
+      },
+      {
+        "type": "paragraph",
+        "text": "Finally, you can see what happens if you violate the profile by writing to a file:",
+        "heading_path": [
+          "Example"
+        ],
+        "start_line": 171,
+        "end_line": 171
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec hello-apparmor -- touch /tmp/test\n",
+        "heading_path": [
+          "Example"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 173,
+        "end_line": 175
+      },
+      {
+        "type": "code_block",
+        "text": "touch: /tmp/test: Permission denied\nerror: error executing remote command: command terminated with non-zero exit code: Error executing in Docker Container: 1\n",
+        "heading_path": [
+          "Example"
+        ],
+        "info": "",
+        "start_line": 176,
+        "end_line": 179
+      },
+      {
+        "type": "paragraph",
+        "text": "To wrap up, see what happens if you try to specify a profile that hasn't been loaded:",
+        "heading_path": [
+          "Example"
+        ],
+        "start_line": 181,
+        "end_line": 181
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create -f /dev/stdin <<EOF\napiVersion: v1\nkind: Pod\nmetadata:\n  name: hello-apparmor-2\nspec:\n  securityContext:\n    appArmorProfile:\n      type: Localhost\n      localhostProfile: k8s-apparmor-example-allow-write\n  containers:\n  - name: hello\n    image: busybox:1.28\n    command: [ \"sh\", \"-c\", \"echo 'Hello AppArmor!' && sleep 1h\" ]\nEOF\n",
+        "heading_path": [
+          "Example"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 183,
+        "end_line": 199
+      },
+      {
+        "type": "code_block",
+        "text": "pod/hello-apparmor-2 created\n",
+        "heading_path": [
+          "Example"
+        ],
+        "info": "",
+        "start_line": 200,
+        "end_line": 202
+      },
+      {
+        "type": "paragraph",
+        "text": "Although the Pod was created successfully, further examination will show that it is stuck in pending:",
+        "heading_path": [
+          "Example"
+        ],
+        "start_line": 204,
+        "end_line": 204
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe pod hello-apparmor-2\n",
+        "heading_path": [
+          "Example"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 206,
+        "end_line": 208
+      },
+      {
+        "type": "code_block",
+        "text": "Name:          hello-apparmor-2\nNamespace:     default\nNode:          gke-test-default-pool-239f5d02-x1kf/10.128.0.27\nStart Time:    Tue, 30 Aug 2016 17:58:56 -0700\nLabels:        <none>\nAnnotations:   container.apparmor.security.beta.kubernetes.io/hello=localhost/k8s-apparmor-example-allow-write\nStatus:        Pending\n... \nEvents:\n  Type     Reason     Age              From               Message\n  ----     ------     ----             ----               -------\n  Normal   Scheduled  10s              default-scheduler  Successfully assigned default/hello-apparmor to gke-test-default-pool-239f5d02-x1kf\n  Normal   Pulled     8s               kubelet            Successfully pulled image \"busybox:1.28\" in 370.157088ms (370.172701ms including waiting)\n  Normal   Pulling    7s (x2 over 9s)  kubelet            Pulling image \"busybox:1.28\"\n  Warning  Failed     7s (x2 over 8s)  kubelet            Error: failed to get container spec opts: failed to generate apparmor spec opts: apparmor profile not found k8s-apparmor-example-allow-write\n  Normal   Pulled     7s               kubelet            Successfully pulled image \"busybox:1.28\" in 90.980331ms (91.005869ms including waiting)\n",
+        "heading_path": [
+          "Example"
+        ],
+        "info": "",
+        "start_line": 209,
+        "end_line": 226
+      },
+      {
+        "type": "paragraph",
+        "text": "An Event provides the error message with the reason, the specific wording is runtime-dependent:",
+        "heading_path": [
+          "Example"
+        ],
+        "start_line": 228,
+        "end_line": 228
+      },
+      {
+        "type": "code_block",
+        "text": "  Warning  Failed     7s (x2 over 8s)  kubelet            Error: failed to get container spec opts: failed to generate apparmor spec opts: apparmor profile not found \n",
+        "heading_path": [
+          "Example"
+        ],
+        "info": "",
+        "start_line": 229,
+        "end_line": 231
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes {{< skew currentVersion >}} does not provide any built-in mechanisms for loading AppArmor profiles onto\nNodes. Profiles can be loaded through custom infrastructure or tools like the\n[Kubernetes Security Profiles Operator](https://github.com/kubernetes-sigs/security-profiles-operator).",
+        "heading_path": [
+          "Administration",
+          "Setting up Nodes with profiles"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 237,
+        "end_line": 239
+      },
+      {
+        "type": "paragraph",
+        "text": "The scheduler is not aware of which profiles are loaded onto which Node, so the full set of profiles\nmust be loaded onto every Node.  An alternative approach is to add a Node label for each profile (or\nclass of profiles) on the Node, and use a\n[node selector](/docs/concepts/scheduling-eviction/assign-pod-node/) to ensure the Pod is run on a\nNode with the required profile.",
+        "heading_path": [
+          "Administration",
+          "Setting up Nodes with profiles"
+        ],
+        "start_line": 241,
+        "end_line": 245
+      },
+      {
+        "type": "paragraph",
+        "text": "Getting AppArmor profiles specified correctly can be a tricky business. Fortunately there are some\ntools to help with that:",
+        "heading_path": [
+          "Authoring Profiles"
+        ],
+        "start_line": 249,
+        "end_line": 250
+      },
+      {
+        "type": "list_item",
+        "text": "`aa-genprof` and `aa-logprof` generate profile rules by monitoring an application's activity and\nlogs, and admitting the actions it takes. Further instructions are provided by the\n[AppArmor documentation](https://gitlab.com/apparmor/apparmor/wikis/Profiling_with_tools).",
+        "heading_path": [
+          "Authoring Profiles"
+        ],
+        "start_line": 252,
+        "end_line": 254
+      },
+      {
+        "type": "list_item",
+        "text": "[bane](https://github.com/jfrazelle/bane) is an AppArmor profile generator for Docker that uses a\nsimplified profile language.",
+        "heading_path": [
+          "Authoring Profiles"
+        ],
+        "start_line": 255,
+        "end_line": 256
+      },
+      {
+        "type": "paragraph",
+        "text": "To debug problems with AppArmor, you can check the system logs to see what, specifically, was\ndenied. AppArmor logs verbose messages to `dmesg`, and errors can usually be found in the system\nlogs or through `journalctl`. More information is provided in\n[AppArmor failures](https://gitlab.com/apparmor/apparmor/wikis/AppArmor_Failures).",
+        "heading_path": [
+          "Authoring Profiles"
+        ],
+        "start_line": 258,
+        "end_line": 261
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< caution >}}\nPrior to Kubernetes v1.30, AppArmor was specified through annotations. Use the documentation version\nselector to view the documentation with this deprecated API.\n{{< /caution >}}",
+        "heading_path": [
+          "Specifying AppArmor confinement"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          },
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 266,
+        "end_line": 269
+      },
+      {
+        "type": "paragraph",
+        "text": "You can specify the `appArmorProfile` on either a container's `securityContext` or on a Pod's\n`securityContext`. If the profile is set at the pod level, it will be used as the default profile\nfor all containers in the pod (including init, sidecar, and ephemeral containers). If both a pod & container\nAppArmor profile are set, the container's profile will be used.",
+        "heading_path": [
+          "Specifying AppArmor confinement",
+          "AppArmor profile within security context"
+        ],
+        "start_line": 273,
+        "end_line": 276
+      },
+      {
+        "type": "paragraph",
+        "text": "An AppArmor profile has 2 fields:",
+        "heading_path": [
+          "Specifying AppArmor confinement",
+          "AppArmor profile within security context"
+        ],
+        "start_line": 278,
+        "end_line": 278
+      },
+      {
+        "type": "paragraph",
+        "text": "`type` _(required)_ - indicates which kind of AppArmor profile will be applied. Valid options are:",
+        "heading_path": [
+          "Specifying AppArmor confinement",
+          "AppArmor profile within security context"
+        ],
+        "start_line": 280,
+        "end_line": 280
+      },
+      {
+        "type": "paragraph",
+        "text": "`Localhost`\n: a profile pre-loaded on the node (specified by `localhostProfile`).",
+        "heading_path": [
+          "Specifying AppArmor confinement",
+          "AppArmor profile within security context"
+        ],
+        "start_line": 282,
+        "end_line": 283
+      },
+      {
+        "type": "paragraph",
+        "text": "`RuntimeDefault`\n: the container runtime's default profile.",
+        "heading_path": [
+          "Specifying AppArmor confinement",
+          "AppArmor profile within security context"
+        ],
+        "start_line": 285,
+        "end_line": 286
+      },
+      {
+        "type": "paragraph",
+        "text": "`Unconfined`\n: no AppArmor enforcement.",
+        "heading_path": [
+          "Specifying AppArmor confinement",
+          "AppArmor profile within security context"
+        ],
+        "start_line": 288,
+        "end_line": 289
+      },
+      {
+        "type": "paragraph",
+        "text": "`localhostProfile` - The name of a profile loaded on the node that should be used.\nThe profile must be preconfigured on the node to work.\nThis option must be provided if and only if the `type` is `Localhost`.",
+        "heading_path": [
+          "Specifying AppArmor confinement",
+          "AppArmor profile within security context"
+        ],
+        "start_line": 291,
+        "end_line": 293
+      },
+      {
+        "type": "paragraph",
+        "text": "Additional resources:",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 299,
+        "end_line": 299
+      },
+      {
+        "type": "list_item",
+        "text": "[Quick guide to the AppArmor profile language](https://gitlab.com/apparmor/apparmor/wikis/QuickProfileLanguage)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 301,
+        "end_line": 301
+      },
+      {
+        "type": "list_item",
+        "text": "[AppArmor core policy reference](https://gitlab.com/apparmor/apparmor/wikis/Policy_Layout)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 302,
+        "end_line": 302
+      }
+    ]
+  }
+}

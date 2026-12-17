@@ -1,0 +1,621 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-security-pod-security-admission",
+  "topic": "pod-security-admission",
+  "domain_ids": [
+    "security-and-permissions"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/security/pod-security-admission.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/security/pod-security-admission.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/security/pod-security-admission.md",
+  "git_blob_sha": "c4caa6905d38dc3cc5ccbd33adf1fa8157105b9e",
+  "size_bytes": 7637,
+  "retrieved_at_utc": "2026-11-20T21:54:46+00:00",
+  "sha256": "8797794316084b9d6a26ccccf6b9a1b15e0ef9a244c04eab12379d95d2286cc4",
+  "front_matter": {
+    "reviewers": [
+      "tallclair",
+      "liggitt"
+    ],
+    "title": "Pod Security Admission",
+    "description": "An overview of the Pod Security Admission Controller, which can enforce the Pod Security Standards.\n",
+    "content_type": "concept",
+    "weight": 20
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 11
+  },
+  "title": "Pod Security Admission",
+  "content": {
+    "headings": [
+      {
+        "level": 3,
+        "text": "Built-in Pod Security admission enforcement",
+        "raw_text": "Built-in Pod Security admission enforcement",
+        "heading_path": [
+          "Built-in Pod Security admission enforcement"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "level": 2,
+        "text": "Pod Security levels",
+        "raw_text": "Pod Security levels",
+        "heading_path": [
+          "Pod Security levels"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "level": 2,
+        "text": "Pod Security Admission labels for namespaces",
+        "raw_text": "Pod Security Admission labels for namespaces",
+        "heading_path": [
+          "Pod Security Admission labels for namespaces"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "level": 2,
+        "text": "Workload resources and Pod templates",
+        "raw_text": "Workload resources and Pod templates",
+        "heading_path": [
+          "Workload resources and Pod templates"
+        ],
+        "start_line": 80,
+        "end_line": 80
+      },
+      {
+        "level": 2,
+        "text": "Exemptions",
+        "raw_text": "Exemptions",
+        "heading_path": [
+          "Exemptions"
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "level": 2,
+        "text": "Metrics",
+        "raw_text": "Metrics",
+        "heading_path": [
+          "Metrics"
+        ],
+        "start_line": 128,
+        "end_line": 128
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 139,
+        "end_line": 139
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.25\" state=\"stable\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.25\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "The Kubernetes [Pod Security Standards](/docs/concepts/security/pod-security-standards/) define\ndifferent isolation levels for Pods. These standards let you define how you want to restrict the\nbehavior of pods in a clear, consistent fashion.",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes offers a built-in _Pod Security_ {{< glossary_tooltip text=\"admission controller\"\nterm_id=\"admission-controller\" >}} to enforce the Pod Security Standards. Pod security restrictions\nare applied at the {{< glossary_tooltip text=\"namespace\" term_id=\"namespace\" >}} level when pods are\ncreated.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"admission controller\"\nterm_id=\"admission-controller\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"namespace\" term_id=\"namespace\" >}}"
+          }
+        ],
+        "start_line": 21,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "This page is part of the documentation for Kubernetes v{{< skew currentVersion >}}.\nIf you are running a different version of Kubernetes, consult the documentation for that release.",
+        "heading_path": [
+          "Built-in Pod Security admission enforcement"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 28,
+        "end_line": 29
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [
+          "Built-in Pod Security admission enforcement"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "paragraph",
+        "text": "Pod Security admission places requirements on a Pod's [Security\nContext](/docs/tasks/configure-pod-container/security-context/) and other related fields according\nto the three levels defined by the [Pod Security\nStandards](/docs/concepts/security/pod-security-standards): `privileged`, `baseline`, and\n`restricted`. Refer to the [Pod Security Standards](/docs/concepts/security/pod-security-standards)\npage for an in-depth look at those requirements.",
+        "heading_path": [
+          "Pod Security levels"
+        ],
+        "start_line": 35,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "Once the feature is enabled or the webhook is installed, you can configure namespaces to define the admission\ncontrol mode you want to use for pod security in each namespace. Kubernetes defines a set of \n{{< glossary_tooltip term_id=\"label\" text=\"labels\" >}} that you can set to define which of the \npredefined Pod Security Standard levels you want to use for a namespace. The label you select\ndefines what action the {{< glossary_tooltip text=\"control plane\" term_id=\"control-plane\" >}}\ntakes if a potential violation is detected:",
+        "heading_path": [
+          "Pod Security Admission labels for namespaces"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"label\" text=\"labels\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"control plane\" term_id=\"control-plane\" >}}"
+          }
+        ],
+        "start_line": 44,
+        "end_line": 49
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< table caption=\"Pod Security Admission modes\" >}}",
+        "heading_path": [
+          "Pod Security Admission labels for namespaces"
+        ],
+        "shortcodes": [
+          {
+            "name": "table",
+            "syntax": "angle",
+            "raw": "{{< table caption=\"Pod Security Admission modes\" >}}"
+          }
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "type": "table_cell",
+        "text": "Mode",
+        "heading_path": [
+          "Pod Security Admission labels for namespaces"
+        ],
+        "start_line": 52,
+        "end_line": 52
+      },
+      {
+        "type": "table_cell",
+        "text": "Description",
+        "heading_path": [
+          "Pod Security Admission labels for namespaces"
+        ],
+        "start_line": 52,
+        "end_line": 52
+      },
+      {
+        "type": "table_cell",
+        "text": "**enforce**",
+        "heading_path": [
+          "Pod Security Admission labels for namespaces"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "type": "table_cell",
+        "text": "Policy violations will cause the pod to be rejected.",
+        "heading_path": [
+          "Pod Security Admission labels for namespaces"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "type": "table_cell",
+        "text": "**audit**",
+        "heading_path": [
+          "Pod Security Admission labels for namespaces"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "table_cell",
+        "text": "Policy violations will trigger the addition of an audit annotation to the event recorded in the [audit log](/docs/tasks/debug/debug-cluster/audit/), but are otherwise allowed.",
+        "heading_path": [
+          "Pod Security Admission labels for namespaces"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "table_cell",
+        "text": "**warn**",
+        "heading_path": [
+          "Pod Security Admission labels for namespaces"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "table_cell",
+        "text": "Policy violations will trigger a user-facing warning, but are otherwise allowed.",
+        "heading_path": [
+          "Pod Security Admission labels for namespaces"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "table_cell",
+        "text": "{{< /table >}}",
+        "heading_path": [
+          "Pod Security Admission labels for namespaces"
+        ],
+        "shortcodes": [
+          {
+            "name": "/table",
+            "syntax": "angle",
+            "raw": "{{< /table >}}"
+          }
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Pod Security Admission labels for namespaces"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "type": "paragraph",
+        "text": "A namespace can configure any or all modes, or even set a different level for different modes.",
+        "heading_path": [
+          "Pod Security Admission labels for namespaces"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "type": "paragraph",
+        "text": "For each mode, there are two labels that determine the policy used:",
+        "heading_path": [
+          "Pod Security Admission labels for namespaces"
+        ],
+        "start_line": 61,
+        "end_line": 61
+      },
+      {
+        "type": "code_block",
+        "text": "# The per-mode level label indicates which policy level to apply for the mode.\n#\n# MODE must be one of `enforce`, `audit`, or `warn`.\n# LEVEL must be one of `privileged`, `baseline`, or `restricted`.\npod-security.kubernetes.io/<MODE>: <LEVEL>\n\n# Optional: per-mode version label that can be used to pin the policy to the\n# version that shipped with a given Kubernetes minor version (for example v{{< skew currentVersion >}}).\n#\n# MODE must be one of `enforce`, `audit`, or `warn`.\n# VERSION must be a valid Kubernetes minor version, or `latest`.\npod-security.kubernetes.io/<MODE>-version: <VERSION>\n",
+        "heading_path": [
+          "Pod Security Admission labels for namespaces"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 63,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "Check out [Enforce Pod Security Standards with Namespace Labels](/docs/tasks/configure-pod-container/enforce-standards-namespace-labels) to see example usage.",
+        "heading_path": [
+          "Pod Security Admission labels for namespaces"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "type": "paragraph",
+        "text": "Pods are often created indirectly, by creating a [workload\nobject](/docs/concepts/workloads/controllers/) such as a {{< glossary_tooltip\nterm_id=\"deployment\" >}} or {{< glossary_tooltip term_id=\"job\">}}. The workload object defines a\n_Pod template_ and a {{< glossary_tooltip term_id=\"controller\" text=\"controller\" >}} for the\nworkload resource creates Pods based on that template. To help catch violations early, both the\naudit and warning modes are applied to the workload resources. However, enforce mode is **not**\napplied to workload resources, only to the resulting pod objects.",
+        "heading_path": [
+          "Workload resources and Pod templates"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip\nterm_id=\"deployment\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"job\">}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"controller\" text=\"controller\" >}}"
+          }
+        ],
+        "start_line": 82,
+        "end_line": 88
+      },
+      {
+        "type": "paragraph",
+        "text": "You can define _exemptions_ from pod security enforcement in order to allow the creation of pods that\nwould have otherwise been prohibited due to the policy associated with a given namespace.\nExemptions can be statically configured in the\n[Admission Controller configuration](/docs/tasks/configure-pod-container/enforce-standards-admission-controller/#configure-the-admission-controller).",
+        "heading_path": [
+          "Exemptions"
+        ],
+        "start_line": 92,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "Exemptions must be explicitly enumerated. Requests meeting exemption criteria are _ignored_ by the\nAdmission Controller (all `enforce`, `audit` and `warn` behaviors are skipped). Exemption dimensions include:",
+        "heading_path": [
+          "Exemptions"
+        ],
+        "start_line": 97,
+        "end_line": 98
+      },
+      {
+        "type": "list_item",
+        "text": "**Usernames:** requests from users with an exempt authenticated (or impersonated) username are\nignored.",
+        "heading_path": [
+          "Exemptions"
+        ],
+        "start_line": 100,
+        "end_line": 101
+      },
+      {
+        "type": "list_item",
+        "text": "**RuntimeClassNames:** pods and [workload resources](#workload-resources-and-pod-templates) specifying an exempt runtime class name are\nignored.",
+        "heading_path": [
+          "Exemptions"
+        ],
+        "start_line": 102,
+        "end_line": 103
+      },
+      {
+        "type": "list_item",
+        "text": "**Namespaces:** pods and [workload resources](#workload-resources-and-pod-templates) in an exempt namespace are ignored.",
+        "heading_path": [
+          "Exemptions"
+        ],
+        "start_line": 104,
+        "end_line": 104
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< caution >}}",
+        "heading_path": [
+          "Exemptions"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          }
+        ],
+        "start_line": 106,
+        "end_line": 106
+      },
+      {
+        "type": "paragraph",
+        "text": "Most pods are created by a controller in response to a [workload\nresource](#workload-resources-and-pod-templates), meaning that exempting an end user will only\nexempt them from enforcement when creating pods directly, but not when creating a workload resource.\nController service accounts (such as `system:serviceaccount:kube-system:replicaset-controller`)\nshould generally not be exempted, as doing so would implicitly exempt any user that can create the\ncorresponding workload resource.",
+        "heading_path": [
+          "Exemptions"
+        ],
+        "start_line": 108,
+        "end_line": 113
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /caution >}}",
+        "heading_path": [
+          "Exemptions"
+        ],
+        "shortcodes": [
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "type": "paragraph",
+        "text": "Updates to the following pod fields are exempt from policy checks, meaning that if a pod update\nrequest only changes these fields, it will not be denied even if the pod is in violation of the\ncurrent policy level:",
+        "heading_path": [
+          "Exemptions"
+        ],
+        "start_line": 117,
+        "end_line": 119
+      },
+      {
+        "type": "list_item",
+        "text": "Any metadata updates **except** changes to the seccomp or AppArmor annotations:",
+        "heading_path": [
+          "Exemptions"
+        ],
+        "start_line": 121,
+        "end_line": 121
+      },
+      {
+        "type": "list_item",
+        "text": "`seccomp.security.alpha.kubernetes.io/pod` (deprecated)",
+        "heading_path": [
+          "Exemptions"
+        ],
+        "start_line": 122,
+        "end_line": 122
+      },
+      {
+        "type": "list_item",
+        "text": "`container.seccomp.security.alpha.kubernetes.io/*` (deprecated)",
+        "heading_path": [
+          "Exemptions"
+        ],
+        "start_line": 123,
+        "end_line": 123
+      },
+      {
+        "type": "list_item",
+        "text": "`container.apparmor.security.beta.kubernetes.io/*` (deprecated)",
+        "heading_path": [
+          "Exemptions"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "list_item",
+        "text": "Valid updates to `.spec.activeDeadlineSeconds`",
+        "heading_path": [
+          "Exemptions"
+        ],
+        "start_line": 125,
+        "end_line": 125
+      },
+      {
+        "type": "list_item",
+        "text": "Valid updates to `.spec.tolerations`",
+        "heading_path": [
+          "Exemptions"
+        ],
+        "start_line": 126,
+        "end_line": 126
+      },
+      {
+        "type": "paragraph",
+        "text": "Here are the Prometheus metrics exposed by kube-apiserver:",
+        "heading_path": [
+          "Metrics"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "type": "list_item",
+        "text": "`pod_security_errors_total`: This metric indicates the number of errors preventing normal evaluation.\nNon-fatal errors may result in the latest restricted profile being used for enforcement.",
+        "heading_path": [
+          "Metrics"
+        ],
+        "start_line": 132,
+        "end_line": 133
+      },
+      {
+        "type": "list_item",
+        "text": "`pod_security_evaluations_total`: This metric indicates the number of policy evaluations that have occurred,\nnot counting ignored or exempt requests during exporting.",
+        "heading_path": [
+          "Metrics"
+        ],
+        "start_line": 134,
+        "end_line": 135
+      },
+      {
+        "type": "list_item",
+        "text": "`pod_security_exemptions_total`: This metric indicates the number of exempt requests, not counting ignored\nor out of scope requests.",
+        "heading_path": [
+          "Metrics"
+        ],
+        "start_line": 136,
+        "end_line": 137
+      },
+      {
+        "type": "list_item",
+        "text": "[Pod Security Standards](/docs/concepts/security/pod-security-standards)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 141,
+        "end_line": 141
+      },
+      {
+        "type": "list_item",
+        "text": "[Enforcing Pod Security Standards](/docs/setup/best-practices/enforcing-pod-security-standards)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 142,
+        "end_line": 142
+      },
+      {
+        "type": "list_item",
+        "text": "[Enforce Pod Security Standards by Configuring the Built-in Admission Controller](/docs/tasks/configure-pod-container/enforce-standards-admission-controller)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 143,
+        "end_line": 143
+      },
+      {
+        "type": "list_item",
+        "text": "[Enforce Pod Security Standards with Namespace Labels](/docs/tasks/configure-pod-container/enforce-standards-namespace-labels)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 144,
+        "end_line": 144
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are running an older version of Kubernetes and want to upgrade\nto a version of Kubernetes that does not include PodSecurityPolicies,\nread [migrate from PodSecurityPolicy to the Built-In PodSecurity Admission Controller](/docs/tasks/configure-pod-container/migrate-from-psp).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 146,
+        "end_line": 148
+      }
+    ]
+  }
+}

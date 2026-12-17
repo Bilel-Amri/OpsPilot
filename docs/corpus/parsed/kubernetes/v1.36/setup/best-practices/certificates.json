@@ -1,0 +1,2708 @@
+{
+  "document_id": "kubernetes-v1.36-setup-best-practices-certificates",
+  "topic": "certificates",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "supplementary-setup",
+  "priority": "supplementary",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/setup/best-practices/certificates.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/setup/best-practices/certificates.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/setup/best-practices/certificates.md",
+  "git_blob_sha": "3018267b3f774cc22ac7b960736b82e82c76820a",
+  "size_bytes": 15555,
+  "retrieved_at_utc": "2026-11-20T21:55:17+00:00",
+  "sha256": "693ed2f36a5f0844a5c5500421cb6954cedc4b39e9e26374793fe264a66bb3a8",
+  "front_matter": {
+    "title": "PKI certificates and requirements",
+    "reviewers": [
+      "sig-cluster-lifecycle"
+    ],
+    "content_type": "concept",
+    "weight": 50
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 7
+  },
+  "title": "PKI certificates and requirements",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "How certificates are used by your cluster",
+        "raw_text": "How certificates are used by your cluster",
+        "heading_path": [
+          "How certificates are used by your cluster"
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "level": 3,
+        "text": "Server certificates",
+        "raw_text": "Server certificates",
+        "heading_path": [
+          "How certificates are used by your cluster",
+          "Server certificates"
+        ],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "level": 3,
+        "text": "Client certificates",
+        "raw_text": "Client certificates",
+        "heading_path": [
+          "How certificates are used by your cluster",
+          "Client certificates"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "level": 3,
+        "text": "Kubelet's server and client certificates",
+        "raw_text": "Kubelet's server and client certificates",
+        "heading_path": [
+          "How certificates are used by your cluster",
+          "Kubelet's server and client certificates"
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "level": 2,
+        "text": "Where certificates are stored",
+        "raw_text": "Where certificates are stored",
+        "heading_path": [
+          "Where certificates are stored"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "level": 2,
+        "text": "Configure certificates manually",
+        "raw_text": "Configure certificates manually",
+        "heading_path": [
+          "Configure certificates manually"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "level": 3,
+        "text": "Single root CA",
+        "raw_text": "Single root CA",
+        "heading_path": [
+          "Configure certificates manually",
+          "Single root CA"
+        ],
+        "start_line": 80,
+        "end_line": 80
+      },
+      {
+        "level": 3,
+        "text": "All certificates",
+        "raw_text": "All certificates",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 106,
+        "end_line": 106
+      },
+      {
+        "level": 3,
+        "text": "Certificate paths",
+        "raw_text": "Certificate paths",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 157,
+        "end_line": 157
+      },
+      {
+        "level": 2,
+        "text": "Configure certificates for user accounts",
+        "raw_text": "Configure certificates for user accounts",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 214,
+        "end_line": 214
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes requires PKI certificates for authentication over TLS.\nIf you install Kubernetes with [kubeadm](/docs/reference/setup-tools/kubeadm/), the certificates\nthat your cluster requires are automatically generated.\nYou can also generate your own certificates -- for example, to keep your private keys more secure\nby not storing them on the API server.\nThis page explains the certificates that your cluster requires.",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 16
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 18,
+        "end_line": 18
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes requires PKI for the following operations:",
+        "heading_path": [
+          "How certificates are used by your cluster"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "type": "list_item",
+        "text": "Server certificate for the API server endpoint",
+        "heading_path": [
+          "How certificates are used by your cluster",
+          "Server certificates"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "list_item",
+        "text": "Server certificate for the etcd server",
+        "heading_path": [
+          "How certificates are used by your cluster",
+          "Server certificates"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "list_item",
+        "text": "[Server certificates](/docs/reference/access-authn-authz/kubelet-tls-bootstrapping/#client-and-serving-certificates)\nfor each kubelet (every {{< glossary_tooltip text=\"node\" term_id=\"node\" >}} runs a kubelet)",
+        "heading_path": [
+          "How certificates are used by your cluster",
+          "Server certificates"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"node\" term_id=\"node\" >}}"
+          }
+        ],
+        "start_line": 28,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "Optional server certificate for the [front-proxy](/docs/tasks/extend-kubernetes/configure-aggregation-layer/)",
+        "heading_path": [
+          "How certificates are used by your cluster",
+          "Server certificates"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "list_item",
+        "text": "Client certificates for each kubelet, used to authenticate to the API server as a client of\nthe Kubernetes API",
+        "heading_path": [
+          "How certificates are used by your cluster",
+          "Client certificates"
+        ],
+        "start_line": 34,
+        "end_line": 35
+      },
+      {
+        "type": "list_item",
+        "text": "Client certificate for each API server, used to authenticate to etcd",
+        "heading_path": [
+          "How certificates are used by your cluster",
+          "Client certificates"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "Client certificate for the controller manager to securely communicate with the API server",
+        "heading_path": [
+          "How certificates are used by your cluster",
+          "Client certificates"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "list_item",
+        "text": "Client certificate for the scheduler to securely communicate with the API server",
+        "heading_path": [
+          "How certificates are used by your cluster",
+          "Client certificates"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "Client certificates, one for each node, for kube-proxy to authenticate to the API server",
+        "heading_path": [
+          "How certificates are used by your cluster",
+          "Client certificates"
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "type": "list_item",
+        "text": "Optional client certificates for administrators of the cluster to authenticate to the API server",
+        "heading_path": [
+          "How certificates are used by your cluster",
+          "Client certificates"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "list_item",
+        "text": "Optional client certificate for the [front-proxy](/docs/tasks/extend-kubernetes/configure-aggregation-layer/)",
+        "heading_path": [
+          "How certificates are used by your cluster",
+          "Client certificates"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "paragraph",
+        "text": "To establish a secure connection and authenticate itself to the kubelet, the API Server\nrequires a client certificate and key pair.",
+        "heading_path": [
+          "How certificates are used by your cluster",
+          "Kubelet's server and client certificates"
+        ],
+        "start_line": 45,
+        "end_line": 46
+      },
+      {
+        "type": "paragraph",
+        "text": "In this scenario, there are two approaches for certificate usage:",
+        "heading_path": [
+          "How certificates are used by your cluster",
+          "Kubelet's server and client certificates"
+        ],
+        "start_line": 48,
+        "end_line": 48
+      },
+      {
+        "type": "list_item",
+        "text": "Shared Certificates: The kube-apiserver can utilize the same certificate and key pair it uses\nto authenticate its clients. This means that the existing certificates, such as `apiserver.crt`\nand `apiserver.key`, can be used for communicating with the kubelet servers.",
+        "heading_path": [
+          "How certificates are used by your cluster",
+          "Kubelet's server and client certificates"
+        ],
+        "start_line": 50,
+        "end_line": 52
+      },
+      {
+        "type": "list_item",
+        "text": "Separate Certificates: Alternatively, the kube-apiserver can generate a new client certificate\nand key pair to authenticate its communication with the kubelet servers. In this case,\na distinct certificate named `kubelet-client.crt` and its corresponding private key,\n`kubelet-client.key` are created.",
+        "heading_path": [
+          "How certificates are used by your cluster",
+          "Kubelet's server and client certificates"
+        ],
+        "start_line": 54,
+        "end_line": 57
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\n`front-proxy` certificates are required only if you run kube-proxy to support\n[an extension API server](/docs/tasks/extend-kubernetes/setup-extension-api-server/).\n{{< /note >}}",
+        "heading_path": [
+          "How certificates are used by your cluster",
+          "Kubelet's server and client certificates"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 59,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "etcd also implements mutual TLS to authenticate clients and peers.",
+        "heading_path": [
+          "How certificates are used by your cluster",
+          "Kubelet's server and client certificates"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "If you install Kubernetes with kubeadm, most certificates are stored in `/etc/kubernetes/pki`.\nAll paths in this documentation are relative to that directory, with the exception of user account\ncertificates which kubeadm places in `/etc/kubernetes`.",
+        "heading_path": [
+          "Where certificates are stored"
+        ],
+        "start_line": 68,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "If you don't want kubeadm to generate the required certificates, you can create them using a\nsingle root CA or by providing all certificates. See [Certificates](/docs/tasks/administer-cluster/certificates/)\nfor details on creating your own certificate authority. See\n[Certificate Management with kubeadm](/docs/tasks/administer-cluster/kubeadm/kubeadm-certs/)\nfor more on managing certificates.",
+        "heading_path": [
+          "Configure certificates manually"
+        ],
+        "start_line": 74,
+        "end_line": 78
+      },
+      {
+        "type": "paragraph",
+        "text": "You can create a single root CA, controlled by an administrator. This root CA can then create\nmultiple intermediate CAs, and delegate all further creation to Kubernetes itself.",
+        "heading_path": [
+          "Configure certificates manually",
+          "Single root CA"
+        ],
+        "start_line": 82,
+        "end_line": 83
+      },
+      {
+        "type": "paragraph",
+        "text": "Required CAs:",
+        "heading_path": [
+          "Configure certificates manually",
+          "Single root CA"
+        ],
+        "start_line": 85,
+        "end_line": 85
+      },
+      {
+        "type": "table_cell",
+        "text": "Path",
+        "heading_path": [
+          "Configure certificates manually",
+          "Single root CA"
+        ],
+        "start_line": 87,
+        "end_line": 87
+      },
+      {
+        "type": "table_cell",
+        "text": "Default CN",
+        "heading_path": [
+          "Configure certificates manually",
+          "Single root CA"
+        ],
+        "start_line": 87,
+        "end_line": 87
+      },
+      {
+        "type": "table_cell",
+        "text": "Description",
+        "heading_path": [
+          "Configure certificates manually",
+          "Single root CA"
+        ],
+        "start_line": 87,
+        "end_line": 87
+      },
+      {
+        "type": "table_cell",
+        "text": "ca.crt,key",
+        "heading_path": [
+          "Configure certificates manually",
+          "Single root CA"
+        ],
+        "start_line": 89,
+        "end_line": 89
+      },
+      {
+        "type": "table_cell",
+        "text": "kubernetes-ca",
+        "heading_path": [
+          "Configure certificates manually",
+          "Single root CA"
+        ],
+        "start_line": 89,
+        "end_line": 89
+      },
+      {
+        "type": "table_cell",
+        "text": "Kubernetes general CA",
+        "heading_path": [
+          "Configure certificates manually",
+          "Single root CA"
+        ],
+        "start_line": 89,
+        "end_line": 89
+      },
+      {
+        "type": "table_cell",
+        "text": "etcd/ca.crt,key",
+        "heading_path": [
+          "Configure certificates manually",
+          "Single root CA"
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "type": "table_cell",
+        "text": "etcd-ca",
+        "heading_path": [
+          "Configure certificates manually",
+          "Single root CA"
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "type": "table_cell",
+        "text": "For all etcd-related functions",
+        "heading_path": [
+          "Configure certificates manually",
+          "Single root CA"
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "type": "table_cell",
+        "text": "front-proxy-ca.crt,key",
+        "heading_path": [
+          "Configure certificates manually",
+          "Single root CA"
+        ],
+        "start_line": 91,
+        "end_line": 91
+      },
+      {
+        "type": "table_cell",
+        "text": "kubernetes-front-proxy-ca",
+        "heading_path": [
+          "Configure certificates manually",
+          "Single root CA"
+        ],
+        "start_line": 91,
+        "end_line": 91
+      },
+      {
+        "type": "table_cell",
+        "text": "For the [front-end proxy](/docs/tasks/extend-kubernetes/configure-aggregation-layer/)",
+        "heading_path": [
+          "Configure certificates manually",
+          "Single root CA"
+        ],
+        "start_line": 91,
+        "end_line": 91
+      },
+      {
+        "type": "paragraph",
+        "text": "On top of the above CAs, it is also necessary to get a public/private key pair for service account\nmanagement, `sa.key` and `sa.pub`.\nThe following example illustrates the CA key and certificate files shown in the previous table:",
+        "heading_path": [
+          "Configure certificates manually",
+          "Single root CA"
+        ],
+        "start_line": 93,
+        "end_line": 95
+      },
+      {
+        "type": "code_block",
+        "text": "/etc/kubernetes/pki/ca.crt\n/etc/kubernetes/pki/ca.key\n/etc/kubernetes/pki/etcd/ca.crt\n/etc/kubernetes/pki/etcd/ca.key\n/etc/kubernetes/pki/front-proxy-ca.crt\n/etc/kubernetes/pki/front-proxy-ca.key\n",
+        "heading_path": [
+          "Configure certificates manually",
+          "Single root CA"
+        ],
+        "info": "",
+        "start_line": 97,
+        "end_line": 104
+      },
+      {
+        "type": "paragraph",
+        "text": "If you don't wish to copy the CA private keys to your cluster, you can generate all certificates yourself.",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "type": "paragraph",
+        "text": "Required certificates:",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 110,
+        "end_line": 110
+      },
+      {
+        "type": "table_cell",
+        "text": "Default CN",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "type": "table_cell",
+        "text": "Parent CA",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "type": "table_cell",
+        "text": "O (in Subject)",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "type": "table_cell",
+        "text": "kind",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "type": "table_cell",
+        "text": "hosts (SAN)",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-etcd",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "type": "table_cell",
+        "text": "etcd-ca",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "type": "table_cell",
+        "text": "server, client",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "type": "table_cell",
+        "text": "`<hostname>`, `<Host_IP>`, `localhost`, `127.0.0.1`",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-etcd-peer",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "type": "table_cell",
+        "text": "etcd-ca",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "type": "table_cell",
+        "text": "server, client",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "type": "table_cell",
+        "text": "`<hostname>`, `<Host_IP>`, `localhost`, `127.0.0.1`",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-etcd-healthcheck-client",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 116,
+        "end_line": 116
+      },
+      {
+        "type": "table_cell",
+        "text": "etcd-ca",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 116,
+        "end_line": 116
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 116,
+        "end_line": 116
+      },
+      {
+        "type": "table_cell",
+        "text": "client",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 116,
+        "end_line": 116
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 116,
+        "end_line": 116
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-apiserver-etcd-client",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 117,
+        "end_line": 117
+      },
+      {
+        "type": "table_cell",
+        "text": "etcd-ca",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 117,
+        "end_line": 117
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 117,
+        "end_line": 117
+      },
+      {
+        "type": "table_cell",
+        "text": "client",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 117,
+        "end_line": 117
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 117,
+        "end_line": 117
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-apiserver",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      },
+      {
+        "type": "table_cell",
+        "text": "kubernetes-ca",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      },
+      {
+        "type": "table_cell",
+        "text": "server",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      },
+      {
+        "type": "table_cell",
+        "text": "`<hostname>`, `<Host_IP>`, `<advertise_IP>`[^1]",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-apiserver-kubelet-client",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 119,
+        "end_line": 119
+      },
+      {
+        "type": "table_cell",
+        "text": "kubernetes-ca",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 119,
+        "end_line": 119
+      },
+      {
+        "type": "table_cell",
+        "text": "system:masters",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 119,
+        "end_line": 119
+      },
+      {
+        "type": "table_cell",
+        "text": "client",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 119,
+        "end_line": 119
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 119,
+        "end_line": 119
+      },
+      {
+        "type": "table_cell",
+        "text": "front-proxy-client",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "table_cell",
+        "text": "kubernetes-front-proxy-ca",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "table_cell",
+        "text": "client",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nInstead of using the super-user group `system:masters` for `kube-apiserver-kubelet-client`\na less privileged group can be used. kubeadm uses the `kubeadm:cluster-admins` group for\nthat purpose.\n{{< /note >}}",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 122,
+        "end_line": 126
+      },
+      {
+        "type": "paragraph",
+        "text": "[^1]: any other IP or DNS name you contact your cluster on (as used by [kubeadm](/docs/reference/setup-tools/kubeadm/)\nthe load balancer stable IP and/or DNS name, `kubernetes`, `kubernetes.default`, `kubernetes.default.svc`,\n`kubernetes.default.svc.cluster`, `kubernetes.default.svc.cluster.local`)",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 128,
+        "end_line": 130
+      },
+      {
+        "type": "paragraph",
+        "text": "where `kind` maps to one or more of the x509 key usage, which is also documented in the\n`.spec.usages` of a [CertificateSigningRequest](/docs/reference/kubernetes-api/authentication-resources/certificate-signing-request-v1#CertificateSigningRequest)\ntype:",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 132,
+        "end_line": 134
+      },
+      {
+        "type": "table_cell",
+        "text": "kind",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 136,
+        "end_line": 136
+      },
+      {
+        "type": "table_cell",
+        "text": "Key usage",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 136,
+        "end_line": 136
+      },
+      {
+        "type": "table_cell",
+        "text": "server",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 138,
+        "end_line": 138
+      },
+      {
+        "type": "table_cell",
+        "text": "digital signature, key encipherment, server auth",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 138,
+        "end_line": 138
+      },
+      {
+        "type": "table_cell",
+        "text": "client",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 139,
+        "end_line": 139
+      },
+      {
+        "type": "table_cell",
+        "text": "digital signature, key encipherment, client auth",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 139,
+        "end_line": 139
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nHosts/SAN listed above are the recommended ones for getting a working cluster; if required by a\nspecific setup, it is possible to add additional SANs on all the server certificates.\n{{< /note >}}",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 141,
+        "end_line": 144
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nFor kubeadm users only:",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 146,
+        "end_line": 147
+      },
+      {
+        "type": "list_item",
+        "text": "The scenario where you are copying to your cluster CA certificates without private keys is\nreferred as external CA in the kubeadm documentation.",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 149,
+        "end_line": 150
+      },
+      {
+        "type": "list_item",
+        "text": "If you are comparing the above list with a kubeadm generated PKI, please be aware that\n`kube-etcd`, `kube-etcd-peer` and `kube-etcd-healthcheck-client` certificates are not generated\nin case of external etcd.",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "start_line": 151,
+        "end_line": 153
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /note >}}",
+        "heading_path": [
+          "Configure certificates manually",
+          "All certificates"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 155,
+        "end_line": 155
+      },
+      {
+        "type": "paragraph",
+        "text": "Certificates should be placed in a recommended path (as used by [kubeadm](/docs/reference/setup-tools/kubeadm/)).\nPaths should be specified using the given argument regardless of location.",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 159,
+        "end_line": 160
+      },
+      {
+        "type": "table_cell",
+        "text": "DefaultCN",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 162,
+        "end_line": 162
+      },
+      {
+        "type": "table_cell",
+        "text": "recommendedkeypath",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 162,
+        "end_line": 162
+      },
+      {
+        "type": "table_cell",
+        "text": "recommendedcertpath",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 162,
+        "end_line": 162
+      },
+      {
+        "type": "table_cell",
+        "text": "command",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 162,
+        "end_line": 162
+      },
+      {
+        "type": "table_cell",
+        "text": "keyargument",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 162,
+        "end_line": 162
+      },
+      {
+        "type": "table_cell",
+        "text": "certargument",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 162,
+        "end_line": 162
+      },
+      {
+        "type": "table_cell",
+        "text": "etcd-ca",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 164,
+        "end_line": 164
+      },
+      {
+        "type": "table_cell",
+        "text": "etcd/ca.key",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 164,
+        "end_line": 164
+      },
+      {
+        "type": "table_cell",
+        "text": "etcd/ca.crt",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 164,
+        "end_line": 164
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-apiserver",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 164,
+        "end_line": 164
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 164,
+        "end_line": 164
+      },
+      {
+        "type": "table_cell",
+        "text": "--etcd-cafile",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 164,
+        "end_line": 164
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-apiserver-etcd-client",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 165,
+        "end_line": 165
+      },
+      {
+        "type": "table_cell",
+        "text": "apiserver-etcd-client.key",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 165,
+        "end_line": 165
+      },
+      {
+        "type": "table_cell",
+        "text": "apiserver-etcd-client.crt",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 165,
+        "end_line": 165
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-apiserver",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 165,
+        "end_line": 165
+      },
+      {
+        "type": "table_cell",
+        "text": "--etcd-keyfile",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 165,
+        "end_line": 165
+      },
+      {
+        "type": "table_cell",
+        "text": "--etcd-certfile",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 165,
+        "end_line": 165
+      },
+      {
+        "type": "table_cell",
+        "text": "kubernetes-ca",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 166,
+        "end_line": 166
+      },
+      {
+        "type": "table_cell",
+        "text": "ca.key",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 166,
+        "end_line": 166
+      },
+      {
+        "type": "table_cell",
+        "text": "ca.crt",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 166,
+        "end_line": 166
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-apiserver",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 166,
+        "end_line": 166
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 166,
+        "end_line": 166
+      },
+      {
+        "type": "table_cell",
+        "text": "--client-ca-file",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 166,
+        "end_line": 166
+      },
+      {
+        "type": "table_cell",
+        "text": "kubernetes-ca",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 167,
+        "end_line": 167
+      },
+      {
+        "type": "table_cell",
+        "text": "ca.key",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 167,
+        "end_line": 167
+      },
+      {
+        "type": "table_cell",
+        "text": "ca.crt",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 167,
+        "end_line": 167
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-controller-manager",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 167,
+        "end_line": 167
+      },
+      {
+        "type": "table_cell",
+        "text": "--cluster-signing-key-file",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 167,
+        "end_line": 167
+      },
+      {
+        "type": "table_cell",
+        "text": "--client-ca-file,--root-ca-file,--cluster-signing-cert-file",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 167,
+        "end_line": 167
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-apiserver",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 168,
+        "end_line": 168
+      },
+      {
+        "type": "table_cell",
+        "text": "apiserver.key",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 168,
+        "end_line": 168
+      },
+      {
+        "type": "table_cell",
+        "text": "apiserver.crt",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 168,
+        "end_line": 168
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-apiserver",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 168,
+        "end_line": 168
+      },
+      {
+        "type": "table_cell",
+        "text": "--tls-private-key-file",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 168,
+        "end_line": 168
+      },
+      {
+        "type": "table_cell",
+        "text": "--tls-cert-file",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 168,
+        "end_line": 168
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-apiserver-kubelet-client",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 169,
+        "end_line": 169
+      },
+      {
+        "type": "table_cell",
+        "text": "apiserver-kubelet-client.key",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 169,
+        "end_line": 169
+      },
+      {
+        "type": "table_cell",
+        "text": "apiserver-kubelet-client.crt",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 169,
+        "end_line": 169
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-apiserver",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 169,
+        "end_line": 169
+      },
+      {
+        "type": "table_cell",
+        "text": "--kubelet-client-key",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 169,
+        "end_line": 169
+      },
+      {
+        "type": "table_cell",
+        "text": "--kubelet-client-certificate",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 169,
+        "end_line": 169
+      },
+      {
+        "type": "table_cell",
+        "text": "front-proxy-ca",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 170,
+        "end_line": 170
+      },
+      {
+        "type": "table_cell",
+        "text": "front-proxy-ca.key",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 170,
+        "end_line": 170
+      },
+      {
+        "type": "table_cell",
+        "text": "front-proxy-ca.crt",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 170,
+        "end_line": 170
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-apiserver",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 170,
+        "end_line": 170
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 170,
+        "end_line": 170
+      },
+      {
+        "type": "table_cell",
+        "text": "--requestheader-client-ca-file",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 170,
+        "end_line": 170
+      },
+      {
+        "type": "table_cell",
+        "text": "front-proxy-ca",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 171,
+        "end_line": 171
+      },
+      {
+        "type": "table_cell",
+        "text": "front-proxy-ca.key",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 171,
+        "end_line": 171
+      },
+      {
+        "type": "table_cell",
+        "text": "front-proxy-ca.crt",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 171,
+        "end_line": 171
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-controller-manager",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 171,
+        "end_line": 171
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 171,
+        "end_line": 171
+      },
+      {
+        "type": "table_cell",
+        "text": "--requestheader-client-ca-file",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 171,
+        "end_line": 171
+      },
+      {
+        "type": "table_cell",
+        "text": "front-proxy-client",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 172,
+        "end_line": 172
+      },
+      {
+        "type": "table_cell",
+        "text": "front-proxy-client.key",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 172,
+        "end_line": 172
+      },
+      {
+        "type": "table_cell",
+        "text": "front-proxy-client.crt",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 172,
+        "end_line": 172
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-apiserver",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 172,
+        "end_line": 172
+      },
+      {
+        "type": "table_cell",
+        "text": "--proxy-client-key-file",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 172,
+        "end_line": 172
+      },
+      {
+        "type": "table_cell",
+        "text": "--proxy-client-cert-file",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 172,
+        "end_line": 172
+      },
+      {
+        "type": "table_cell",
+        "text": "etcd-ca",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "table_cell",
+        "text": "etcd/ca.key",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "table_cell",
+        "text": "etcd/ca.crt",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "table_cell",
+        "text": "etcd",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "table_cell",
+        "text": "--trusted-ca-file,--peer-trusted-ca-file",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-etcd",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 174,
+        "end_line": 174
+      },
+      {
+        "type": "table_cell",
+        "text": "etcd/server.key",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 174,
+        "end_line": 174
+      },
+      {
+        "type": "table_cell",
+        "text": "etcd/server.crt",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 174,
+        "end_line": 174
+      },
+      {
+        "type": "table_cell",
+        "text": "etcd",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 174,
+        "end_line": 174
+      },
+      {
+        "type": "table_cell",
+        "text": "--key-file",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 174,
+        "end_line": 174
+      },
+      {
+        "type": "table_cell",
+        "text": "--cert-file",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 174,
+        "end_line": 174
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-etcd-peer",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 175,
+        "end_line": 175
+      },
+      {
+        "type": "table_cell",
+        "text": "etcd/peer.key",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 175,
+        "end_line": 175
+      },
+      {
+        "type": "table_cell",
+        "text": "etcd/peer.crt",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 175,
+        "end_line": 175
+      },
+      {
+        "type": "table_cell",
+        "text": "etcd",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 175,
+        "end_line": 175
+      },
+      {
+        "type": "table_cell",
+        "text": "--peer-key-file",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 175,
+        "end_line": 175
+      },
+      {
+        "type": "table_cell",
+        "text": "--peer-cert-file",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 175,
+        "end_line": 175
+      },
+      {
+        "type": "table_cell",
+        "text": "etcd-ca",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 176,
+        "end_line": 176
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 176,
+        "end_line": 176
+      },
+      {
+        "type": "table_cell",
+        "text": "etcd/ca.crt",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 176,
+        "end_line": 176
+      },
+      {
+        "type": "table_cell",
+        "text": "etcdctl",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 176,
+        "end_line": 176
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 176,
+        "end_line": 176
+      },
+      {
+        "type": "table_cell",
+        "text": "--cacert",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 176,
+        "end_line": 176
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-etcd-healthcheck-client",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 177,
+        "end_line": 177
+      },
+      {
+        "type": "table_cell",
+        "text": "etcd/healthcheck-client.key",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 177,
+        "end_line": 177
+      },
+      {
+        "type": "table_cell",
+        "text": "etcd/healthcheck-client.crt",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 177,
+        "end_line": 177
+      },
+      {
+        "type": "table_cell",
+        "text": "etcdctl",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 177,
+        "end_line": 177
+      },
+      {
+        "type": "table_cell",
+        "text": "--key",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 177,
+        "end_line": 177
+      },
+      {
+        "type": "table_cell",
+        "text": "--cert",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 177,
+        "end_line": 177
+      },
+      {
+        "type": "paragraph",
+        "text": "Same considerations apply for the service account key pair:",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 179,
+        "end_line": 179
+      },
+      {
+        "type": "table_cell",
+        "text": "private key path",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 181,
+        "end_line": 181
+      },
+      {
+        "type": "table_cell",
+        "text": "public key path",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 181,
+        "end_line": 181
+      },
+      {
+        "type": "table_cell",
+        "text": "command",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 181,
+        "end_line": 181
+      },
+      {
+        "type": "table_cell",
+        "text": "argument",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 181,
+        "end_line": 181
+      },
+      {
+        "type": "table_cell",
+        "text": "sa.key",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 183,
+        "end_line": 183
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 183,
+        "end_line": 183
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-controller-manager",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 183,
+        "end_line": 183
+      },
+      {
+        "type": "table_cell",
+        "text": "--service-account-private-key-file",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 183,
+        "end_line": 183
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 184,
+        "end_line": 184
+      },
+      {
+        "type": "table_cell",
+        "text": "sa.pub",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 184,
+        "end_line": 184
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-apiserver",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 184,
+        "end_line": 184
+      },
+      {
+        "type": "table_cell",
+        "text": "--service-account-key-file",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 184,
+        "end_line": 184
+      },
+      {
+        "type": "paragraph",
+        "text": "The following example illustrates the file paths [from the previous tables](#certificate-paths)\nyou need to provide if you are generating all of your own keys and certificates:",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "start_line": 186,
+        "end_line": 187
+      },
+      {
+        "type": "code_block",
+        "text": "/etc/kubernetes/pki/etcd/ca.key\n/etc/kubernetes/pki/etcd/ca.crt\n/etc/kubernetes/pki/apiserver-etcd-client.key\n/etc/kubernetes/pki/apiserver-etcd-client.crt\n/etc/kubernetes/pki/ca.key\n/etc/kubernetes/pki/ca.crt\n/etc/kubernetes/pki/apiserver.key\n/etc/kubernetes/pki/apiserver.crt\n/etc/kubernetes/pki/apiserver-kubelet-client.key\n/etc/kubernetes/pki/apiserver-kubelet-client.crt\n/etc/kubernetes/pki/front-proxy-ca.key\n/etc/kubernetes/pki/front-proxy-ca.crt\n/etc/kubernetes/pki/front-proxy-client.key\n/etc/kubernetes/pki/front-proxy-client.crt\n/etc/kubernetes/pki/etcd/server.key\n/etc/kubernetes/pki/etcd/server.crt\n/etc/kubernetes/pki/etcd/peer.key\n/etc/kubernetes/pki/etcd/peer.crt\n/etc/kubernetes/pki/etcd/healthcheck-client.key\n/etc/kubernetes/pki/etcd/healthcheck-client.crt\n/etc/kubernetes/pki/sa.key\n/etc/kubernetes/pki/sa.pub\n",
+        "heading_path": [
+          "Configure certificates manually",
+          "Certificate paths"
+        ],
+        "info": "",
+        "start_line": 189,
+        "end_line": 212
+      },
+      {
+        "type": "paragraph",
+        "text": "You must manually configure these administrator accounts and service accounts:",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 216,
+        "end_line": 216
+      },
+      {
+        "type": "table_cell",
+        "text": "Filename",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 218,
+        "end_line": 218
+      },
+      {
+        "type": "table_cell",
+        "text": "Credential name",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 218,
+        "end_line": 218
+      },
+      {
+        "type": "table_cell",
+        "text": "Default CN",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 218,
+        "end_line": 218
+      },
+      {
+        "type": "table_cell",
+        "text": "O (in Subject)",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 218,
+        "end_line": 218
+      },
+      {
+        "type": "table_cell",
+        "text": "admin.conf",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 220,
+        "end_line": 220
+      },
+      {
+        "type": "table_cell",
+        "text": "default-admin",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 220,
+        "end_line": 220
+      },
+      {
+        "type": "table_cell",
+        "text": "kubernetes-admin",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 220,
+        "end_line": 220
+      },
+      {
+        "type": "table_cell",
+        "text": "`<admin-group>`",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 220,
+        "end_line": 220
+      },
+      {
+        "type": "table_cell",
+        "text": "super-admin.conf",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 221,
+        "end_line": 221
+      },
+      {
+        "type": "table_cell",
+        "text": "default-super-admin",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 221,
+        "end_line": 221
+      },
+      {
+        "type": "table_cell",
+        "text": "kubernetes-super-admin",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 221,
+        "end_line": 221
+      },
+      {
+        "type": "table_cell",
+        "text": "system:masters",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 221,
+        "end_line": 221
+      },
+      {
+        "type": "table_cell",
+        "text": "kubelet.conf",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 222,
+        "end_line": 222
+      },
+      {
+        "type": "table_cell",
+        "text": "default-auth",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 222,
+        "end_line": 222
+      },
+      {
+        "type": "table_cell",
+        "text": "system:node:`<nodeName>` (see note)",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 222,
+        "end_line": 222
+      },
+      {
+        "type": "table_cell",
+        "text": "system:nodes",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 222,
+        "end_line": 222
+      },
+      {
+        "type": "table_cell",
+        "text": "controller-manager.conf",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 223,
+        "end_line": 223
+      },
+      {
+        "type": "table_cell",
+        "text": "default-controller-manager",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 223,
+        "end_line": 223
+      },
+      {
+        "type": "table_cell",
+        "text": "system:kube-controller-manager",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 223,
+        "end_line": 223
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 223,
+        "end_line": 223
+      },
+      {
+        "type": "table_cell",
+        "text": "scheduler.conf",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 224,
+        "end_line": 224
+      },
+      {
+        "type": "table_cell",
+        "text": "default-scheduler",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 224,
+        "end_line": 224
+      },
+      {
+        "type": "table_cell",
+        "text": "system:kube-scheduler",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 224,
+        "end_line": 224
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 224,
+        "end_line": 224
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe value of `<nodeName>` for `kubelet.conf` **must** match precisely the value of the node name\nprovided by the kubelet as it registers with the apiserver. For further details, read the\n[Node Authorization](/docs/reference/access-authn-authz/node/).\n{{< /note >}}",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 226,
+        "end_line": 230
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nIn the above example `<admin-group>` is implementation specific. Some tools sign the\ncertificate in the default `admin.conf` to be part of the `system:masters` group.\n`system:masters` is a break-glass, super user group can bypass the authorization\nlayer of Kubernetes, such as RBAC. Also some tools do not generate a separate\n`super-admin.conf` with a certificate bound to this super user group.",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 232,
+        "end_line": 237
+      },
+      {
+        "type": "paragraph",
+        "text": "kubeadm generates two separate administrator certificates in kubeconfig files.\nOne is in `admin.conf` and has `Subject: O = kubeadm:cluster-admins, CN = kubernetes-admin`.\n`kubeadm:cluster-admins` is a custom group bound to the `cluster-admin` ClusterRole.\nThis file is generated on all kubeadm managed control plane machines.",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 239,
+        "end_line": 242
+      },
+      {
+        "type": "paragraph",
+        "text": "Another is in `super-admin.conf` that has `Subject: O = system:masters, CN = kubernetes-super-admin`.\nThis file is generated only on the node where `kubeadm init` was called.\n{{< /note >}}",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 244,
+        "end_line": 246
+      },
+      {
+        "type": "list_item",
+        "text": "For each configuration, generate an x509 certificate/key pair with the\ngiven Common Name (CN) and Organization (O).",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 248,
+        "end_line": 249
+      },
+      {
+        "type": "list_item",
+        "text": "Run `kubectl` as follows for each configuration:",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 251,
+        "end_line": 251
+      },
+      {
+        "type": "code_block",
+        "text": "KUBECONFIG=<filename> kubectl config set-cluster default-cluster --server=https://<host ip>:6443 --certificate-authority <path-to-kubernetes-ca> --embed-certs\nKUBECONFIG=<filename> kubectl config set-credentials <credential-name> --client-key <path-to-key>.pem --client-certificate <path-to-cert>.pem --embed-certs\nKUBECONFIG=<filename> kubectl config set-context default-system --cluster default-cluster --user <credential-name>\nKUBECONFIG=<filename> kubectl config use-context default-system\n",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "info": "",
+        "start_line": 253,
+        "end_line": 258
+      },
+      {
+        "type": "paragraph",
+        "text": "These files are used as follows:",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 260,
+        "end_line": 260
+      },
+      {
+        "type": "table_cell",
+        "text": "Filename",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 262,
+        "end_line": 262
+      },
+      {
+        "type": "table_cell",
+        "text": "Command",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 262,
+        "end_line": 262
+      },
+      {
+        "type": "table_cell",
+        "text": "Comment",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 262,
+        "end_line": 262
+      },
+      {
+        "type": "table_cell",
+        "text": "admin.conf",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 264,
+        "end_line": 264
+      },
+      {
+        "type": "table_cell",
+        "text": "kubectl",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 264,
+        "end_line": 264
+      },
+      {
+        "type": "table_cell",
+        "text": "Configures administrator user for the cluster",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 264,
+        "end_line": 264
+      },
+      {
+        "type": "table_cell",
+        "text": "super-admin.conf",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 265,
+        "end_line": 265
+      },
+      {
+        "type": "table_cell",
+        "text": "kubectl",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 265,
+        "end_line": 265
+      },
+      {
+        "type": "table_cell",
+        "text": "Configures super administrator user for the cluster",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 265,
+        "end_line": 265
+      },
+      {
+        "type": "table_cell",
+        "text": "kubelet.conf",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 266,
+        "end_line": 266
+      },
+      {
+        "type": "table_cell",
+        "text": "kubelet",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 266,
+        "end_line": 266
+      },
+      {
+        "type": "table_cell",
+        "text": "One required for each node in the cluster.",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 266,
+        "end_line": 266
+      },
+      {
+        "type": "table_cell",
+        "text": "controller-manager.conf",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 267,
+        "end_line": 267
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-controller-manager",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 267,
+        "end_line": 267
+      },
+      {
+        "type": "table_cell",
+        "text": "Must be added to manifest in `manifests/kube-controller-manager.yaml`",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 267,
+        "end_line": 267
+      },
+      {
+        "type": "table_cell",
+        "text": "scheduler.conf",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 268,
+        "end_line": 268
+      },
+      {
+        "type": "table_cell",
+        "text": "kube-scheduler",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 268,
+        "end_line": 268
+      },
+      {
+        "type": "table_cell",
+        "text": "Must be added to manifest in `manifests/kube-scheduler.yaml`",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 268,
+        "end_line": 268
+      },
+      {
+        "type": "paragraph",
+        "text": "The following files illustrate full paths to the files listed in the previous table:",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "start_line": 270,
+        "end_line": 270
+      },
+      {
+        "type": "code_block",
+        "text": "/etc/kubernetes/admin.conf\n/etc/kubernetes/super-admin.conf\n/etc/kubernetes/kubelet.conf\n/etc/kubernetes/controller-manager.conf\n/etc/kubernetes/scheduler.conf\n",
+        "heading_path": [
+          "Configure certificates for user accounts"
+        ],
+        "info": "",
+        "start_line": 272,
+        "end_line": 278
+      }
+    ]
+  }
+}

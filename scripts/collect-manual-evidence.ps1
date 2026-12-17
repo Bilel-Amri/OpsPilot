@@ -1,11 +1,12 @@
-# OpsPilot S1 — collect the first REAL evidence snapshot manually (no MCP yet, no AI).
+# OpsPilot S1 - collect the first REAL evidence snapshot manually (no MCP yet, no AI).
 # Usage: ./scripts/collect-manual-evidence.ps1 -Scenario SC-01 [-PodName <name>]
+#        (| SC-02 | SC-03 | SC-04 | SC-05 | SC-06)
 #
 # Purpose (S1 exit criterion / gate G1): produce a first validated snapshot with
-# identity, timestamps, source and integrity hash for every observation — the
-# manual precursor of the S3 EvidenceItem schema (spec §10.3) and of the S2 MCP
-# tool outputs (spec §9.2). Missing data is recorded as an explicit
-# {"status": "unavailable", "reason": ...} record — NEVER fabricated (NFR-01).
+# identity, timestamps, source and integrity hash for every observation - the
+# manual precursor of the S3 EvidenceItem schema (spec section 10.3) and of the S2 MCP
+# tool outputs (spec section 9.2). Missing data is recorded as an explicit
+# {"status": "unavailable", "reason": ...} record - NEVER fabricated (NFR-01).
 #
 # Artifacts land in out/evidence/<SC>/ (git-ignored):
 #   pod_status.json, logs_current.json, logs_previous.json, events.json,
@@ -13,7 +14,7 @@
 
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('SC-01', 'SC-02', 'SC-04')]
+    [ValidateSet('SC-01', 'SC-02', 'SC-03', 'SC-04', 'SC-05', 'SC-06')]
     [string]$Scenario,
 
     [Parameter(Mandatory = $false)]
@@ -71,9 +72,9 @@ foreach ($mode in @('current', 'previous')) {
     }
 }
 
-# --- 3. Events bound to THIS pod identity (involvedObject.uid), not just same-name (spec §10.4) ---
+# --- 3. Events bound to THIS pod identity (involvedObject.uid), not just same-name (spec section 10.4) ---
 $eventsJson = kubectl get events -n opspilot-lab -o json --field-selector "involvedObject.name=$PodName" | ConvertFrom-Json
-# Second filter on UID: same-name pods across restarts are different identities (spec §10.4).
+# Second filter on UID: same-name pods across restarts are different identities (spec section 10.4).
 $uidEvents = @($eventsJson.items | Where-Object { $_.involvedObject.uid -eq $podUid })
 @{
     status        = "collected"
@@ -84,7 +85,7 @@ $uidEvents = @($eventsJson.items | Where-Object { $_.involvedObject.uid -eq $pod
     items         = $uidEvents
 } | ConvertTo-Json -Depth 16 | Set-Content -Encoding UTF8 (Join-Path $OutDir 'events.json')
 
-# --- 4. Snapshot manifest: context + integrity hashes (precursor of snapshot_id/payload_hash, spec §10.3) ---
+# --- 4. Snapshot manifest: context + integrity hashes (precursor of snapshot_id/payload_hash, spec section 10.3) ---
 $clusterVersion = (kubectl version -o json 2>$null | ConvertFrom-Json).serverVersion.gitVersion
 $files = @('pod_status.json', 'logs_current.json', 'logs_previous.json', 'events.json')
 $hashes = @{}
@@ -100,9 +101,9 @@ foreach ($f in $files) {
     pod_name           = $PodName
     pod_uid            = $podUid
     pod_resource_version = $resourceVersion
-    collected_by       = "manual kubectl (S1-09) — MCP collection arrives in S2"
+    collected_by       = "manual kubectl (S1-09) - MCP collection arrives in S2"
     payload_sha256     = $hashes
-    notes              = "resourceVersion is an API object version, NOT a timestamp (spec §10.4) — never used as a clock."
+    notes              = "resourceVersion is an API object version, NOT a timestamp (spec section 10.4) - never used as a clock."
 } | ConvertTo-Json | Set-Content -Encoding UTF8 (Join-Path $OutDir 'snapshot_manifest.json')
 
 Write-Output ''

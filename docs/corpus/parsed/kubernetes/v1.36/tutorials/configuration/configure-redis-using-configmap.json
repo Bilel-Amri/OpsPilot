@@ -1,0 +1,802 @@
+{
+  "document_id": "kubernetes-v1.36-tutorials-configuration-configure-redis-using-configmap",
+  "topic": "configure-redis-using-configmap",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "supplementary-tutorials",
+  "priority": "supplementary",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tutorials/configuration/configure-redis-using-configmap.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tutorials/configuration/configure-redis-using-configmap.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tutorials/configuration/configure-redis-using-configmap.md",
+  "git_blob_sha": "502f79f29fb868586d188ec87f55469b038cd4db",
+  "size_bytes": 5573,
+  "retrieved_at_utc": "2026-11-20T21:56:50+00:00",
+  "sha256": "ad765a7138b63c2ac7c7c2a7d98a6a92bbed56dbd93d837cd71d1d397124f566",
+  "front_matter": {
+    "reviewers": [
+      "eparis",
+      "pmorie"
+    ],
+    "title": "Configuring Redis using a ConfigMap",
+    "content_type": "tutorial",
+    "weight": 30
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 8
+  },
+  "title": "Configuring Redis using a ConfigMap",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"objectives\" %}}",
+        "raw_text": "{{% heading \"objectives\" %}}",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "level": 2,
+        "text": "Real World Example: Configuring Redis using a ConfigMap",
+        "raw_text": "Real World Example: Configuring Redis using a ConfigMap",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 251,
+        "end_line": 251
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "This page provides a real world example of how to configure Redis using a ConfigMap and builds upon the [Configure a Pod to Use a ConfigMap](/docs/tasks/configure-pod-container/configure-pod-configmap/) task.",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "list_item",
+        "text": "Create a ConfigMap with Redis configuration values",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "list_item",
+        "text": "Create a Redis Pod that mounts and uses the created ConfigMap",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "list_item",
+        "text": "Verify that the configuration was correctly applied.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "The example shown on this page works with `kubectl` 1.14 and above.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "list_item",
+        "text": "Understand [Configure a Pod to Use a ConfigMap](/docs/tasks/configure-pod-container/configure-pod-configmap/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- lessoncontent -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "Follow the steps below to configure a Redis cache using data stored in a ConfigMap.",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "First create a ConfigMap with an empty configuration block:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "code_block",
+        "text": "cat <<EOF >./example-redis-config.yaml\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: example-redis-config\ndata:\n  redis-config: \"\"\nEOF\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 44,
+        "end_line": 53
+      },
+      {
+        "type": "paragraph",
+        "text": "Apply the ConfigMap created above, along with a Redis pod manifest:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f example-redis-config.yaml\nkubectl apply -f https://raw.githubusercontent.com/kubernetes/website/main/content/en/examples/pods/config/redis-pod.yaml\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 57,
+        "end_line": 60
+      },
+      {
+        "type": "paragraph",
+        "text": "Examine the contents of the Redis pod manifest and note the following:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 62,
+        "end_line": 62
+      },
+      {
+        "type": "list_item",
+        "text": "A volume named `config` is created by `spec.volumes[1]`",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "type": "list_item",
+        "text": "The `key` and `path` under `spec.volumes[1].configMap.items[0]` exposes the `redis-config` key from the \n`example-redis-config` ConfigMap as a file named `redis.conf` on the `config` volume.",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 65,
+        "end_line": 66
+      },
+      {
+        "type": "list_item",
+        "text": "The `config` volume is then mounted at `/redis-master` by `spec.containers[0].volumeMounts[1]`.",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "type": "paragraph",
+        "text": "This has the net effect of exposing the data in `data.redis-config` from the `example-redis-config`\nConfigMap above as `/redis-master/redis.conf` inside the Pod.",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 69,
+        "end_line": 70
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/config/redis-pod.yaml\" %}}",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/config/redis-pod.yaml\" %}}"
+          }
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "Examine the created objects:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 74,
+        "end_line": 74
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod/redis configmap/example-redis-config \n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 76,
+        "end_line": 78
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see the following output:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 80,
+        "end_line": 80
+      },
+      {
+        "type": "code_block",
+        "text": "NAME        READY   STATUS    RESTARTS   AGE\npod/redis   1/1     Running   0          8s\n\nNAME                             DATA   AGE\nconfigmap/example-redis-config   1      14s\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "",
+        "start_line": 82,
+        "end_line": 88
+      },
+      {
+        "type": "paragraph",
+        "text": "Recall that we left `redis-config` key in the `example-redis-config` ConfigMap blank:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe configmap/example-redis-config\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 92,
+        "end_line": 94
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see an empty `redis-config` key:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 96,
+        "end_line": 96
+      },
+      {
+        "type": "code_block",
+        "text": "Name:         example-redis-config\nNamespace:    default\nLabels:       <none>\nAnnotations:  <none>\n\nData\n====\nredis-config:\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 98,
+        "end_line": 107
+      },
+      {
+        "type": "paragraph",
+        "text": "Use `kubectl exec` to enter the pod and run the `redis-cli` tool to check the current configuration:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 109,
+        "end_line": 109
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -it pod/redis -- redis-cli\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 111,
+        "end_line": 113
+      },
+      {
+        "type": "paragraph",
+        "text": "Check `maxmemory`:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "type": "code_block",
+        "text": "127.0.0.1:6379> CONFIG GET maxmemory\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 117,
+        "end_line": 119
+      },
+      {
+        "type": "paragraph",
+        "text": "It should show the default value of 0:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 121,
+        "end_line": 121
+      },
+      {
+        "type": "code_block",
+        "text": "1) \"maxmemory\"\n2) \"0\"\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 123,
+        "end_line": 126
+      },
+      {
+        "type": "paragraph",
+        "text": "Similarly, check `maxmemory-policy`:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 128,
+        "end_line": 128
+      },
+      {
+        "type": "code_block",
+        "text": "127.0.0.1:6379> CONFIG GET maxmemory-policy\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 130,
+        "end_line": 132
+      },
+      {
+        "type": "paragraph",
+        "text": "Which should also yield its default value of `noeviction`:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 134,
+        "end_line": 134
+      },
+      {
+        "type": "code_block",
+        "text": "1) \"maxmemory-policy\"\n2) \"noeviction\"\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 136,
+        "end_line": 139
+      },
+      {
+        "type": "paragraph",
+        "text": "Now let's add some configuration values to the `example-redis-config` ConfigMap:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 141,
+        "end_line": 141
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/config/example-redis-config.yaml\" %}}",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/config/example-redis-config.yaml\" %}}"
+          }
+        ],
+        "start_line": 143,
+        "end_line": 143
+      },
+      {
+        "type": "paragraph",
+        "text": "Apply the updated ConfigMap:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 145,
+        "end_line": 145
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f example-redis-config.yaml\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 147,
+        "end_line": 149
+      },
+      {
+        "type": "paragraph",
+        "text": "Confirm that the ConfigMap was updated:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 151,
+        "end_line": 151
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe configmap/example-redis-config\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 153,
+        "end_line": 155
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see the configuration values we just added:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 157,
+        "end_line": 157
+      },
+      {
+        "type": "code_block",
+        "text": "Name:         example-redis-config\nNamespace:    default\nLabels:       <none>\nAnnotations:  <none>\n\nData\n====\nredis-config:\n----\nmaxmemory 2mb\nmaxmemory-policy allkeys-lru\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 159,
+        "end_line": 171
+      },
+      {
+        "type": "paragraph",
+        "text": "Check the Redis Pod again using `redis-cli` via `kubectl exec` to see if the configuration was applied:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -it pod/redis -- redis-cli\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 175,
+        "end_line": 177
+      },
+      {
+        "type": "paragraph",
+        "text": "Check `maxmemory`:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 179,
+        "end_line": 179
+      },
+      {
+        "type": "code_block",
+        "text": "127.0.0.1:6379> CONFIG GET maxmemory\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 181,
+        "end_line": 183
+      },
+      {
+        "type": "paragraph",
+        "text": "It remains at the default value of 0:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 185,
+        "end_line": 185
+      },
+      {
+        "type": "code_block",
+        "text": "1) \"maxmemory\"\n2) \"0\"\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 187,
+        "end_line": 190
+      },
+      {
+        "type": "paragraph",
+        "text": "Similarly, `maxmemory-policy` remains at the `noeviction` default setting:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 192,
+        "end_line": 192
+      },
+      {
+        "type": "code_block",
+        "text": "127.0.0.1:6379> CONFIG GET maxmemory-policy\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 194,
+        "end_line": 196
+      },
+      {
+        "type": "paragraph",
+        "text": "Returns:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 198,
+        "end_line": 198
+      },
+      {
+        "type": "code_block",
+        "text": "1) \"maxmemory-policy\"\n2) \"noeviction\"\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 200,
+        "end_line": 203
+      },
+      {
+        "type": "paragraph",
+        "text": "The configuration values have not changed because the Pod needs to be restarted to grab updated\nvalues from associated ConfigMaps. Let's delete and recreate the Pod:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 205,
+        "end_line": 206
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pod redis\nkubectl apply -f https://raw.githubusercontent.com/kubernetes/website/main/content/en/examples/pods/config/redis-pod.yaml\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 208,
+        "end_line": 211
+      },
+      {
+        "type": "paragraph",
+        "text": "Now re-check the configuration values one last time:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 213,
+        "end_line": 213
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -it pod/redis -- redis-cli\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 215,
+        "end_line": 217
+      },
+      {
+        "type": "paragraph",
+        "text": "Check `maxmemory`:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 219,
+        "end_line": 219
+      },
+      {
+        "type": "code_block",
+        "text": "127.0.0.1:6379> CONFIG GET maxmemory\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 221,
+        "end_line": 223
+      },
+      {
+        "type": "paragraph",
+        "text": "It should now return the updated value of 2097152:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 225,
+        "end_line": 225
+      },
+      {
+        "type": "code_block",
+        "text": "1) \"maxmemory\"\n2) \"2097152\"\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 227,
+        "end_line": 230
+      },
+      {
+        "type": "paragraph",
+        "text": "Similarly, `maxmemory-policy` has also been updated:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 232,
+        "end_line": 232
+      },
+      {
+        "type": "code_block",
+        "text": "127.0.0.1:6379> CONFIG GET maxmemory-policy\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 234,
+        "end_line": 236
+      },
+      {
+        "type": "paragraph",
+        "text": "It now reflects the desired value of `allkeys-lru`:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 238,
+        "end_line": 238
+      },
+      {
+        "type": "code_block",
+        "text": "1) \"maxmemory-policy\"\n2) \"allkeys-lru\"\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 240,
+        "end_line": 243
+      },
+      {
+        "type": "paragraph",
+        "text": "Clean up your work by deleting the created resources:",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "start_line": 245,
+        "end_line": 245
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pod/redis configmap/example-redis-config\n",
+        "heading_path": [
+          "Real World Example: Configuring Redis using a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 247,
+        "end_line": 249
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [ConfigMaps](/docs/tasks/configure-pod-container/configure-pod-configmap/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 254,
+        "end_line": 254
+      },
+      {
+        "type": "list_item",
+        "text": "Follow an example of [Updating configuration via a ConfigMap](/docs/tutorials/configuration/updating-configuration-via-a-configmap/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 255,
+        "end_line": 255
+      }
+    ]
+  }
+}

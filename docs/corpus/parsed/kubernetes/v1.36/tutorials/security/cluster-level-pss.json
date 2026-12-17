@@ -1,0 +1,846 @@
+{
+  "document_id": "kubernetes-v1.36-tutorials-security-cluster-level-pss",
+  "topic": "cluster-level-pss",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "supplementary-tutorials",
+  "priority": "supplementary",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tutorials/security/cluster-level-pss.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tutorials/security/cluster-level-pss.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tutorials/security/cluster-level-pss.md",
+  "git_blob_sha": "bc6f8fcc95a525518c236516efa33b1e7382f236",
+  "size_bytes": 12890,
+  "retrieved_at_utc": "2026-11-20T21:56:55+00:00",
+  "sha256": "fa19cf3ed1884e577d2feaaf4258bee4ef334e06b2fc73ebee2e3146c5122f18",
+  "front_matter": {
+    "title": "Apply Pod Security Standards at the Cluster Level",
+    "content_type": "tutorial",
+    "weight": 10
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Apply Pod Security Standards at the Cluster Level",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "level": 2,
+        "text": "Choose the right Pod Security Standard to apply",
+        "raw_text": "Choose the right Pod Security Standard to apply",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "level": 2,
+        "text": "Set modes, versions and standards",
+        "raw_text": "Set modes, versions and standards",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "start_line": 159,
+        "end_line": 159
+      },
+      {
+        "level": 2,
+        "text": "Clean up",
+        "raw_text": "Clean up",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 309,
+        "end_line": 309
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 320,
+        "end_line": 320
+      }
+    ],
+    "blocks": [
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% alert title=\"Note\" %}}\nThis tutorial applies only for new clusters.\n{{% /alert %}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "alert",
+            "syntax": "percent",
+            "raw": "{{% alert title=\"Note\" %}}"
+          },
+          {
+            "name": "/alert",
+            "syntax": "percent",
+            "raw": "{{% /alert %}}"
+          }
+        ],
+        "start_line": 7,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "Pod Security is an admission controller that carries out checks against the Kubernetes\n[Pod Security Standards](/docs/concepts/security/pod-security-standards/) when new pods are\ncreated. It is a feature GA'ed in v1.25.\nThis tutorial shows you how to enforce the `baseline` Pod Security\nStandard at the cluster level which applies a standard configuration\nto all namespaces in a cluster.",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 16
+      },
+      {
+        "type": "paragraph",
+        "text": "To apply Pod Security Standards to specific namespaces, refer to\n[Apply Pod Security Standards at the namespace level](/docs/tutorials/security/ns-level-pss).",
+        "heading_path": [],
+        "start_line": 18,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are running a version of Kubernetes other than v{{< skew currentVersion >}},\ncheck the documentation for that version.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 21,
+        "end_line": 22
+      },
+      {
+        "type": "paragraph",
+        "text": "Install the following on your workstation:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "list_item",
+        "text": "[kind](https://kind.sigs.k8s.io/docs/user/quick-start/#installation)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "[kubectl](/docs/tasks/tools/)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "paragraph",
+        "text": "This tutorial demonstrates what you can configure for a Kubernetes cluster that you fully\ncontrol. If you are learning how to configure Pod Security Admission for a managed cluster\nwhere you are not able to configure the control plane, read\n[Apply Pod Security Standards at the namespace level](/docs/tutorials/security/ns-level-pss).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 31,
+        "end_line": 34
+      },
+      {
+        "type": "paragraph",
+        "text": "[Pod Security Admission](/docs/concepts/security/pod-security-admission/)\nlets you apply built-in [Pod Security Standards](/docs/concepts/security/pod-security-standards/)\nwith the following modes: `enforce`, `audit`, and `warn`.",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "start_line": 38,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "To gather information that helps you to choose the Pod Security Standards\nthat are most appropriate for your configuration, do the following:",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "start_line": 42,
+        "end_line": 43
+      },
+      {
+        "type": "list_item",
+        "text": "Create a cluster with no Pod Security Standards applied:",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "type": "code_block",
+        "text": "kind create cluster --name psa-wo-cluster-pss\n",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 47,
+        "end_line": 49
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "type": "code_block",
+        "text": "Creating cluster \"psa-wo-cluster-pss\" ...\n✓ Ensuring node image (kindest/node:v{{< skew currentPatchVersion >}}) 🖼\n✓ Preparing nodes 📦\n✓ Writing configuration 📜\n✓ Starting control-plane 🕹️\n✓ Installing CNI 🔌\n✓ Installing StorageClass 💾\nSet kubectl context to \"kind-psa-wo-cluster-pss\"\nYou can now use your cluster with:\n\nkubectl cluster-info --context kind-psa-wo-cluster-pss\n\nThanks for using kind! 😊\n",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "info": "",
+        "start_line": 51,
+        "end_line": 65
+      },
+      {
+        "type": "list_item",
+        "text": "Set the kubectl context to the new cluster:",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl cluster-info --context kind-psa-wo-cluster-pss\n",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 69,
+        "end_line": 71
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "type": "code_block",
+        "text": "Kubernetes control plane is running at https://127.0.0.1:61350\n\nCoreDNS is running at https://127.0.0.1:61350/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy\n\nTo further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.\n",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "info": "",
+        "start_line": 74,
+        "end_line": 80
+      },
+      {
+        "type": "list_item",
+        "text": "Get a list of namespaces in the cluster:",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "start_line": 82,
+        "end_line": 82
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get ns\n",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 84,
+        "end_line": 86
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "start_line": 87,
+        "end_line": 87
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                 STATUS   AGE\ndefault              Active   9m30s\nkube-node-lease      Active   9m32s\nkube-public          Active   9m32s\nkube-system          Active   9m32s\nlocal-path-storage   Active   9m26s\n",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "info": "",
+        "start_line": 88,
+        "end_line": 95
+      },
+      {
+        "type": "list_item",
+        "text": "Use `--dry-run=server` to understand what happens when different Pod Security Standards\nare applied:",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "start_line": 97,
+        "end_line": 98
+      },
+      {
+        "type": "list_item",
+        "text": "Privileged",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "start_line": 100,
+        "end_line": 100
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl label --dry-run=server --overwrite ns --all \\\npod-security.kubernetes.io/enforce=privileged\n",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 101,
+        "end_line": 104
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "start_line": 106,
+        "end_line": 106
+      },
+      {
+        "type": "code_block",
+        "text": "namespace/default labeled\nnamespace/kube-node-lease labeled\nnamespace/kube-public labeled\nnamespace/kube-system labeled\nnamespace/local-path-storage labeled\n",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "info": "",
+        "start_line": 107,
+        "end_line": 113
+      },
+      {
+        "type": "list_item",
+        "text": "Baseline",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl label --dry-run=server --overwrite ns --all \\\npod-security.kubernetes.io/enforce=baseline\n",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 115,
+        "end_line": 118
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "code_block",
+        "text": "namespace/default labeled\nnamespace/kube-node-lease labeled\nnamespace/kube-public labeled\nWarning: existing pods in namespace \"kube-system\" violate the new PodSecurity enforce level \"baseline:latest\"\nWarning: etcd-psa-wo-cluster-pss-control-plane (and 3 other pods): host namespaces, hostPath volumes\nWarning: kindnet-vzj42: non-default capabilities, host namespaces, hostPath volumes\nWarning: kube-proxy-m6hwf: host namespaces, hostPath volumes, privileged\nnamespace/kube-system labeled\nnamespace/local-path-storage labeled\n",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "info": "",
+        "start_line": 121,
+        "end_line": 131
+      },
+      {
+        "type": "list_item",
+        "text": "Restricted",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl label --dry-run=server --overwrite ns --all \\\npod-security.kubernetes.io/enforce=restricted\n",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 134,
+        "end_line": 137
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "start_line": 139,
+        "end_line": 139
+      },
+      {
+        "type": "code_block",
+        "text": "namespace/default labeled\nnamespace/kube-node-lease labeled\nnamespace/kube-public labeled\nWarning: existing pods in namespace \"kube-system\" violate the new PodSecurity enforce level \"restricted:latest\"\nWarning: coredns-7bb9c7b568-hsptc (and 1 other pod): unrestricted capabilities, runAsNonRoot != true, seccompProfile\nWarning: etcd-psa-wo-cluster-pss-control-plane (and 3 other pods): host namespaces, hostPath volumes, allowPrivilegeEscalation != false, unrestricted capabilities, restricted volume types, runAsNonRoot != true\nWarning: kindnet-vzj42: non-default capabilities, host namespaces, hostPath volumes, allowPrivilegeEscalation != false, unrestricted capabilities, restricted volume types, runAsNonRoot != true, seccompProfile\nWarning: kube-proxy-m6hwf: host namespaces, hostPath volumes, privileged, allowPrivilegeEscalation != false, unrestricted capabilities, restricted volume types, runAsNonRoot != true, seccompProfile\nnamespace/kube-system labeled\nWarning: existing pods in namespace \"local-path-storage\" violate the new PodSecurity enforce level \"restricted:latest\"\nWarning: local-path-provisioner-d6d9f7ffc-lw9lh: allowPrivilegeEscalation != false, unrestricted capabilities, runAsNonRoot != true, seccompProfile\nnamespace/local-path-storage labeled\n",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "info": "",
+        "start_line": 140,
+        "end_line": 153
+      },
+      {
+        "type": "paragraph",
+        "text": "From the previous output, you'll notice that applying the `privileged` Pod Security Standard shows no warnings\nfor any namespaces. However, `baseline` and `restricted` standards both have\nwarnings, specifically in the `kube-system` namespace.",
+        "heading_path": [
+          "Choose the right Pod Security Standard to apply"
+        ],
+        "start_line": 155,
+        "end_line": 157
+      },
+      {
+        "type": "paragraph",
+        "text": "In this section, you apply the following Pod Security Standards to the `latest` version:",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "start_line": 161,
+        "end_line": 161
+      },
+      {
+        "type": "list_item",
+        "text": "`baseline` standard in `enforce` mode.",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "start_line": 163,
+        "end_line": 163
+      },
+      {
+        "type": "list_item",
+        "text": "`restricted` standard in `warn` and `audit` mode.",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "start_line": 164,
+        "end_line": 164
+      },
+      {
+        "type": "paragraph",
+        "text": "The `baseline` Pod Security Standard provides a convenient\nmiddle ground that allows keeping the exemption list short and prevents known\nprivilege escalations.",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "start_line": 166,
+        "end_line": 168
+      },
+      {
+        "type": "paragraph",
+        "text": "Additionally, to prevent pods from failing in `kube-system`, you'll exempt the namespace\nfrom having Pod Security Standards applied.",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "start_line": 170,
+        "end_line": 171
+      },
+      {
+        "type": "paragraph",
+        "text": "When you implement Pod Security Admission in your own environment, consider the\nfollowing:",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "start_line": 173,
+        "end_line": 174
+      },
+      {
+        "type": "list_item",
+        "text": "Based on the risk posture applied to a cluster, a stricter Pod Security\nStandard like `restricted` might be a better choice.",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "start_line": 176,
+        "end_line": 177
+      },
+      {
+        "type": "list_item",
+        "text": "Exempting the `kube-system` namespace allows pods to run as\n`privileged` in this namespace. For real world use, the Kubernetes project\nstrongly recommends that you apply strict RBAC\npolicies that limit access to `kube-system`, following the principle of least\nprivilege.\nTo implement the preceding standards, do the following:",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "start_line": 178,
+        "end_line": 183
+      },
+      {
+        "type": "list_item",
+        "text": "Create a configuration file that can be consumed by the Pod Security\nAdmission Controller to implement these Pod Security Standards:",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "start_line": 184,
+        "end_line": 185
+      },
+      {
+        "type": "code_block",
+        "text": "mkdir -p /tmp/pss\ncat <<EOF > /tmp/pss/cluster-level-pss.yaml\napiVersion: apiserver.config.k8s.io/v1\nkind: AdmissionConfiguration\nplugins:\n- name: PodSecurity\n  configuration:\n    apiVersion: pod-security.admission.config.k8s.io/v1\n    kind: PodSecurityConfiguration\n    defaults:\n      enforce: \"baseline\"\n      enforce-version: \"latest\"\n      audit: \"restricted\"\n      audit-version: \"latest\"\n      warn: \"restricted\"\n      warn-version: \"latest\"\n    exemptions:\n      usernames: []\n      runtimeClasses: []\n      namespaces: [kube-system]\nEOF\n",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "info": "",
+        "start_line": 187,
+        "end_line": 209
+      },
+      {
+        "type": "list_item",
+        "text": "{{< note >}}\n`pod-security.admission.config.k8s.io/v1` configuration requires v1.25+.\nFor v1.23 and v1.24, use [v1beta1](https://v1-24.docs.kubernetes.io/docs/tasks/configure-pod-container/enforce-standards-admission-controller/).\nFor v1.22, use [v1alpha1](https://v1-22.docs.kubernetes.io/docs/tasks/configure-pod-container/enforce-standards-admission-controller/).\n{{< /note >}}",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 211,
+        "end_line": 215
+      },
+      {
+        "type": "list_item",
+        "text": "Configure the API server to consume this file during cluster creation:",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "start_line": 218,
+        "end_line": 218
+      },
+      {
+        "type": "code_block",
+        "text": "cat <<EOF > /tmp/pss/cluster-config.yaml\nkind: Cluster\napiVersion: kind.x-k8s.io/v1alpha4\nnodes:\n- role: control-plane\n  kubeadmConfigPatches:\n  - |\n    kind: ClusterConfiguration\n    apiServer:\n        extraArgs:\n          admission-control-config-file: /etc/config/cluster-level-pss.yaml\n        extraVolumes:\n          - name: accf\n            hostPath: /etc/config\n            mountPath: /etc/config\n            readOnly: false\n            pathType: \"DirectoryOrCreate\"\n  extraMounts:\n  - hostPath: /tmp/pss\n    containerPath: /etc/config\n    # optional: if set, the mount is read-only.\n    # default false\n    readOnly: false\n    # optional: if set, the mount needs SELinux relabeling.\n    # default false\n    selinuxRelabel: false\n    # optional: set propagation mode (None, HostToContainer or Bidirectional)\n    # see https://kubernetes.io/docs/concepts/storage/volumes/#mount-propagation\n    # default None\n    propagation: None\nEOF\n",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "info": "",
+        "start_line": 220,
+        "end_line": 252
+      },
+      {
+        "type": "list_item",
+        "text": "{{<note>}}\nIf you use Docker Desktop with *kind* on macOS, you can\nadd `/tmp` as a Shared Directory under the menu item\n**Preferences > Resources > File Sharing**.\n{{</note>}}",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{<note>}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{</note>}}"
+          }
+        ],
+        "start_line": 254,
+        "end_line": 258
+      },
+      {
+        "type": "list_item",
+        "text": "Create a cluster that uses Pod Security Admission to apply\nthese Pod Security Standards:",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "start_line": 260,
+        "end_line": 261
+      },
+      {
+        "type": "code_block",
+        "text": "kind create cluster --name psa-with-cluster-pss --config /tmp/pss/cluster-config.yaml\n",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 263,
+        "end_line": 265
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "start_line": 266,
+        "end_line": 266
+      },
+      {
+        "type": "code_block",
+        "text": "Creating cluster \"psa-with-cluster-pss\" ...\n ✓ Ensuring node image (kindest/node:v{{< skew currentPatchVersion >}}) 🖼\n ✓ Preparing nodes 📦\n ✓ Writing configuration 📜\n ✓ Starting control-plane 🕹️\n ✓ Installing CNI 🔌\n ✓ Installing StorageClass 💾\nSet kubectl context to \"kind-psa-with-cluster-pss\"\nYou can now use your cluster with:\n\nkubectl cluster-info --context kind-psa-with-cluster-pss\n\nHave a question, bug, or feature request? Let us know! https://kind.sigs.k8s.io/#community 🙂\n",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "info": "",
+        "start_line": 267,
+        "end_line": 281
+      },
+      {
+        "type": "list_item",
+        "text": "Point kubectl to the cluster:",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "start_line": 283,
+        "end_line": 283
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl cluster-info --context kind-psa-with-cluster-pss\n",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 284,
+        "end_line": 286
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "start_line": 287,
+        "end_line": 287
+      },
+      {
+        "type": "code_block",
+        "text": "Kubernetes control plane is running at https://127.0.0.1:63855\nCoreDNS is running at https://127.0.0.1:63855/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy\n\nTo further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.\n",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "info": "",
+        "start_line": 288,
+        "end_line": 293
+      },
+      {
+        "type": "list_item",
+        "text": "Create a Pod in the default namespace:",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "start_line": 295,
+        "end_line": 295
+      },
+      {
+        "type": "list_item",
+        "text": "{{% code_sample file=\"security/example-baseline-pod.yaml\" %}}",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"security/example-baseline-pod.yaml\" %}}"
+          }
+        ],
+        "start_line": 297,
+        "end_line": 297
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/security/example-baseline-pod.yaml\n",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 299,
+        "end_line": 301
+      },
+      {
+        "type": "list_item",
+        "text": "The pod is started normally, but the output includes a warning:",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "start_line": 303,
+        "end_line": 303
+      },
+      {
+        "type": "code_block",
+        "text": "Warning: would violate PodSecurity \"restricted:latest\": allowPrivilegeEscalation != false (container \"nginx\" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container \"nginx\" must set securityContext.capabilities.drop=[\"ALL\"]), runAsNonRoot != true (pod or container \"nginx\" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container \"nginx\" must set securityContext.seccompProfile.type to \"RuntimeDefault\" or \"Localhost\")\npod/nginx created\n",
+        "heading_path": [
+          "Set modes, versions and standards"
+        ],
+        "info": "",
+        "start_line": 304,
+        "end_line": 307
+      },
+      {
+        "type": "paragraph",
+        "text": "Now delete the clusters which you created above by running the following command:",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 311,
+        "end_line": 311
+      },
+      {
+        "type": "code_block",
+        "text": "kind delete cluster --name psa-with-cluster-pss\n",
+        "heading_path": [
+          "Clean up"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 313,
+        "end_line": 315
+      },
+      {
+        "type": "code_block",
+        "text": "kind delete cluster --name psa-wo-cluster-pss\n",
+        "heading_path": [
+          "Clean up"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 316,
+        "end_line": 318
+      },
+      {
+        "type": "list_item",
+        "text": "Run a\n[shell script](/examples/security/kind-with-cluster-level-baseline-pod-security.sh)\nto perform all the preceding steps at once:",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 322,
+        "end_line": 324
+      },
+      {
+        "type": "list_item",
+        "text": "Create a Pod Security Standards based cluster level Configuration",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 325,
+        "end_line": 325
+      },
+      {
+        "type": "list_item",
+        "text": "Create a file to let API server consume this configuration",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 326,
+        "end_line": 326
+      },
+      {
+        "type": "list_item",
+        "text": "Create a cluster that creates an API server with this configuration",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 327,
+        "end_line": 327
+      },
+      {
+        "type": "list_item",
+        "text": "Set kubectl context to this new cluster",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 328,
+        "end_line": 328
+      },
+      {
+        "type": "list_item",
+        "text": "Create a minimal pod yaml file",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 329,
+        "end_line": 329
+      },
+      {
+        "type": "list_item",
+        "text": "Apply this file to create a Pod in the new cluster",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 330,
+        "end_line": 330
+      },
+      {
+        "type": "list_item",
+        "text": "[Pod Security Admission](/docs/concepts/security/pod-security-admission/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 331,
+        "end_line": 331
+      },
+      {
+        "type": "list_item",
+        "text": "[Pod Security Standards](/docs/concepts/security/pod-security-standards/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 332,
+        "end_line": 332
+      },
+      {
+        "type": "list_item",
+        "text": "[Apply Pod Security Standards at the namespace level](/docs/tutorials/security/ns-level-pss/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 333,
+        "end_line": 333
+      }
+    ]
+  }
+}

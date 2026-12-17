@@ -1,0 +1,618 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-administer-cluster-kubelet-config-file",
+  "topic": "kubelet-config-file",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/administer-cluster/kubelet-config-file.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/administer-cluster/kubelet-config-file.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/administer-cluster/kubelet-config-file.md",
+  "git_blob_sha": "f58ebd9781db302a3e12ed104625e259e9a58084",
+  "size_bytes": 11404,
+  "retrieved_at_utc": "2026-11-20T21:55:43+00:00",
+  "sha256": "bac15063bf39c4eabe145af52f156fd4b78a615cee6af6132fa0f3c673885c38",
+  "front_matter": {
+    "reviewers": [
+      "mtaufen",
+      "dawnchen"
+    ],
+    "title": "Set Kubelet Parameters Via A Configuration File",
+    "content_type": "task",
+    "weight": 330
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 8
+  },
+  "title": "Set Kubelet Parameters Via A Configuration File",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "level": 2,
+        "text": "Create the config file",
+        "raw_text": "Create the config file",
+        "heading_path": [
+          "Create the config file"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "level": 2,
+        "text": "Start a kubelet process configured via the config file",
+        "raw_text": "Start a kubelet process configured via the config file",
+        "heading_path": [
+          "Start a kubelet process configured via the config file"
+        ],
+        "start_line": 81,
+        "end_line": 81
+      },
+      {
+        "level": 2,
+        "text": "Drop-in directory for kubelet configuration files",
+        "raw_text": "Drop-in directory for kubelet configuration files {#kubelet-conf-d}",
+        "heading_path": [
+          "Drop-in directory for kubelet configuration files"
+        ],
+        "anchor_id": "kubelet-conf-d",
+        "start_line": 103,
+        "end_line": 103
+      },
+      {
+        "level": 3,
+        "text": "Kubelet configuration merging order",
+        "raw_text": "Kubelet configuration merging order",
+        "heading_path": [
+          "Drop-in directory for kubelet configuration files",
+          "Kubelet configuration merging order"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "level": 2,
+        "text": "Viewing the kubelet configuration",
+        "raw_text": "Viewing the kubelet configuration",
+        "heading_path": [
+          "Viewing the kubelet configuration"
+        ],
+        "start_line": 146,
+        "end_line": 146
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 296,
+        "end_line": 296
+      }
+    ],
+    "blocks": [
+      {
+        "type": "paragraph",
+        "text": "Some steps in this page use the `jq` tool. If you don't have `jq`, you can\ninstall it via your operating system's software sources, or fetch it from\n[https://jqlang.github.io/jq/](https://jqlang.github.io/jq/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 12,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "Some steps also involve installing `curl`, which can be installed via your\noperating system's software sources.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 16,
+        "end_line": 17
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "paragraph",
+        "text": "A subset of the kubelet's configuration parameters may be\nset via an on-disk config file, as a substitute for command-line flags.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 22,
+        "end_line": 23
+      },
+      {
+        "type": "paragraph",
+        "text": "Providing parameters via a config file is the recommended approach because\nit simplifies node deployment and configuration management.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 25,
+        "end_line": 26
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "paragraph",
+        "text": "The subset of the kubelet's configuration that can be configured via a file\nis defined by the\n[`KubeletConfiguration`](/docs/reference/config-api/kubelet-config.v1beta1/)\nstruct.",
+        "heading_path": [
+          "Create the config file"
+        ],
+        "start_line": 32,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "The configuration file must be a JSON or YAML representation of the parameters\nin this struct. Make sure the kubelet has read permissions on the file.",
+        "heading_path": [
+          "Create the config file"
+        ],
+        "start_line": 37,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is an example of what this file might look like:",
+        "heading_path": [
+          "Create the config file"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\naddress: \"192.168.0.8\"\nport: 20250\nserializeImagePulls: false\nevictionHard:\n    memory.available:  \"100Mi\"\n    nodefs.available:  \"10%\"\n    nodefs.inodesFree: \"5%\"\n    imagefs.available: \"15%\"\n    imagefs.inodesFree: \"5%\"\n",
+        "heading_path": [
+          "Create the config file"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 42,
+        "end_line": 54
+      },
+      {
+        "type": "paragraph",
+        "text": "In this example, the kubelet is configured with the following settings:",
+        "heading_path": [
+          "Create the config file"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "list_item",
+        "text": "`address`: The kubelet will serve on IP address `192.168.0.8`.",
+        "heading_path": [
+          "Create the config file"
+        ],
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "type": "list_item",
+        "text": "`port`: The kubelet will serve on port `20250`.",
+        "heading_path": [
+          "Create the config file"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "type": "list_item",
+        "text": "`serializeImagePulls`: Image pulls will be done in parallel.",
+        "heading_path": [
+          "Create the config file"
+        ],
+        "start_line": 60,
+        "end_line": 60
+      },
+      {
+        "type": "list_item",
+        "text": "`evictionHard`: The kubelet will evict Pods under one of the following conditions:",
+        "heading_path": [
+          "Create the config file"
+        ],
+        "start_line": 61,
+        "end_line": 61
+      },
+      {
+        "type": "list_item",
+        "text": "When the node's available memory drops below 100MiB.",
+        "heading_path": [
+          "Create the config file"
+        ],
+        "start_line": 63,
+        "end_line": 63
+      },
+      {
+        "type": "list_item",
+        "text": "When the node's main filesystem's available space is less than 10%.",
+        "heading_path": [
+          "Create the config file"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "type": "list_item",
+        "text": "When the image filesystem's available space is less than 15%.",
+        "heading_path": [
+          "Create the config file"
+        ],
+        "start_line": 65,
+        "end_line": 65
+      },
+      {
+        "type": "list_item",
+        "text": "When more than 95% of the node's main filesystem's inodes are in use.",
+        "heading_path": [
+          "Create the config file"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIn the example, by changing the default value of only one parameter for\nevictionHard, the default values of other parameters will not be inherited and\nwill be set to zero. In order to provide custom values, you should provide all\nthe threshold values respectively.\nAlternatively, you can set the MergeDefaultEvictionSettings to true in the kubelet\nconfiguration file, if any parameter is changed then the other parameters will inherit\ntheir default values instead of 0.\n{{< /note >}}",
+        "heading_path": [
+          "Create the config file"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 68,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "The `imagefs` is an optional filesystem that container runtimes use to store container\nimages and container writable layers.",
+        "heading_path": [
+          "Create the config file"
+        ],
+        "start_line": 78,
+        "end_line": 79
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIf you use kubeadm to initialize your cluster, use the kubelet-config while creating your cluster with `kubeadm init`.\nSee [configuring kubelet using kubeadm](/docs/setup/production-environment/tools/kubeadm/kubelet-integration/) for details.\n{{< /note >}}",
+        "heading_path": [
+          "Start a kubelet process configured via the config file"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 83,
+        "end_line": 86
+      },
+      {
+        "type": "paragraph",
+        "text": "Start the kubelet with the `--config` flag set to the path of the kubelet's config file.\nThe kubelet will then load its config from this file.",
+        "heading_path": [
+          "Start a kubelet process configured via the config file"
+        ],
+        "start_line": 88,
+        "end_line": 89
+      },
+      {
+        "type": "paragraph",
+        "text": "Note that command line flags which target the same value as a config file will override that value.\nThis helps ensure backwards compatibility with the command-line API.",
+        "heading_path": [
+          "Start a kubelet process configured via the config file"
+        ],
+        "start_line": 91,
+        "end_line": 92
+      },
+      {
+        "type": "paragraph",
+        "text": "Note that relative file paths in the kubelet config file are resolved relative to the\nlocation of the kubelet config file, whereas relative paths in command line flags are resolved\nrelative to the kubelet's current working directory.",
+        "heading_path": [
+          "Start a kubelet process configured via the config file"
+        ],
+        "start_line": 94,
+        "end_line": 96
+      },
+      {
+        "type": "paragraph",
+        "text": "Note that some default values differ between command-line flags and the kubelet config file.\nIf `--config` is provided and the values are not specified via the command line, the\ndefaults for the `KubeletConfiguration` version apply.\nIn the above example, this version is `kubelet.config.k8s.io/v1beta1`.",
+        "heading_path": [
+          "Start a kubelet process configured via the config file"
+        ],
+        "start_line": 98,
+        "end_line": 101
+      },
+      {
+        "type": "paragraph",
+        "text": "You can specify a drop-in configuration directory for the kubelet. By default, the kubelet does not look\nfor drop-in configuration files anywhere - you must specify a path.\nFor example: `--config-dir=/etc/kubernetes/kubelet.conf.d`",
+        "heading_path": [
+          "Drop-in directory for kubelet configuration files"
+        ],
+        "start_line": 105,
+        "end_line": 107
+      },
+      {
+        "type": "paragraph",
+        "text": "For Kubernetes v1.28 to v1.29, you can only specify `--config-dir` if you also set\nthe environment variable `KUBELET_CONFIG_DROPIN_DIR_ALPHA` for the kubelet process (the value\nof that variable does not matter).",
+        "heading_path": [
+          "Drop-in directory for kubelet configuration files"
+        ],
+        "start_line": 109,
+        "end_line": 111
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe suffix of a valid kubelet drop-in configuration file **must** be `.conf`. For instance: `99-kubelet-address.conf`\n{{< /note >}}",
+        "heading_path": [
+          "Drop-in directory for kubelet configuration files"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 113,
+        "end_line": 115
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet processes files in its config drop-in directory by sorting the **entire file name** alphanumerically.\nFor instance, `00-kubelet.conf` is processed first, and then overridden with a file named `01-kubelet.conf`.",
+        "heading_path": [
+          "Drop-in directory for kubelet configuration files"
+        ],
+        "start_line": 117,
+        "end_line": 118
+      },
+      {
+        "type": "paragraph",
+        "text": "These files may contain partial configurations but should not be invalid and must include type metadata, specifically `apiVersion` and `kind`. \nValidation is only performed on the final resulting configuration structure stored internally in the kubelet. \nThis offers flexibility in managing and merging kubelet configurations from different sources while preventing undesirable configurations. \nHowever, it is important to note that behavior varies based on the data type of the configuration fields.",
+        "heading_path": [
+          "Drop-in directory for kubelet configuration files"
+        ],
+        "start_line": 120,
+        "end_line": 123
+      },
+      {
+        "type": "paragraph",
+        "text": "Different data types in the kubelet configuration structure merge differently. See the\n[reference document](/docs/reference/node/kubelet-config-directory-merging/)\nfor more information.",
+        "heading_path": [
+          "Drop-in directory for kubelet configuration files"
+        ],
+        "start_line": 125,
+        "end_line": 127
+      },
+      {
+        "type": "paragraph",
+        "text": "On startup, the kubelet merges configuration from:",
+        "heading_path": [
+          "Drop-in directory for kubelet configuration files",
+          "Kubelet configuration merging order"
+        ],
+        "start_line": 131,
+        "end_line": 131
+      },
+      {
+        "type": "list_item",
+        "text": "Feature gates specified over the command line (lowest precedence).",
+        "heading_path": [
+          "Drop-in directory for kubelet configuration files",
+          "Kubelet configuration merging order"
+        ],
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "type": "list_item",
+        "text": "The kubelet configuration.",
+        "heading_path": [
+          "Drop-in directory for kubelet configuration files",
+          "Kubelet configuration merging order"
+        ],
+        "start_line": 134,
+        "end_line": 134
+      },
+      {
+        "type": "list_item",
+        "text": "Drop-in configuration files, according to sort order.",
+        "heading_path": [
+          "Drop-in directory for kubelet configuration files",
+          "Kubelet configuration merging order"
+        ],
+        "start_line": 135,
+        "end_line": 135
+      },
+      {
+        "type": "list_item",
+        "text": "Command line arguments excluding feature gates (highest precedence).",
+        "heading_path": [
+          "Drop-in directory for kubelet configuration files",
+          "Kubelet configuration merging order"
+        ],
+        "start_line": 136,
+        "end_line": 136
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe config drop-in dir mechanism for the kubelet is similar but different from how the `kubeadm` tool allows you to patch configuration.\nThe `kubeadm` tool uses a specific [patching strategy](/docs/setup/production-environment/tools/kubeadm/control-plane-flags/#patches)\nfor its configuration, whereas the only patch strategy for kubelet configuration drop-in files is `replace`.\nThe kubelet determines the order of merges based on sorting the **suffixes** alphanumerically,\nand replaces every field present in a higher priority file.\n{{< /note >}}",
+        "heading_path": [
+          "Drop-in directory for kubelet configuration files",
+          "Kubelet configuration merging order"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 138,
+        "end_line": 144
+      },
+      {
+        "type": "paragraph",
+        "text": "Since the configuration could now be spread over multiple files with this feature, if someone wants to inspect the final actuated configuration,\nthey can follow these steps to inspect the kubelet configuration:",
+        "heading_path": [
+          "Viewing the kubelet configuration"
+        ],
+        "start_line": 148,
+        "end_line": 149
+      },
+      {
+        "type": "list_item",
+        "text": "Start a proxy server using [`kubectl proxy`](/docs/reference/kubectl/generated/kubectl_proxy/) in your terminal.",
+        "heading_path": [
+          "Viewing the kubelet configuration"
+        ],
+        "start_line": 151,
+        "end_line": 151
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl proxy\n",
+        "heading_path": [
+          "Viewing the kubelet configuration"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 153,
+        "end_line": 155
+      },
+      {
+        "type": "list_item",
+        "text": "Which gives output like:",
+        "heading_path": [
+          "Viewing the kubelet configuration"
+        ],
+        "start_line": 157,
+        "end_line": 157
+      },
+      {
+        "type": "code_block",
+        "text": "Starting to serve on 127.0.0.1:8001\n",
+        "heading_path": [
+          "Viewing the kubelet configuration"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 159,
+        "end_line": 161
+      },
+      {
+        "type": "list_item",
+        "text": "Open another terminal window and use `curl` to fetch the kubelet configuration.\nReplace `<node-name>` with the actual name of your node:",
+        "heading_path": [
+          "Viewing the kubelet configuration"
+        ],
+        "start_line": 163,
+        "end_line": 164
+      },
+      {
+        "type": "code_block",
+        "text": "curl -X GET http://127.0.0.1:8001/api/v1/nodes/<node-name>/proxy/configz | jq .\n",
+        "heading_path": [
+          "Viewing the kubelet configuration"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 166,
+        "end_line": 168
+      },
+      {
+        "type": "code_block",
+        "text": "{\n  \"kubeletconfig\": {\n    \"enableServer\": true,\n    \"staticPodPath\": \"/var/run/kubernetes/static-pods\",\n    \"syncFrequency\": \"1m0s\",\n    \"fileCheckFrequency\": \"20s\",\n    \"httpCheckFrequency\": \"20s\",\n    \"address\": \"192.168.1.16\",\n    \"port\": 10250,\n    \"readOnlyPort\": 10255,\n    \"tlsCertFile\": \"/var/lib/kubelet/pki/kubelet.crt\",\n    \"tlsPrivateKeyFile\": \"/var/lib/kubelet/pki/kubelet.key\",\n    \"rotateCertificates\": true,\n    \"authentication\": {\n      \"x509\": {\n        \"clientCAFile\": \"/var/run/kubernetes/client-ca.crt\"\n      },\n      \"webhook\": {\n        \"enabled\": true,\n        \"cacheTTL\": \"2m0s\"\n      },\n      \"anonymous\": {\n        \"enabled\": true\n      }\n    },\n    \"authorization\": {\n      \"mode\": \"AlwaysAllow\",\n      \"webhook\": {\n        \"cacheAuthorizedTTL\": \"5m0s\",\n        \"cacheUnauthorizedTTL\": \"30s\"\n      }\n    },\n    \"registryPullQPS\": 5,\n    \"registryBurst\": 10,\n    \"eventRecordQPS\": 50,\n    \"eventBurst\": 100,\n    \"enableDebuggingHandlers\": true,\n    \"healthzPort\": 10248,\n    \"healthzBindAddress\": \"127.0.0.1\",\n    \"oomScoreAdj\": -999,\n    \"clusterDomain\": \"cluster.local\",\n    \"clusterDNS\": [\n      \"10.0.0.10\"\n    ],\n    \"streamingConnectionIdleTimeout\": \"4h0m0s\",\n    \"nodeStatusUpdateFrequency\": \"10s\",\n    \"nodeStatusReportFrequency\": \"5m0s\",\n    \"nodeLeaseDurationSeconds\": 40,\n    \"imageMinimumGCAge\": \"2m0s\",\n    \"imageMaximumGCAge\": \"0s\",\n    \"imageGCHighThresholdPercent\": 85,\n    \"imageGCLowThresholdPercent\": 80,\n    \"volumeStatsAggPeriod\": \"1m0s\",\n    \"cgroupsPerQOS\": true,\n    \"cgroupDriver\": \"systemd\",\n    \"cpuManagerPolicy\": \"none\",\n    \"cpuManagerReconcilePeriod\": \"10s\",\n    \"memoryManagerPolicy\": \"None\",\n    \"topologyManagerPolicy\": \"none\",\n    \"topologyManagerScope\": \"container\",\n    \"runtimeRequestTimeout\": \"2m0s\",\n    \"hairpinMode\": \"promiscuous-bridge\",\n    \"maxPods\": 110,\n    \"podPidsLimit\": -1,\n    \"resolvConf\": \"/run/systemd/resolve/resolv.conf\",\n    \"cpuCFSQuota\": true,\n    \"cpuCFSQuotaPeriod\": \"100ms\",\n    \"nodeStatusMaxImages\": 50,\n    \"maxOpenFiles\": 1000000,\n    \"contentType\": \"application/vnd.kubernetes.protobuf\",\n    \"kubeAPIQPS\": 50,\n    \"kubeAPIBurst\": 100,\n    \"serializeImagePulls\": true,\n    \"evictionHard\": {\n      \"imagefs.available\": \"15%\",\n      \"memory.available\": \"100Mi\",\n      \"nodefs.available\": \"10%\",\n      \"nodefs.inodesFree\": \"5%\",\n      \"imagefs.inodesFree\": \"5%\"\n    },\n    \"evictionPressureTransitionPeriod\": \"1m0s\",\n    \"mergeDefaultEvictionSettings\": false,\n    \"enableControllerAttachDetach\": true,\n    \"makeIPTablesUtilChains\": true,\n    \"iptablesMasqueradeBit\": 14,\n    \"iptablesDropBit\": 15,\n    \"featureGates\": {\n      \"AllAlpha\": false\n    },\n    \"failSwapOn\": false,\n    \"memorySwap\": {},\n    \"containerLogMaxSize\": \"10Mi\",\n    \"containerLogMaxFiles\": 5,\n    \"configMapAndSecretChangeDetectionStrategy\": \"Watch\",\n    \"enforceNodeAllocatable\": [\n      \"pods\"\n    ],\n    \"volumePluginDir\": \"/usr/libexec/kubernetes/kubelet-plugins/volume/exec/\",\n    \"logging\": {\n      \"format\": \"text\",\n      \"flushFrequency\": \"5s\",\n      \"verbosity\": 3,\n      \"options\": {\n        \"json\": {\n          \"infoBufferSize\": \"0\"\n        }\n      }\n    },\n    \"enableSystemLogHandler\": true,\n    \"enableSystemLogQuery\": false,\n    \"shutdownGracePeriod\": \"0s\",\n    \"shutdownGracePeriodCriticalPods\": \"0s\",\n    \"enableProfilingHandler\": true,\n    \"enableDebugFlagsHandler\": true,\n    \"seccompDefault\": false,\n    \"memoryThrottlingFactor\": 0.9,\n    \"registerNode\": true,\n    \"localStorageCapacityIsolation\": true,\n    \"containerRuntimeEndpoint\": \"unix:///var/run/crio/crio.sock\"\n  }\n}\n",
+        "heading_path": [
+          "Viewing the kubelet configuration"
+        ],
+        "info": "json",
+        "language": "json",
+        "start_line": 170,
+        "end_line": 292
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- discussion -->\n",
+        "heading_path": [
+          "Viewing the kubelet configuration"
+        ],
+        "start_line": 294,
+        "end_line": 294
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about kubelet configuration by checking the\n[`KubeletConfiguration`](/docs/reference/config-api/kubelet-config.v1beta1/)\nreference.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 298,
+        "end_line": 300
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about kubelet configuration merging in the\n[reference document](/docs/reference/node/kubelet-config-directory-merging).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 301,
+        "end_line": 302
+      }
+    ]
+  }
+}

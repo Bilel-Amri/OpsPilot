@@ -1,0 +1,786 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-debug-debug-cluster-crictl",
+  "topic": "crictl",
+  "domain_ids": [
+    "monitoring-and-debugging"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/debug/debug-cluster/crictl.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/debug/debug-cluster/crictl.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/debug/debug-cluster/crictl.md",
+  "git_blob_sha": "adf527fdd95cb9e0a575c6c42a9eb18295edb1c7",
+  "size_bytes": 7936,
+  "retrieved_at_utc": "2026-11-20T21:59:07+00:00",
+  "sha256": "4adf161b2b98693283ff85a666f08ce86c91b6a7f570f4b2e74ed18142e10890",
+  "front_matter": {
+    "reviewers": [
+      "Random-Liu",
+      "feiskyer",
+      "mrunalp"
+    ],
+    "title": "Debugging Kubernetes nodes with crictl",
+    "content_type": "task",
+    "weight": 30
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Debugging Kubernetes nodes with crictl",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "level": 2,
+        "text": "Installing crictl",
+        "raw_text": "Installing crictl",
+        "heading_path": [
+          "Installing crictl"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "level": 2,
+        "text": "General usage",
+        "raw_text": "General usage",
+        "heading_path": [
+          "General usage"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "level": 2,
+        "text": "Example crictl commands",
+        "raw_text": "Example crictl commands",
+        "heading_path": [
+          "Example crictl commands"
+        ],
+        "start_line": 71,
+        "end_line": 71
+      },
+      {
+        "level": 3,
+        "text": "List pods",
+        "raw_text": "List pods",
+        "heading_path": [
+          "Example crictl commands",
+          "List pods"
+        ],
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "level": 3,
+        "text": "List images",
+        "raw_text": "List images",
+        "heading_path": [
+          "Example crictl commands",
+          "List images"
+        ],
+        "start_line": 119,
+        "end_line": 119
+      },
+      {
+        "level": 3,
+        "text": "List containers",
+        "raw_text": "List containers",
+        "heading_path": [
+          "Example crictl commands",
+          "List containers"
+        ],
+        "start_line": 165,
+        "end_line": 165
+      },
+      {
+        "level": 3,
+        "text": "Execute a command in a running container",
+        "raw_text": "Execute a command in a running container",
+        "heading_path": [
+          "Example crictl commands",
+          "Execute a command in a running container"
+        ],
+        "start_line": 198,
+        "end_line": 198
+      },
+      {
+        "level": 3,
+        "text": "Get a container's logs",
+        "raw_text": "Get a container's logs",
+        "heading_path": [
+          "Example crictl commands",
+          "Get a container's logs"
+        ],
+        "start_line": 210,
+        "end_line": 210
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 238,
+        "end_line": 238
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.11\" state=\"stable\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.11\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "`crictl` is a command-line interface for CRI-compatible container runtimes.\nYou can use it to inspect and debug container runtimes and applications on a\nKubernetes node. `crictl` and its source are hosted in the\n[cri-tools](https://github.com/kubernetes-sigs/cri-tools) repository.",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "`crictl` requires a Linux operating system with a CRI runtime.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "You can download a compressed archive `crictl` from the cri-tools\n[release page](https://github.com/kubernetes-sigs/cri-tools/releases), for several\ndifferent architectures. Download the version that corresponds to your version\nof Kubernetes. Extract it and move it to a location on your system path, such as\n`/usr/local/bin/`.",
+        "heading_path": [
+          "Installing crictl"
+        ],
+        "start_line": 29,
+        "end_line": 33
+      },
+      {
+        "type": "paragraph",
+        "text": "The `crictl` command has several subcommands and runtime flags. Use\n`crictl help` or `crictl <subcommand> help` for more details.",
+        "heading_path": [
+          "General usage"
+        ],
+        "start_line": 37,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "You can set the endpoint for `crictl` by doing one of the following:",
+        "heading_path": [
+          "General usage"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "list_item",
+        "text": "Set the `--runtime-endpoint` and `--image-endpoint` flags.",
+        "heading_path": [
+          "General usage"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "Set the `CONTAINER_RUNTIME_ENDPOINT` and `IMAGE_SERVICE_ENDPOINT` environment\nvariables.",
+        "heading_path": [
+          "General usage"
+        ],
+        "start_line": 43,
+        "end_line": 44
+      },
+      {
+        "type": "list_item",
+        "text": "Set the endpoint in the configuration file `/etc/crictl.yaml`. To specify a\ndifferent file, use the `--config=PATH_TO_FILE` flag when you run `crictl`.",
+        "heading_path": [
+          "General usage"
+        ],
+        "start_line": 45,
+        "end_line": 46
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{<note>}}\nIf you don't set an endpoint, `crictl` attempts to connect to a list of known\nendpoints, which might result in an impact to performance.\n{{</note>}}",
+        "heading_path": [
+          "General usage"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{<note>}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{</note>}}"
+          }
+        ],
+        "start_line": 48,
+        "end_line": 51
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also specify timeout values when connecting to the server and enable or\ndisable debugging, by specifying `timeout` or `debug` values in the configuration\nfile or using the `--timeout` and `--debug` command-line flags.",
+        "heading_path": [
+          "General usage"
+        ],
+        "start_line": 53,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "To view or edit the current configuration, view or edit the contents of\n`/etc/crictl.yaml`. For example, the configuration when using the `containerd`\ncontainer runtime would be similar to this:",
+        "heading_path": [
+          "General usage"
+        ],
+        "start_line": 57,
+        "end_line": 59
+      },
+      {
+        "type": "code_block",
+        "text": "runtime-endpoint: unix:///var/run/containerd/containerd.sock\nimage-endpoint: unix:///var/run/containerd/containerd.sock\ntimeout: 10\ndebug: true\n",
+        "heading_path": [
+          "General usage"
+        ],
+        "info": "",
+        "start_line": 61,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "To learn more about `crictl`, refer to the [`crictl`\ndocumentation](https://github.com/kubernetes-sigs/cri-tools/blob/master/docs/crictl.md).",
+        "heading_path": [
+          "General usage"
+        ],
+        "start_line": 68,
+        "end_line": 69
+      },
+      {
+        "type": "paragraph",
+        "text": "The following examples show some `crictl` commands and example output.",
+        "heading_path": [
+          "Example crictl commands"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "List all pods:",
+        "heading_path": [
+          "Example crictl commands",
+          "List pods"
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "type": "code_block",
+        "text": "crictl pods\n",
+        "heading_path": [
+          "Example crictl commands",
+          "List pods"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 79,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Example crictl commands",
+          "List pods"
+        ],
+        "start_line": 83,
+        "end_line": 83
+      },
+      {
+        "type": "code_block",
+        "text": "POD ID              CREATED              STATE               NAME                         NAMESPACE           ATTEMPT\n926f1b5a1d33a       About a minute ago   Ready               sh-84d7dcf559-4r2gq          default             0\n4dccb216c4adb       About a minute ago   Ready               nginx-65899c769f-wv2gp       default             0\na86316e96fa89       17 hours ago         Ready               kube-proxy-gblk4             kube-system         0\n919630b8f81f1       17 hours ago         Ready               nvidia-device-plugin-zgbbv   kube-system         0\n",
+        "heading_path": [
+          "Example crictl commands",
+          "List pods"
+        ],
+        "info": "",
+        "start_line": 85,
+        "end_line": 91
+      },
+      {
+        "type": "paragraph",
+        "text": "List pods by name:",
+        "heading_path": [
+          "Example crictl commands",
+          "List pods"
+        ],
+        "start_line": 93,
+        "end_line": 93
+      },
+      {
+        "type": "code_block",
+        "text": "crictl pods --name nginx-65899c769f-wv2gp\n",
+        "heading_path": [
+          "Example crictl commands",
+          "List pods"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 95,
+        "end_line": 97
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Example crictl commands",
+          "List pods"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "type": "code_block",
+        "text": "POD ID              CREATED             STATE               NAME                     NAMESPACE           ATTEMPT\n4dccb216c4adb       2 minutes ago       Ready               nginx-65899c769f-wv2gp   default             0\n",
+        "heading_path": [
+          "Example crictl commands",
+          "List pods"
+        ],
+        "info": "",
+        "start_line": 101,
+        "end_line": 104
+      },
+      {
+        "type": "paragraph",
+        "text": "List pods by label:",
+        "heading_path": [
+          "Example crictl commands",
+          "List pods"
+        ],
+        "start_line": 106,
+        "end_line": 106
+      },
+      {
+        "type": "code_block",
+        "text": "crictl pods --label run=nginx\n",
+        "heading_path": [
+          "Example crictl commands",
+          "List pods"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 108,
+        "end_line": 110
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Example crictl commands",
+          "List pods"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "type": "code_block",
+        "text": "POD ID              CREATED             STATE               NAME                     NAMESPACE           ATTEMPT\n4dccb216c4adb       2 minutes ago       Ready               nginx-65899c769f-wv2gp   default             0\n",
+        "heading_path": [
+          "Example crictl commands",
+          "List pods"
+        ],
+        "info": "",
+        "start_line": 114,
+        "end_line": 117
+      },
+      {
+        "type": "paragraph",
+        "text": "List all images:",
+        "heading_path": [
+          "Example crictl commands",
+          "List images"
+        ],
+        "start_line": 121,
+        "end_line": 121
+      },
+      {
+        "type": "code_block",
+        "text": "crictl images\n",
+        "heading_path": [
+          "Example crictl commands",
+          "List images"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 123,
+        "end_line": 125
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Example crictl commands",
+          "List images"
+        ],
+        "start_line": 127,
+        "end_line": 127
+      },
+      {
+        "type": "code_block",
+        "text": "IMAGE                                     TAG                 IMAGE ID            SIZE\nbusybox                                   latest              8c811b4aec35f       1.15MB\nk8s-gcrio.azureedge.net/hyperkube-amd64   v1.10.3             e179bbfe5d238       665MB\nk8s-gcrio.azureedge.net/pause-amd64       3.1                 da86e6ba6ca19       742kB\nnginx                                     latest              cd5239a0906a6       109MB\n",
+        "heading_path": [
+          "Example crictl commands",
+          "List images"
+        ],
+        "info": "",
+        "start_line": 129,
+        "end_line": 135
+      },
+      {
+        "type": "paragraph",
+        "text": "List images by repository:",
+        "heading_path": [
+          "Example crictl commands",
+          "List images"
+        ],
+        "start_line": 137,
+        "end_line": 137
+      },
+      {
+        "type": "code_block",
+        "text": "crictl images nginx\n",
+        "heading_path": [
+          "Example crictl commands",
+          "List images"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 139,
+        "end_line": 141
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Example crictl commands",
+          "List images"
+        ],
+        "start_line": 143,
+        "end_line": 143
+      },
+      {
+        "type": "code_block",
+        "text": "IMAGE               TAG                 IMAGE ID            SIZE\nnginx               latest              cd5239a0906a6       109MB\n",
+        "heading_path": [
+          "Example crictl commands",
+          "List images"
+        ],
+        "info": "",
+        "start_line": 145,
+        "end_line": 148
+      },
+      {
+        "type": "paragraph",
+        "text": "Only list image IDs:",
+        "heading_path": [
+          "Example crictl commands",
+          "List images"
+        ],
+        "start_line": 150,
+        "end_line": 150
+      },
+      {
+        "type": "code_block",
+        "text": "crictl images -q\n",
+        "heading_path": [
+          "Example crictl commands",
+          "List images"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 152,
+        "end_line": 154
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Example crictl commands",
+          "List images"
+        ],
+        "start_line": 156,
+        "end_line": 156
+      },
+      {
+        "type": "code_block",
+        "text": "sha256:8c811b4aec35f259572d0f79207bc0678df4c736eeec50bc9fec37ed936a472a\nsha256:e179bbfe5d238de6069f3b03fccbecc3fb4f2019af741bfff1233c4d7b2970c5\nsha256:da86e6ba6ca197bf6bc5e9d900febd906b133eaa4750e6bed647b0fbe50ed43e\nsha256:cd5239a0906a6ccf0562354852fae04bc5b52d72a2aff9a871ddb6bd57553569\n",
+        "heading_path": [
+          "Example crictl commands",
+          "List images"
+        ],
+        "info": "",
+        "start_line": 158,
+        "end_line": 163
+      },
+      {
+        "type": "paragraph",
+        "text": "List all containers:",
+        "heading_path": [
+          "Example crictl commands",
+          "List containers"
+        ],
+        "start_line": 167,
+        "end_line": 167
+      },
+      {
+        "type": "code_block",
+        "text": "crictl ps -a\n",
+        "heading_path": [
+          "Example crictl commands",
+          "List containers"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 169,
+        "end_line": 171
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Example crictl commands",
+          "List containers"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "code_block",
+        "text": "CONTAINER ID        IMAGE                                                                                                             CREATED             STATE               NAME                       ATTEMPT\n1f73f2d81bf98       busybox@sha256:141c253bc4c3fd0a201d32dc1f493bcf3fff003b6df416dea4f41046e0f37d47                                   7 minutes ago       Running             sh                         1\n9c5951df22c78       busybox@sha256:141c253bc4c3fd0a201d32dc1f493bcf3fff003b6df416dea4f41046e0f37d47                                   8 minutes ago       Exited              sh                         0\n87d3992f84f74       nginx@sha256:d0a8828cccb73397acb0073bf34f4d7d8aa315263f1e7806bf8c55d8ac139d5f                                     8 minutes ago       Running             nginx                      0\n1941fb4da154f       k8s-gcrio.azureedge.net/hyperkube-amd64@sha256:00d814b1f7763f4ab5be80c58e98140dfc69df107f253d7fdd714b30a714260a   18 hours ago        Running             kube-proxy                 0\n",
+        "heading_path": [
+          "Example crictl commands",
+          "List containers"
+        ],
+        "info": "",
+        "start_line": 175,
+        "end_line": 181
+      },
+      {
+        "type": "paragraph",
+        "text": "List running containers:",
+        "heading_path": [
+          "Example crictl commands",
+          "List containers"
+        ],
+        "start_line": 183,
+        "end_line": 183
+      },
+      {
+        "type": "code_block",
+        "text": "crictl ps\n",
+        "heading_path": [
+          "Example crictl commands",
+          "List containers"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 185,
+        "end_line": 187
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Example crictl commands",
+          "List containers"
+        ],
+        "start_line": 189,
+        "end_line": 189
+      },
+      {
+        "type": "code_block",
+        "text": "CONTAINER ID        IMAGE                                                                                                             CREATED             STATE               NAME                       ATTEMPT\n1f73f2d81bf98       busybox@sha256:141c253bc4c3fd0a201d32dc1f493bcf3fff003b6df416dea4f41046e0f37d47                                   6 minutes ago       Running             sh                         1\n87d3992f84f74       nginx@sha256:d0a8828cccb73397acb0073bf34f4d7d8aa315263f1e7806bf8c55d8ac139d5f                                     7 minutes ago       Running             nginx                      0\n1941fb4da154f       k8s-gcrio.azureedge.net/hyperkube-amd64@sha256:00d814b1f7763f4ab5be80c58e98140dfc69df107f253d7fdd714b30a714260a   17 hours ago        Running             kube-proxy                 0\n",
+        "heading_path": [
+          "Example crictl commands",
+          "List containers"
+        ],
+        "info": "",
+        "start_line": 191,
+        "end_line": 196
+      },
+      {
+        "type": "code_block",
+        "text": "crictl exec -i -t 1f73f2d81bf98 ls\n",
+        "heading_path": [
+          "Example crictl commands",
+          "Execute a command in a running container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 200,
+        "end_line": 202
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Example crictl commands",
+          "Execute a command in a running container"
+        ],
+        "start_line": 204,
+        "end_line": 204
+      },
+      {
+        "type": "code_block",
+        "text": "bin   dev   etc   home  proc  root  sys   tmp   usr   var\n",
+        "heading_path": [
+          "Example crictl commands",
+          "Execute a command in a running container"
+        ],
+        "info": "",
+        "start_line": 206,
+        "end_line": 208
+      },
+      {
+        "type": "paragraph",
+        "text": "Get all container logs:",
+        "heading_path": [
+          "Example crictl commands",
+          "Get a container's logs"
+        ],
+        "start_line": 212,
+        "end_line": 212
+      },
+      {
+        "type": "code_block",
+        "text": "crictl logs 87d3992f84f74\n",
+        "heading_path": [
+          "Example crictl commands",
+          "Get a container's logs"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 214,
+        "end_line": 216
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Example crictl commands",
+          "Get a container's logs"
+        ],
+        "start_line": 218,
+        "end_line": 218
+      },
+      {
+        "type": "code_block",
+        "text": "10.240.0.96 - - [06/Jun/2018:02:45:49 +0000] \"GET / HTTP/1.1\" 200 612 \"-\" \"curl/7.47.0\" \"-\"\n10.240.0.96 - - [06/Jun/2018:02:45:50 +0000] \"GET / HTTP/1.1\" 200 612 \"-\" \"curl/7.47.0\" \"-\"\n10.240.0.96 - - [06/Jun/2018:02:45:51 +0000] \"GET / HTTP/1.1\" 200 612 \"-\" \"curl/7.47.0\" \"-\"\n",
+        "heading_path": [
+          "Example crictl commands",
+          "Get a container's logs"
+        ],
+        "info": "",
+        "start_line": 220,
+        "end_line": 224
+      },
+      {
+        "type": "paragraph",
+        "text": "Get only the latest `N` lines of logs:",
+        "heading_path": [
+          "Example crictl commands",
+          "Get a container's logs"
+        ],
+        "start_line": 226,
+        "end_line": 226
+      },
+      {
+        "type": "code_block",
+        "text": "crictl logs --tail=1 87d3992f84f74\n",
+        "heading_path": [
+          "Example crictl commands",
+          "Get a container's logs"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 228,
+        "end_line": 230
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Example crictl commands",
+          "Get a container's logs"
+        ],
+        "start_line": 232,
+        "end_line": 232
+      },
+      {
+        "type": "code_block",
+        "text": "10.240.0.96 - - [06/Jun/2018:02:45:51 +0000] \"GET / HTTP/1.1\" 200 612 \"-\" \"curl/7.47.0\" \"-\"\n",
+        "heading_path": [
+          "Example crictl commands",
+          "Get a container's logs"
+        ],
+        "info": "",
+        "start_line": 234,
+        "end_line": 236
+      },
+      {
+        "type": "list_item",
+        "text": "[Learn more about `crictl`](https://github.com/kubernetes-sigs/cri-tools).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 240,
+        "end_line": 240
+      }
+    ]
+  }
+}

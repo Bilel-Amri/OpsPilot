@@ -1,0 +1,396 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-administer-cluster-switch-to-evented-pleg",
+  "topic": "switch-to-evented-pleg",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/administer-cluster/switch-to-evented-pleg.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/administer-cluster/switch-to-evented-pleg.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/administer-cluster/switch-to-evented-pleg.md",
+  "git_blob_sha": "f2130164908620f9f1d0ac5c3be493f182b468a1",
+  "size_bytes": 4323,
+  "retrieved_at_utc": "2026-11-20T21:58:46+00:00",
+  "sha256": "0888a935d0c96d0fd0260312ccc8c8edd84e9c9ffe2083379ff02ab9ef9cf4a0",
+  "front_matter": {
+    "title": "Switching from Polling to CRI Event-based Updates to Container Status",
+    "min-kubernetes-server-version": 1.26,
+    "content_type": "task",
+    "weight": 90
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 6
+  },
+  "title": "Switching from Polling to CRI Event-based Updates to Container Status",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "level": 2,
+        "text": "Why switch to Evented PLEG?",
+        "raw_text": "Why switch to Evented PLEG?",
+        "heading_path": [
+          "Why switch to Evented PLEG?"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "level": 2,
+        "text": "Switching to Evented PLEG",
+        "raw_text": "Switching to Evented PLEG",
+        "heading_path": [
+          "Switching to Evented PLEG"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 104,
+        "end_line": 104
+      }
+    ],
+    "blocks": [
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"EventedPLEG\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"EventedPLEG\" >}}"
+          }
+        ],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to migrate nodes to use event based updates for container status. The event-based\nimplementation reduces node resource consumption by the kubelet, compared to the legacy approach\nthat relies on polling.\nYou may know this feature as _evented Pod lifecycle event generator (PLEG)_. That's the name used\ninternally within the Kubernetes project for a key implementation detail.",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 17
+      },
+      {
+        "type": "paragraph",
+        "text": "The polling based approach is referred to as _generic PLEG_.",
+        "heading_path": [],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "list_item",
+        "text": "You need to run a version of Kubernetes that provides this feature.\nKubernetes v1.27 includes beta support for event-based container\nstatus updates. The feature is beta but is _disabled_ by default\nbecause it requires support from the container runtime.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 23,
+        "end_line": 26
+      },
+      {
+        "type": "list_item",
+        "text": "{{< version-check >}}\nIf you are running a different version of Kubernetes, check the documentation for that release.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 27,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "The container runtime in use must support container lifecycle events.\nThe kubelet automatically switches back to the legacy generic PLEG\nmechanism if the container runtime does not announce support for\ncontainer lifecycle events, even if you have this feature gate enabled.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 29,
+        "end_line": 32
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "The _Generic PLEG_ incurs non-negligible overhead due to frequent polling of container statuses.",
+        "heading_path": [
+          "Why switch to Evented PLEG?"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "This overhead is exacerbated by Kubelet's parallelized polling of container states, thus limiting\nits scalability and causing poor performance and reliability problems.",
+        "heading_path": [
+          "Why switch to Evented PLEG?"
+        ],
+        "start_line": 39,
+        "end_line": 40
+      },
+      {
+        "type": "list_item",
+        "text": "The goal of _Evented PLEG_ is to reduce unnecessary work during inactivity\nby replacing periodic polling.",
+        "heading_path": [
+          "Why switch to Evented PLEG?"
+        ],
+        "start_line": 41,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "Start the Kubelet with the [feature gate](/docs/reference/command-line-tools-reference/feature-gates/)\n`EventedPLEG` enabled. You can manage the kubelet feature gates editing the kubelet\n[config file](/docs/tasks/administer-cluster/kubelet-config-file/) and restarting the kubelet service.\nYou need to do this on each node where you are using this feature.",
+        "heading_path": [
+          "Switching to Evented PLEG"
+        ],
+        "start_line": 46,
+        "end_line": 49
+      },
+      {
+        "type": "list_item",
+        "text": "Make sure the node is [drained](/docs/tasks/administer-cluster/safely-drain-node/) before proceeding.",
+        "heading_path": [
+          "Switching to Evented PLEG"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "type": "list_item",
+        "text": "Start the container runtime with the container event generation enabled.",
+        "heading_path": [
+          "Switching to Evented PLEG"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "type": "list_item",
+        "text": "{{< tabs name=\"tab_with_code\" >}}\n{{% tab name=\"Containerd\" %}}\nVersion 1.7+\n{{% /tab %}}\n{{% tab name=\"CRI-O\" %}}\nVersion 1.26+",
+        "heading_path": [
+          "Switching to Evented PLEG"
+        ],
+        "shortcodes": [
+          {
+            "name": "tabs",
+            "syntax": "angle",
+            "raw": "{{< tabs name=\"tab_with_code\" >}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Containerd\" %}}"
+          },
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"CRI-O\" %}}"
+          }
+        ],
+        "start_line": 55,
+        "end_line": 60
+      },
+      {
+        "type": "list_item",
+        "text": "Check if the CRI-O is already configured to emit CRI events by verifying the configuration,",
+        "heading_path": [
+          "Switching to Evented PLEG"
+        ],
+        "start_line": 62,
+        "end_line": 62
+      },
+      {
+        "type": "code_block",
+        "text": "crio config | grep enable_pod_events\n",
+        "heading_path": [
+          "Switching to Evented PLEG"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 64,
+        "end_line": 66
+      },
+      {
+        "type": "list_item",
+        "text": "If it is enabled, the output should be similar to the following:",
+        "heading_path": [
+          "Switching to Evented PLEG"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "type": "code_block",
+        "text": "enable_pod_events = true\n",
+        "heading_path": [
+          "Switching to Evented PLEG"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 70,
+        "end_line": 72
+      },
+      {
+        "type": "list_item",
+        "text": "To enable it, start the CRI-O daemon with the flag `--enable-pod-events=true` or\nuse a dropin config with the following lines:",
+        "heading_path": [
+          "Switching to Evented PLEG"
+        ],
+        "start_line": 74,
+        "end_line": 75
+      },
+      {
+        "type": "code_block",
+        "text": "[crio.runtime]\nenable_pod_events: true\n",
+        "heading_path": [
+          "Switching to Evented PLEG"
+        ],
+        "info": "toml",
+        "language": "toml",
+        "start_line": 77,
+        "end_line": 80
+      },
+      {
+        "type": "list_item",
+        "text": "{{% /tab %}}\n{{< /tabs >}}",
+        "heading_path": [
+          "Switching to Evented PLEG"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "/tabs",
+            "syntax": "angle",
+            "raw": "{{< /tabs >}}"
+          }
+        ],
+        "start_line": 81,
+        "end_line": 82
+      },
+      {
+        "type": "list_item",
+        "text": "{{< version-check >}}",
+        "heading_path": [
+          "Switching to Evented PLEG"
+        ],
+        "shortcodes": [
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 84,
+        "end_line": 84
+      },
+      {
+        "type": "list_item",
+        "text": "Verify that the kubelet is using event-based container stage change monitoring.\nTo check, look for the term `EventedPLEG` in the kubelet logs.",
+        "heading_path": [
+          "Switching to Evented PLEG"
+        ],
+        "start_line": 86,
+        "end_line": 87
+      },
+      {
+        "type": "list_item",
+        "text": "The output should be similar to this:",
+        "heading_path": [
+          "Switching to Evented PLEG"
+        ],
+        "start_line": 89,
+        "end_line": 89
+      },
+      {
+        "type": "code_block",
+        "text": "I0314 11:10:13.909915 1105457 feature_gate.go:249] feature gates: &{map[EventedPLEG:true]}\n",
+        "heading_path": [
+          "Switching to Evented PLEG"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 91,
+        "end_line": 93
+      },
+      {
+        "type": "list_item",
+        "text": "If you have set `--v` to 4 and above, you might see more entries that indicate\nthat the kubelet is using event-based container state monitoring.",
+        "heading_path": [
+          "Switching to Evented PLEG"
+        ],
+        "start_line": 95,
+        "end_line": 96
+      },
+      {
+        "type": "code_block",
+        "text": "I0314 11:12:42.009542 1110177 evented.go:238] \"Evented PLEG: Generated pod status from the received event\" podUID=3b2c6172-b112-447a-ba96-94e7022912dc\nI0314 11:12:44.623326 1110177 evented.go:238] \"Evented PLEG: Generated pod status from the received event\" podUID=b3fba5ea-a8c5-4b76-8f43-481e17e8ec40\nI0314 11:12:44.714564 1110177 evented.go:238] \"Evented PLEG: Generated pod status from the received event\" podUID=b3fba5ea-a8c5-4b76-8f43-481e17e8ec40\n",
+        "heading_path": [
+          "Switching to Evented PLEG"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 98,
+        "end_line": 102
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about the design in the Kubernetes Enhancement Proposal (KEP):\n[Kubelet Evented PLEG for Better Performance](https://github.com/kubernetes/enhancements/blob/5b258a990adabc2ffdc9d84581ea6ed696f7ce6c/keps/sig-node/3386-kubelet-evented-pleg/README.md).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 106,
+        "end_line": 107
+      }
+    ]
+  }
+}

@@ -1,0 +1,443 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opspilot.local/contracts/v1/eqg-decision.schema.json",
+  "title": "OpsPilot EQGDecision v1",
+  "description": "Output contract for EQGReport.to_dict() from the deterministic Evidence Quality Gate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scenario_id",
+    "snapshot_id",
+    "incident_id",
+    "decision",
+    "permission",
+    "explanation",
+    "dimensions",
+    "issues",
+    "recommended_next_steps"
+  ],
+  "properties": {
+    "scenario_id": {
+      "type": "string",
+      "description": "Scenario identifier, for example SC-01."
+    },
+    "snapshot_id": {
+      "type": "string",
+      "description": "Evidence snapshot identifier. Empty only for an invalid snapshot."
+    },
+    "incident_id": {
+      "type": "string",
+      "description": "Incident identifier. Empty only for an invalid snapshot."
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "SUFFICIENT",
+        "PARTIAL",
+        "STALE",
+        "CONFLICTED",
+        "INVALID_PROVENANCE"
+      ]
+    },
+    "permission": {
+      "type": "string",
+      "enum": [
+        "confirmed_diagnosis_allowed_subject_to_claim_validation",
+        "tentative_hypotheses_only",
+        "request_new_evidence_collection",
+        "abstain_on_disputed_cause",
+        "reject_invalid_evidence_and_block_confirmation"
+      ],
+      "description": "What downstream diagnosis generation is allowed to do."
+    },
+    "explanation": {
+      "type": "string"
+    },
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provenance",
+        "completeness",
+        "freshness",
+        "consistency"
+      ],
+      "properties": {
+        "provenance": {
+          "$ref": "#/$defs/provenanceDimension"
+        },
+        "completeness": {
+          "$ref": "#/$defs/completenessDimension"
+        },
+        "freshness": {
+          "$ref": "#/$defs/freshnessDimension"
+        },
+        "consistency": {
+          "$ref": "#/$defs/consistencyDimension"
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "recommended_next_steps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "dimension",
+        "severity",
+        "message",
+        "evidence_ids",
+        "field"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dimension": {
+          "type": "string",
+          "enum": [
+            "provenance",
+            "completeness",
+            "freshness",
+            "consistency"
+          ]
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "invalid",
+            "block",
+            "warning",
+            "stale",
+            "conflict"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "field": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "provenanceDimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "checks",
+        "issues"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/snapshotMetadataCheck"
+              },
+              {
+                "$ref": "#/$defs/evidenceProvenanceCheck"
+              }
+            ]
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        }
+      }
+    },
+    "snapshotMetadataCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "passed"
+      ],
+      "properties": {
+        "code": {
+          "const": "snapshot_metadata"
+        },
+        "passed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "evidenceProvenanceCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "passed",
+        "items_checked"
+      ],
+      "properties": {
+        "code": {
+          "const": "evidence_provenance"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "items_checked": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "completenessDimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "checks",
+        "issues"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "warning",
+            "fail"
+          ]
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/completenessCheck"
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        }
+      }
+    },
+    "completenessCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "source_type",
+        "passed",
+        "evidence_ids"
+      ],
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "source_type": {
+          "type": "string"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "expected_absence": {
+          "type": "boolean"
+        },
+        "present": {
+          "type": "boolean"
+        },
+        "temporal_proof": {
+          "type": "string",
+          "enum": [
+            "observed_transition",
+            "pod_age",
+            "unavailable"
+          ]
+        }
+      }
+    },
+    "freshnessDimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "checks",
+        "issues"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "warning",
+            "fail",
+            "not_evaluated"
+          ]
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/freshnessCheck"
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        }
+      }
+    },
+    "freshnessCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "passed",
+        "evaluated",
+        "configured_max_age_seconds_by_source",
+        "sources_missing_age_policy",
+        "expected_pod_uid_configured",
+        "incident_window_configured"
+      ],
+      "properties": {
+        "code": {
+          "const": "freshness_policy"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "evaluated": {
+          "type": "boolean"
+        },
+        "configured_max_age_seconds_by_source": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "sources_missing_age_policy": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "expected_pod_uid_configured": {
+          "type": "boolean"
+        },
+        "incident_window_configured": {
+          "type": "boolean"
+        }
+      }
+    },
+    "consistencyDimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "checks",
+        "issues"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/podIdentityCheck"
+              },
+              {
+                "$ref": "#/$defs/sameTimeFactsCheck"
+              }
+            ]
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        }
+      }
+    },
+    "podIdentityCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "passed"
+      ],
+      "properties": {
+        "code": {
+          "const": "pod_identity"
+        },
+        "passed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "sameTimeFactsCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "passed",
+        "window_seconds"
+      ],
+      "properties": {
+        "code": {
+          "const": "same_time_facts"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "window_seconds": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "$comment": "Derived from eqg/models.py EQGReport.to_dict() and the per-dimension check builders in eqg/provenance.py, eqg/completeness.py, eqg/freshness.py and eqg/consistency.py."
+}

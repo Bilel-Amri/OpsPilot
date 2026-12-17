@@ -1,0 +1,1582 @@
+{
+  "document_id": "kubernetes-v1.36-tutorials-security-seccomp",
+  "topic": "seccomp",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "supplementary-tutorials",
+  "priority": "supplementary",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tutorials/security/seccomp.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tutorials/security/seccomp.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tutorials/security/seccomp.md",
+  "git_blob_sha": "078acd6e3a687d3723aa105ccc22db0e1a81ffd0",
+  "size_bytes": 20566,
+  "retrieved_at_utc": "2026-11-20T21:56:55+00:00",
+  "sha256": "547c8551cf4ffedb33ae431d3e93400d7e00f86d9a45b8966cc418a3571a3834",
+  "front_matter": {
+    "reviewers": [
+      "hasheddan",
+      "pjbgf",
+      "saschagrunert"
+    ],
+    "title": "Restrict a Container's Syscalls with seccomp",
+    "content_type": "tutorial",
+    "weight": 40,
+    "min-kubernetes-server-version": "v1.22"
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 10
+  },
+  "title": "Restrict a Container's Syscalls with seccomp",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"objectives\" %}}",
+        "raw_text": "{{% heading \"objectives\" %}}",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "level": 2,
+        "text": "Download example seccomp profiles",
+        "raw_text": "Download example seccomp profiles {#download-profiles}",
+        "heading_path": [
+          "Download example seccomp profiles"
+        ],
+        "anchor_id": "download-profiles",
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "level": 2,
+        "text": "Create a local Kubernetes cluster with kind",
+        "raw_text": "Create a local Kubernetes cluster with kind",
+        "heading_path": [
+          "Create a local Kubernetes cluster with kind"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "level": 2,
+        "text": "Create a Pod that uses the container runtime default seccomp profile",
+        "raw_text": "Create a Pod that uses the container runtime default seccomp profile",
+        "heading_path": [
+          "Create a Pod that uses the container runtime default seccomp profile"
+        ],
+        "start_line": 163,
+        "end_line": 163
+      },
+      {
+        "level": 2,
+        "text": "Create a Pod with a seccomp profile for syscall auditing",
+        "raw_text": "Create a Pod with a seccomp profile for syscall auditing",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "start_line": 201,
+        "end_line": 201
+      },
+      {
+        "level": 2,
+        "text": "Create a Pod with a seccomp profile that causes violation",
+        "raw_text": "Create a Pod with a seccomp profile that causes violation",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that causes violation"
+        ],
+        "start_line": 306,
+        "end_line": 306
+      },
+      {
+        "level": 2,
+        "text": "Create a Pod with a seccomp profile that only allows necessary syscalls",
+        "raw_text": "Create a Pod with a seccomp profile that only allows necessary syscalls",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that only allows necessary syscalls"
+        ],
+        "start_line": 345,
+        "end_line": 345
+      },
+      {
+        "level": 2,
+        "text": "Enable the use of `RuntimeDefault` as the default seccomp profile for all workloads",
+        "raw_text": "Enable the use of `RuntimeDefault` as the default seccomp profile for all workloads",
+        "heading_path": [
+          "Enable the use of `RuntimeDefault` as the default seccomp profile for all workloads"
+        ],
+        "start_line": 424,
+        "end_line": 424
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 528,
+        "end_line": 528
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.19\" state=\"stable\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.19\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "Seccomp stands for secure computing mode and has been a feature of the Linux\nkernel since version 2.6.12. It can be used to sandbox the privileges of a\nprocess, restricting the calls it is able to make from userspace into the\nkernel. Kubernetes lets you automatically apply seccomp profiles loaded onto a\n{{< glossary_tooltip text=\"node\" term_id=\"node\" >}} to your Pods and containers.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"node\" term_id=\"node\" >}}"
+          }
+        ],
+        "start_line": 16,
+        "end_line": 20
+      },
+      {
+        "type": "paragraph",
+        "text": "Identifying the privileges required for your workloads can be difficult. In this\ntutorial, you will go through how to load seccomp profiles into a local\nKubernetes cluster, how to apply them to a Pod, and how you can begin to craft\nprofiles that give only the necessary privileges to your container processes.",
+        "heading_path": [],
+        "start_line": 22,
+        "end_line": 25
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how to load seccomp profiles on a node",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how to apply a seccomp profile to a container",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "list_item",
+        "text": "Observe auditing of syscalls made by a container process",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "list_item",
+        "text": "Observe behavior when a missing profile is specified",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "Observe a violation of a seccomp profile",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how to create fine-grained seccomp profiles",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how to apply a container runtime default seccomp profile",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "In order to complete all steps in this tutorial, you must install\n[kind](/docs/tasks/tools/#kind) and [kubectl](/docs/tasks/tools/#kubectl).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 39,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "The commands used in the tutorial assume that you are using\n[Docker](https://www.docker.com/) as your container runtime. (The cluster that `kind` creates may\nuse a different container runtime internally). You could also use\n[Podman](https://podman.io/) but in that case, you would have to follow specific\n[instructions](https://kind.sigs.k8s.io/docs/user/rootless/) in order to complete the tasks\nsuccessfully.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 42,
+        "end_line": 47
+      },
+      {
+        "type": "paragraph",
+        "text": "This tutorial shows some examples that are still beta (since v1.25) and\nothers that use only generally available seccomp functionality. You should\nmake sure that your cluster is\n[configured correctly](https://kind.sigs.k8s.io/docs/user/quick-start/#setting-kubernetes-version)\nfor the version you are using.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 49,
+        "end_line": 53
+      },
+      {
+        "type": "paragraph",
+        "text": "The tutorial also uses the `curl` tool for downloading examples to your computer.\nYou can adapt the steps to use a different tool if you prefer.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 55,
+        "end_line": 56
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIt is not possible to apply a seccomp profile to a container running with\n`privileged: true` set in the container's `securityContext`. Privileged containers always\nrun as `Unconfined`.\n{{< /note >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 58,
+        "end_line": 62
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "The contents of these profiles will be explored later on, but for now go ahead\nand download them into a directory named `profiles/` so that they can be loaded\ninto the cluster.",
+        "heading_path": [
+          "Download example seccomp profiles"
+        ],
+        "start_line": 68,
+        "end_line": 70
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< tabs name=\"tab_with_code\" >}}\n{{< tab name=\"audit.json\" >}}\n{{% code_sample file=\"pods/security/seccomp/profiles/audit.json\" %}}\n{{< /tab >}}\n{{< tab name=\"violation.json\" >}}\n{{% code_sample file=\"pods/security/seccomp/profiles/violation.json\" %}}\n{{< /tab >}}\n{{< tab name=\"fine-grained.json\" >}}\n{{% code_sample file=\"pods/security/seccomp/profiles/fine-grained.json\" %}}\n{{< /tab >}}\n{{< /tabs >}}",
+        "heading_path": [
+          "Download example seccomp profiles"
+        ],
+        "shortcodes": [
+          {
+            "name": "tabs",
+            "syntax": "angle",
+            "raw": "{{< tabs name=\"tab_with_code\" >}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "angle",
+            "raw": "{{< tab name=\"audit.json\" >}}"
+          },
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/security/seccomp/profiles/audit.json\" %}}"
+          },
+          {
+            "name": "/tab",
+            "syntax": "angle",
+            "raw": "{{< /tab >}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "angle",
+            "raw": "{{< tab name=\"violation.json\" >}}"
+          },
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/security/seccomp/profiles/violation.json\" %}}"
+          },
+          {
+            "name": "/tab",
+            "syntax": "angle",
+            "raw": "{{< /tab >}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "angle",
+            "raw": "{{< tab name=\"fine-grained.json\" >}}"
+          },
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/security/seccomp/profiles/fine-grained.json\" %}}"
+          },
+          {
+            "name": "/tab",
+            "syntax": "angle",
+            "raw": "{{< /tab >}}"
+          },
+          {
+            "name": "/tabs",
+            "syntax": "angle",
+            "raw": "{{< /tabs >}}"
+          }
+        ],
+        "start_line": 72,
+        "end_line": 82
+      },
+      {
+        "type": "paragraph",
+        "text": "Run these commands:",
+        "heading_path": [
+          "Download example seccomp profiles"
+        ],
+        "start_line": 84,
+        "end_line": 84
+      },
+      {
+        "type": "code_block",
+        "text": "mkdir ./profiles\ncurl -L -o profiles/audit.json https://k8s.io/examples/pods/security/seccomp/profiles/audit.json\ncurl -L -o profiles/violation.json https://k8s.io/examples/pods/security/seccomp/profiles/violation.json\ncurl -L -o profiles/fine-grained.json https://k8s.io/examples/pods/security/seccomp/profiles/fine-grained.json\nls profiles\n",
+        "heading_path": [
+          "Download example seccomp profiles"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 86,
+        "end_line": 92
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see three profiles listed at the end of the final step:",
+        "heading_path": [
+          "Download example seccomp profiles"
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "type": "code_block",
+        "text": "audit.json  fine-grained.json  violation.json\n",
+        "heading_path": [
+          "Download example seccomp profiles"
+        ],
+        "info": "",
+        "start_line": 95,
+        "end_line": 97
+      },
+      {
+        "type": "paragraph",
+        "text": "For simplicity, [kind](https://kind.sigs.k8s.io/) can be used to create a single\nnode cluster with the seccomp profiles loaded. Kind runs Kubernetes in Docker,\nso each node of the cluster is a container. This allows for files\nto be mounted in the filesystem of each container similar to loading files\nonto a node.",
+        "heading_path": [
+          "Create a local Kubernetes cluster with kind"
+        ],
+        "start_line": 101,
+        "end_line": 105
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/security/seccomp/kind.yaml\" %}}",
+        "heading_path": [
+          "Create a local Kubernetes cluster with kind"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/security/seccomp/kind.yaml\" %}}"
+          }
+        ],
+        "start_line": 107,
+        "end_line": 107
+      },
+      {
+        "type": "paragraph",
+        "text": "Download that example kind configuration, and save it to a file named `kind.yaml`:",
+        "heading_path": [
+          "Create a local Kubernetes cluster with kind"
+        ],
+        "start_line": 109,
+        "end_line": 109
+      },
+      {
+        "type": "code_block",
+        "text": "curl -L -O https://k8s.io/examples/pods/security/seccomp/kind.yaml\n",
+        "heading_path": [
+          "Create a local Kubernetes cluster with kind"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 110,
+        "end_line": 112
+      },
+      {
+        "type": "paragraph",
+        "text": "You can set a specific Kubernetes version by setting the node's container image.\nSee [Nodes](https://kind.sigs.k8s.io/docs/user/configuration/#nodes) within the\nkind documentation about configuration for more details on this.\nThis tutorial assumes you are using Kubernetes {{< param \"version\" >}}.",
+        "heading_path": [
+          "Create a local Kubernetes cluster with kind"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 114,
+        "end_line": 117
+      },
+      {
+        "type": "paragraph",
+        "text": "As a beta feature, you can configure Kubernetes to use the profile that the\n{{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}}\nprefers by default, rather than falling back to `Unconfined`.\nIf you want to try that, see\n[enable the use of `RuntimeDefault` as the default seccomp profile for all workloads](#enable-the-use-of-runtimedefault-as-the-default-seccomp-profile-for-all-workloads)\nbefore you continue.",
+        "heading_path": [
+          "Create a local Kubernetes cluster with kind"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}}"
+          }
+        ],
+        "start_line": 119,
+        "end_line": 124
+      },
+      {
+        "type": "paragraph",
+        "text": "Once you have a kind configuration in place, create the kind cluster with\nthat configuration:",
+        "heading_path": [
+          "Create a local Kubernetes cluster with kind"
+        ],
+        "start_line": 126,
+        "end_line": 127
+      },
+      {
+        "type": "code_block",
+        "text": "kind create cluster --config=kind.yaml\n",
+        "heading_path": [
+          "Create a local Kubernetes cluster with kind"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 129,
+        "end_line": 131
+      },
+      {
+        "type": "paragraph",
+        "text": "After the new Kubernetes cluster is ready, identify the Docker container running\nas the single node cluster:",
+        "heading_path": [
+          "Create a local Kubernetes cluster with kind"
+        ],
+        "start_line": 133,
+        "end_line": 134
+      },
+      {
+        "type": "code_block",
+        "text": "docker ps\n",
+        "heading_path": [
+          "Create a local Kubernetes cluster with kind"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 136,
+        "end_line": 138
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see output indicating that a container is running with name\n`kind-control-plane`. The output is similar to:",
+        "heading_path": [
+          "Create a local Kubernetes cluster with kind"
+        ],
+        "start_line": 140,
+        "end_line": 141
+      },
+      {
+        "type": "code_block",
+        "text": "CONTAINER ID        IMAGE                  COMMAND                  CREATED             STATUS              PORTS                       NAMES\n6a96207fed4b        kindest/node:v1.18.2   \"/usr/local/bin/entr…\"   27 seconds ago      Up 24 seconds       127.0.0.1:42223->6443/tcp   kind-control-plane\n",
+        "heading_path": [
+          "Create a local Kubernetes cluster with kind"
+        ],
+        "info": "",
+        "start_line": 143,
+        "end_line": 146
+      },
+      {
+        "type": "paragraph",
+        "text": "If observing the filesystem of that container, you should see that the\n`profiles/` directory has been successfully loaded into the default seccomp path\nof the kubelet. Use `docker exec` to run a command in the Pod:",
+        "heading_path": [
+          "Create a local Kubernetes cluster with kind"
+        ],
+        "start_line": 148,
+        "end_line": 150
+      },
+      {
+        "type": "code_block",
+        "text": "docker exec -it kind-control-plane ls /var/lib/kubelet/seccomp/profiles\n",
+        "heading_path": [
+          "Create a local Kubernetes cluster with kind"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 152,
+        "end_line": 154
+      },
+      {
+        "type": "code_block",
+        "text": "audit.json  fine-grained.json  violation.json\n",
+        "heading_path": [
+          "Create a local Kubernetes cluster with kind"
+        ],
+        "info": "",
+        "start_line": 156,
+        "end_line": 158
+      },
+      {
+        "type": "paragraph",
+        "text": "You have verified that these seccomp profiles are available to the kubelet\nrunning within kind.",
+        "heading_path": [
+          "Create a local Kubernetes cluster with kind"
+        ],
+        "start_line": 160,
+        "end_line": 161
+      },
+      {
+        "type": "paragraph",
+        "text": "Most container runtimes provide a sane set of default syscalls that are allowed\nor not. You can adopt these defaults for your workload by setting the seccomp\ntype in the security context of a pod or container to `RuntimeDefault`.",
+        "heading_path": [
+          "Create a Pod that uses the container runtime default seccomp profile"
+        ],
+        "start_line": 165,
+        "end_line": 167
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIf you have the `seccompDefault` [configuration](/docs/reference/config-api/kubelet-config.v1beta1/)\nenabled, then Pods use the `RuntimeDefault` seccomp profile whenever\nno other seccomp profile is specified. Otherwise, the default is `Unconfined`.\n{{< /note >}}",
+        "heading_path": [
+          "Create a Pod that uses the container runtime default seccomp profile"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 169,
+        "end_line": 173
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's a manifest for a Pod that requests the `RuntimeDefault` seccomp profile\nfor all its containers:",
+        "heading_path": [
+          "Create a Pod that uses the container runtime default seccomp profile"
+        ],
+        "start_line": 175,
+        "end_line": 176
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/security/seccomp/ga/default-pod.yaml\" %}}",
+        "heading_path": [
+          "Create a Pod that uses the container runtime default seccomp profile"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/security/seccomp/ga/default-pod.yaml\" %}}"
+          }
+        ],
+        "start_line": 178,
+        "end_line": 178
+      },
+      {
+        "type": "paragraph",
+        "text": "Create that Pod:",
+        "heading_path": [
+          "Create a Pod that uses the container runtime default seccomp profile"
+        ],
+        "start_line": 180,
+        "end_line": 180
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/security/seccomp/ga/default-pod.yaml\n",
+        "heading_path": [
+          "Create a Pod that uses the container runtime default seccomp profile"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 181,
+        "end_line": 183
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod default-pod\n",
+        "heading_path": [
+          "Create a Pod that uses the container runtime default seccomp profile"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 185,
+        "end_line": 187
+      },
+      {
+        "type": "paragraph",
+        "text": "The Pod should be showing as having started successfully:",
+        "heading_path": [
+          "Create a Pod that uses the container runtime default seccomp profile"
+        ],
+        "start_line": 189,
+        "end_line": 189
+      },
+      {
+        "type": "code_block",
+        "text": "NAME        READY   STATUS    RESTARTS   AGE\ndefault-pod 1/1     Running   0          20s\n",
+        "heading_path": [
+          "Create a Pod that uses the container runtime default seccomp profile"
+        ],
+        "info": "",
+        "start_line": 190,
+        "end_line": 193
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete the Pod before moving to the next section:",
+        "heading_path": [
+          "Create a Pod that uses the container runtime default seccomp profile"
+        ],
+        "start_line": 195,
+        "end_line": 195
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pod default-pod --wait --now\n",
+        "heading_path": [
+          "Create a Pod that uses the container runtime default seccomp profile"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 197,
+        "end_line": 199
+      },
+      {
+        "type": "paragraph",
+        "text": "To start off, apply the `audit.json` profile, which will log all syscalls of the\nprocess, to a new Pod.",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "start_line": 203,
+        "end_line": 204
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's a manifest for that Pod:",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "start_line": 206,
+        "end_line": 206
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/security/seccomp/ga/audit-pod.yaml\" %}}",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/security/seccomp/ga/audit-pod.yaml\" %}}"
+          }
+        ],
+        "start_line": 208,
+        "end_line": 208
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nOlder versions of Kubernetes allowed you to configure seccomp\nbehavior using {{< glossary_tooltip text=\"annotations\" term_id=\"annotation\" >}}.\nKubernetes {{< skew currentVersion >}} only supports using fields within\n`.spec.securityContext` to configure seccomp, and this tutorial explains that\napproach.\n{{< /note >}}",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"annotations\" term_id=\"annotation\" >}}"
+          },
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 210,
+        "end_line": 216
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod in the cluster:",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "start_line": 218,
+        "end_line": 218
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/security/seccomp/ga/audit-pod.yaml\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 220,
+        "end_line": 222
+      },
+      {
+        "type": "paragraph",
+        "text": "This profile does not restrict any syscalls, so the Pod should start\nsuccessfully.",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "start_line": 224,
+        "end_line": 225
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod audit-pod\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 227,
+        "end_line": 229
+      },
+      {
+        "type": "code_block",
+        "text": "NAME        READY   STATUS    RESTARTS   AGE\naudit-pod   1/1     Running   0          30s\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "info": "",
+        "start_line": 231,
+        "end_line": 234
+      },
+      {
+        "type": "paragraph",
+        "text": "In order to be able to interact with this endpoint exposed by this\ncontainer, create a NodePort {{< glossary_tooltip text=\"Service\" term_id=\"service\" >}}\nthat allows access to the endpoint from inside the kind control plane container.",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Service\" term_id=\"service\" >}}"
+          }
+        ],
+        "start_line": 236,
+        "end_line": 238
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl expose pod audit-pod --type NodePort --port 5678\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 240,
+        "end_line": 242
+      },
+      {
+        "type": "paragraph",
+        "text": "Check what port the Service has been assigned on the node.",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "start_line": 244,
+        "end_line": 244
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get service audit-pod\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 246,
+        "end_line": 248
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "start_line": 250,
+        "end_line": 250
+      },
+      {
+        "type": "code_block",
+        "text": "NAME        TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE\naudit-pod   NodePort   10.111.36.142   <none>        5678:32373/TCP   72s\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "info": "",
+        "start_line": 251,
+        "end_line": 254
+      },
+      {
+        "type": "paragraph",
+        "text": "Now you can use `curl` to access that endpoint from inside the kind control plane container,\nat the port exposed by this Service. Use `docker exec` to run the `curl` command within the\ncontainer belonging to that control plane container:",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "start_line": 256,
+        "end_line": 258
+      },
+      {
+        "type": "code_block",
+        "text": "# Change 32373 to the port number you saw from \"kubectl get service audit-pod\"\ndocker exec -it kind-control-plane curl localhost:32373\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 260,
+        "end_line": 263
+      },
+      {
+        "type": "code_block",
+        "text": "just made some syscalls!\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "info": "",
+        "start_line": 265,
+        "end_line": 267
+      },
+      {
+        "type": "paragraph",
+        "text": "You can see that the process is running, but what syscalls did it actually make?\nBecause this Pod is running in a local cluster, you should be able to see those\nin `/var/log/syslog` on your local system. Open up a new terminal window and `tail` the output for\ncalls from `http-echo`:",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "start_line": 269,
+        "end_line": 272
+      },
+      {
+        "type": "code_block",
+        "text": "# The log path on your computer might be different from \"/var/log/syslog\"\ntail -f /var/log/syslog | grep 'http-echo'\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 274,
+        "end_line": 277
+      },
+      {
+        "type": "paragraph",
+        "text": "You should already see some logs of syscalls made by `http-echo`, and if you run `curl` again inside\nthe control plane container you will see more output written to the log.",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "start_line": 279,
+        "end_line": 280
+      },
+      {
+        "type": "paragraph",
+        "text": "For example:",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "start_line": 282,
+        "end_line": 282
+      },
+      {
+        "type": "code_block",
+        "text": "Jul  6 15:37:40 my-machine kernel: [369128.669452] audit: type=1326 audit(1594067860.484:14536): auid=4294967295 uid=0 gid=0 ses=4294967295 pid=29064 comm=\"http-echo\" exe=\"/http-echo\" sig=0 arch=c000003e syscall=51 compat=0 ip=0x46fe1f code=0x7ffc0000\nJul  6 15:37:40 my-machine kernel: [369128.669453] audit: type=1326 audit(1594067860.484:14537): auid=4294967295 uid=0 gid=0 ses=4294967295 pid=29064 comm=\"http-echo\" exe=\"/http-echo\" sig=0 arch=c000003e syscall=54 compat=0 ip=0x46fdba code=0x7ffc0000\nJul  6 15:37:40 my-machine kernel: [369128.669455] audit: type=1326 audit(1594067860.484:14538): auid=4294967295 uid=0 gid=0 ses=4294967295 pid=29064 comm=\"http-echo\" exe=\"/http-echo\" sig=0 arch=c000003e syscall=202 compat=0 ip=0x455e53 code=0x7ffc0000\nJul  6 15:37:40 my-machine kernel: [369128.669456] audit: type=1326 audit(1594067860.484:14539): auid=4294967295 uid=0 gid=0 ses=4294967295 pid=29064 comm=\"http-echo\" exe=\"/http-echo\" sig=0 arch=c000003e syscall=288 compat=0 ip=0x46fdba code=0x7ffc0000\nJul  6 15:37:40 my-machine kernel: [369128.669517] audit: type=1326 audit(1594067860.484:14540): auid=4294967295 uid=0 gid=0 ses=4294967295 pid=29064 comm=\"http-echo\" exe=\"/http-echo\" sig=0 arch=c000003e syscall=0 compat=0 ip=0x46fd44 code=0x7ffc0000\nJul  6 15:37:40 my-machine kernel: [369128.669519] audit: type=1326 audit(1594067860.484:14541): auid=4294967295 uid=0 gid=0 ses=4294967295 pid=29064 comm=\"http-echo\" exe=\"/http-echo\" sig=0 arch=c000003e syscall=270 compat=0 ip=0x4559b1 code=0x7ffc0000\nJul  6 15:38:40 my-machine kernel: [369188.671648] audit: type=1326 audit(1594067920.488:14559): auid=4294967295 uid=0 gid=0 ses=4294967295 pid=29064 comm=\"http-echo\" exe=\"/http-echo\" sig=0 arch=c000003e syscall=270 compat=0 ip=0x4559b1 code=0x7ffc0000\nJul  6 15:38:40 my-machine kernel: [369188.671726] audit: type=1326 audit(1594067920.488:14560): auid=4294967295 uid=0 gid=0 ses=4294967295 pid=29064 comm=\"http-echo\" exe=\"/http-echo\" sig=0 arch=c000003e syscall=202 compat=0 ip=0x455e53 code=0x7ffc0000\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "info": "",
+        "start_line": 283,
+        "end_line": 292
+      },
+      {
+        "type": "paragraph",
+        "text": "You can begin to understand the syscalls required by the `http-echo` process by\nlooking at the `syscall=` entry on each line. While these are unlikely to\nencompass all syscalls it uses, it can serve as a basis for a seccomp profile\nfor this container.",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "start_line": 294,
+        "end_line": 297
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete the Service and the Pod before moving to the next section:",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "start_line": 299,
+        "end_line": 299
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete service audit-pod --wait\nkubectl delete pod audit-pod --wait --now\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile for syscall auditing"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 301,
+        "end_line": 304
+      },
+      {
+        "type": "paragraph",
+        "text": "For demonstration, apply a profile to the Pod that does not allow for any\nsyscalls.",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that causes violation"
+        ],
+        "start_line": 308,
+        "end_line": 309
+      },
+      {
+        "type": "paragraph",
+        "text": "The manifest for this demonstration is:",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that causes violation"
+        ],
+        "start_line": 311,
+        "end_line": 311
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/security/seccomp/ga/violation-pod.yaml\" %}}",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that causes violation"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/security/seccomp/ga/violation-pod.yaml\" %}}"
+          }
+        ],
+        "start_line": 313,
+        "end_line": 313
+      },
+      {
+        "type": "paragraph",
+        "text": "Attempt to create the Pod in the cluster:",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that causes violation"
+        ],
+        "start_line": 315,
+        "end_line": 315
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/security/seccomp/ga/violation-pod.yaml\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that causes violation"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 317,
+        "end_line": 319
+      },
+      {
+        "type": "paragraph",
+        "text": "The Pod creates, but there is an issue.\nIf you check the status of the Pod, you should see that it failed to start.",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that causes violation"
+        ],
+        "start_line": 321,
+        "end_line": 322
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod violation-pod\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that causes violation"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 324,
+        "end_line": 326
+      },
+      {
+        "type": "code_block",
+        "text": "NAME            READY   STATUS             RESTARTS   AGE\nviolation-pod   0/1     CrashLoopBackOff   1          6s\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that causes violation"
+        ],
+        "info": "",
+        "start_line": 328,
+        "end_line": 331
+      },
+      {
+        "type": "paragraph",
+        "text": "As seen in the previous example, the `http-echo` process requires quite a few\nsyscalls. Here seccomp has been instructed to error on any syscall by setting\n`\"defaultAction\": \"SCMP_ACT_ERRNO\"`. This is extremely secure, but removes the\nability to do anything meaningful. What you really want is to give workloads\nonly the privileges they need.",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that causes violation"
+        ],
+        "start_line": 333,
+        "end_line": 337
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete the Pod before moving to the next section:",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that causes violation"
+        ],
+        "start_line": 339,
+        "end_line": 339
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pod violation-pod --wait --now\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that causes violation"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 341,
+        "end_line": 343
+      },
+      {
+        "type": "paragraph",
+        "text": "If you take a look at the `fine-grained.json` profile, you will notice some of the syscalls\nseen in syslog of the first example where the profile set `\"defaultAction\":\n\"SCMP_ACT_LOG\"`. Now the profile is setting `\"defaultAction\": \"SCMP_ACT_ERRNO\"`,\nbut explicitly allowing a set of syscalls in the `\"action\": \"SCMP_ACT_ALLOW\"`\nblock. Ideally, the container will run successfully and you will see no messages\nsent to `syslog`.",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that only allows necessary syscalls"
+        ],
+        "start_line": 347,
+        "end_line": 352
+      },
+      {
+        "type": "paragraph",
+        "text": "The manifest for this example is:",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that only allows necessary syscalls"
+        ],
+        "start_line": 354,
+        "end_line": 354
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/security/seccomp/ga/fine-pod.yaml\" %}}",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that only allows necessary syscalls"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/security/seccomp/ga/fine-pod.yaml\" %}}"
+          }
+        ],
+        "start_line": 356,
+        "end_line": 356
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod in your cluster:",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that only allows necessary syscalls"
+        ],
+        "start_line": 358,
+        "end_line": 358
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/security/seccomp/ga/fine-pod.yaml\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that only allows necessary syscalls"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 360,
+        "end_line": 362
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod fine-pod\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that only allows necessary syscalls"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 364,
+        "end_line": 366
+      },
+      {
+        "type": "paragraph",
+        "text": "The Pod should be showing as having started successfully:",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that only allows necessary syscalls"
+        ],
+        "start_line": 368,
+        "end_line": 368
+      },
+      {
+        "type": "code_block",
+        "text": "NAME        READY   STATUS    RESTARTS   AGE\nfine-pod   1/1     Running   0          30s\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that only allows necessary syscalls"
+        ],
+        "info": "",
+        "start_line": 369,
+        "end_line": 372
+      },
+      {
+        "type": "paragraph",
+        "text": "Open up a new terminal window and use `tail` to monitor for log entries that\nmention calls from `http-echo`:",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that only allows necessary syscalls"
+        ],
+        "start_line": 374,
+        "end_line": 375
+      },
+      {
+        "type": "code_block",
+        "text": "# The log path on your computer might be different from \"/var/log/syslog\"\ntail -f /var/log/syslog | grep 'http-echo'\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that only allows necessary syscalls"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 377,
+        "end_line": 380
+      },
+      {
+        "type": "paragraph",
+        "text": "Next, expose the Pod with a NodePort Service:",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that only allows necessary syscalls"
+        ],
+        "start_line": 382,
+        "end_line": 382
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl expose pod fine-pod --type NodePort --port 5678\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that only allows necessary syscalls"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 384,
+        "end_line": 386
+      },
+      {
+        "type": "paragraph",
+        "text": "Check what port the Service has been assigned on the node:",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that only allows necessary syscalls"
+        ],
+        "start_line": 388,
+        "end_line": 388
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get service fine-pod\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that only allows necessary syscalls"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 390,
+        "end_line": 392
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that only allows necessary syscalls"
+        ],
+        "start_line": 394,
+        "end_line": 394
+      },
+      {
+        "type": "code_block",
+        "text": "NAME        TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE\nfine-pod    NodePort   10.111.36.142   <none>        5678:32373/TCP   72s\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that only allows necessary syscalls"
+        ],
+        "info": "",
+        "start_line": 395,
+        "end_line": 398
+      },
+      {
+        "type": "paragraph",
+        "text": "Use `curl` to access that endpoint from inside the kind control plane container:",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that only allows necessary syscalls"
+        ],
+        "start_line": 400,
+        "end_line": 400
+      },
+      {
+        "type": "code_block",
+        "text": "# Change 32373 to the port number you saw from \"kubectl get service fine-pod\"\ndocker exec -it kind-control-plane curl localhost:32373\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that only allows necessary syscalls"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 402,
+        "end_line": 405
+      },
+      {
+        "type": "code_block",
+        "text": "just made some syscalls!\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that only allows necessary syscalls"
+        ],
+        "info": "",
+        "start_line": 407,
+        "end_line": 409
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see no output in the `syslog`. This is because the profile allowed all\nnecessary syscalls and specified that an error should occur if one outside of\nthe list is invoked. This is an ideal situation from a security perspective, but\nrequired some effort in analyzing the program. It would be nice if there was a\nsimple way to get closer to this security without requiring as much effort.",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that only allows necessary syscalls"
+        ],
+        "start_line": 411,
+        "end_line": 415
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete the Service and the Pod before moving to the next section:",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that only allows necessary syscalls"
+        ],
+        "start_line": 417,
+        "end_line": 417
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete service fine-pod --wait\nkubectl delete pod fine-pod --wait --now\n",
+        "heading_path": [
+          "Create a Pod with a seccomp profile that only allows necessary syscalls"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 419,
+        "end_line": 422
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state state=\"stable\" for_k8s_version=\"v1.27\" >}}",
+        "heading_path": [
+          "Enable the use of `RuntimeDefault` as the default seccomp profile for all workloads"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state state=\"stable\" for_k8s_version=\"v1.27\" >}}"
+          }
+        ],
+        "start_line": 426,
+        "end_line": 426
+      },
+      {
+        "type": "paragraph",
+        "text": "To use seccomp profile defaulting, you must run the kubelet with the\n`--seccomp-default`\n[command line flag](/docs/reference/command-line-tools-reference/kubelet)\nenabled for each node where you want to use it.",
+        "heading_path": [
+          "Enable the use of `RuntimeDefault` as the default seccomp profile for all workloads"
+        ],
+        "start_line": 428,
+        "end_line": 431
+      },
+      {
+        "type": "paragraph",
+        "text": "If enabled, the kubelet will use the `RuntimeDefault` seccomp profile by default, which is\ndefined by the container runtime, instead of using the `Unconfined` (seccomp disabled) mode.\nThe default profiles aim to provide a strong set\nof security defaults while preserving the functionality of the workload. It is\npossible that the default profiles differ between container runtimes and their\nrelease versions, for example when comparing those from CRI-O and containerd.",
+        "heading_path": [
+          "Enable the use of `RuntimeDefault` as the default seccomp profile for all workloads"
+        ],
+        "start_line": 433,
+        "end_line": 438
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nEnabling the feature will neither change the Kubernetes\n`securityContext.seccompProfile` API field nor add the deprecated annotations of\nthe workload. This provides users the possibility to rollback anytime without\nactually changing the workload configuration. Tools like\n[`crictl inspect`](https://github.com/kubernetes-sigs/cri-tools) can be used to\nverify which seccomp profile is being used by a container.\n{{< /note >}}",
+        "heading_path": [
+          "Enable the use of `RuntimeDefault` as the default seccomp profile for all workloads"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 440,
+        "end_line": 447
+      },
+      {
+        "type": "paragraph",
+        "text": "Some workloads may require a lower amount of syscall restrictions than others.\nThis means that they can fail during runtime even with the `RuntimeDefault`\nprofile. To mitigate such a failure, you can:",
+        "heading_path": [
+          "Enable the use of `RuntimeDefault` as the default seccomp profile for all workloads"
+        ],
+        "start_line": 449,
+        "end_line": 451
+      },
+      {
+        "type": "list_item",
+        "text": "Run the workload explicitly as `Unconfined`.",
+        "heading_path": [
+          "Enable the use of `RuntimeDefault` as the default seccomp profile for all workloads"
+        ],
+        "start_line": 453,
+        "end_line": 453
+      },
+      {
+        "type": "list_item",
+        "text": "Disable the `SeccompDefault` feature for the nodes. Also making sure that\nworkloads get scheduled on nodes where the feature is disabled.",
+        "heading_path": [
+          "Enable the use of `RuntimeDefault` as the default seccomp profile for all workloads"
+        ],
+        "start_line": 454,
+        "end_line": 455
+      },
+      {
+        "type": "list_item",
+        "text": "Create a custom seccomp profile for the workload.",
+        "heading_path": [
+          "Enable the use of `RuntimeDefault` as the default seccomp profile for all workloads"
+        ],
+        "start_line": 456,
+        "end_line": 456
+      },
+      {
+        "type": "paragraph",
+        "text": "If you were introducing this feature into production-like cluster, the Kubernetes project\nrecommends that you enable this feature gate on a subset of your nodes and then\ntest workload execution before rolling the change out cluster-wide.",
+        "heading_path": [
+          "Enable the use of `RuntimeDefault` as the default seccomp profile for all workloads"
+        ],
+        "start_line": 458,
+        "end_line": 460
+      },
+      {
+        "type": "paragraph",
+        "text": "You can find more detailed information about a possible upgrade and downgrade strategy\nin the related Kubernetes Enhancement Proposal (KEP):\n[Enable seccomp by default](https://github.com/kubernetes/enhancements/tree/9a124fd29d1f9ddf2ff455c49a630e3181992c25/keps/sig-node/2413-seccomp-by-default#upgrade--downgrade-strategy).",
+        "heading_path": [
+          "Enable the use of `RuntimeDefault` as the default seccomp profile for all workloads"
+        ],
+        "start_line": 462,
+        "end_line": 464
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes {{< skew currentVersion >}} lets you configure the seccomp profile\nthat applies when the spec for a Pod doesn't define a specific seccomp profile.\nHowever, you still need to enable this defaulting for each node where you would\nlike to use it.",
+        "heading_path": [
+          "Enable the use of `RuntimeDefault` as the default seccomp profile for all workloads"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 466,
+        "end_line": 469
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are running a Kubernetes {{< skew currentVersion >}} cluster and want to\nenable the feature, either run the kubelet with the `--seccomp-default` command\nline flag, or enable it through the [kubelet configuration\nfile](/docs/tasks/administer-cluster/kubelet-config-file/). To enable the\nfeature gate in [kind](https://kind.sigs.k8s.io), ensure that `kind` provides\nthe minimum required Kubernetes version and enables the `SeccompDefault` feature\n[in the kind configuration](https://kind.sigs.k8s.io/docs/user/quick-start/#enable-feature-gates-in-your-cluster):",
+        "heading_path": [
+          "Enable the use of `RuntimeDefault` as the default seccomp profile for all workloads"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 471,
+        "end_line": 477
+      },
+      {
+        "type": "code_block",
+        "text": "kind: Cluster\napiVersion: kind.x-k8s.io/v1alpha4\nnodes:\n  - role: control-plane\n    image: kindest/node:v1.28.0@sha256:9f3ff58f19dcf1a0611d11e8ac989fdb30a28f40f236f59f0bea31fb956ccf5c\n    kubeadmConfigPatches:\n      - |\n        kind: JoinConfiguration\n        nodeRegistration:\n          kubeletExtraArgs:\n            seccomp-default: \"true\"\n  - role: worker\n    image: kindest/node:v1.28.0@sha256:9f3ff58f19dcf1a0611d11e8ac989fdb30a28f40f236f59f0bea31fb956ccf5c\n    kubeadmConfigPatches:\n      - |\n        kind: JoinConfiguration\n        nodeRegistration:\n          kubeletExtraArgs:\n            seccomp-default: \"true\"\n",
+        "heading_path": [
+          "Enable the use of `RuntimeDefault` as the default seccomp profile for all workloads"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 479,
+        "end_line": 499
+      },
+      {
+        "type": "paragraph",
+        "text": "If the cluster is ready, then running a pod:",
+        "heading_path": [
+          "Enable the use of `RuntimeDefault` as the default seccomp profile for all workloads"
+        ],
+        "start_line": 501,
+        "end_line": 501
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl run --rm -it --restart=Never --image=alpine alpine -- sh\n",
+        "heading_path": [
+          "Enable the use of `RuntimeDefault` as the default seccomp profile for all workloads"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 503,
+        "end_line": 505
+      },
+      {
+        "type": "paragraph",
+        "text": "Should now have the default seccomp profile attached. This can be verified by\nusing `docker exec` to run `crictl inspect` for the container on the kind\nworker:",
+        "heading_path": [
+          "Enable the use of `RuntimeDefault` as the default seccomp profile for all workloads"
+        ],
+        "start_line": 507,
+        "end_line": 509
+      },
+      {
+        "type": "code_block",
+        "text": "docker exec -it kind-worker bash -c \\\n    'crictl inspect $(crictl ps --name=alpine -q) | jq .info.runtimeSpec.linux.seccomp'\n",
+        "heading_path": [
+          "Enable the use of `RuntimeDefault` as the default seccomp profile for all workloads"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 511,
+        "end_line": 514
+      },
+      {
+        "type": "code_block",
+        "text": "{\n  \"defaultAction\": \"SCMP_ACT_ERRNO\",\n  \"architectures\": [\"SCMP_ARCH_X86_64\", \"SCMP_ARCH_X86\", \"SCMP_ARCH_X32\"],\n  \"syscalls\": [\n    {\n      \"names\": [\"...\"]\n    }\n  ]\n}\n",
+        "heading_path": [
+          "Enable the use of `RuntimeDefault` as the default seccomp profile for all workloads"
+        ],
+        "info": "json",
+        "language": "json",
+        "start_line": 516,
+        "end_line": 526
+      },
+      {
+        "type": "paragraph",
+        "text": "You can learn more about Linux seccomp:",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 530,
+        "end_line": 530
+      },
+      {
+        "type": "list_item",
+        "text": "[A seccomp Overview](https://lwn.net/Articles/656307/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 532,
+        "end_line": 532
+      },
+      {
+        "type": "list_item",
+        "text": "[Seccomp Security Profiles for Docker](https://docs.docker.com/engine/security/seccomp/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 533,
+        "end_line": 533
+      }
+    ]
+  }
+}

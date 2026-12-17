@@ -1,0 +1,742 @@
+﻿===== C:\Users\bilel\Downloads\OpsPilot\scenarios\sc-01-crashloopbackoff\deployment.yaml =====
+# SC-01 CrashLoopBackOff â€” demo deployment (spec Â§10.6 row 1, Â§17.2 S1).
+#
+# Human-triggered by scripts/run-scenario.ps1 -Scenario SC-01.
+# The container (demo-app SCENARIO=crashloop) logs its startup, waits 3 seconds
+# and exits with code 1; restartPolicy: Always -> repeated restarts with
+# back-off -> container state Waiting(reason=CrashLoopBackOff) while the POD
+# phase usually stays "Running". This gap is a documented learning artifact
+# (spec Â§9.3), not a bug in the manifest.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-sc01-crashloop
+  namespace: opspilot-lab
+  labels:
+    app.kubernetes.io/name: opspilot-demo
+    app.kubernetes.io/part-of: opspilot
+    opspilot.io/scenario: SC-01
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: opspilot-demo
+      opspilot.io/scenario: SC-01
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: opspilot-demo
+        app.kubernetes.io/part-of: opspilot
+        opspilot.io/scenario: SC-01
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: api
+          image: opspilot/demo-app:s1          # must be loaded with kind load (S1-03)
+          imagePullPolicy: IfNotPresent        # local image, no registry dependency
+          env:
+            - name: SCENARIO
+              value: crashloop
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "100m"
+            limits:
+              memory: "128Mi"
+          ports:
+            - containerPort: 8080              # never reached in crashloop mode
+
+
+===== C:\Users\bilel\Downloads\OpsPilot\scenarios\sc-01-crashloopbackoff\scenario.yaml =====
+
+# Scenario contract - SC-01 CrashLoopBackOff
+#
+# This file is a contract for observers/EQG (S3), NOT a source of fabricated data:
+# missing fields must stay null/unavailable in collected evidence (NFR-01).
+scenario_id: SC-01
+title: CrashLoopBackOff (container Waiting reason)
+family: crashloopbackoff
+category: workloads
+status: live-validated
+priority: 1
+spec_reference: "Cahier des charges section 9.3, section 10.6 row 1; S1 milestone section 17.2"
+demo_behavior: demo-app/app.py SCENARIO=crashloop (logs startup, sleeps 3s, exits 1)
+deployment: sc-01-crashloopbackoff/deployment.yaml
+cleanup: |
+  kubectl delete deployment demo-sc01-crashloop -n opspilot-lab --ignore-not-found
+
+# What a complete collection for this scenario should contain.
+# criticality levels: critical  -> EQG may block confirmed diagnosis (S3)
+#                     expected  -> absence yields PARTIAL, never fabrication
+required_observations:
+  - field: pod_uid
+    source_type: pod_status
+    criticality: critical
+  - field: pod_phase
+    source_type: pod_status
+    criticality: critical
+  - field: container_state_waiting_reason
+    source_type: pod_status
+    expected_value: CrashLoopBackOff
+    criticality: critical
+  - field: restart_count
+    source_type: pod_status
+    expected_condition: ">= 3 within ~3 minutes"
+    criticality: critical
+  - field: last_state_terminated
+    source_type: pod_status
+    criticality: expected
+  - field: container_image
+    source_type: pod_status
+    criticality: critical
+  - field: resource_requests_limits
+    source_type: pod_status
+    criticality: expected
+  - field: logs_current
+    source_type: pod_logs
+    criticality: expected
+  - field: logs_previous
+    source_type: pod_logs
+    criticality: expected
+    note: absence does NOT authorize inventing the root cause (section 10.6)
+  - field: linked_events
+    source_type: pod_events
+    criticality: expected
+
+# Pedagogical trap this scenario documents:
+# The POD PHASE typically stays "Running" while the CONTAINER state is
+# "Waiting - CrashLoopBackOff". CrashLoopBackOff is never a Pod phase.
+expected_pitfall: pod_phase_running_with_container_waiting_crashloopbackoff
+
+
+===== C:\Users\bilel\Downloads\OpsPilot\scenarios\sc-02-imagepullbackoff\deployment.yaml =====
+# SC-02 ImagePullBackOff â€” demo deployment (spec Â§10.6 row 2).
+#
+# Pull-attempt design (corrected after the S0 review):
+#   An earlier draft used `imagePullPolicy: Never` with a never-built local tag.
+#   That does NOT produce ImagePullBackOff: the kubelet never tries a pull and
+#   reports ErrImageNeverPull instead â€” which is a different family of failure.
+#
+#   This manifest therefore makes the kubelet genuinely ATTEMPT pulls and fail
+#   them without depending on any real registry: the image host uses the
+#   reserved top-level domain `.invalid` (RFC 2606), which can never resolve.
+#   With `imagePullPolicy: Always` the kubelet tries to pull on every container
+#   start, the registry lookup fails, the first event is ErrImagePull, and after
+#   the first retry the Pod cycles ImagePullBackOff â€” the target family (spec
+#   Â§10.6 row 2). No network beyond local DNS behaviour is required; the failures
+#   are caused by the unresolvable host, not by the image contents.
+#
+#   Alternative (network-dependent, requires team review before switching):
+#   a nonexistent tag under registry.k8s.io or Docker Hub produces the same
+#   ErrImagePull/ImagePullBackOff cycle from real HTTP 404 responses.
+#
+# Expected (to be OBSERVED, never assumed â€” spec Â§10.6):
+#   - events: reason ErrImagePull first, then reason ImagePullBackOff,
+#     type Warning/Failed, bound to this Pod UID, with
+#     firstTimestamp/lastTimestamp/count (spec Â§9.2)
+#   - ErrImageNeverPull must NOT appear (it would betray a `Never` policy mistake)
+#   - NO application logs: the container never starts. Absence of logs is the
+#     normal case here (absence ne justifie pas d'inventer une cause).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-sc02-imagepull
+  namespace: opspilot-lab
+  labels:
+    app.kubernetes.io/name: opspilot-demo
+    app.kubernetes.io/part-of: opspilot
+    opspilot.io/scenario: SC-02
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: opspilot-demo
+      opspilot.io/scenario: SC-02
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: opspilot-demo
+        app.kubernetes.io/part-of: opspilot
+        opspilot.io/scenario: SC-02
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: api
+          # Host uses the reserved `.invalid` TLD (RFC 2606): DNS can never
+          # resolve it, so every pull attempt fails without touching a registry.
+          image: opspilot.demo.invalid/opspilot/demo-app:s2
+          imagePullPolicy: Always   # real pull attempts (Never would give ErrImageNeverPull)
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "100m"
+            limits:
+              memory: "128Mi"
+
+
+===== C:\Users\bilel\Downloads\OpsPilot\scenarios\sc-02-imagepullbackoff\scenario.yaml =====
+
+# Scenario contract - SC-02 ImagePullBackOff
+scenario_id: SC-02
+title: ImagePullBackOff (kubelet pull attempts fail on an unresolvable registry host)
+family: imagepullbackoff
+category: workloads
+status: live-validated
+priority: 1
+spec_reference: "Cahier des charges section 9.2, section 10.6 row 2"
+demo_behavior: "manifest-only: image on the reserved .invalid host (RFC 2606) with imagePullPolicy: Always -> the kubelet genuinely attempts pulls; ErrImagePull first, then the ImagePullBackOff back-off cycle. Correction of the earlier Never design, which yielded ErrImageNeverPull instead."
+deployment: sc-02-imagepullbackoff/deployment.yaml
+cleanup: |
+  kubectl delete deployment demo-sc02-imagepull -n opspilot-lab --ignore-not-found
+
+required_observations:
+  - field: pod_uid
+    source_type: pod_status
+    criticality: critical
+
+  - field: pod_phase
+    source_type: pod_status
+    criticality: critical
+
+  - field: container_state_waiting_reason
+    source_type: pod_status
+    expected_value: ImagePullBackOff
+    criticality: critical
+
+  - field: container_image
+    source_type: pod_status
+    criticality: critical
+
+  - field: linked_events
+    source_type: pod_events
+    expected_value: ErrImagePull
+    criticality: critical
+
+  - field: event_timestamps
+    source_type: pod_events
+    criticality: expected
+
+  - field: no_errimageneverpull
+    source_type: pod_status
+    expected_value: true
+    criticality: critical
+    note: Verify the actual Pod imagePullPolicy. Always and IfNotPresent attempt pulls; Never does not.
+
+  - field: logs_current
+    source_type: pod_logs
+    criticality: expected
+    expected_absence: true
+    absence_policy: allowed
+    note: Absence is normal because the container never started; unexpected application logs are a contradiction to investigate.
+
+  - field: logs_previous
+    source_type: pod_logs
+    criticality: expected
+    expected_absence: true
+    absence_policy: allowed
+    note: Absence is normal because the container never started.
+
+expected_pitfall: |
+  (1) using imagePullPolicy: Never and mistaking ErrImageNeverPull for a genuine
+  ImagePullBackOff cycle; (2) inventing app logs for a container that never started.
+  Absence must be recorded as unavailable (NFR-01).
+
+
+===== C:\Users\bilel\Downloads\OpsPilot\scenarios\sc-03-pending-pod\pod.yaml =====
+# SC-03 Pending Pod â€” FailedScheduling (spec Â§4.3 optional extension).
+#
+# Human-triggered by scripts/run-scenario.ps1 -Scenario SC-03.
+#
+# The Pod requests 64 CPUs. The single-node Kind lab cannot satisfy that
+# request, so the scheduler emits a FailedScheduling Event and leaves the Pod
+# Pending with PodScheduled=False / reason=Unschedulable. This is a scheduling
+# incident, not a container failure: no container ever starts.
+#
+# Safety: this manifest does not mutate or drain the node. It creates one Pod
+# that stays Pending. It consumes no CPU because it never runs.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo-sc03-pending
+  namespace: opspilot-lab
+  labels:
+    app.kubernetes.io/name: opspilot-demo
+    app.kubernetes.io/part-of: opspilot
+    opspilot.io/scenario: SC-03
+spec:
+  restartPolicy: Never
+  containers:
+    - name: api
+      image: opspilot/demo-app:s1          # loaded with kind load; never pulled
+      imagePullPolicy: IfNotPresent
+      env:
+        - name: SCENARIO
+          value: healthy
+      resources:
+        requests:
+          # Deliberately unsatisfiable on the single-node lab. The scheduler
+          # records Insufficient cpu; the container does not start.
+          cpu: "64"
+          memory: "128Mi"
+        limits:
+          memory: "256Mi"
+
+
+===== C:\Users\bilel\Downloads\OpsPilot\scenarios\sc-03-pending-pod\scenario.yaml =====
+# Scenario contract - SC-03 Pending Pod / FailedScheduling
+#
+# This file is a contract for observers/EQG, NOT a source of fabricated data:
+# missing fields must stay null/unavailable in collected evidence (NFR-01).
+#
+# SC-03 is the Pending Pod extension reserved by the specification (Â§4.3) and
+# by docs/project/ROADMAP.md. It covers the scheduling category and also
+# represents the "unsatisfied resource requests" incident without creating a
+# duplicate scenario: the evidence family is identical (PodScheduled=False +
+# FailedScheduling Event).
+scenario_id: SC-03
+title: Pending Pod - FailedScheduling (unsatisfiable resource request)
+family: pendingpod
+category: scheduling
+status: implemented-unit-tested
+priority: 2
+spec_reference: "Cahier des charges section 4.3 (optional Pending Pod extension); section 10.6"
+demo_behavior: "Pod requests 64 CPUs on the single-node Kind lab. The scheduler cannot place it: Pod stays Pending, PodScheduled=False/Unschedulable, FailedScheduling Event. No container starts."
+deployment: sc-03-pending-pod/pod.yaml
+cleanup: |
+  kubectl delete pod demo-sc03-pending -n opspilot-lab --ignore-not-found
+
+required_observations:
+  - field: pod_uid
+    source_type: pod_status
+    criticality: critical
+
+  - field: pod_phase
+    source_type: pod_status
+    expected_value: Pending
+    criticality: critical
+
+  # A Pending Pod is only "FailedScheduling" when the scheduler itself reports
+  # that it could not place the Pod. Pending alone is not proof of that cause.
+  - field: pod_condition_scheduled_status
+    source_type: pod_status
+    expected_value: "False"
+    criticality: critical
+
+  - field: pod_condition_scheduled_reason
+    source_type: pod_status
+    expected_value: Unschedulable
+    criticality: critical
+
+  - field: pod_condition_scheduled_message
+    source_type: pod_status
+    criticality: expected
+    note: The message names the unsatisfiable resource (for example Insufficient cpu). Do not infer the resource from logs; no logs exist.
+
+  # An unscheduled Pod must have no assigned node. A node assignment proves the
+  # Pod was scheduled, which contradicts this scenario's diagnosis.
+  - field: node_name
+    source_type: pod_status
+    criticality: critical
+    expected_absence: true
+    absence_policy: allowed
+    note: Absence is required. A present node_name is a contradiction, not a missing observation.
+
+  - field: resource_requests
+    source_type: pod_status
+    criticality: critical
+    note: The requested resources explain why the scheduler refused the Pod.
+
+  - field: container_image
+    source_type: pod_status
+    criticality: expected
+
+  - field: linked_events
+    source_type: pod_events
+    expected_value: FailedScheduling
+    criticality: critical
+
+  - field: event_timestamps
+    source_type: pod_events
+    criticality: expected
+
+  - field: logs_current
+    source_type: pod_logs
+    criticality: expected
+    expected_absence: true
+    absence_policy: allowed
+    note: >-
+      The container never started. A successful log request can still return an
+      empty payload (logs_available=true, log_line_count=0, logs=""); that is
+      absence of content, not unexpected evidence. A failed or timed-out
+      collection does not prove absence.
+
+  - field: logs_previous
+    source_type: pod_logs
+    criticality: expected
+    expected_absence: true
+    absence_policy: allowed
+    note: The container never started, so there is no previous instance.
+
+expected_pitfall: |
+  Treating Pending as a container failure, or diagnosing an image/configuration
+  fault from Pending alone. The confirmed cause requires PodScheduled=False with
+  reason Unschedulable and a FailedScheduling Event bound to the same Pod UID.
+  A node_name present on the Pod contradicts the unscheduled state.
+
+
+===== C:\Users\bilel\Downloads\OpsPilot\scenarios\sc-04-oomkilled\deployment.yaml =====
+# SC-04 OOMKilled â€” demo deployment (spec Â§10.6 row 3).
+#
+# Human-triggered by scripts/run-scenario.ps1 -Scenario SC-04.
+# The container (demo-app SCENARIO=oom) allocates memory without bound; with a
+# 64Mi memory limit the kernel kills it -> lastState.terminated.reason=OOMKilled
+# with an observed exit code (expected 137 = SIGKILL, but it MUST be observed
+# from the real run, never presumed â€” spec Â§10.6 row 3).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-sc04-oomkill
+  namespace: opspilot-lab
+  labels:
+    app.kubernetes.io/name: opspilot-demo
+    app.kubernetes.io/part-of: opspilot
+    opspilot.io/scenario: SC-04
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: opspilot-demo
+      opspilot.io/scenario: SC-04
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: opspilot-demo
+        app.kubernetes.io/part-of: opspilot
+        opspilot.io/scenario: SC-04
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: api
+          image: opspilot/demo-app:s1          # must be loaded with kind load (S1-03)
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: SCENARIO
+              value: oom
+          # Memory limits BELONG to the container spec (spec Â§10.4 last bullet):
+          # the EQG (S3) must read limits/requests from spec, and reason/exitCode
+          # from status/lastState â€” never mix the two.
+          resources:
+            requests:
+              memory: "48Mi"
+              cpu: "100m"
+            limits:
+              memory: "64Mi"
+
+
+===== C:\Users\bilel\Downloads\OpsPilot\scenarios\sc-04-oomkilled\scenario.yaml =====
+
+# Scenario contract - SC-04 OOMKilled
+scenario_id: SC-04
+title: OOMKilled (container terminated beyond the memory limit)
+family: oomkilled
+category: workloads
+status: live-validated
+priority: 1
+spec_reference: "Cahier des charges section 9.2, section 10.6 row 3"
+demo_behavior: demo-app/app.py SCENARIO=oom (unbounded allocation under a 64Mi container limit)
+deployment: sc-04-oomkilled/deployment.yaml
+cleanup: |
+  kubectl delete deployment demo-sc04-oomkill -n opspilot-lab --ignore-not-found
+
+required_observations:
+  - field: pod_uid
+    source_type: pod_status
+    criticality: critical
+  - field: container_last_state_terminated_reason
+    source_type: pod_status
+    expected_value: OOMKilled
+    criticality: critical
+  - field: exit_code
+    source_type: pod_status
+    criticality: critical
+    note: "The exit code must be observed from the Kubernetes API. Exit code 137 must never be presumed."
+  - field: restart_count
+    source_type: pod_status
+    expected_condition: ">= 2"
+    criticality: critical
+  - field: resource_limits
+    source_type: pod_status
+    criticality: critical
+  - field: resource_requests
+    source_type: pod_status
+    criticality: expected
+  - field: logs_current_or_previous
+    source_type: pod_logs
+    criticality: expected
+    note: Absence does not authorize assuming OOM. The kill is proven by lastState, not by logs.
+  - field: linked_events
+    source_type: pod_events
+    criticality: expected
+
+expected_pitfall: presuming_exit_code_137_without_observation
+
+
+===== C:\Users\bilel\Downloads\OpsPilot\scenarios\sc-05-missing-configmap\deployment.yaml =====
+# SC-05 Missing ConfigMap â€” CreateContainerConfigError (spec Â§4.3 optional extension).
+#
+# Human-triggered by scripts/run-scenario.ps1 -Scenario SC-05.
+#
+# The container references a ConfigMap that is deliberately never created: the
+# entire object is absent, not a missing key inside an existing ConfigMap. The
+# kubelet cannot build the container configuration, so the Pod stays Pending
+# with container Waiting(reason=CreateContainerConfigError) and emits a Failed
+# Event whose message names the missing ConfigMap.
+#
+# The ConfigMap is intentionally absent: do not create it. No Secret is read.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-sc05-missing-config
+  namespace: opspilot-lab
+  labels:
+    app.kubernetes.io/name: opspilot-demo
+    app.kubernetes.io/part-of: opspilot
+    opspilot.io/scenario: SC-05
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: opspilot-demo
+      opspilot.io/scenario: SC-05
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: opspilot-demo
+        app.kubernetes.io/part-of: opspilot
+        opspilot.io/scenario: SC-05
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: api
+          image: opspilot/demo-app:s1
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: SCENARIO
+              value: healthy
+            - name: REQUIRED_MESSAGE
+              valueFrom:
+                configMapKeyRef:
+                  # The entire ConfigMap is never created (not just this key).
+                  name: demo-sc05-missing-config
+                  key: message
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "100m"
+            limits:
+              memory: "128Mi"
+
+
+===== C:\Users\bilel\Downloads\OpsPilot\scenarios\sc-05-missing-configmap\scenario.yaml =====
+# Scenario contract - SC-05 Missing ConfigMap
+#
+# This file is a contract for observers/EQG, NOT a source of fabricated data.
+# The missing ConfigMap is a deliberate fault; it is never created by OpsPilot.
+scenario_id: SC-05
+title: Missing ConfigMap (entire object absent) - CreateContainerConfigError
+family: missingconfigmap
+category: configuration
+status: implemented-unit-tested
+priority: 4
+spec_reference: "Cahier des charges section 4.3 (optional missing ConfigMap extension)"
+demo_behavior: "The container references a ConfigMap that is deliberately never created: the entire object is absent, not merely a missing key inside an existing ConfigMap. The kubelet cannot build the container config: Pod Pending, container Waiting(CreateContainerConfigError), Failed Event naming the missing ConfigMap. No application logs exist."
+deployment: sc-05-missing-configmap/deployment.yaml
+cleanup: |
+  kubectl delete deployment demo-sc05-missing-config -n opspilot-lab --ignore-not-found
+
+required_observations:
+  - field: pod_uid
+    source_type: pod_status
+    criticality: critical
+
+  - field: pod_phase
+    source_type: pod_status
+    expected_value: Pending
+    criticality: critical
+
+  # This is the defining observation. It distinguishes a configuration fault
+  # from ImagePullBackOff (pull reason) and CrashLoopBackOff (application exit).
+  - field: container_state_waiting_reason
+    source_type: pod_status
+    expected_value: CreateContainerConfigError
+    criticality: critical
+
+  - field: container_image
+    source_type: pod_status
+    criticality: critical
+
+  # The Event message proves the entire ConfigMap is missing, not merely a key.
+  # Matching on a message substring is intentional: the kubelet emits
+  # reason=Failed for several container-configuration faults, so the reason
+  # alone is not specific.
+  - field: linked_events
+    source_type: pod_events
+    expected_value: 'configmap "demo-sc05-missing-config" not found'
+    criticality: critical
+    note: This scenario covers an entirely missing ConfigMap. A missing key in an existing ConfigMap emits a different message and is out of scope.
+
+  - field: event_timestamps
+    source_type: pod_events
+    criticality: expected
+
+  - field: logs_current
+    source_type: pod_logs
+    criticality: expected
+    expected_absence: true
+    absence_policy: allowed
+    note: The container never started. Absence is normal and must be recorded as unavailable.
+
+  - field: logs_previous
+    source_type: pod_logs
+    criticality: expected
+    expected_absence: true
+    absence_policy: allowed
+    note: The container never started, so there is no previous instance.
+
+expected_pitfall: |
+  Confusing CreateContainerConfigError with ImagePullBackOff or
+  CrashLoopBackOff. A missing ConfigMap prevents container creation; it is not
+  an image-pull failure and it does not produce application logs. The
+  ConfigMap contents must never be inferred, and no Secret may be read.
+
+
+===== C:\Users\bilel\Downloads\OpsPilot\scenarios\sc-06-failed-liveness\deployment.yaml =====
+# SC-06 Failed liveness probe (spec Â§4.3 optional extension).
+#
+# Human-triggered by scripts/run-scenario.ps1 -Scenario SC-06.
+#
+# The demo app is healthy and serves /healthz, but the liveness probe targets a
+# path that does not exist. The kubelet therefore marks the container Unhealthy
+# and restarts it until CrashLoopBackOff. This is a liveness failure, not a
+# readiness failure: readiness would only remove the Pod from Service endpoints.
+#
+# The probe configuration itself is not exposed by get_pod_status today; the
+# liveness evidence comes from the Unhealthy Event message (documented gap).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-sc06-liveness
+  namespace: opspilot-lab
+  labels:
+    app.kubernetes.io/name: opspilot-demo
+    app.kubernetes.io/part-of: opspilot
+    opspilot.io/scenario: SC-06
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: opspilot-demo
+      opspilot.io/scenario: SC-06
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: opspilot-demo
+        app.kubernetes.io/part-of: opspilot
+        opspilot.io/scenario: SC-06
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: api
+          image: opspilot/demo-app:s1
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: SCENARIO
+              value: healthy
+          ports:
+            - containerPort: 8080
+          livenessProbe:
+            httpGet:
+              # Deliberately not implemented by demo-app: returns HTTP 404.
+              path: /probe-not-configured
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 2
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "100m"
+            limits:
+              memory: "128Mi"
+
+
+===== C:\Users\bilel\Downloads\OpsPilot\scenarios\sc-06-failed-liveness\scenario.yaml =====
+# Scenario contract - SC-06 Failed liveness probe
+#
+# This file is a contract for observers/EQG, NOT a source of fabricated data.
+# Readiness failures are deliberately NOT covered here: they remove a Pod from
+# Service endpoints and must not be presented as liveness restarts.
+scenario_id: SC-06
+title: Failed liveness probe (kubelet restarts the container)
+family: failedlivenessprobe
+category: debugging
+status: implemented-unit-tested
+priority: 5
+spec_reference: "Cahier des charges section 4.3 (optional liveness probe extension)"
+demo_behavior: "Healthy demo-app serves /healthz, but the liveness probe targets an absent path. The kubelet reports Unhealthy and restarts the container until CrashLoopBackOff."
+deployment: sc-06-failed-liveness/deployment.yaml
+cleanup: |
+  kubectl delete deployment demo-sc06-liveness -n opspilot-lab --ignore-not-found
+
+required_observations:
+  - field: pod_uid
+    source_type: pod_status
+    criticality: critical
+
+  # A liveness failure ends in kubelet-initiated restarts. CrashLoopBackOff is
+  # the observable container state after the back-off begins.
+  - field: container_state_waiting_reason
+    source_type: pod_status
+    expected_value: CrashLoopBackOff
+    criticality: critical
+
+  - field: restart_count
+    source_type: pod_status
+    expected_condition: ">= 2"
+    criticality: critical
+
+  - field: container_image
+    source_type: pod_status
+    criticality: critical
+
+  # The specific probe failure is proven by the Event message. This avoids a
+  # generic "container restarted" diagnosis and separates liveness from OOMKill.
+  - field: linked_events
+    source_type: pod_events
+    expected_value: Liveness probe failed
+    criticality: critical
+
+  - field: event_timestamps
+    source_type: pod_events
+    criticality: expected
+
+  - field: logs_current
+    source_type: pod_logs
+    criticality: expected
+    absence_policy: allowed
+    note: Supporting only. A waiting container may expose no current logs; absence does not invalidate the probe Event.
+
+  - field: logs_previous
+    source_type: pod_logs
+    criticality: expected
+    absence_policy: allowed
+    note: Supporting only. Kubernetes retention is not guaranteed; absence must never be invented.
+
+expected_pitfall: |
+  Reporting a readiness failure as a liveness restart. Readiness removes a
+  Ready Pod from Service endpoints; liveness makes the kubelet kill and restart
+  the container. Also do not report OOMKilled without an observed terminated
+  reason; a liveness kill is not an OOM kill.
+
+

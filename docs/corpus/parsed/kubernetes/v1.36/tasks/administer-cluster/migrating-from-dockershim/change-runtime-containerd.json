@@ -1,0 +1,669 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-administer-cluster-migrating-from-dockershim-change-runtime-containerd",
+  "topic": "change-runtime-containerd",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/administer-cluster/migrating-from-dockershim/change-runtime-containerd.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/administer-cluster/migrating-from-dockershim/change-runtime-containerd.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/administer-cluster/migrating-from-dockershim/change-runtime-containerd.md",
+  "git_blob_sha": "fb7d4193ce78c681b476141b7a118b0cde4f1e17",
+  "size_bytes": 5106,
+  "retrieved_at_utc": "2026-11-20T21:55:47+00:00",
+  "sha256": "f7f2a2d3381c7329ed8a4aa82e79621c85642a6ee58cfeb0f3ec18f593d4dada",
+  "front_matter": {
+    "title": "Changing the Container Runtime on a Node from Docker Engine to containerd",
+    "weight": 10,
+    "content_type": "task"
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Changing the Container Runtime on a Node from Docker Engine to containerd",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "level": 2,
+        "text": "Drain the node",
+        "raw_text": "Drain the node",
+        "heading_path": [
+          "Drain the node"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "level": 2,
+        "text": "Stop the Docker daemon",
+        "raw_text": "Stop the Docker daemon",
+        "heading_path": [
+          "Stop the Docker daemon"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "level": 2,
+        "text": "Install Containerd",
+        "raw_text": "Install Containerd",
+        "heading_path": [
+          "Install Containerd"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "level": 2,
+        "text": "Configure the kubelet to use containerd as its container runtime",
+        "raw_text": "Configure the kubelet to use containerd as its container runtime",
+        "heading_path": [
+          "Configure the kubelet to use containerd as its container runtime"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "level": 2,
+        "text": "Restart the kubelet",
+        "raw_text": "Restart the kubelet",
+        "heading_path": [
+          "Restart the kubelet"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "level": 2,
+        "text": "Verify that the node is healthy",
+        "raw_text": "Verify that the node is healthy",
+        "heading_path": [
+          "Verify that the node is healthy"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      },
+      {
+        "level": 2,
+        "text": "Remove Docker Engine",
+        "raw_text": "Remove Docker Engine",
+        "heading_path": [
+          "Remove Docker Engine"
+        ],
+        "start_line": 122,
+        "end_line": 122
+      },
+      {
+        "level": 2,
+        "text": "Uncordon the node",
+        "raw_text": "Uncordon the node",
+        "heading_path": [
+          "Uncordon the node"
+        ],
+        "start_line": 162,
+        "end_line": 162
+      }
+    ],
+    "blocks": [
+      {
+        "type": "paragraph",
+        "text": "This task outlines the steps needed to update your container runtime to containerd from Docker. It\nis applicable for cluster operators running Kubernetes 1.23 or earlier. This also covers an\nexample scenario for migrating from dockershim to containerd. Alternative container runtimes\ncan be picked from this [page](/docs/setup/production-environment/container-runtimes/).",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 10
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% thirdparty-content %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "thirdparty-content",
+            "syntax": "percent",
+            "raw": "{{% thirdparty-content %}}"
+          }
+        ],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "Install containerd. For more information see\n[containerd's installation documentation](https://containerd.io/docs/getting-started/)\nand for specific prerequisite follow\n[the containerd guide](/docs/setup/production-environment/container-runtimes/#containerd).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 16,
+        "end_line": 19
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl drain <node-to-drain> --ignore-daemonsets\n",
+        "heading_path": [
+          "Drain the node"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 23,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "Replace `<node-to-drain>` with the name of your node you are draining.",
+        "heading_path": [
+          "Drain the node"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "code_block",
+        "text": "systemctl stop kubelet\nsystemctl disable docker.service --now\n",
+        "heading_path": [
+          "Stop the Docker daemon"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 31,
+        "end_line": 34
+      },
+      {
+        "type": "paragraph",
+        "text": "Follow the [guide](/docs/setup/production-environment/container-runtimes/#containerd)\nfor detailed steps to install containerd.",
+        "heading_path": [
+          "Install Containerd"
+        ],
+        "start_line": 38,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< tabs name=\"tab-cri-containerd-installation\" >}}\n{{% tab name=\"Linux\" %}}",
+        "heading_path": [
+          "Install Containerd"
+        ],
+        "shortcodes": [
+          {
+            "name": "tabs",
+            "syntax": "angle",
+            "raw": "{{< tabs name=\"tab-cri-containerd-installation\" >}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Linux\" %}}"
+          }
+        ],
+        "start_line": 41,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "Install the `containerd.io` package from the official Docker repositories. \nInstructions for setting up the Docker repository for your respective Linux distribution and\ninstalling the `containerd.io` package can be found at \n[Getting started with containerd](https://github.com/containerd/containerd/blob/main/docs/getting-started.md).",
+        "heading_path": [
+          "Install Containerd"
+        ],
+        "start_line": 44,
+        "end_line": 47
+      },
+      {
+        "type": "list_item",
+        "text": "Configure containerd:",
+        "heading_path": [
+          "Install Containerd"
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "type": "code_block",
+        "text": "sudo mkdir -p /etc/containerd\ncontainerd config default | sudo tee /etc/containerd/config.toml\n",
+        "heading_path": [
+          "Install Containerd"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 51,
+        "end_line": 54
+      },
+      {
+        "type": "list_item",
+        "text": "Restart containerd:",
+        "heading_path": [
+          "Install Containerd"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "code_block",
+        "text": "sudo systemctl restart containerd\n",
+        "heading_path": [
+          "Install Containerd"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 57,
+        "end_line": 59
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% /tab %}}\n{{% tab name=\"Windows (PowerShell)\" %}}",
+        "heading_path": [
+          "Install Containerd"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Windows (PowerShell)\" %}}"
+          }
+        ],
+        "start_line": 60,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "Start a Powershell session, set `$Version` to the desired version (ex: `$Version=\"1.4.3\"`), and\nthen run the following commands:",
+        "heading_path": [
+          "Install Containerd"
+        ],
+        "start_line": 63,
+        "end_line": 64
+      },
+      {
+        "type": "list_item",
+        "text": "Download containerd:",
+        "heading_path": [
+          "Install Containerd"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "code_block",
+        "text": "curl.exe -L https://github.com/containerd/containerd/releases/download/v$Version/containerd-$Version-windows-amd64.tar.gz -o containerd-windows-amd64.tar.gz\ntar.exe xvf .\\containerd-windows-amd64.tar.gz\n",
+        "heading_path": [
+          "Install Containerd"
+        ],
+        "info": "powershell",
+        "language": "powershell",
+        "start_line": 68,
+        "end_line": 71
+      },
+      {
+        "type": "list_item",
+        "text": "Extract and configure:",
+        "heading_path": [
+          "Install Containerd"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "type": "code_block",
+        "text": "Copy-Item -Path \".\\bin\\\" -Destination \"$Env:ProgramFiles\\containerd\" -Recurse -Force\ncd $Env:ProgramFiles\\containerd\\\n.\\containerd.exe config default | Out-File config.toml -Encoding ascii\n\n# Review the configuration. Depending on setup you may want to adjust:\n# - the sandbox_image (Kubernetes pause image)\n# - cni bin_dir and conf_dir locations\nGet-Content config.toml\n\n# (Optional - but highly recommended) Exclude containerd from Windows Defender Scans\nAdd-MpPreference -ExclusionProcess \"$Env:ProgramFiles\\containerd\\containerd.exe\"\n",
+        "heading_path": [
+          "Install Containerd"
+        ],
+        "info": "powershell",
+        "language": "powershell",
+        "start_line": 75,
+        "end_line": 87
+      },
+      {
+        "type": "list_item",
+        "text": "Start containerd:",
+        "heading_path": [
+          "Install Containerd"
+        ],
+        "start_line": 89,
+        "end_line": 89
+      },
+      {
+        "type": "code_block",
+        "text": ".\\containerd.exe --register-service\nStart-Service containerd\n",
+        "heading_path": [
+          "Install Containerd"
+        ],
+        "info": "powershell",
+        "language": "powershell",
+        "start_line": 91,
+        "end_line": 94
+      },
+      {
+        "type": "paragraph",
+        "text": "{{% /tab %}}\n{{< /tabs >}}",
+        "heading_path": [
+          "Install Containerd"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "/tabs",
+            "syntax": "angle",
+            "raw": "{{< /tabs >}}"
+          }
+        ],
+        "start_line": 96,
+        "end_line": 97
+      },
+      {
+        "type": "paragraph",
+        "text": "Edit the file `/var/lib/kubelet/kubeadm-flags.env` and add the containerd runtime to the flags;\n`--container-runtime-endpoint=unix:///run/containerd/containerd.sock`.",
+        "heading_path": [
+          "Configure the kubelet to use containerd as its container runtime"
+        ],
+        "start_line": 101,
+        "end_line": 102
+      },
+      {
+        "type": "paragraph",
+        "text": "Users using kubeadm should be aware that the kubeadm tool stores the host's CRI socket in the",
+        "heading_path": [
+          "Configure the kubelet to use containerd as its container runtime"
+        ],
+        "start_line": 104,
+        "end_line": 104
+      },
+      {
+        "type": "paragraph",
+        "text": "`/var/lib/kubelet/instance-config.yaml` file on each node. You can create this `/var/lib/kubelet/instance-config.yaml` file on the node.",
+        "heading_path": [
+          "Configure the kubelet to use containerd as its container runtime"
+        ],
+        "start_line": 106,
+        "end_line": 106
+      },
+      {
+        "type": "paragraph",
+        "text": "The `/var/lib/kubelet/instance-config.yaml` file allows setting the `containerRuntimeEndpoint` parameter.",
+        "heading_path": [
+          "Configure the kubelet to use containerd as its container runtime"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "type": "paragraph",
+        "text": "You can set this parameter's value to the path of your chosen CRI socket (for example `unix:///run/containerd/containerd.sock`).",
+        "heading_path": [
+          "Configure the kubelet to use containerd as its container runtime"
+        ],
+        "start_line": 110,
+        "end_line": 110
+      },
+      {
+        "type": "code_block",
+        "text": "systemctl start kubelet\n",
+        "heading_path": [
+          "Restart the kubelet"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 114,
+        "end_line": 116
+      },
+      {
+        "type": "paragraph",
+        "text": "Run `kubectl get nodes -o wide` and containerd appears as the runtime for the node we just changed.",
+        "heading_path": [
+          "Verify that the node is healthy"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% thirdparty-content %}}",
+        "heading_path": [
+          "Remove Docker Engine"
+        ],
+        "shortcodes": [
+          {
+            "name": "thirdparty-content",
+            "syntax": "percent",
+            "raw": "{{% thirdparty-content %}}"
+          }
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "paragraph",
+        "text": "If the node appears healthy, remove Docker.",
+        "heading_path": [
+          "Remove Docker Engine"
+        ],
+        "start_line": 126,
+        "end_line": 126
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< tabs name=\"tab-remove-docker-engine\" >}}\n{{% tab name=\"CentOS\" %}}",
+        "heading_path": [
+          "Remove Docker Engine"
+        ],
+        "shortcodes": [
+          {
+            "name": "tabs",
+            "syntax": "angle",
+            "raw": "{{< tabs name=\"tab-remove-docker-engine\" >}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"CentOS\" %}}"
+          }
+        ],
+        "start_line": 128,
+        "end_line": 129
+      },
+      {
+        "type": "code_block",
+        "text": "sudo yum remove docker-ce docker-ce-cli\n",
+        "heading_path": [
+          "Remove Docker Engine"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 131,
+        "end_line": 133
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% /tab %}}\n{{% tab name=\"Debian\" %}}",
+        "heading_path": [
+          "Remove Docker Engine"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Debian\" %}}"
+          }
+        ],
+        "start_line": 134,
+        "end_line": 135
+      },
+      {
+        "type": "code_block",
+        "text": "sudo apt-get purge docker-ce docker-ce-cli\n",
+        "heading_path": [
+          "Remove Docker Engine"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 137,
+        "end_line": 139
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% /tab %}}\n{{% tab name=\"Fedora\" %}}",
+        "heading_path": [
+          "Remove Docker Engine"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Fedora\" %}}"
+          }
+        ],
+        "start_line": 140,
+        "end_line": 141
+      },
+      {
+        "type": "code_block",
+        "text": "sudo dnf remove docker-ce docker-ce-cli\n",
+        "heading_path": [
+          "Remove Docker Engine"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 143,
+        "end_line": 145
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% /tab %}}\n{{% tab name=\"Ubuntu\" %}}",
+        "heading_path": [
+          "Remove Docker Engine"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Ubuntu\" %}}"
+          }
+        ],
+        "start_line": 146,
+        "end_line": 147
+      },
+      {
+        "type": "code_block",
+        "text": "sudo apt-get purge docker-ce docker-ce-cli\n",
+        "heading_path": [
+          "Remove Docker Engine"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 149,
+        "end_line": 151
+      },
+      {
+        "type": "paragraph",
+        "text": "{{% /tab %}}\n{{< /tabs >}}",
+        "heading_path": [
+          "Remove Docker Engine"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "/tabs",
+            "syntax": "angle",
+            "raw": "{{< /tabs >}}"
+          }
+        ],
+        "start_line": 152,
+        "end_line": 153
+      },
+      {
+        "type": "paragraph",
+        "text": "The preceding commands don't remove images, containers, volumes, or customized configuration files on your host.\nTo delete them, follow Docker's instructions to [Uninstall Docker Engine](https://docs.docker.com/engine/install/ubuntu/#uninstall-docker-engine).",
+        "heading_path": [
+          "Remove Docker Engine"
+        ],
+        "start_line": 155,
+        "end_line": 156
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< caution >}}\nDocker's instructions for uninstalling Docker Engine create a risk of deleting containerd. Be careful when executing commands.\n{{< /caution >}}",
+        "heading_path": [
+          "Remove Docker Engine"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          },
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 158,
+        "end_line": 160
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl uncordon <node-to-uncordon>\n",
+        "heading_path": [
+          "Uncordon the node"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 164,
+        "end_line": 166
+      },
+      {
+        "type": "paragraph",
+        "text": "Replace `<node-to-uncordon>` with the name of your node you previously drained.",
+        "heading_path": [
+          "Uncordon the node"
+        ],
+        "start_line": 168,
+        "end_line": 168
+      }
+    ]
+  }
+}

@@ -1,0 +1,458 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-storage-storage-limits",
+  "topic": "storage-limits",
+  "domain_ids": [
+    "storage"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/storage/storage-limits.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/storage/storage-limits.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/storage/storage-limits.md",
+  "git_blob_sha": "6206c5ebbab81c2edb1b0cb8e89e8ad7dd52e800",
+  "size_bytes": 6192,
+  "retrieved_at_utc": "2026-11-20T21:54:58+00:00",
+  "sha256": "0913e676364b09192f2a7922ff46d0fed35aa681f8f5f64cb67b2f9fff84b78e",
+  "front_matter": {
+    "reviewers": [
+      "jsafrane",
+      "saad-ali",
+      "thockin",
+      "msau42"
+    ],
+    "title": "Node-specific Volume Limits",
+    "content_type": "concept",
+    "weight": 90
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 10
+  },
+  "title": "Node-specific Volume Limits",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Kubernetes default limits",
+        "raw_text": "Kubernetes default limits",
+        "heading_path": [
+          "Kubernetes default limits"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "level": 2,
+        "text": "Dynamic volume limits",
+        "raw_text": "Dynamic volume limits",
+        "heading_path": [
+          "Dynamic volume limits"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "level": 3,
+        "text": "Mutable CSI Node Allocatable Count",
+        "raw_text": "Mutable CSI Node Allocatable Count",
+        "heading_path": [
+          "Dynamic volume limits",
+          "Mutable CSI Node Allocatable Count"
+        ],
+        "start_line": 69,
+        "end_line": 69
+      },
+      {
+        "level": 4,
+        "text": "Periodic Updates",
+        "raw_text": "Periodic Updates",
+        "heading_path": [
+          "Dynamic volume limits",
+          "Mutable CSI Node Allocatable Count",
+          "Periodic Updates"
+        ],
+        "start_line": 80,
+        "end_line": 80
+      },
+      {
+        "level": 3,
+        "text": "Preventing Pod placement without CSI driver",
+        "raw_text": "Preventing Pod placement without CSI driver",
+        "heading_path": [
+          "Dynamic volume limits",
+          "Preventing Pod placement without CSI driver"
+        ],
+        "start_line": 97,
+        "end_line": 97
+      },
+      {
+        "level": 3,
+        "text": "CSI volume attach limits and cluster autoscaler",
+        "raw_text": "CSI volume attach limits and cluster autoscaler",
+        "heading_path": [
+          "Dynamic volume limits",
+          "CSI volume attach limits and cluster autoscaler"
+        ],
+        "start_line": 115,
+        "end_line": 115
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "This page describes the maximum number of volumes that can be attached\nto a Node for various cloud providers.",
+        "heading_path": [],
+        "start_line": 14,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "Cloud providers like Google, Amazon, and Microsoft typically have a limit on\nhow many volumes can be attached to a Node. It is important for Kubernetes to\nrespect those limits. Otherwise, Pods scheduled on a Node could get stuck\nwaiting for volumes to attach.",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 20
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "The Kubernetes scheduler has default limits on the number of volumes\nthat can be attached to a Node:",
+        "heading_path": [
+          "Kubernetes default limits"
+        ],
+        "start_line": 28,
+        "end_line": 29
+      },
+      {
+        "type": "html_block",
+        "text": "<table>\n  <tr><th>Cloud service</th><th>Maximum volumes per Node</th></tr>\n  <tr><td><a href=\"https://aws.amazon.com/ebs/\">Amazon Elastic Block Store (EBS)</a></td><td>39</td></tr>\n  <tr><td><a href=\"https://cloud.google.com/persistent-disk/\">Google Persistent Disk</a></td><td>16</td></tr>\n  <tr><td><a href=\"https://azure.microsoft.com/en-us/services/storage/main-disks/\">Microsoft Azure Disk Storage</a></td><td>16</td></tr>\n</table>\n",
+        "heading_path": [
+          "Kubernetes default limits"
+        ],
+        "start_line": 31,
+        "end_line": 36
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state state=\"stable\" for_k8s_version=\"v1.17\" >}}",
+        "heading_path": [
+          "Dynamic volume limits"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state state=\"stable\" for_k8s_version=\"v1.17\" >}}"
+          }
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "Dynamic volume limits are supported for following volume types.",
+        "heading_path": [
+          "Dynamic volume limits"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "Amazon EBS",
+        "heading_path": [
+          "Dynamic volume limits"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "list_item",
+        "text": "Google Persistent Disk",
+        "heading_path": [
+          "Dynamic volume limits"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "type": "list_item",
+        "text": "Azure Disk",
+        "heading_path": [
+          "Dynamic volume limits"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "type": "list_item",
+        "text": "CSI",
+        "heading_path": [
+          "Dynamic volume limits"
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "type": "paragraph",
+        "text": "For volumes managed by in-tree volume plugins, Kubernetes automatically determines the Node\ntype and enforces the appropriate maximum number of volumes for the node. For example:",
+        "heading_path": [
+          "Dynamic volume limits"
+        ],
+        "start_line": 49,
+        "end_line": 50
+      },
+      {
+        "type": "list_item",
+        "text": "On\n<a href=\"https://cloud.google.com/compute/\">Google Compute Engine</a>,\nup to 127 volumes can be attached to a node, [depending on the node\ntype](https://cloud.google.com/compute/docs/disks/#pdnumberlimits).",
+        "heading_path": [
+          "Dynamic volume limits"
+        ],
+        "start_line": 52,
+        "end_line": 55
+      },
+      {
+        "type": "list_item",
+        "text": "For Amazon EBS disks on M5,C5,R5,T3 and Z1D instance types, Kubernetes allows only 25\nvolumes to be attached to a Node. For other instance types on\n<a href=\"https://aws.amazon.com/ec2/\">Amazon Elastic Compute Cloud (EC2)</a>,\nKubernetes allows 39 volumes to be attached to a Node.",
+        "heading_path": [
+          "Dynamic volume limits"
+        ],
+        "start_line": 57,
+        "end_line": 60
+      },
+      {
+        "type": "list_item",
+        "text": "On Azure, up to 64 disks can be attached to a node, depending on the node type. For more details, refer to [Sizes for virtual machines in Azure](https://docs.microsoft.com/en-us/azure/virtual-machines/windows/sizes).",
+        "heading_path": [
+          "Dynamic volume limits"
+        ],
+        "start_line": 62,
+        "end_line": 62
+      },
+      {
+        "type": "list_item",
+        "text": "If a CSI storage driver advertises a maximum number of volumes for a Node (using `NodeGetInfo`), the {{< glossary_tooltip text=\"kube-scheduler\" term_id=\"kube-scheduler\" >}} honors that limit.\nRefer to the [CSI specifications](https://github.com/container-storage-interface/spec/blob/master/spec.md#nodegetinfo) for details.",
+        "heading_path": [
+          "Dynamic volume limits"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"kube-scheduler\" term_id=\"kube-scheduler\" >}}"
+          }
+        ],
+        "start_line": 64,
+        "end_line": 65
+      },
+      {
+        "type": "list_item",
+        "text": "For volumes managed by in-tree plugins that have been migrated to a CSI driver, the maximum number of volumes will be the one reported by the CSI driver.",
+        "heading_path": [
+          "Dynamic volume limits"
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"MutableCSINodeAllocatableCount\" >}}",
+        "heading_path": [
+          "Dynamic volume limits",
+          "Mutable CSI Node Allocatable Count"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"MutableCSINodeAllocatableCount\" >}}"
+          }
+        ],
+        "start_line": 71,
+        "end_line": 71
+      },
+      {
+        "type": "paragraph",
+        "text": "CSI drivers can dynamically adjust the maximum number of volumes that can be attached to a Node at runtime. This enhances scheduling accuracy and reduces pod scheduling failures due to changes in resource availability.",
+        "heading_path": [
+          "Dynamic volume limits",
+          "Mutable CSI Node Allocatable Count"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "To use this feature, you must enable the `MutableCSINodeAllocatableCount` feature gate on the following components:",
+        "heading_path": [
+          "Dynamic volume limits",
+          "Mutable CSI Node Allocatable Count"
+        ],
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "type": "list_item",
+        "text": "`kube-apiserver`",
+        "heading_path": [
+          "Dynamic volume limits",
+          "Mutable CSI Node Allocatable Count"
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "type": "list_item",
+        "text": "`kubelet`",
+        "heading_path": [
+          "Dynamic volume limits",
+          "Mutable CSI Node Allocatable Count"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "type": "paragraph",
+        "text": "When enabled, CSI drivers can request periodic updates to their volume limits by setting the `nodeAllocatableUpdatePeriodSeconds` field in the `CSIDriver` specification. For example:",
+        "heading_path": [
+          "Dynamic volume limits",
+          "Mutable CSI Node Allocatable Count",
+          "Periodic Updates"
+        ],
+        "start_line": 82,
+        "end_line": 82
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: storage.k8s.io/v1\nkind: CSIDriver\nmetadata:\n  name: hostpath.csi.k8s.io\nspec:\n  nodeAllocatableUpdatePeriodSeconds: 60\n",
+        "heading_path": [
+          "Dynamic volume limits",
+          "Mutable CSI Node Allocatable Count",
+          "Periodic Updates"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 84,
+        "end_line": 91
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubelet will periodically call the corresponding CSI driver’s `NodeGetInfo` endpoint to refresh the maximum number of attachable volumes, using the interval specified in `nodeAllocatableUpdatePeriodSeconds`. The minimum allowed value for this field is 10 seconds.",
+        "heading_path": [
+          "Dynamic volume limits",
+          "Mutable CSI Node Allocatable Count",
+          "Periodic Updates"
+        ],
+        "start_line": 93,
+        "end_line": 93
+      },
+      {
+        "type": "paragraph",
+        "text": "If a volume attachment operation fails with a `ResourceExhausted` error (gRPC code 8), Kubernetes triggers an immediate update to the allocatable volume count for that Node. Additionally, kubelet marks affected pods as Failed, allowing their controllers to handle recreation. This prevents pods from getting stuck indefinitely in the `ContainerCreating` state.",
+        "heading_path": [
+          "Dynamic volume limits",
+          "Mutable CSI Node Allocatable Count",
+          "Periodic Updates"
+        ],
+        "start_line": 95,
+        "end_line": 95
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"VolumeLimitScaling\" >}}",
+        "heading_path": [
+          "Dynamic volume limits",
+          "Preventing Pod placement without CSI driver"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"VolumeLimitScaling\" >}}"
+          }
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "type": "paragraph",
+        "text": "If `VolumeLimitScaling` [feature gate](/docs/reference/command-line-tools-reference/feature-gates#VolumeLimitScaling) is enabled and a CSI driver has corresponding `CSIDriver` object installed with `spec.preventPodSchedulingIfMissing` set to true then scheduler will prevent pod placement to nodes that do not yet have CSI driver installed.  For exmaple:",
+        "heading_path": [
+          "Dynamic volume limits",
+          "Preventing Pod placement without CSI driver"
+        ],
+        "start_line": 101,
+        "end_line": 101
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: storage.k8s.io/v1\nkind: CSIDriver\nmetadata:\n  name: hostpath.csi.k8s.io\nspec:\n  preventPodSchedulingIfMissing: true\n",
+        "heading_path": [
+          "Dynamic volume limits",
+          "Preventing Pod placement without CSI driver"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 103,
+        "end_line": 110
+      },
+      {
+        "type": "paragraph",
+        "text": "This limitation only applies to pods that require corresponding CSI volume.",
+        "heading_path": [
+          "Dynamic volume limits",
+          "Preventing Pod placement without CSI driver"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "type": "paragraph",
+        "text": "If `--enable-csi-node-aware-scheduling` option is enabled in cluster-autoscaler, then cluster-autoscaler can\naccurately calculate number of nodes required to satisfy pending pods that require CSI volumes.",
+        "heading_path": [
+          "Dynamic volume limits",
+          "CSI volume attach limits and cluster autoscaler"
+        ],
+        "start_line": 117,
+        "end_line": 118
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are using cluster-autoscaler in your\nKubernetes cluster, we do not recommend preventing pod placement via `PreventPodSchedulingIfMissing` field,\nunless cluster-autoscaler also has `--enable-csi-node-aware-scheduling` command line option enabled. Underlying reason for this limitation while `VolumeLimitScaling`\nfeature remains in alpha is - preventing pod placement can break scheduling simulation cluster-autoscaler runs if cluster-autoscaler is not already aware of CSI volume limits. We expect this limitation to go away once `--enable-csi-node-aware-scheduling` becomes enabled by default in cluster-autoscaler.",
+        "heading_path": [
+          "Dynamic volume limits",
+          "CSI volume attach limits and cluster autoscaler"
+        ],
+        "start_line": 120,
+        "end_line": 123
+      },
+      {
+        "type": "paragraph",
+        "text": "Command line `--enable-csi-node-aware-scheduling` in cluster-autoscaler can be enabled regardless of `VolumeLimitScaling` feature state in Kubernetes. We recommend enabling it if your cluster is\nusing CSI volumes and you are running into issues related to, too many pods crowding a node when a new node is spun via cluster-autoscaler, because current version of\ncluster-autoscaler does not compute correct number of nodes required to satisfy all pending pods.",
+        "heading_path": [
+          "Dynamic volume limits",
+          "CSI volume attach limits and cluster autoscaler"
+        ],
+        "start_line": 125,
+        "end_line": 127
+      }
+    ]
+  }
+}

@@ -1,0 +1,725 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-access-application-cluster-port-forward-access-application-cluster",
+  "topic": "port-forward-access-application-cluster",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/access-application-cluster/port-forward-access-application-cluster.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/access-application-cluster/port-forward-access-application-cluster.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/access-application-cluster/port-forward-access-application-cluster.md",
+  "git_blob_sha": "d31585a1a9781ac5907d156009e35c75a42a6c3b",
+  "size_bytes": 5113,
+  "retrieved_at_utc": "2026-11-20T21:55:28+00:00",
+  "sha256": "863d7c7fba0e4ad4b1a913712c84c0e1243a9d5b4fd041199bb2808543dc9e8c",
+  "front_matter": {
+    "title": "Use Port Forwarding to Access Applications in a Cluster",
+    "content_type": "task",
+    "weight": 40,
+    "min-kubernetes-server-version": "v1.10"
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 6
+  },
+  "title": "Use Port Forwarding to Access Applications in a Cluster",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "level": 2,
+        "text": "Creating MongoDB deployment and service",
+        "raw_text": "Creating MongoDB deployment and service",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "level": 2,
+        "text": "Forward a local port to a port on the Pod",
+        "raw_text": "Forward a local port to a port on the Pod",
+        "heading_path": [
+          "Forward a local port to a port on the Pod"
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "level": 3,
+        "text": "Optionally let _kubectl_ choose the local port",
+        "raw_text": "Optionally let _kubectl_ choose the local port {#let-kubectl-choose-local-port}",
+        "heading_path": [
+          "Forward a local port to a port on the Pod",
+          "Optionally let _kubectl_ choose the local port"
+        ],
+        "anchor_id": "let-kubectl-choose-local-port",
+        "start_line": 178,
+        "end_line": 178
+      },
+      {
+        "level": 2,
+        "text": "Discussion",
+        "raw_text": "Discussion",
+        "heading_path": [
+          "Discussion"
+        ],
+        "start_line": 198,
+        "end_line": 198
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 210,
+        "end_line": 210
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to use `kubectl port-forward` to connect to a MongoDB\nserver running in a Kubernetes cluster. This type of connection can be useful\nfor database debugging.",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 12
+      },
+      {
+        "type": "list_item",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "type": "list_item",
+        "text": "Install [MongoDB Shell](https://www.mongodb.com/try/download/shell).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "list_item",
+        "text": "Create a Deployment that runs MongoDB:",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/mongodb/mongo-deployment.yaml\n",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 25,
+        "end_line": 27
+      },
+      {
+        "type": "list_item",
+        "text": "The output of a successful command verifies that the deployment was created:",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "code_block",
+        "text": "deployment.apps/mongo created\n",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "info": "",
+        "start_line": 31,
+        "end_line": 33
+      },
+      {
+        "type": "list_item",
+        "text": "View the pod status to check that it is ready:",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods\n",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 37,
+        "end_line": 39
+      },
+      {
+        "type": "list_item",
+        "text": "The output displays the pod created:",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                     READY   STATUS    RESTARTS   AGE\nmongo-75f59d57f4-4nd6q   1/1     Running   0          2m4s\n",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "info": "",
+        "start_line": 43,
+        "end_line": 46
+      },
+      {
+        "type": "list_item",
+        "text": "View the Deployment's status:",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "start_line": 48,
+        "end_line": 48
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deployment\n",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 50,
+        "end_line": 52
+      },
+      {
+        "type": "list_item",
+        "text": "The output displays that the Deployment was created:",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "type": "code_block",
+        "text": "NAME    READY   UP-TO-DATE   AVAILABLE   AGE\nmongo   1/1     1            1           2m21s\n",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "info": "",
+        "start_line": 56,
+        "end_line": 59
+      },
+      {
+        "type": "list_item",
+        "text": "The Deployment automatically manages a ReplicaSet.\nView the ReplicaSet status using:",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "start_line": 61,
+        "end_line": 62
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get replicaset\n",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 64,
+        "end_line": 66
+      },
+      {
+        "type": "list_item",
+        "text": "The output displays that the ReplicaSet was created:",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "type": "code_block",
+        "text": "NAME               DESIRED   CURRENT   READY   AGE\nmongo-75f59d57f4   1         1         1       3m12s\n",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "info": "",
+        "start_line": 70,
+        "end_line": 73
+      },
+      {
+        "type": "list_item",
+        "text": "Create a Service to expose MongoDB on the network:",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/mongodb/mongo-service.yaml\n",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 77,
+        "end_line": 79
+      },
+      {
+        "type": "list_item",
+        "text": "The output of a successful command verifies that the Service was created:",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "start_line": 81,
+        "end_line": 81
+      },
+      {
+        "type": "code_block",
+        "text": "service/mongo created\n",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "info": "",
+        "start_line": 83,
+        "end_line": 85
+      },
+      {
+        "type": "list_item",
+        "text": "Check the Service created:",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "start_line": 87,
+        "end_line": 87
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get service mongo\n",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 89,
+        "end_line": 91
+      },
+      {
+        "type": "list_item",
+        "text": "The output displays the service created:",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "start_line": 93,
+        "end_line": 93
+      },
+      {
+        "type": "code_block",
+        "text": "NAME    TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)     AGE\nmongo   ClusterIP   10.96.41.183   <none>        27017/TCP   11s\n",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "info": "",
+        "start_line": 95,
+        "end_line": 98
+      },
+      {
+        "type": "list_item",
+        "text": "Verify that the MongoDB server is running in the Pod, and listening on port 27017:",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "start_line": 100,
+        "end_line": 100
+      },
+      {
+        "type": "code_block",
+        "text": "# Change mongo-75f59d57f4-4nd6q to the name of the Pod\nkubectl get pod mongo-75f59d57f4-4nd6q --template='{{(index (index .spec.containers 0).ports 0).containerPort}}{{\"\\n\"}}'\n",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 102,
+        "end_line": 105
+      },
+      {
+        "type": "list_item",
+        "text": "The output displays the port for MongoDB in that Pod:",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "start_line": 107,
+        "end_line": 107
+      },
+      {
+        "type": "code_block",
+        "text": "27017\n",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "info": "",
+        "start_line": 109,
+        "end_line": 111
+      },
+      {
+        "type": "list_item",
+        "text": "27017 is the official TCP port for MongoDB.",
+        "heading_path": [
+          "Creating MongoDB deployment and service"
+        ],
+        "start_line": 113,
+        "end_line": 113
+      },
+      {
+        "type": "list_item",
+        "text": "`kubectl port-forward` allows using resource name, such as a pod name, to select a matching pod to port forward to.",
+        "heading_path": [
+          "Forward a local port to a port on the Pod"
+        ],
+        "start_line": 117,
+        "end_line": 117
+      },
+      {
+        "type": "code_block",
+        "text": "# Change mongo-75f59d57f4-4nd6q to the name of the Pod\nkubectl port-forward mongo-75f59d57f4-4nd6q 28015:27017\n",
+        "heading_path": [
+          "Forward a local port to a port on the Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 120,
+        "end_line": 123
+      },
+      {
+        "type": "list_item",
+        "text": "which is the same as",
+        "heading_path": [
+          "Forward a local port to a port on the Pod"
+        ],
+        "start_line": 125,
+        "end_line": 125
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl port-forward pods/mongo-75f59d57f4-4nd6q 28015:27017\n",
+        "heading_path": [
+          "Forward a local port to a port on the Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 127,
+        "end_line": 129
+      },
+      {
+        "type": "list_item",
+        "text": "or",
+        "heading_path": [
+          "Forward a local port to a port on the Pod"
+        ],
+        "start_line": 131,
+        "end_line": 131
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl port-forward deployment/mongo 28015:27017\n",
+        "heading_path": [
+          "Forward a local port to a port on the Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 133,
+        "end_line": 135
+      },
+      {
+        "type": "list_item",
+        "text": "or",
+        "heading_path": [
+          "Forward a local port to a port on the Pod"
+        ],
+        "start_line": 137,
+        "end_line": 137
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl port-forward replicaset/mongo-75f59d57f4 28015:27017\n",
+        "heading_path": [
+          "Forward a local port to a port on the Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 139,
+        "end_line": 141
+      },
+      {
+        "type": "list_item",
+        "text": "or",
+        "heading_path": [
+          "Forward a local port to a port on the Pod"
+        ],
+        "start_line": 143,
+        "end_line": 143
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl port-forward service/mongo 28015:27017\n",
+        "heading_path": [
+          "Forward a local port to a port on the Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 145,
+        "end_line": 147
+      },
+      {
+        "type": "list_item",
+        "text": "Any of the above commands works. The output is similar to this:",
+        "heading_path": [
+          "Forward a local port to a port on the Pod"
+        ],
+        "start_line": 149,
+        "end_line": 149
+      },
+      {
+        "type": "code_block",
+        "text": "Forwarding from 127.0.0.1:28015 -> 27017\nForwarding from [::1]:28015 -> 27017\n",
+        "heading_path": [
+          "Forward a local port to a port on the Pod"
+        ],
+        "info": "",
+        "start_line": 151,
+        "end_line": 154
+      },
+      {
+        "type": "list_item",
+        "text": "{{< note >}}\n`kubectl port-forward` does not return. To continue with the exercises, you will need to open another terminal.\n{{< /note >}}",
+        "heading_path": [
+          "Forward a local port to a port on the Pod"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 156,
+        "end_line": 158
+      },
+      {
+        "type": "list_item",
+        "text": "Start the MongoDB command line interface:",
+        "heading_path": [
+          "Forward a local port to a port on the Pod"
+        ],
+        "start_line": 160,
+        "end_line": 160
+      },
+      {
+        "type": "code_block",
+        "text": "mongosh --port 28015\n",
+        "heading_path": [
+          "Forward a local port to a port on the Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 162,
+        "end_line": 164
+      },
+      {
+        "type": "list_item",
+        "text": "At the MongoDB command line prompt, enter the `ping` command:",
+        "heading_path": [
+          "Forward a local port to a port on the Pod"
+        ],
+        "start_line": 166,
+        "end_line": 166
+      },
+      {
+        "type": "code_block",
+        "text": "db.runCommand( { ping: 1 } )\n",
+        "heading_path": [
+          "Forward a local port to a port on the Pod"
+        ],
+        "info": "",
+        "start_line": 168,
+        "end_line": 170
+      },
+      {
+        "type": "list_item",
+        "text": "A successful ping request returns:",
+        "heading_path": [
+          "Forward a local port to a port on the Pod"
+        ],
+        "start_line": 172,
+        "end_line": 172
+      },
+      {
+        "type": "code_block",
+        "text": "{ ok: 1 }\n",
+        "heading_path": [
+          "Forward a local port to a port on the Pod"
+        ],
+        "info": "",
+        "start_line": 174,
+        "end_line": 176
+      },
+      {
+        "type": "paragraph",
+        "text": "If you don't need a specific local port, you can let `kubectl` choose and allocate \nthe local port and thus relieve you from having to manage local port conflicts, with \nthe slightly simpler syntax:",
+        "heading_path": [
+          "Forward a local port to a port on the Pod",
+          "Optionally let _kubectl_ choose the local port"
+        ],
+        "start_line": 180,
+        "end_line": 182
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl port-forward deployment/mongo :27017\n",
+        "heading_path": [
+          "Forward a local port to a port on the Pod",
+          "Optionally let _kubectl_ choose the local port"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 184,
+        "end_line": 186
+      },
+      {
+        "type": "paragraph",
+        "text": "The `kubectl` tool finds a local port number that is not in use (avoiding low ports numbers,\nbecause these might be used by other applications). The output is similar to:",
+        "heading_path": [
+          "Forward a local port to a port on the Pod",
+          "Optionally let _kubectl_ choose the local port"
+        ],
+        "start_line": 188,
+        "end_line": 189
+      },
+      {
+        "type": "code_block",
+        "text": "Forwarding from 127.0.0.1:63753 -> 27017\nForwarding from [::1]:63753 -> 27017\n",
+        "heading_path": [
+          "Forward a local port to a port on the Pod",
+          "Optionally let _kubectl_ choose the local port"
+        ],
+        "info": "",
+        "start_line": 191,
+        "end_line": 194
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- discussion -->\n",
+        "heading_path": [
+          "Forward a local port to a port on the Pod",
+          "Optionally let _kubectl_ choose the local port"
+        ],
+        "start_line": 196,
+        "end_line": 196
+      },
+      {
+        "type": "paragraph",
+        "text": "Connections made to local port 28015 are forwarded to port 27017 of the Pod that\nis running the MongoDB server. With this connection in place, you can use your\nlocal workstation to debug the database that is running in the Pod.",
+        "heading_path": [
+          "Discussion"
+        ],
+        "start_line": 200,
+        "end_line": 202
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\n`kubectl port-forward` is implemented for TCP ports only.\nThe support for UDP protocol is tracked in\n[issue 47862](https://github.com/kubernetes/kubernetes/issues/47862).\n{{< /note >}}",
+        "heading_path": [
+          "Discussion"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 204,
+        "end_line": 208
+      },
+      {
+        "type": "paragraph",
+        "text": "Learn more about [kubectl port-forward](/docs/reference/generated/kubectl/kubectl-commands/#port-forward).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 212,
+        "end_line": 212
+      }
+    ]
+  }
+}

@@ -1,0 +1,558 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-inject-data-application-define-environment-variable-via-file",
+  "topic": "define-environment-variable-via-file",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/inject-data-application/define-environment-variable-via-file.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/inject-data-application/define-environment-variable-via-file.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/inject-data-application/define-environment-variable-via-file.md",
+  "git_blob_sha": "3b4836d43cce67f0a6c3ce2246da2b57e66199fc",
+  "size_bytes": 4636,
+  "retrieved_at_utc": "2026-11-20T21:56:25+00:00",
+  "sha256": "a5c99e256574b0feda404d8064917041e9224d946a7b6625d45f63a6bd5a621d",
+  "front_matter": {
+    "title": "Define Environment Variable Values Using An Init Container",
+    "content_type": "task",
+    "min-kubernetes-server-version": "v1.34",
+    "weight": 30
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 6
+  },
+  "title": "Define Environment Variable Values Using An Init Container",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "level": 2,
+        "text": "How the design works",
+        "raw_text": "How the design works",
+        "heading_path": [
+          "How the design works"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "level": 2,
+        "text": "Env file syntax",
+        "raw_text": "Env file syntax {#env-file-syntax}",
+        "heading_path": [
+          "Env file syntax"
+        ],
+        "anchor_id": "env-file-syntax",
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "level": 3,
+        "text": "Rules",
+        "raw_text": "Rules",
+        "heading_path": [
+          "Env file syntax",
+          "Rules"
+        ],
+        "start_line": 88,
+        "end_line": 88
+      },
+      {
+        "level": 3,
+        "text": "Unsupported forms",
+        "raw_text": "Unsupported forms",
+        "heading_path": [
+          "Env file syntax",
+          "Unsupported forms"
+        ],
+        "start_line": 106,
+        "end_line": 106
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"EnvFiles\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"EnvFiles\" >}}"
+          }
+        ],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "This page show how to configure environment variables for containers in a Pod via file.",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% version-check %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "version-check",
+            "syntax": "percent",
+            "raw": "{{% version-check %}}"
+          }
+        ],
+        "start_line": 18,
+        "end_line": 18
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "paragraph",
+        "text": "In this exercise, you will create a Pod that sources environment variables from files, \nprojecting these values into the running container.",
+        "heading_path": [
+          "How the design works"
+        ],
+        "start_line": 24,
+        "end_line": 25
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/inject/envars-file-container.yaml\" %}}",
+        "heading_path": [
+          "How the design works"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/inject/envars-file-container.yaml\" %}}"
+          }
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "In this manifest, you can see the `initContainer` mounts an `emptyDir` volume and writes environment variables to a file within it,\nand the regular containers reference both the file and the environment variable key \nthrough the `fileKeyRef` field without needing to mount the volume. \nWhen `optional` field is set to false, the specified `key` in `fileKeyRef` must exist in the environment variables file.",
+        "heading_path": [
+          "How the design works"
+        ],
+        "start_line": 29,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "The volume will only be mounted to the container that writes to the file\n(`initContainer`), while the consumer container that consumes the environment variable will not have the volume mounted.",
+        "heading_path": [
+          "How the design works"
+        ],
+        "start_line": 34,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "The env file format adheres to the [kubernetes env file standard](/docs/tasks/inject-data-application/define-environment-variable-via-file/#env-file-syntax).",
+        "heading_path": [
+          "How the design works"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "paragraph",
+        "text": "During container initialization, the kubelet retrieves environment variables \nfrom specified files in the `emptyDir` volume and exposes them to the container.",
+        "heading_path": [
+          "How the design works"
+        ],
+        "start_line": 39,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nAll container types (initContainers, regular containers, sidecars containers,\nand ephemeral containers) support environment variable loading from files.",
+        "heading_path": [
+          "How the design works"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 42,
+        "end_line": 44
+      },
+      {
+        "type": "paragraph",
+        "text": "While these environment variables can store sensitive information, \n`emptyDir` volumes don't provide the same protection mechanisms as\ndedicated Secret objects. Therefore, exposing confidential environment variables \nto containers through this feature is not considered a security best practice.\n{{< /note >}}",
+        "heading_path": [
+          "How the design works"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 46,
+        "end_line": 50
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "How the design works"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/inject/envars-file-container.yaml\n",
+        "heading_path": [
+          "How the design works"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 55,
+        "end_line": 57
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the container in the Pod is running:",
+        "heading_path": [
+          "How the design works"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "type": "code_block",
+        "text": "# If the new Pod isn't yet healthy, rerun this command a few times.\nkubectl get pods\n",
+        "heading_path": [
+          "How the design works"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 61,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "Check container logs for environment variables:",
+        "heading_path": [
+          "How the design works"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl logs dapi-test-pod -c use-envfile | grep DB_ADDRESS\n",
+        "heading_path": [
+          "How the design works"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 68,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows the values of selected environment variables:",
+        "heading_path": [
+          "How the design works"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "type": "code_block",
+        "text": "DB_ADDRESS=address\n",
+        "heading_path": [
+          "How the design works"
+        ],
+        "info": "",
+        "start_line": 74,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "The env file format used by Kubernetes is a well-defined subset of the environment variable semantics for POSIX-compliant bash. Any env file supported by Kubernetes will produce the same environment variables as when interpreted by a POSIX-compliant bash. However, POSIX-compliant bash supports some additional formats that Kubernetes does not accept.",
+        "heading_path": [
+          "Env file syntax"
+        ],
+        "start_line": 80,
+        "end_line": 80
+      },
+      {
+        "type": "paragraph",
+        "text": "Example:",
+        "heading_path": [
+          "Env file syntax"
+        ],
+        "start_line": 82,
+        "end_line": 82
+      },
+      {
+        "type": "code_block",
+        "text": "MY_VAR='my-literal-value'\n",
+        "heading_path": [
+          "Env file syntax"
+        ],
+        "info": "",
+        "start_line": 84,
+        "end_line": 86
+      },
+      {
+        "type": "list_item",
+        "text": "Variable declaration: Use the form `VAR='value'`. Spaces surrounding `=` are ignored; leading spaces on a line are ignored; blank lines are ignored.",
+        "heading_path": [
+          "Env file syntax",
+          "Rules"
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "type": "list_item",
+        "text": "Quoted values: Values must be enclosed in single quotes (`'`).",
+        "heading_path": [
+          "Env file syntax",
+          "Rules"
+        ],
+        "start_line": 91,
+        "end_line": 91
+      },
+      {
+        "type": "list_item",
+        "text": "The content inside single quotes is preserved literally. No escape-sequence processing, whitespace folding, or character interpretation is applied.",
+        "heading_path": [
+          "Env file syntax",
+          "Rules"
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "type": "list_item",
+        "text": "Newlines inside single quotes are preserved (multi-line values are supported).",
+        "heading_path": [
+          "Env file syntax",
+          "Rules"
+        ],
+        "start_line": 93,
+        "end_line": 93
+      },
+      {
+        "type": "list_item",
+        "text": "Comments: Lines that begin with `#` are treated as comments and ignored. A `#` character inside a single-quoted value is not a comment.",
+        "heading_path": [
+          "Env file syntax",
+          "Rules"
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "type": "paragraph",
+        "text": "Examples:",
+        "heading_path": [
+          "Env file syntax",
+          "Rules"
+        ],
+        "start_line": 96,
+        "end_line": 96
+      },
+      {
+        "type": "code_block",
+        "text": "# comment\nDB_ADDRESS='address'\n\nMULTI='line1\nline2'\n",
+        "heading_path": [
+          "Env file syntax",
+          "Rules"
+        ],
+        "info": "",
+        "start_line": 98,
+        "end_line": 104
+      },
+      {
+        "type": "list_item",
+        "text": "Unquoted values are **prohibited**:",
+        "heading_path": [
+          "Env file syntax",
+          "Unsupported forms"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "type": "list_item",
+        "text": "`VAR=value` — not supported.",
+        "heading_path": [
+          "Env file syntax",
+          "Unsupported forms"
+        ],
+        "start_line": 109,
+        "end_line": 109
+      },
+      {
+        "type": "list_item",
+        "text": "Double-quoted values are **prohibited**:",
+        "heading_path": [
+          "Env file syntax",
+          "Unsupported forms"
+        ],
+        "start_line": 110,
+        "end_line": 110
+      },
+      {
+        "type": "list_item",
+        "text": "`VAR=\"value\"` — not supported.",
+        "heading_path": [
+          "Env file syntax",
+          "Unsupported forms"
+        ],
+        "start_line": 111,
+        "end_line": 111
+      },
+      {
+        "type": "list_item",
+        "text": "Multiple adjacent quoted strings are **not** supported:",
+        "heading_path": [
+          "Env file syntax",
+          "Unsupported forms"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "type": "list_item",
+        "text": "`VAR='val1''val2'` — not supported.",
+        "heading_path": [
+          "Env file syntax",
+          "Unsupported forms"
+        ],
+        "start_line": 113,
+        "end_line": 113
+      },
+      {
+        "type": "list_item",
+        "text": "Any form of interpolation, expansion, or concatenation is **not** supported:",
+        "heading_path": [
+          "Env file syntax",
+          "Unsupported forms"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "type": "list_item",
+        "text": "`VAR='a'$OTHER` or `VAR=${OTHER}` — not supported.",
+        "heading_path": [
+          "Env file syntax",
+          "Unsupported forms"
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "type": "paragraph",
+        "text": "The strict single-quote requirement ensures the value is taken literally by the kubelet when loading environment variables from files.",
+        "heading_path": [
+          "Env file syntax",
+          "Unsupported forms"
+        ],
+        "start_line": 117,
+        "end_line": 117
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [environment variables](/docs/tasks/inject-data-application/environment-variable-expose-pod-information/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 122,
+        "end_line": 122
+      },
+      {
+        "type": "list_item",
+        "text": "Read [Defining Environment Variables for a Container](/docs/tasks/inject-data-application/define-environment-variable-container/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 123,
+        "end_line": 123
+      },
+      {
+        "type": "list_item",
+        "text": "Read [Expose Pod Information to Containers Through Environment Variables](/docs/tasks/inject-data-application/environment-variable-expose-pod-information)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      }
+    ]
+  }
+}

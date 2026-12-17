@@ -1,0 +1,846 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-resource-management-dynamic-resource-allocation-how-dra-works",
+  "topic": "how-dra-works",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/resource-management/dynamic-resource-allocation/how-dra-works.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/resource-management/dynamic-resource-allocation/how-dra-works.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/resource-management/dynamic-resource-allocation/how-dra-works.md",
+  "git_blob_sha": "83830ca87bca6bb616ffabc8f141b7d9bbd74123",
+  "size_bytes": 15761,
+  "retrieved_at_utc": "2026-11-20T21:57:26+00:00",
+  "sha256": "20046bc876b741894d3a2604224946f7163232a39ab820257410ce26efe5bd47",
+  "front_matter": {
+    "reviewers": [
+      "klueska",
+      "pohly"
+    ],
+    "title": "How DRA Works",
+    "content_type": "concept",
+    "weight": 20
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 8
+  },
+  "title": "How DRA Works",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "How resource allocation with DRA works",
+        "raw_text": "How resource allocation with DRA works {#how-it-works}",
+        "heading_path": [
+          "How resource allocation with DRA works"
+        ],
+        "anchor_id": "how-it-works",
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "level": 3,
+        "text": "Workflow for users",
+        "raw_text": "Workflow for users {#user-workflow}",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for users"
+        ],
+        "anchor_id": "user-workflow",
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "level": 3,
+        "text": "Workflow for Kubernetes",
+        "raw_text": "Workflow for Kubernetes {#kubernetes-workflow}",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for Kubernetes"
+        ],
+        "anchor_id": "kubernetes-workflow",
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "level": 2,
+        "text": "Pre-scheduled Pods",
+        "raw_text": "Pre-scheduled Pods",
+        "heading_path": [
+          "Pre-scheduled Pods"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "level": 2,
+        "text": "Device binding conditions",
+        "raw_text": "Device binding conditions",
+        "heading_path": [
+          "Device binding conditions"
+        ],
+        "start_line": 107,
+        "end_line": 107
+      },
+      {
+        "level": 3,
+        "text": "Example",
+        "raw_text": "Example {#device-binding-conditions-example}",
+        "heading_path": [
+          "Device binding conditions",
+          "Example"
+        ],
+        "anchor_id": "device-binding-conditions-example",
+        "start_line": 169,
+        "end_line": 169
+      },
+      {
+        "level": 2,
+        "text": "Node allocatable resources",
+        "raw_text": "Node allocatable resources {#node-allocatable-resources}",
+        "heading_path": [
+          "Node allocatable resources"
+        ],
+        "anchor_id": "node-allocatable-resources",
+        "start_line": 222,
+        "end_line": 222
+      },
+      {
+        "level": 3,
+        "text": "Considerations for Pod Authors",
+        "raw_text": "Considerations for Pod Authors",
+        "heading_path": [
+          "Node allocatable resources",
+          "Considerations for Pod Authors"
+        ],
+        "start_line": 236,
+        "end_line": 236
+      },
+      {
+        "level": 3,
+        "text": "Details for DRA Driver Authors",
+        "raw_text": "Details for DRA Driver Authors",
+        "heading_path": [
+          "Node allocatable resources",
+          "Details for DRA Driver Authors"
+        ],
+        "start_line": 250,
+        "end_line": 250
+      },
+      {
+        "level": 4,
+        "text": "Example: CPU DRA Driver (Mapping)",
+        "raw_text": "Example: CPU DRA Driver (Mapping)",
+        "heading_path": [
+          "Node allocatable resources",
+          "Details for DRA Driver Authors",
+          "Example: CPU DRA Driver (Mapping)"
+        ],
+        "start_line": 271,
+        "end_line": 271
+      },
+      {
+        "level": 4,
+        "text": "Example: Accelerator with Auxiliary Resources (Overhead)",
+        "raw_text": "Example: Accelerator with Auxiliary Resources (Overhead)",
+        "heading_path": [
+          "Node allocatable resources",
+          "Details for DRA Driver Authors",
+          "Example: Accelerator with Auxiliary Resources (Overhead)"
+        ],
+        "start_line": 310,
+        "end_line": 310
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "This page describes how Kubernetes allocates devices to workloads with dynamic\nresource allocation (DRA), and how pre-scheduled Pods interact with the process.",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 13
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "The following sections describe the workflow for the various\n[types of DRA users](/docs/concepts/resource-management/dynamic-resource-allocation/#dra-user-types)\nand for the Kubernetes system during\ndynamic resource allocation.",
+        "heading_path": [
+          "How resource allocation with DRA works"
+        ],
+        "start_line": 19,
+        "end_line": 22
+      },
+      {
+        "type": "list_item",
+        "text": "**Driver creation**: device owners or third-party entities create drivers\nthat can create and manage ResourceSlices in the cluster. These drivers\noptionally also create DeviceClasses that define a category of devices and\nhow to request them.",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for users"
+        ],
+        "start_line": 26,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "**Cluster configuration**: cluster admins create clusters, attach devices to\nnodes, and install the DRA device drivers. Cluster admins optionally create\nDeviceClasses that define categories of devices and how to request them.",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for users"
+        ],
+        "start_line": 30,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "**Resource claims**: workload operators create ResourceClaimTemplates or\nResourceClaims that request specific device configurations within a\nDeviceClass. In the same step, workload operators modify their Kubernetes\nmanifests to request those ResourceClaimTemplates or ResourceClaims.",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for users"
+        ],
+        "start_line": 33,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "**ResourceSlice creation**: drivers in the cluster create ResourceSlices that\nrepresent one or more devices in a managed pool of similar devices.",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for Kubernetes"
+        ],
+        "start_line": 40,
+        "end_line": 41
+      },
+      {
+        "type": "list_item",
+        "text": "**Workload creation**: the cluster control plane checks new workloads for\nreferences to ResourceClaimTemplates or to specific ResourceClaims.",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for Kubernetes"
+        ],
+        "start_line": 42,
+        "end_line": 43
+      },
+      {
+        "type": "list_item",
+        "text": "If the workload uses a ResourceClaimTemplate, a controller named the\n`resourceclaim-controller` generates ResourceClaims for the workload.",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for Kubernetes"
+        ],
+        "start_line": 45,
+        "end_line": 46
+      },
+      {
+        "type": "list_item",
+        "text": "If the workload uses a specific ResourceClaim, Kubernetes checks whether\nthat ResourceClaim exists in the cluster. If the ResourceClaim doesn't\nexist, the Pods won't deploy.",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for Kubernetes"
+        ],
+        "start_line": 47,
+        "end_line": 49
+      },
+      {
+        "type": "list_item",
+        "text": "**ResourceSlice filtering**: for every Pod, Kubernetes checks the\nResourceSlices in the cluster to find a device that satisfies all of the\nfollowing criteria:",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for Kubernetes"
+        ],
+        "start_line": 51,
+        "end_line": 53
+      },
+      {
+        "type": "list_item",
+        "text": "The nodes that can access the resources are eligible to run the Pod.",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for Kubernetes"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "list_item",
+        "text": "The ResourceSlice has unallocated resources that match the requirements of\nthe Pod's ResourceClaim.",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for Kubernetes"
+        ],
+        "start_line": 56,
+        "end_line": 57
+      },
+      {
+        "type": "list_item",
+        "text": "**Resource allocation**: after finding an eligible ResourceSlice for a\nPod's ResourceClaim, the Kubernetes scheduler updates the ResourceClaim\nwith the allocation details. The scheduler uses a first-fit strategy and\nevaluates pools and ResourceSlices in lexicographical order by their names.\nDrivers can prioritize specific slices or pools by naming them appropriately.\nFor details, see\n[Naming and prioritization](/docs/concepts/resource-management/dynamic-resource-allocation/dra-api/#resourceslice-naming-and-prioritization).",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for Kubernetes"
+        ],
+        "start_line": 59,
+        "end_line": 65
+      },
+      {
+        "type": "list_item",
+        "text": "**Pod scheduling**: when resource allocation is complete, the scheduler\nplaces the Pod on a node that can access the allocated resource. The device\ndriver and the `kubelet` on that node coordinate via gRPC to configure the\ndevice and the Pod's access to the device, unless the driver declared\n[optional node operations](/docs/concepts/resource-management/dynamic-resource-allocation/dra-features/#optional-node-operations)\nfor devices that do not require node-local preparation or cleanup.",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for Kubernetes"
+        ],
+        "start_line": 66,
+        "end_line": 71
+      },
+      {
+        "type": "paragraph",
+        "text": "When you - or another API client - create a Pod with `spec.nodeName` already set, the scheduler gets bypassed.\nIf some ResourceClaim needed by that Pod does not exist yet, is not allocated\nor not reserved for the Pod, then the kubelet will fail to run the Pod and\nre-check periodically because those requirements might still get fulfilled later.",
+        "heading_path": [
+          "Pre-scheduled Pods"
+        ],
+        "start_line": 75,
+        "end_line": 78
+      },
+      {
+        "type": "paragraph",
+        "text": "Such a situation can also arise when support for dynamic resource allocation\nwas not enabled in the scheduler at the time when the Pod got scheduled\n(version skew, configuration, feature gate, etc.). kube-controller-manager\ndetects this and tries to make the Pod runnable by reserving the required\nResourceClaims. However, this only works if those were allocated by\nthe scheduler for some other pod.",
+        "heading_path": [
+          "Pre-scheduled Pods"
+        ],
+        "start_line": 80,
+        "end_line": 85
+      },
+      {
+        "type": "paragraph",
+        "text": "It is better to avoid bypassing the scheduler because a Pod that is assigned to a node\nblocks normal resources (RAM, CPU) that then cannot be used for other Pods\nwhile the Pod is stuck. To make a Pod run on a specific node while still going\nthrough the normal scheduling flow, create the Pod with a node selector that\nexactly matches the desired node:",
+        "heading_path": [
+          "Pre-scheduled Pods"
+        ],
+        "start_line": 87,
+        "end_line": 91
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: pod-with-cats\nspec:\n  nodeSelector:\n    kubernetes.io/hostname: name-of-the-intended-node\n  ...\n",
+        "heading_path": [
+          "Pre-scheduled Pods"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 93,
+        "end_line": 102
+      },
+      {
+        "type": "paragraph",
+        "text": "You may also be able to mutate the incoming Pod, at admission time, to unset\nthe `.spec.nodeName` field and to use a node selector instead.",
+        "heading_path": [
+          "Pre-scheduled Pods"
+        ],
+        "start_line": 104,
+        "end_line": 105
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"DRADeviceBindingConditions\" >}}",
+        "heading_path": [
+          "Device binding conditions"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"DRADeviceBindingConditions\" >}}"
+          }
+        ],
+        "start_line": 109,
+        "end_line": 109
+      },
+      {
+        "type": "paragraph",
+        "text": "Device Binding Conditions allow the Kubernetes scheduler to delay Pod binding until\nexternal resources, such as fabric-attached GPUs or reprogrammable FPGAs, are confirmed\nto be ready.",
+        "heading_path": [
+          "Device binding conditions"
+        ],
+        "start_line": 111,
+        "end_line": 113
+      },
+      {
+        "type": "paragraph",
+        "text": "This waiting behavior is implemented in the \n[PreBind phase](/docs/concepts/scheduling-eviction/scheduling-framework/#pre-bind)\nof the scheduling framework.\nDuring this phase, the scheduler checks whether all required device conditions are\nsatisfied before proceeding with binding.",
+        "heading_path": [
+          "Device binding conditions"
+        ],
+        "start_line": 115,
+        "end_line": 119
+      },
+      {
+        "type": "paragraph",
+        "text": "This improves scheduling reliability by avoiding premature binding and enables coordination\nwith external device controllers.",
+        "heading_path": [
+          "Device binding conditions"
+        ],
+        "start_line": 121,
+        "end_line": 122
+      },
+      {
+        "type": "paragraph",
+        "text": "To use this feature, device drivers (typically managed by driver owners) must publish the\nfollowing fields in the `Device` section of a `ResourceSlice`. Cluster administrators\nmust enable the `DRADeviceBindingConditions` and `DRAResourceClaimDeviceStatus` feature\ngates for the scheduler to honor these fields.",
+        "heading_path": [
+          "Device binding conditions"
+        ],
+        "start_line": 124,
+        "end_line": 127
+      },
+      {
+        "type": "paragraph",
+        "text": "`bindingConditions`\n: A list of _condition types_ that must be set to True (in the `.status.conditions` field of the associated ResourceClaim) before the Pod can be bound. These conditions typically represent readiness signals, such as DeviceAttached or DeviceInitialized.",
+        "heading_path": [
+          "Device binding conditions"
+        ],
+        "start_line": 129,
+        "end_line": 130
+      },
+      {
+        "type": "paragraph",
+        "text": "`bindingFailureConditions`\n: A list of condition types that, if set to True in\n  status.conditions field of the associated ResourceClaim, indicate a failure state.\n  If any of these conditions are True, the scheduler will abort binding and reschedule the Pod.",
+        "heading_path": [
+          "Device binding conditions"
+        ],
+        "start_line": 132,
+        "end_line": 135
+      },
+      {
+        "type": "paragraph",
+        "text": "`bindsToNode`\n: if set to `true`, the scheduler records the selected node name in the\n  `status.allocation.nodeSelector` field of the ResourceClaim.\n  This does not affect the Pod's `spec.nodeSelector`. Instead, it sets a node selector\n  inside the ResourceClaim, which external controllers can use to perform node-specific\n  operations such as device attachment or preparation.",
+        "heading_path": [
+          "Device binding conditions"
+        ],
+        "start_line": 137,
+        "end_line": 142
+      },
+      {
+        "type": "paragraph",
+        "text": "All condition types listed in bindingConditions and bindingFailureConditions are evaluated\nfrom the `status.conditions` field of the ResourceClaim.\nExternal controllers are responsible for updating these conditions using standard Kubernetes\ncondition semantics (`type`, `status`, `reason`, `message`, `lastTransitionTime`).",
+        "heading_path": [
+          "Device binding conditions"
+        ],
+        "start_line": 144,
+        "end_line": 147
+      },
+      {
+        "type": "paragraph",
+        "text": "The scheduler waits up to **600 seconds** (default) for all `bindingConditions` to become `True`.\nIf the timeout is reached or any `bindingFailureConditions` are `True`, the scheduler\nclears the allocation and reschedules the Pod.\nA cluster administration can configure this timeout duration by editing the kube-scheduler configuration file.",
+        "heading_path": [
+          "Device binding conditions"
+        ],
+        "start_line": 149,
+        "end_line": 152
+      },
+      {
+        "type": "paragraph",
+        "text": "An example of configuring this timeout in `KubeSchedulerConfiguration` is given below:",
+        "heading_path": [
+          "Device binding conditions"
+        ],
+        "start_line": 154,
+        "end_line": 154
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: kubescheduler.config.k8s.io/v1\nkind: KubeSchedulerConfiguration\nprofiles:\n- schedulerName: default-scheduler\n  pluginConfig:\n  - name: DynamicResources\n    args:\n      apiVersion: kubescheduler.config.k8s.io/v1\n      kind: DynamicResourcesArgs\n      bindingTimeout: 60s\n",
+        "heading_path": [
+          "Device binding conditions"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 156,
+        "end_line": 167
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is an example of a ResourceSlice that you might see in a cluster where there's a DRA driver in use, and that driver supports binding conditions:",
+        "heading_path": [
+          "Device binding conditions",
+          "Example"
+        ],
+        "start_line": 171,
+        "end_line": 171
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: resource.k8s.io/v1\nkind: ResourceSlice\nmetadata:\n  name: gpu-slice-1\nspec:\n  driver: dra.example.com\n  nodeSelector:\n    nodeSelectorTerms:\n    - matchExpressions:\n      - key: accelerator-type\n        operator: In\n        values:\n        - \"high-performance\"\n  pool:\n    name: gpu-pool\n    generation: 1\n    resourceSliceCount: 1\n  devices:\n    - name: gpu-1\n      attributes:\n        vendor:\n          string: \"example\"\n        model:\n          string: \"example-gpu\"\n      bindsToNode: true\n      bindingConditions:\n        - dra.example.com/is-prepared\n      bindingFailureConditions:\n        - dra.example.com/preparing-failed\n",
+        "heading_path": [
+          "Device binding conditions",
+          "Example"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 173,
+        "end_line": 203
+      },
+      {
+        "type": "paragraph",
+        "text": "This example ResourceSlice has the following properties:",
+        "heading_path": [
+          "Device binding conditions",
+          "Example"
+        ],
+        "start_line": 204,
+        "end_line": 204
+      },
+      {
+        "type": "list_item",
+        "text": "The ResourceSlice targets nodes labeled with `accelerator-type=high-performance`, \nso that the scheduler uses only a specific set of eligible nodes.",
+        "heading_path": [
+          "Device binding conditions",
+          "Example"
+        ],
+        "start_line": 206,
+        "end_line": 207
+      },
+      {
+        "type": "list_item",
+        "text": "The scheduler selects one node from the selected group (for example, `node-3`) and sets \nthe `status.allocation.nodeSelector` field in the ResourceClaim to that node name.",
+        "heading_path": [
+          "Device binding conditions",
+          "Example"
+        ],
+        "start_line": 208,
+        "end_line": 209
+      },
+      {
+        "type": "list_item",
+        "text": "The `dra.example.com/is-prepared` binding condition indicates that the device `gpu-1`\nmust be prepared (the `is-prepared` condition has a status of `True`) before binding.",
+        "heading_path": [
+          "Device binding conditions",
+          "Example"
+        ],
+        "start_line": 210,
+        "end_line": 211
+      },
+      {
+        "type": "list_item",
+        "text": "If the `gpu-1` device preparation fails (the `preparing-failed` condition has a status of `True`), the scheduler aborts binding.",
+        "heading_path": [
+          "Device binding conditions",
+          "Example"
+        ],
+        "start_line": 212,
+        "end_line": 212
+      },
+      {
+        "type": "list_item",
+        "text": "The scheduler waits up to 600 seconds (default) for the device to become ready.",
+        "heading_path": [
+          "Device binding conditions",
+          "Example"
+        ],
+        "start_line": 213,
+        "end_line": 213
+      },
+      {
+        "type": "list_item",
+        "text": "External controllers can use the node selector in the ResourceClaim to perform\nnode-specific setup on the selected node.",
+        "heading_path": [
+          "Device binding conditions",
+          "Example"
+        ],
+        "start_line": 214,
+        "end_line": 215
+      },
+      {
+        "type": "paragraph",
+        "text": "Device binding conditions is controlled by the\n[`DRADeviceBindingConditions` feature gate](/docs/reference/command-line-tools-reference/feature-gates/#DRADeviceBindingConditions)\nin the `kube-apiserver` and `kube-scheduler`.",
+        "heading_path": [
+          "Device binding conditions",
+          "Example"
+        ],
+        "start_line": 217,
+        "end_line": 219
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"DRANodeAllocatableResources\" >}}",
+        "heading_path": [
+          "Node allocatable resources"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"DRANodeAllocatableResources\" >}}"
+          }
+        ],
+        "start_line": 224,
+        "end_line": 224
+      },
+      {
+        "type": "paragraph",
+        "text": "Devices managed by DRA can have an underlying footprint composed of node allocatable\nresources, such as `cpu`, `memory`, or `hugepages`.\nThis feature integrates these DRA-based requests into the scheduler's standard\naccounting alongside regular Pod `spec` requests for these resources.",
+        "heading_path": [
+          "Node allocatable resources"
+        ],
+        "start_line": 226,
+        "end_line": 229
+      },
+      {
+        "type": "paragraph",
+        "text": "DRA drivers define how devices consume node allocatable resources using two distinct models:",
+        "heading_path": [
+          "Node allocatable resources"
+        ],
+        "start_line": 231,
+        "end_line": 231
+      },
+      {
+        "type": "list_item",
+        "text": "**Direct Resource Mapping (`mapping`)**: The DRA device directly provides a standard node resource (such as a custom CPU core pool or memory block). The claim allocation directly maps to standard CPU or memory capacity on the node.",
+        "heading_path": [
+          "Node allocatable resources"
+        ],
+        "start_line": 233,
+        "end_line": 233
+      },
+      {
+        "type": "list_item",
+        "text": "**Auxiliary Device Overhead (`overhead`)**: The DRA device (such as a GPU or accelerator) requires host resources (such as host RAM) as secondary overhead to operate when allocated to a Pod or container.",
+        "heading_path": [
+          "Node allocatable resources"
+        ],
+        "start_line": 234,
+        "end_line": 234
+      },
+      {
+        "type": "paragraph",
+        "text": "When authoring a PodSpec using claims for these types of devices, there are a few things to be aware of:",
+        "heading_path": [
+          "Node allocatable resources",
+          "Considerations for Pod Authors"
+        ],
+        "start_line": 238,
+        "end_line": 238
+      },
+      {
+        "type": "list_item",
+        "text": "When Pod-level resources are used, the scheduler strictly validates them against both container requests and limits:",
+        "heading_path": [
+          "Node allocatable resources",
+          "Considerations for Pod Authors"
+        ],
+        "start_line": 240,
+        "end_line": 240
+      },
+      {
+        "type": "list_item",
+        "text": "The sum of all container requests and DRA claim resources must not exceed the Pod-level requests; otherwise, the Pod will fail to schedule.",
+        "heading_path": [
+          "Node allocatable resources",
+          "Considerations for Pod Authors"
+        ],
+        "start_line": 241,
+        "end_line": 241
+      },
+      {
+        "type": "list_item",
+        "text": "Each individual container's limit plus its DRA allocations must not exceed the Pod-level limits; otherwise, the Pod will fail to schedule.",
+        "heading_path": [
+          "Node allocatable resources",
+          "Considerations for Pod Authors"
+        ],
+        "start_line": 242,
+        "end_line": 242
+      },
+      {
+        "type": "list_item",
+        "text": "A container's total resource requirement is the sum of its container-level resources\nand any node allocatable resources from its associated resource claims.",
+        "heading_path": [
+          "Node allocatable resources",
+          "Considerations for Pod Authors"
+        ],
+        "start_line": 243,
+        "end_line": 244
+      },
+      {
+        "type": "list_item",
+        "text": "**Claim Sharing Restriction**: Claims that use direct resource mappings (`mapping`) cannot be shared across multiple Pods. Claims for devices \nwith `overhead` can support device sharing and overhead is tracked per Pod or per container.",
+        "heading_path": [
+          "Node allocatable resources",
+          "Considerations for Pod Authors"
+        ],
+        "start_line": 245,
+        "end_line": 246
+      },
+      {
+        "type": "list_item",
+        "text": "Pods with DRA claims support in-place resizing for standard requests in `spec`. The scheduler ensures \nthat resized standard requests combined with static DRA allocations still fit on the node.",
+        "heading_path": [
+          "Node allocatable resources",
+          "Considerations for Pod Authors"
+        ],
+        "start_line": 247,
+        "end_line": 248
+      },
+      {
+        "type": "paragraph",
+        "text": "DRA drivers declare this node allocatable resource footprint using the\n`nodeAllocatableResources` field on devices within a ResourceSlice.\nThis defines the translation of the requested DRA device or capacity into standard\nresources that are tracked in the node's `status.allocatable` (note that extended\nresources are not supported for this field). This is useful both for drivers that directly\nexpose native resources (like a CPU or Memory DRA driver) and for devices that\nrequire auxiliary node dependencies (like an accelerator that needs host memory).",
+        "heading_path": [
+          "Node allocatable resources",
+          "Details for DRA Driver Authors"
+        ],
+        "start_line": 252,
+        "end_line": 258
+      },
+      {
+        "type": "paragraph",
+        "text": "The `nodeAllocatableResources` field supports two different use cases:",
+        "heading_path": [
+          "Node allocatable resources",
+          "Details for DRA Driver Authors"
+        ],
+        "start_line": 260,
+        "end_line": 260
+      },
+      {
+        "type": "list_item",
+        "text": "**Mapping**: Used when the DRA device directly represents the standard resource\n(e.g., a CPU or Memory DRA driver). The scheduler calculates the exact quantity\nby scaling the capacity using `capacityMultiplier`, or scaling the device count\nusing `deviceMultiplier`.",
+        "heading_path": [
+          "Node allocatable resources",
+          "Details for DRA Driver Authors"
+        ],
+        "start_line": 262,
+        "end_line": 265
+      },
+      {
+        "type": "list_item",
+        "text": "**Overhead**: Used when the device requires auxiliary node dependencies (e.g.,\nhost memory consumed by a GPU). This can be defined as a flat `perPod` cost or\na variable `perContainer` cost that scales linearly with the number of\nreferencing containers.",
+        "heading_path": [
+          "Node allocatable resources",
+          "Details for DRA Driver Authors"
+        ],
+        "start_line": 266,
+        "end_line": 269
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is an example where a CPU DRA driver exposes a CPU socket as a pool of 128\nCPUs using [DRA consumable capacity](#consumable-capacity). The `capacityKey` links the consumed\n`cpu.example.com/cpu` capacity directly to the node's standard `cpu`\nallocatable resource:",
+        "heading_path": [
+          "Node allocatable resources",
+          "Details for DRA Driver Authors",
+          "Example: CPU DRA Driver (Mapping)"
+        ],
+        "start_line": 273,
+        "end_line": 276
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: resource.k8s.io/v1\nkind: ResourceSlice\nmetadata:\n  name: my-node-cpus\nspec:\n  driver: cpu.example.com\n  nodeName: my-node\n  pool:\n    name: socket-cpus\n    generation: 1\n    resourceSliceCount: 1\n  devices:\n  - name: socket0cpus\n    allowMultipleAllocations: true\n    capacity:\n      \"cpu.example.com/cpu\": \"128\"\n    nodeAllocatableResources:\n      mapping:\n        cpu:\n          capacityKey: \"cpu.example.com/cpu\"\n  - name: socket1cpus\n    allowMultipleAllocations: true\n    capacity:\n      \"cpu.example.com/cpu\": \"128\"\n    nodeAllocatableResources:\n      mapping:\n        cpu:\n          capacityKey: \"cpu.example.com/cpu\"\n          capacityMultiplier: 1\n",
+        "heading_path": [
+          "Node allocatable resources",
+          "Details for DRA Driver Authors",
+          "Example: CPU DRA Driver (Mapping)"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 278,
+        "end_line": 308
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is an example of a resource slice where an accelerator requires an\nadditional 8Gi of memory per Pod to function:",
+        "heading_path": [
+          "Node allocatable resources",
+          "Details for DRA Driver Authors",
+          "Example: Accelerator with Auxiliary Resources (Overhead)"
+        ],
+        "start_line": 312,
+        "end_line": 313
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: resource.k8s.io/v1\nkind: ResourceSlice\nmetadata:\n  name: my-node-xpus\nspec:\n  driver: xpu.example.com\n  nodeName: my-node\n  pool:\n    name: xpu-pool\n    generation: 1\n    resourceSliceCount: 1\n  devices:\n  - name: xpu-model-x-001\n    attributes:\n      example.com/model:\n        string: \"model-x\"\n    nodeAllocatableResources:\n      overhead:\n        memory:\n          perPod: \"8Gi\"\n",
+        "heading_path": [
+          "Node allocatable resources",
+          "Details for DRA Driver Authors",
+          "Example: Accelerator with Auxiliary Resources (Overhead)"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 315,
+        "end_line": 336
+      },
+      {
+        "type": "paragraph",
+        "text": "After a Pod is successfully bound to the node, the exact quantities of \nnode allocatable resources allocated via DRA are aggregated by the `kube-scheduler`\nand embedded directly into the Pod's `status.nodeAllocatableResourceClaimStatuses` field.\nThis provides a clear, persistent handoff from the scheduler to the `kubelet`.",
+        "heading_path": [
+          "Node allocatable resources",
+          "Details for DRA Driver Authors",
+          "Example: Accelerator with Auxiliary Resources (Overhead)"
+        ],
+        "start_line": 338,
+        "end_line": 341
+      },
+      {
+        "type": "paragraph",
+        "text": "Crucially, the `kubelet` natively consumes this API to perfectly align system-level boundaries:",
+        "heading_path": [
+          "Node allocatable resources",
+          "Details for DRA Driver Authors",
+          "Example: Accelerator with Auxiliary Resources (Overhead)"
+        ],
+        "start_line": 343,
+        "end_line": 343
+      },
+      {
+        "type": "list_item",
+        "text": "**cgroups**: Pod and container cgroups would now include DRA based allocations, preventing workloads from being artificially throttled by the kernel.",
+        "heading_path": [
+          "Node allocatable resources",
+          "Details for DRA Driver Authors",
+          "Example: Accelerator with Auxiliary Resources (Overhead)"
+        ],
+        "start_line": 344,
+        "end_line": 344
+      },
+      {
+        "type": "list_item",
+        "text": "**OOM Scores**: The `kubelet` factors the container's DRA memory requests into its effective memory request.",
+        "heading_path": [
+          "Node allocatable resources",
+          "Details for DRA Driver Authors",
+          "Example: Accelerator with Auxiliary Resources (Overhead)"
+        ],
+        "start_line": 345,
+        "end_line": 345
+      },
+      {
+        "type": "paragraph",
+        "text": "Node allocatable resources is an alpha feature and is enabled when the\n[`DRANodeAllocatableResources` feature gate](/docs/reference/command-line-tools-reference/feature-gates/#DRANodeAllocatableResources) is enabled in the `kube-apiserver`,\n`kube-scheduler`, and `kubelet`.",
+        "heading_path": [
+          "Node allocatable resources",
+          "Details for DRA Driver Authors",
+          "Example: Accelerator with Auxiliary Resources (Overhead)"
+        ],
+        "start_line": 347,
+        "end_line": 349
+      }
+    ]
+  }
+}

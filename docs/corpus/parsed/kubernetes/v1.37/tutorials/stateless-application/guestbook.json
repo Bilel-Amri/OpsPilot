@@ -1,0 +1,1445 @@
+{
+  "document_id": "kubernetes-v1.37-tutorials-stateless-application-guestbook",
+  "topic": "guestbook",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "supplementary-tutorials",
+  "priority": "supplementary",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tutorials/stateless-application/guestbook.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tutorials/stateless-application/guestbook.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tutorials/stateless-application/guestbook.md",
+  "git_blob_sha": "dc61688e5235d1309de9dd306ce4cc0a143da1c9",
+  "size_bytes": 14029,
+  "retrieved_at_utc": "2026-11-20T21:59:48+00:00",
+  "sha256": "9b36c12d81abe2bf9486b66661b229bb418b8d11fc32f28bf4684a47ffe40fd6",
+  "front_matter": {
+    "title": "Example: Deploying PHP Guestbook application with Redis",
+    "reviewers": [
+      "ahmetb",
+      "jimangel"
+    ],
+    "content_type": "tutorial",
+    "weight": 20,
+    "card": {
+      "name": "tutorials",
+      "weight": 30,
+      "title": "Stateless Example: PHP Guestbook with Redis"
+    },
+    "min-kubernetes-server-version": "v1.14",
+    "source": "https://cloud.google.com/kubernetes-engine/docs/tutorials/guestbook"
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 14
+  },
+  "title": "Example: Deploying PHP Guestbook application with Redis",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"objectives\" %}}",
+        "raw_text": "{{% heading \"objectives\" %}}",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "level": 2,
+        "text": "Start up the Redis Database",
+        "raw_text": "Start up the Redis Database",
+        "heading_path": [
+          "Start up the Redis Database"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "level": 3,
+        "text": "Creating the Redis Deployment",
+        "raw_text": "Creating the Redis Deployment",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis Deployment"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "level": 3,
+        "text": "Creating the Redis leader Service",
+        "raw_text": "Creating the Redis leader Service",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis leader Service"
+        ],
+        "start_line": 82,
+        "end_line": 82
+      },
+      {
+        "level": 3,
+        "text": "Set up Redis followers",
+        "raw_text": "Set up Redis followers",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Set up Redis followers"
+        ],
+        "start_line": 122,
+        "end_line": 122
+      },
+      {
+        "level": 3,
+        "text": "Creating the Redis follower service",
+        "raw_text": "Creating the Redis follower service",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis follower service"
+        ],
+        "start_line": 155,
+        "end_line": 155
+      },
+      {
+        "level": 2,
+        "text": "Set up and Expose the Guestbook Frontend",
+        "raw_text": "Set up and Expose the Guestbook Frontend",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend"
+        ],
+        "start_line": 195,
+        "end_line": 195
+      },
+      {
+        "level": 3,
+        "text": "Creating the Guestbook Frontend Deployment",
+        "raw_text": "Creating the Guestbook Frontend Deployment",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Creating the Guestbook Frontend Deployment"
+        ],
+        "start_line": 206,
+        "end_line": 206
+      },
+      {
+        "level": 3,
+        "text": "Creating the Frontend Service",
+        "raw_text": "Creating the Frontend Service",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Creating the Frontend Service"
+        ],
+        "start_line": 236,
+        "end_line": 236
+      },
+      {
+        "level": 3,
+        "text": "Viewing the Frontend Service via `kubectl port-forward`",
+        "raw_text": "Viewing the Frontend Service via `kubectl port-forward`",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Viewing the Frontend Service via `kubectl port-forward`"
+        ],
+        "start_line": 285,
+        "end_line": 285
+      },
+      {
+        "level": 3,
+        "text": "Viewing the Frontend Service via `LoadBalancer`",
+        "raw_text": "Viewing the Frontend Service via `LoadBalancer`",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Viewing the Frontend Service via `LoadBalancer`"
+        ],
+        "start_line": 302,
+        "end_line": 302
+      },
+      {
+        "level": 2,
+        "text": "Scale the Web Frontend",
+        "raw_text": "Scale the Web Frontend",
+        "heading_path": [
+          "Scale the Web Frontend"
+        ],
+        "start_line": 328,
+        "end_line": 328
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"cleanup\" %}}",
+        "raw_text": "{{% heading \"cleanup\" %}}",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 382,
+        "end_line": 382
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 417,
+        "end_line": 417
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "type": "paragraph",
+        "text": "This tutorial shows you how to build and deploy a simple _(not production\nready)_, multi-tier web application using Kubernetes and\n[Docker](https://www.docker.com/). This example consists of the following\ncomponents:",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 20
+      },
+      {
+        "type": "list_item",
+        "text": "A single-instance [Redis](https://www.redis.io/) to store guestbook entries",
+        "heading_path": [],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "type": "list_item",
+        "text": "Multiple web frontend instances",
+        "heading_path": [],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "list_item",
+        "text": "Start up a Redis leader.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "list_item",
+        "text": "Start up two Redis followers.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "Start up the guestbook frontend.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "Expose and view the Frontend Service.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "list_item",
+        "text": "Clean up.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- lessoncontent -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "The guestbook application uses Redis to store its data.",
+        "heading_path": [
+          "Start up the Redis Database"
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "type": "paragraph",
+        "text": "The manifest file, included below, specifies a Deployment controller that runs a single replica Redis Pod.",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis Deployment"
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/guestbook/redis-leader-deployment.yaml\" %}}",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis Deployment"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/guestbook/redis-leader-deployment.yaml\" %}}"
+          }
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "type": "list_item",
+        "text": "Launch a terminal window in the directory you downloaded the manifest files.",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis Deployment"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "type": "list_item",
+        "text": "Apply the Redis Deployment from the `redis-leader-deployment.yaml` file:",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis Deployment"
+        ],
+        "start_line": 52,
+        "end_line": 52
+      },
+      {
+        "type": "html_comment",
+        "text": "<!---\nfor local testing of the content via relative file path\nkubectl apply -f ./content/en/examples/application/guestbook/redis-leader-deployment.yaml\n-->\n",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis Deployment"
+        ],
+        "start_line": 54,
+        "end_line": 57
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/guestbook/redis-leader-deployment.yaml\n",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis Deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 59,
+        "end_line": 61
+      },
+      {
+        "type": "list_item",
+        "text": "Query the list of Pods to verify that the Redis Pod is running:",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis Deployment"
+        ],
+        "start_line": 63,
+        "end_line": 63
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods\n",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis Deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 65,
+        "end_line": 67
+      },
+      {
+        "type": "list_item",
+        "text": "The response should be similar to this:",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis Deployment"
+        ],
+        "start_line": 69,
+        "end_line": 69
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                           READY   STATUS    RESTARTS   AGE\nredis-leader-fb76b4755-xjr2n   1/1     Running   0          13s\n",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis Deployment"
+        ],
+        "info": "",
+        "start_line": 71,
+        "end_line": 74
+      },
+      {
+        "type": "list_item",
+        "text": "Run the following command to view the logs from the Redis leader Pod:",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis Deployment"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl logs -f deployment/redis-leader\n",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis Deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 78,
+        "end_line": 80
+      },
+      {
+        "type": "paragraph",
+        "text": "The guestbook application needs to communicate to the Redis to write its data.\nYou need to apply a [Service](/docs/concepts/services-networking/service/) to\nproxy the traffic to the Redis Pod. A Service defines a policy to access the\nPods.",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis leader Service"
+        ],
+        "start_line": 84,
+        "end_line": 87
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/guestbook/redis-leader-service.yaml\" %}}",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis leader Service"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/guestbook/redis-leader-service.yaml\" %}}"
+          }
+        ],
+        "start_line": 89,
+        "end_line": 89
+      },
+      {
+        "type": "list_item",
+        "text": "Apply the Redis Service from the following `redis-leader-service.yaml` file:",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis leader Service"
+        ],
+        "start_line": 91,
+        "end_line": 91
+      },
+      {
+        "type": "html_comment",
+        "text": "<!---\nfor local testing of the content via relative file path\nkubectl apply -f ./content/en/examples/application/guestbook/redis-leader-service.yaml\n-->\n",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis leader Service"
+        ],
+        "start_line": 93,
+        "end_line": 96
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/guestbook/redis-leader-service.yaml\n",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis leader Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 98,
+        "end_line": 100
+      },
+      {
+        "type": "list_item",
+        "text": "Query the list of Services to verify that the Redis Service is running:",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis leader Service"
+        ],
+        "start_line": 102,
+        "end_line": 102
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get service\n",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis leader Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 104,
+        "end_line": 106
+      },
+      {
+        "type": "list_item",
+        "text": "The response should be similar to this:",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis leader Service"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "type": "code_block",
+        "text": "NAME           TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)    AGE\nkubernetes     ClusterIP   10.0.0.1     <none>        443/TCP    1m\nredis-leader   ClusterIP   10.103.78.24 <none>        6379/TCP   16s\n",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis leader Service"
+        ],
+        "info": "",
+        "start_line": 110,
+        "end_line": 114
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< alert color=\"info\" title=\"Note\" >}}\nThis manifest file creates a Service named `redis-leader` with a set of labels\nthat match the labels previously defined, so the Service routes network\ntraffic to the Redis Pod.\n{{< /alert >}}",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis leader Service"
+        ],
+        "shortcodes": [
+          {
+            "name": "alert",
+            "syntax": "angle",
+            "raw": "{{< alert color=\"info\" title=\"Note\" >}}"
+          },
+          {
+            "name": "/alert",
+            "syntax": "angle",
+            "raw": "{{< /alert >}}"
+          }
+        ],
+        "start_line": 116,
+        "end_line": 120
+      },
+      {
+        "type": "paragraph",
+        "text": "Although the Redis leader is a single Pod, you can make it highly available\nand meet traffic demands by adding a few Redis followers, or replicas.",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Set up Redis followers"
+        ],
+        "start_line": 124,
+        "end_line": 125
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/guestbook/redis-follower-deployment.yaml\" %}}",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Set up Redis followers"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/guestbook/redis-follower-deployment.yaml\" %}}"
+          }
+        ],
+        "start_line": 127,
+        "end_line": 127
+      },
+      {
+        "type": "list_item",
+        "text": "Apply the Redis Deployment from the following `redis-follower-deployment.yaml` file:",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Set up Redis followers"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "type": "html_comment",
+        "text": "<!---\nfor local testing of the content via relative file path\nkubectl apply -f ./content/en/examples/application/guestbook/redis-follower-deployment.yaml\n-->\n",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Set up Redis followers"
+        ],
+        "start_line": 131,
+        "end_line": 134
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/guestbook/redis-follower-deployment.yaml\n",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Set up Redis followers"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 136,
+        "end_line": 138
+      },
+      {
+        "type": "list_item",
+        "text": "Verify that the two Redis follower replicas are running by querying the list of Pods:",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Set up Redis followers"
+        ],
+        "start_line": 140,
+        "end_line": 140
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods\n",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Set up Redis followers"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 142,
+        "end_line": 144
+      },
+      {
+        "type": "list_item",
+        "text": "The response should be similar to this:",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Set up Redis followers"
+        ],
+        "start_line": 146,
+        "end_line": 146
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                             READY   STATUS    RESTARTS   AGE\nredis-follower-dddfbdcc9-82sfr   1/1     Running   0          37s\nredis-follower-dddfbdcc9-qrt5k   1/1     Running   0          38s\nredis-leader-fb76b4755-xjr2n     1/1     Running   0          11m\n",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Set up Redis followers"
+        ],
+        "info": "",
+        "start_line": 148,
+        "end_line": 153
+      },
+      {
+        "type": "paragraph",
+        "text": "The guestbook application needs to communicate with the Redis followers to\nread data. To make the Redis followers discoverable, you must set up another\n[Service](/docs/concepts/services-networking/service/).",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis follower service"
+        ],
+        "start_line": 157,
+        "end_line": 159
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/guestbook/redis-follower-service.yaml\" %}}",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis follower service"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/guestbook/redis-follower-service.yaml\" %}}"
+          }
+        ],
+        "start_line": 161,
+        "end_line": 161
+      },
+      {
+        "type": "list_item",
+        "text": "Apply the Redis Service from the following `redis-follower-service.yaml` file:",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis follower service"
+        ],
+        "start_line": 163,
+        "end_line": 163
+      },
+      {
+        "type": "html_comment",
+        "text": "<!---\nfor local testing of the content via relative file path\nkubectl apply -f ./content/en/examples/application/guestbook/redis-follower-service.yaml\n-->\n",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis follower service"
+        ],
+        "start_line": 165,
+        "end_line": 168
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/guestbook/redis-follower-service.yaml\n",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis follower service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 170,
+        "end_line": 172
+      },
+      {
+        "type": "list_item",
+        "text": "Query the list of Services to verify that the Redis Service is running:",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis follower service"
+        ],
+        "start_line": 174,
+        "end_line": 174
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get service\n",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis follower service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 176,
+        "end_line": 178
+      },
+      {
+        "type": "list_item",
+        "text": "The response should be similar to this:",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis follower service"
+        ],
+        "start_line": 180,
+        "end_line": 180
+      },
+      {
+        "type": "code_block",
+        "text": "NAME             TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE\nkubernetes       ClusterIP   10.96.0.1       <none>        443/TCP    3d19h\nredis-follower   ClusterIP   10.110.162.42   <none>        6379/TCP   9s\nredis-leader     ClusterIP   10.103.78.24    <none>        6379/TCP   6m10s\n",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis follower service"
+        ],
+        "info": "",
+        "start_line": 182,
+        "end_line": 187
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< alert color=\"info\" title=\"Note\" >}}\nThis manifest file creates a Service named `redis-follower` with a set of\nlabels that match the labels previously defined, so the Service routes network\ntraffic to the Redis Pod.\n{{< /alert >}}",
+        "heading_path": [
+          "Start up the Redis Database",
+          "Creating the Redis follower service"
+        ],
+        "shortcodes": [
+          {
+            "name": "alert",
+            "syntax": "angle",
+            "raw": "{{< alert color=\"info\" title=\"Note\" >}}"
+          },
+          {
+            "name": "/alert",
+            "syntax": "angle",
+            "raw": "{{< /alert >}}"
+          }
+        ],
+        "start_line": 189,
+        "end_line": 193
+      },
+      {
+        "type": "paragraph",
+        "text": "Now that you have the Redis storage of your guestbook up and running, start\nthe guestbook web servers. Like the Redis followers, the frontend is deployed\nusing a Kubernetes Deployment.",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend"
+        ],
+        "start_line": 197,
+        "end_line": 199
+      },
+      {
+        "type": "paragraph",
+        "text": "The guestbook app uses a PHP frontend. It is configured to communicate with\neither the Redis follower or leader Services, depending on whether the request\nis a read or a write. The frontend exposes a JSON interface, and serves a\njQuery-Ajax-based UX.",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend"
+        ],
+        "start_line": 201,
+        "end_line": 204
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/guestbook/frontend-deployment.yaml\" %}}",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Creating the Guestbook Frontend Deployment"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/guestbook/frontend-deployment.yaml\" %}}"
+          }
+        ],
+        "start_line": 208,
+        "end_line": 208
+      },
+      {
+        "type": "list_item",
+        "text": "Apply the frontend Deployment from the `frontend-deployment.yaml` file:",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Creating the Guestbook Frontend Deployment"
+        ],
+        "start_line": 210,
+        "end_line": 210
+      },
+      {
+        "type": "html_comment",
+        "text": "<!---\nfor local testing of the content via relative file path\nkubectl apply -f ./content/en/examples/application/guestbook/frontend-deployment.yaml\n-->\n",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Creating the Guestbook Frontend Deployment"
+        ],
+        "start_line": 212,
+        "end_line": 215
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/guestbook/frontend-deployment.yaml\n",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Creating the Guestbook Frontend Deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 217,
+        "end_line": 219
+      },
+      {
+        "type": "list_item",
+        "text": "Query the list of Pods to verify that the three frontend replicas are running:",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Creating the Guestbook Frontend Deployment"
+        ],
+        "start_line": 221,
+        "end_line": 221
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l app=guestbook -l tier=frontend\n",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Creating the Guestbook Frontend Deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 223,
+        "end_line": 225
+      },
+      {
+        "type": "list_item",
+        "text": "The response should be similar to this:",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Creating the Guestbook Frontend Deployment"
+        ],
+        "start_line": 227,
+        "end_line": 227
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                        READY   STATUS    RESTARTS   AGE\nfrontend-85595f5bf9-5tqhb   1/1     Running   0          47s\nfrontend-85595f5bf9-qbzwm   1/1     Running   0          47s\nfrontend-85595f5bf9-zchwc   1/1     Running   0          47s\n",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Creating the Guestbook Frontend Deployment"
+        ],
+        "info": "",
+        "start_line": 229,
+        "end_line": 234
+      },
+      {
+        "type": "paragraph",
+        "text": "The `Redis` Services you applied is only accessible within the Kubernetes\ncluster because the default type for a Service is\n[ClusterIP](/docs/concepts/services-networking/service/#publishing-services-service-types).\n`ClusterIP` provides a single IP address for the set of Pods the Service is\npointing to. This IP address is accessible only within the cluster.",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Creating the Frontend Service"
+        ],
+        "start_line": 238,
+        "end_line": 242
+      },
+      {
+        "type": "paragraph",
+        "text": "If you want guests to be able to access your guestbook, you must configure the\nfrontend Service to be externally visible, so a client can request the Service\nfrom outside the Kubernetes cluster. However a Kubernetes user can use\n`kubectl port-forward` to access the service even though it uses a\n`ClusterIP`.",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Creating the Frontend Service"
+        ],
+        "start_line": 244,
+        "end_line": 248
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< alert color=\"info\" title=\"Note\" >}}\nSome cloud providers, like Google Compute Engine or Google Kubernetes Engine,\nsupport external load balancers. If your cloud provider supports load\nbalancers and you want to use it, uncomment `type: LoadBalancer`.\n{{< /alert >}}",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Creating the Frontend Service"
+        ],
+        "shortcodes": [
+          {
+            "name": "alert",
+            "syntax": "angle",
+            "raw": "{{< alert color=\"info\" title=\"Note\" >}}"
+          },
+          {
+            "name": "/alert",
+            "syntax": "angle",
+            "raw": "{{< /alert >}}"
+          }
+        ],
+        "start_line": 250,
+        "end_line": 254
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/guestbook/frontend-service.yaml\" %}}",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Creating the Frontend Service"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/guestbook/frontend-service.yaml\" %}}"
+          }
+        ],
+        "start_line": 256,
+        "end_line": 256
+      },
+      {
+        "type": "list_item",
+        "text": "Apply the frontend Service from the `frontend-service.yaml` file:",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Creating the Frontend Service"
+        ],
+        "start_line": 258,
+        "end_line": 258
+      },
+      {
+        "type": "html_comment",
+        "text": "<!---\nfor local testing of the content via relative file path\nkubectl apply -f ./content/en/examples/application/guestbook/frontend-service.yaml\n-->\n",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Creating the Frontend Service"
+        ],
+        "start_line": 260,
+        "end_line": 263
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/guestbook/frontend-service.yaml\n",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Creating the Frontend Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 265,
+        "end_line": 267
+      },
+      {
+        "type": "list_item",
+        "text": "Query the list of Services to verify that the frontend Service is running:",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Creating the Frontend Service"
+        ],
+        "start_line": 269,
+        "end_line": 269
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get services\n",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Creating the Frontend Service"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 271,
+        "end_line": 273
+      },
+      {
+        "type": "list_item",
+        "text": "The response should be similar to this:",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Creating the Frontend Service"
+        ],
+        "start_line": 275,
+        "end_line": 275
+      },
+      {
+        "type": "code_block",
+        "text": "NAME             TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE\nfrontend         ClusterIP   10.97.28.230    <none>        80/TCP     19s\nkubernetes       ClusterIP   10.96.0.1       <none>        443/TCP    3d19h\nredis-follower   ClusterIP   10.110.162.42   <none>        6379/TCP   5m48s\nredis-leader     ClusterIP   10.103.78.24    <none>        6379/TCP   11m\n",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Creating the Frontend Service"
+        ],
+        "info": "",
+        "start_line": 277,
+        "end_line": 283
+      },
+      {
+        "type": "list_item",
+        "text": "Run the following command to forward port `8080` on your local machine to port `80` on the service.",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Viewing the Frontend Service via `kubectl port-forward`"
+        ],
+        "start_line": 287,
+        "end_line": 287
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl port-forward svc/frontend 8080:80\n",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Viewing the Frontend Service via `kubectl port-forward`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 289,
+        "end_line": 291
+      },
+      {
+        "type": "list_item",
+        "text": "The response should be similar to this:",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Viewing the Frontend Service via `kubectl port-forward`"
+        ],
+        "start_line": 293,
+        "end_line": 293
+      },
+      {
+        "type": "code_block",
+        "text": "Forwarding from 127.0.0.1:8080 -> 80\nForwarding from [::1]:8080 -> 80\n",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Viewing the Frontend Service via `kubectl port-forward`"
+        ],
+        "info": "",
+        "start_line": 295,
+        "end_line": 298
+      },
+      {
+        "type": "list_item",
+        "text": "Load the page [http://localhost:8080](http://localhost:8080) in your browser to view your guestbook.",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Viewing the Frontend Service via `kubectl port-forward`"
+        ],
+        "start_line": 300,
+        "end_line": 300
+      },
+      {
+        "type": "paragraph",
+        "text": "If you deployed the `frontend-service.yaml` manifest with type: `LoadBalancer`\nyou need to find the IP address to view your Guestbook.",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Viewing the Frontend Service via `LoadBalancer`"
+        ],
+        "start_line": 304,
+        "end_line": 305
+      },
+      {
+        "type": "list_item",
+        "text": "Run the following command to get the IP address for the frontend Service.",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Viewing the Frontend Service via `LoadBalancer`"
+        ],
+        "start_line": 307,
+        "end_line": 307
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get service frontend\n",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Viewing the Frontend Service via `LoadBalancer`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 309,
+        "end_line": 311
+      },
+      {
+        "type": "list_item",
+        "text": "The response should be similar to this:",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Viewing the Frontend Service via `LoadBalancer`"
+        ],
+        "start_line": 313,
+        "end_line": 313
+      },
+      {
+        "type": "code_block",
+        "text": "NAME       TYPE           CLUSTER-IP      EXTERNAL-IP        PORT(S)        AGE\nfrontend   LoadBalancer   10.51.242.136   109.197.92.229     80:32372/TCP   1m\n",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Viewing the Frontend Service via `LoadBalancer`"
+        ],
+        "info": "",
+        "start_line": 315,
+        "end_line": 318
+      },
+      {
+        "type": "list_item",
+        "text": "Copy the external IP address, and load the page in your browser to view your guestbook.",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Viewing the Frontend Service via `LoadBalancer`"
+        ],
+        "start_line": 320,
+        "end_line": 320
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< alert color=\"info\" title=\"Note\" >}}\nTry adding some guestbook entries by typing in a message, and clicking Submit.\nThe message you typed appears in the frontend. This message indicates that\ndata is successfully added to Redis through the Services you created earlier.\n{{< /alert >}}",
+        "heading_path": [
+          "Set up and Expose the Guestbook Frontend",
+          "Viewing the Frontend Service via `LoadBalancer`"
+        ],
+        "shortcodes": [
+          {
+            "name": "alert",
+            "syntax": "angle",
+            "raw": "{{< alert color=\"info\" title=\"Note\" >}}"
+          },
+          {
+            "name": "/alert",
+            "syntax": "angle",
+            "raw": "{{< /alert >}}"
+          }
+        ],
+        "start_line": 322,
+        "end_line": 326
+      },
+      {
+        "type": "paragraph",
+        "text": "You can scale up or down as needed because your servers are defined as a\nService that uses a Deployment controller.",
+        "heading_path": [
+          "Scale the Web Frontend"
+        ],
+        "start_line": 330,
+        "end_line": 331
+      },
+      {
+        "type": "list_item",
+        "text": "Run the following command to scale up the number of frontend Pods:",
+        "heading_path": [
+          "Scale the Web Frontend"
+        ],
+        "start_line": 333,
+        "end_line": 333
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl scale deployment frontend --replicas=5\n",
+        "heading_path": [
+          "Scale the Web Frontend"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 335,
+        "end_line": 337
+      },
+      {
+        "type": "list_item",
+        "text": "Query the list of Pods to verify the number of frontend Pods running:",
+        "heading_path": [
+          "Scale the Web Frontend"
+        ],
+        "start_line": 339,
+        "end_line": 339
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods\n",
+        "heading_path": [
+          "Scale the Web Frontend"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 341,
+        "end_line": 343
+      },
+      {
+        "type": "list_item",
+        "text": "The response should look similar to this:",
+        "heading_path": [
+          "Scale the Web Frontend"
+        ],
+        "start_line": 345,
+        "end_line": 345
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                             READY   STATUS    RESTARTS   AGE\nfrontend-85595f5bf9-5df5m        1/1     Running   0          83s\nfrontend-85595f5bf9-7zmg5        1/1     Running   0          83s\nfrontend-85595f5bf9-cpskg        1/1     Running   0          15m\nfrontend-85595f5bf9-l2l54        1/1     Running   0          14m\nfrontend-85595f5bf9-l9c8z        1/1     Running   0          14m\nredis-follower-dddfbdcc9-82sfr   1/1     Running   0          97m\nredis-follower-dddfbdcc9-qrt5k   1/1     Running   0          97m\nredis-leader-fb76b4755-xjr2n     1/1     Running   0          108m\n",
+        "heading_path": [
+          "Scale the Web Frontend"
+        ],
+        "info": "",
+        "start_line": 347,
+        "end_line": 357
+      },
+      {
+        "type": "list_item",
+        "text": "Run the following command to scale down the number of frontend Pods:",
+        "heading_path": [
+          "Scale the Web Frontend"
+        ],
+        "start_line": 359,
+        "end_line": 359
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl scale deployment frontend --replicas=2\n",
+        "heading_path": [
+          "Scale the Web Frontend"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 361,
+        "end_line": 363
+      },
+      {
+        "type": "list_item",
+        "text": "Query the list of Pods to verify the number of frontend Pods running:",
+        "heading_path": [
+          "Scale the Web Frontend"
+        ],
+        "start_line": 365,
+        "end_line": 365
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods\n",
+        "heading_path": [
+          "Scale the Web Frontend"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 367,
+        "end_line": 369
+      },
+      {
+        "type": "list_item",
+        "text": "The response should look similar to this:",
+        "heading_path": [
+          "Scale the Web Frontend"
+        ],
+        "start_line": 371,
+        "end_line": 371
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                             READY   STATUS    RESTARTS   AGE\nfrontend-85595f5bf9-cpskg        1/1     Running   0          16m\nfrontend-85595f5bf9-l9c8z        1/1     Running   0          15m\nredis-follower-dddfbdcc9-82sfr   1/1     Running   0          98m\nredis-follower-dddfbdcc9-qrt5k   1/1     Running   0          98m\nredis-leader-fb76b4755-xjr2n     1/1     Running   0          109m\n",
+        "heading_path": [
+          "Scale the Web Frontend"
+        ],
+        "info": "",
+        "start_line": 373,
+        "end_line": 380
+      },
+      {
+        "type": "paragraph",
+        "text": "Deleting the Deployments and Services also deletes any running Pods. Use\nlabels to delete multiple resources with one command.",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 384,
+        "end_line": 385
+      },
+      {
+        "type": "list_item",
+        "text": "Run the following commands to delete all Pods, Deployments, and Services.",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 387,
+        "end_line": 387
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete deployment -l app=redis\nkubectl delete service -l app=redis\nkubectl delete deployment frontend\nkubectl delete service frontend\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 389,
+        "end_line": 394
+      },
+      {
+        "type": "list_item",
+        "text": "The response should look similar to this:",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 396,
+        "end_line": 396
+      },
+      {
+        "type": "code_block",
+        "text": "deployment.apps \"redis-follower\" deleted\ndeployment.apps \"redis-leader\" deleted\ndeployment.apps \"frontend\" deleted\nservice \"frontend\" deleted\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "",
+        "start_line": 398,
+        "end_line": 403
+      },
+      {
+        "type": "list_item",
+        "text": "Query the list of Pods to verify that no Pods are running:",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 405,
+        "end_line": 405
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 407,
+        "end_line": 409
+      },
+      {
+        "type": "list_item",
+        "text": "The response should look similar to this:",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 411,
+        "end_line": 411
+      },
+      {
+        "type": "code_block",
+        "text": "No resources found in default namespace.\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "",
+        "start_line": 413,
+        "end_line": 415
+      },
+      {
+        "type": "list_item",
+        "text": "Complete the [Kubernetes Basics](/docs/tutorials/kubernetes-basics/) Interactive Tutorials",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 419,
+        "end_line": 419
+      },
+      {
+        "type": "list_item",
+        "text": "Use Kubernetes to create a blog using [Persistent Volumes for MySQL and Wordpress](/docs/tutorials/stateful-application/mysql-wordpress-persistent-volume/#visit-your-new-wordpress-blog)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 420,
+        "end_line": 420
+      },
+      {
+        "type": "list_item",
+        "text": "Read more about [connecting applications with services](/docs/tutorials/services/connect-applications-service/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 421,
+        "end_line": 421
+      },
+      {
+        "type": "list_item",
+        "text": "Read more about [using labels effectively](/docs/concepts/overview/working-with-objects/labels/#using-labels-effectively)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 422,
+        "end_line": 422
+      }
+    ]
+  }
+}

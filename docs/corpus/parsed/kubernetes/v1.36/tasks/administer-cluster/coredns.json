@@ -1,0 +1,272 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-administer-cluster-coredns",
+  "topic": "coredns",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/administer-cluster/coredns.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/administer-cluster/coredns.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/administer-cluster/coredns.md",
+  "git_blob_sha": "42317746f3d422624cd9e9894826ae6ee67f273d",
+  "size_bytes": 2983,
+  "retrieved_at_utc": "2026-11-20T21:55:33+00:00",
+  "sha256": "467bcd9026c6724d98bb623b1a30a77366a3f97b58c75fa8901a3afc5452d53b",
+  "front_matter": {
+    "reviewers": [
+      "johnbelamaric"
+    ],
+    "title": "Using CoreDNS for Service Discovery",
+    "min-kubernetes-server-version": "v1.9",
+    "content_type": "task",
+    "weight": 380
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 8
+  },
+  "title": "Using CoreDNS for Service Discovery",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "level": 2,
+        "text": "About CoreDNS",
+        "raw_text": "About CoreDNS",
+        "heading_path": [
+          "About CoreDNS"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "level": 2,
+        "text": "Installing CoreDNS",
+        "raw_text": "Installing CoreDNS",
+        "heading_path": [
+          "Installing CoreDNS"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "level": 2,
+        "text": "Migrating to CoreDNS",
+        "raw_text": "Migrating to CoreDNS",
+        "heading_path": [
+          "Migrating to CoreDNS"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "level": 3,
+        "text": "Upgrading an existing cluster with kubeadm",
+        "raw_text": "Upgrading an existing cluster with kubeadm",
+        "heading_path": [
+          "Migrating to CoreDNS",
+          "Upgrading an existing cluster with kubeadm"
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "level": 2,
+        "text": "Upgrading CoreDNS",
+        "raw_text": "Upgrading CoreDNS",
+        "heading_path": [
+          "Upgrading CoreDNS"
+        ],
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "level": 2,
+        "text": "Tuning CoreDNS",
+        "raw_text": "Tuning CoreDNS",
+        "heading_path": [
+          "Tuning CoreDNS"
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "This page describes the CoreDNS upgrade process and how to install CoreDNS instead of kube-dns.",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "[CoreDNS](https://coredns.io) is a flexible, extensible DNS server\nthat can serve as the Kubernetes cluster DNS.\nLike Kubernetes, the CoreDNS project is hosted by the\n{{< glossary_tooltip text=\"CNCF\" term_id=\"cncf\" >}}.",
+        "heading_path": [
+          "About CoreDNS"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"CNCF\" term_id=\"cncf\" >}}"
+          }
+        ],
+        "start_line": 23,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "You can use CoreDNS instead of kube-dns in your cluster by replacing\nkube-dns in an existing deployment, or by using tools like kubeadm\nthat will deploy and upgrade the cluster for you.",
+        "heading_path": [
+          "About CoreDNS"
+        ],
+        "start_line": 28,
+        "end_line": 30
+      },
+      {
+        "type": "paragraph",
+        "text": "For manual deployment or replacement of kube-dns, see the documentation at the\n[CoreDNS website](https://coredns.io/manual/installation/).",
+        "heading_path": [
+          "Installing CoreDNS"
+        ],
+        "start_line": 34,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "In Kubernetes version 1.21, kubeadm removed its support for `kube-dns` as a DNS application.\nFor `kubeadm` v{{< skew currentVersion >}}, the only supported cluster DNS application\nis CoreDNS.",
+        "heading_path": [
+          "Migrating to CoreDNS",
+          "Upgrading an existing cluster with kubeadm"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 41,
+        "end_line": 43
+      },
+      {
+        "type": "paragraph",
+        "text": "You can move to CoreDNS when you use `kubeadm` to upgrade a cluster that is\nusing `kube-dns`. In this case, `kubeadm` generates the CoreDNS configuration\n(\"Corefile\") based upon the `kube-dns` ConfigMap, preserving configurations for\nstub domains, and upstream name server.",
+        "heading_path": [
+          "Migrating to CoreDNS",
+          "Upgrading an existing cluster with kubeadm"
+        ],
+        "start_line": 45,
+        "end_line": 48
+      },
+      {
+        "type": "paragraph",
+        "text": "You can check the version of CoreDNS that kubeadm installs for each version of\nKubernetes in the page\n[CoreDNS version in Kubernetes](https://github.com/coredns/deployment/blob/master/kubernetes/CoreDNS-k8s_version.md).",
+        "heading_path": [
+          "Upgrading CoreDNS"
+        ],
+        "start_line": 52,
+        "end_line": 54
+      },
+      {
+        "type": "paragraph",
+        "text": "CoreDNS can be upgraded manually in case you want to only upgrade CoreDNS\nor use your own custom image.\nThere is a helpful [guideline and walkthrough](https://github.com/coredns/deployment/blob/master/kubernetes/Upgrading_CoreDNS.md)\navailable to ensure a smooth upgrade.\nMake sure the existing CoreDNS configuration (\"Corefile\") is retained when\nupgrading your cluster.",
+        "heading_path": [
+          "Upgrading CoreDNS"
+        ],
+        "start_line": 56,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are upgrading your cluster using the `kubeadm` tool, `kubeadm`\ncan take care of retaining the existing CoreDNS configuration automatically.",
+        "heading_path": [
+          "Upgrading CoreDNS"
+        ],
+        "start_line": 63,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "When resource utilisation is a concern, it may be useful to tune the\nconfiguration of CoreDNS. For more details, check out the\n[documentation on scaling CoreDNS](https://github.com/coredns/deployment/blob/master/kubernetes/Scaling_CoreDNS.md).",
+        "heading_path": [
+          "Tuning CoreDNS"
+        ],
+        "start_line": 69,
+        "end_line": 71
+      },
+      {
+        "type": "paragraph",
+        "text": "You can configure [CoreDNS](https://coredns.io) to support many more use cases than\nkube-dns does by modifying the CoreDNS configuration (\"Corefile\").\nFor more information, see the [documentation](https://coredns.io/plugins/kubernetes/)\nfor the `kubernetes` CoreDNS plugin, or read the \n[Custom DNS Entries for Kubernetes](https://coredns.io/2017/05/08/custom-dns-entries-for-kubernetes/).\nin the CoreDNS blog.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 75,
+        "end_line": 80
+      }
+    ]
+  }
+}

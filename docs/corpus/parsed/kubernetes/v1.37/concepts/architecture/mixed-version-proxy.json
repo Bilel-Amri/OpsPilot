@@ -1,0 +1,348 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-architecture-mixed-version-proxy",
+  "topic": "mixed-version-proxy",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/architecture/mixed-version-proxy.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/architecture/mixed-version-proxy.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/architecture/mixed-version-proxy.md",
+  "git_blob_sha": "8198a6ebf6e1064ab69ea79f353e2581f5c58ae9",
+  "size_bytes": 7111,
+  "retrieved_at_utc": "2026-11-20T21:57:02+00:00",
+  "sha256": "2f845826605d57975070ff49a29069b2e66cb4cd985d593d986af19d1b36befd",
+  "front_matter": {
+    "reviewers": [
+      "jpbetz"
+    ],
+    "title": "Mixed Version Proxy",
+    "content_type": "concept",
+    "weight": 220
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 7
+  },
+  "title": "Mixed Version Proxy",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Enabling Peer-aggregated Discovery and Mixed Version Proxy",
+        "raw_text": "Enabling Peer-aggregated Discovery and Mixed Version Proxy",
+        "heading_path": [
+          "Enabling Peer-aggregated Discovery and Mixed Version Proxy"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "level": 3,
+        "text": "Proxy transport and authentication between API servers",
+        "raw_text": "Proxy transport and authentication between API servers {#transport-and-authn}",
+        "heading_path": [
+          "Enabling Peer-aggregated Discovery and Mixed Version Proxy",
+          "Proxy transport and authentication between API servers"
+        ],
+        "anchor_id": "transport-and-authn",
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "level": 3,
+        "text": "Configuration for peer API server connectivity",
+        "raw_text": "Configuration for peer API server connectivity",
+        "heading_path": [
+          "Enabling Peer-aggregated Discovery and Mixed Version Proxy",
+          "Configuration for peer API server connectivity"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "level": 2,
+        "text": "Peer-aggregated discovery",
+        "raw_text": "Peer-aggregated discovery",
+        "heading_path": [
+          "Peer-aggregated discovery"
+        ],
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "level": 2,
+        "text": "Mixed version proxying",
+        "raw_text": "Mixed version proxying",
+        "heading_path": [
+          "Mixed version proxying"
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "level": 3,
+        "text": "How it works under the hood",
+        "raw_text": "How it works under the hood",
+        "heading_path": [
+          "Mixed version proxying",
+          "How it works under the hood"
+        ],
+        "start_line": 106,
+        "end_line": 106
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"UnknownVersionInteroperabilityProxy\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"UnknownVersionInteroperabilityProxy\" >}}"
+          }
+        ],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes {{< skew currentVersion >}} includes a beta feature that lets an\n{{< glossary_tooltip text=\"API Server\" term_id=\"kube-apiserver\" >}}\nproxy resource requests to other _peer_ API servers. It also lets clients get \na holistic view of resources served across the entire cluster through discovery.\nThis is useful when there are multiple\nAPI servers running different versions of Kubernetes in one cluster\n(for example, during a long-lived rollout to a new release of Kubernetes).",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"API Server\" term_id=\"kube-apiserver\" >}}"
+          }
+        ],
+        "start_line": 13,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "This enables cluster administrators to configure highly available clusters that can be upgraded\nmore safely, by :",
+        "heading_path": [],
+        "start_line": 21,
+        "end_line": 22
+      },
+      {
+        "type": "list_item",
+        "text": "ensuring that controllers relying on discovery to show a comprehensive list of resources\nfor important tasks always get the complete view of all resources. We call this complete cluster-wide \ndiscovery _Peer-aggregated discovery_.",
+        "heading_path": [],
+        "start_line": 24,
+        "end_line": 26
+      },
+      {
+        "type": "list_item",
+        "text": "directing resource requests (made during the upgrade) to the correct kube-apiserver.\nThis proxying prevents users from seeing unexpected 404 Not Found errors that stem\nfrom the upgrade process. This mechanism is called the _Mixed Version Proxy_.",
+        "heading_path": [],
+        "start_line": 27,
+        "end_line": 29
+      },
+      {
+        "type": "paragraph",
+        "text": "Ensure that `UnknownVersionInteroperabilityProxy` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/#UnknownVersionInteroperabilityProxy)\nis enabled when you start the {{< glossary_tooltip text=\"API Server\" term_id=\"kube-apiserver\" >}}:",
+        "heading_path": [
+          "Enabling Peer-aggregated Discovery and Mixed Version Proxy"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"API Server\" term_id=\"kube-apiserver\" >}}"
+          }
+        ],
+        "start_line": 33,
+        "end_line": 34
+      },
+      {
+        "type": "code_block",
+        "text": "kube-apiserver \\\n--feature-gates=UnknownVersionInteroperabilityProxy=true \\\n# required command line arguments for this feature\n--peer-ca-file=<path to kube-apiserver CA cert>\n--proxy-client-cert-file=<path to aggregator proxy cert>,\n--proxy-client-key-file=<path to aggregator proxy key>,\n--requestheader-client-ca-file=<path to aggregator CA cert>,\n# requestheader-allowed-names can be set to blank to allow any Common Name\n--requestheader-allowed-names=<valid Common Names to verify proxy client cert against>,\n\n# optional flags for this feature\n--peer-advertise-ip=`IP of this kube-apiserver that should be used by peers to proxy requests`\n--peer-advertise-port=`port of this kube-apiserver that should be used by peers to proxy requests`\n\n# …and other flags as usual\n",
+        "heading_path": [
+          "Enabling Peer-aggregated Discovery and Mixed Version Proxy"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 36,
+        "end_line": 52
+      },
+      {
+        "type": "list_item",
+        "text": "The source kube-apiserver reuses the\n[existing APIserver client authentication flags](/docs/tasks/extend-kubernetes/configure-aggregation-layer/#kubernetes-apiserver-client-authentication)\n`--proxy-client-cert-file` and `--proxy-client-key-file` to present its identity that\nwill be verified by its peer (the destination kube-apiserver). The destination API server\nverifies that peer connection based on the configuration you specify using the\n`--requestheader-client-ca-file` command line argument.",
+        "heading_path": [
+          "Enabling Peer-aggregated Discovery and Mixed Version Proxy",
+          "Proxy transport and authentication between API servers"
+        ],
+        "start_line": 56,
+        "end_line": 61
+      },
+      {
+        "type": "list_item",
+        "text": "To authenticate the destination server's serving certs, you must configure a certificate\nauthority bundle by specifying the `--peer-ca-file` command line argument to the **source** API server.",
+        "heading_path": [
+          "Enabling Peer-aggregated Discovery and Mixed Version Proxy",
+          "Proxy transport and authentication between API servers"
+        ],
+        "start_line": 63,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "To set the network location of a kube-apiserver that peers will use to proxy requests, use the\n`--peer-advertise-ip` and `--peer-advertise-port` command line arguments to kube-apiserver or specify\nthese fields in the API server configuration file.\nIf these flags are unspecified, peers will use the value from either `--advertise-address` or\n`--bind-address` command line argument to the kube-apiserver.\nIf those too, are unset, the host's default interface is used.",
+        "heading_path": [
+          "Enabling Peer-aggregated Discovery and Mixed Version Proxy",
+          "Configuration for peer API server connectivity"
+        ],
+        "start_line": 68,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "When you enable the feature, discovery requests are automatically enabled to serve\na comprehensive discovery document (listing all resources served by any apiserver in the cluster)\nby default.",
+        "heading_path": [
+          "Peer-aggregated discovery"
+        ],
+        "start_line": 77,
+        "end_line": 79
+      },
+      {
+        "type": "paragraph",
+        "text": "If you would like to request\na non peer-aggregated discovery document, you can indicate so by adding the following Accept header to the discovery request:",
+        "heading_path": [
+          "Peer-aggregated discovery"
+        ],
+        "start_line": 81,
+        "end_line": 82
+      },
+      {
+        "type": "code_block",
+        "text": "application/json;g=apidiscovery.k8s.io;v=v2;as=APIGroupDiscoveryList;profile=nopeer\n",
+        "heading_path": [
+          "Peer-aggregated discovery"
+        ],
+        "info": "",
+        "start_line": 84,
+        "end_line": 86
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nPeer-aggregated discovery is only supported\nfor [Aggregated Discovery](/docs/concepts/overview/kubernetes-api/#aggregated-discovery) requests\nto the `/apis` endpoint and not for [Unaggregated (Legacy) Discovery](/docs/concepts/overview/kubernetes-api/#unaggregated-discovery) requests.\n{{< /note >}}",
+        "heading_path": [
+          "Peer-aggregated discovery"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 88,
+        "end_line": 92
+      },
+      {
+        "type": "paragraph",
+        "text": "When you enable mixed version proxying, the [aggregation layer](/docs/concepts/extend-kubernetes/api-extension/apiserver-aggregation/)\nloads a special filter that does the following:",
+        "heading_path": [
+          "Mixed version proxying"
+        ],
+        "start_line": 96,
+        "end_line": 97
+      },
+      {
+        "type": "list_item",
+        "text": "When a resource request reaches an API server that cannot serve that API\n(either because it is at a version pre-dating the introduction of the API or the API is turned off on the API server)\nthe API server attempts to send the request to a peer API server that can serve the requested API.\nIt does so by identifying API groups / versions / resources that the local server doesn't recognise,\nand tries to proxy those requests to a peer API server that is capable of handling the request.",
+        "heading_path": [
+          "Mixed version proxying"
+        ],
+        "start_line": 99,
+        "end_line": 103
+      },
+      {
+        "type": "list_item",
+        "text": "If the peer API server fails to respond, the _source_ API server responds with 503 (\"Service Unavailable\") error.",
+        "heading_path": [
+          "Mixed version proxying"
+        ],
+        "start_line": 104,
+        "end_line": 104
+      },
+      {
+        "type": "paragraph",
+        "text": "When an API Server receives a resource request, it first checks which API servers can\nserve the requested resource. This check happens using the non peer-aggregated discovery document.",
+        "heading_path": [
+          "Mixed version proxying",
+          "How it works under the hood"
+        ],
+        "start_line": 108,
+        "end_line": 109
+      },
+      {
+        "type": "list_item",
+        "text": "If the resource is listed in the non peer-aggregated discovery document retrieved from the API server that received the request(for example, `GET /api/v1/pods/some-pod`), the request is handled locally.",
+        "heading_path": [
+          "Mixed version proxying",
+          "How it works under the hood"
+        ],
+        "start_line": 111,
+        "end_line": 111
+      },
+      {
+        "type": "list_item",
+        "text": "If the resource in a request (for example, `GET /apis/resource.k8s.io/v1beta1/resourceclaims`) is not found in the non peer-aggregated discovery document retrieved from the API server trying to handle the request (the _handling API server_), likely because the `resource.k8s.io/v1beta1` API was introduced in a newer Kubernetes version and the _handling API server_ is running an older version that does not support it, then the _handling API server_ fetches the peer API servers that do serve the relevant API group / version / resource (`resource.k8s.io/v1beta1/resourceclaims` in this case) by checking the non peer-aggregated discovery documents from all peer API servers. The _handling API server_ then proxies the request to one of the matching peer kube-apiservers that are aware of the requested resource.",
+        "heading_path": [
+          "Mixed version proxying",
+          "How it works under the hood"
+        ],
+        "start_line": 113,
+        "end_line": 113
+      },
+      {
+        "type": "list_item",
+        "text": "If there is no peer known for that API group / version / resource, the handling API server\npasses the request to its own handler chain which should eventually return a 404 (\"Not Found\") response.",
+        "heading_path": [
+          "Mixed version proxying",
+          "How it works under the hood"
+        ],
+        "start_line": 115,
+        "end_line": 116
+      },
+      {
+        "type": "list_item",
+        "text": "If the handling API server has identified and selected a peer API server, but that peer fails\nto respond (for reasons such as network connectivity issues, or a data race between the request\nbeing received and a controller registering the peer's info into the control plane), then the handling\nAPI server responds with a 503 (\"Service Unavailable\") error.",
+        "heading_path": [
+          "Mixed version proxying",
+          "How it works under the hood"
+        ],
+        "start_line": 118,
+        "end_line": 121
+      }
+    ]
+  }
+}

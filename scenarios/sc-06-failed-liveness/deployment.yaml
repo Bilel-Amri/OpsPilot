@@ -1,0 +1,58 @@
+# SC-06 Failed liveness probe (spec §4.3 optional extension).
+#
+# Human-triggered by scripts/run-scenario.ps1 -Scenario SC-06.
+#
+# The demo app is healthy and serves /healthz, but the liveness probe targets a
+# path that does not exist. The kubelet therefore marks the container Unhealthy
+# and restarts it until CrashLoopBackOff. This is a liveness failure, not a
+# readiness failure: readiness would only remove the Pod from Service endpoints.
+#
+# The probe configuration itself is not exposed by get_pod_status today; the
+# liveness evidence comes from the Unhealthy Event message (documented gap).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-sc06-liveness
+  namespace: opspilot-lab
+  labels:
+    app.kubernetes.io/name: opspilot-demo
+    app.kubernetes.io/part-of: opspilot
+    opspilot.io/scenario: SC-06
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: opspilot-demo
+      opspilot.io/scenario: SC-06
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: opspilot-demo
+        app.kubernetes.io/part-of: opspilot
+        opspilot.io/scenario: SC-06
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: api
+          image: opspilot/demo-app:s1
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: SCENARIO
+              value: healthy
+          ports:
+            - containerPort: 8080
+          livenessProbe:
+            httpGet:
+              # Deliberately not implemented by demo-app: returns HTTP 404.
+              path: /probe-not-configured
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 2
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "100m"
+            limits:
+              memory: "128Mi"

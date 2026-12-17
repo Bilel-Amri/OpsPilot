@@ -1,0 +1,457 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-administer-cluster-ip-masq-agent",
+  "topic": "ip-masq-agent",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/administer-cluster/ip-masq-agent.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/administer-cluster/ip-masq-agent.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/administer-cluster/ip-masq-agent.md",
+  "git_blob_sha": "a3f72dbe6a6b59a15c559a41bf8ef3394ba06446",
+  "size_bytes": 8008,
+  "retrieved_at_utc": "2026-11-20T21:55:38+00:00",
+  "sha256": "63aa8114a30274184dd40c361cc27b1f1e0cebface2950841d02870d860f61ff",
+  "front_matter": {
+    "title": "IP Masquerade Agent User Guide",
+    "content_type": "task",
+    "weight": 230
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "IP Masquerade Agent User Guide",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "level": 2,
+        "text": "IP Masquerade Agent User Guide",
+        "raw_text": "IP Masquerade Agent User Guide",
+        "heading_path": [
+          "IP Masquerade Agent User Guide"
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "level": 3,
+        "text": "Key Terms",
+        "raw_text": "Key Terms",
+        "heading_path": [
+          "IP Masquerade Agent User Guide",
+          "Key Terms"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "level": 2,
+        "text": "Create an ip-masq-agent",
+        "raw_text": "Create an ip-masq-agent",
+        "heading_path": [
+          "Create an ip-masq-agent"
+        ],
+        "start_line": 96,
+        "end_line": 96
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to configure and enable the `ip-masq-agent`.",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- discussion -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "The `ip-masq-agent` configures iptables rules to hide a pod's IP address behind the cluster\nnode's IP address. This is typically done when sending traffic to destinations outside the\ncluster's pod [CIDR](https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing) range.",
+        "heading_path": [
+          "IP Masquerade Agent User Guide"
+        ],
+        "start_line": 17,
+        "end_line": 19
+      },
+      {
+        "type": "list_item",
+        "text": "**NAT (Network Address Translation)**:\nIs a method of remapping one IP address to another by modifying either the source and/or\ndestination address information in the IP header. Typically performed by a device doing IP routing.",
+        "heading_path": [
+          "IP Masquerade Agent User Guide",
+          "Key Terms"
+        ],
+        "start_line": 23,
+        "end_line": 25
+      },
+      {
+        "type": "list_item",
+        "text": "**Masquerading**:\nA form of NAT that is typically used to perform a many to one address translation, where\nmultiple source IP addresses are masked behind a single address, which is typically the\ndevice doing the IP routing. In Kubernetes this is the Node's IP address.",
+        "heading_path": [
+          "IP Masquerade Agent User Guide",
+          "Key Terms"
+        ],
+        "start_line": 26,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "**CIDR (Classless Inter-Domain Routing)**:\nBased on the variable-length subnet masking, allows specifying arbitrary-length prefixes.\nCIDR introduced a new method of representation for IP addresses, now commonly known as\n**CIDR notation**, in which an address or routing prefix is written with a suffix indicating\nthe number of bits of the prefix, such as 192.168.2.0/24.",
+        "heading_path": [
+          "IP Masquerade Agent User Guide",
+          "Key Terms"
+        ],
+        "start_line": 30,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "**Link Local**:\nA link-local address is a network address that is valid only for communications within the\nnetwork segment or the broadcast domain that the host is connected to. Link-local addresses\nfor IPv4 are defined in the address block 169.254.0.0/16 in CIDR notation.",
+        "heading_path": [
+          "IP Masquerade Agent User Guide",
+          "Key Terms"
+        ],
+        "start_line": 35,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "The ip-masq-agent configures iptables rules to handle masquerading node/pod IP addresses when\nsending traffic to destinations outside the cluster node's IP and the Cluster IP range. This\nessentially hides pod IP addresses behind the cluster node's IP address. In some environments,\ntraffic to \"external\" addresses must come from a known machine address. For example, in Google\nCloud, any traffic to the internet must come from a VM's IP. When containers are used, as in\nGoogle Kubernetes Engine, the Pod IP will be rejected for egress. To avoid this, we must hide\nthe Pod IP behind the VM's own IP address - generally known as \"masquerade\". By default, the\nagent is configured to treat the three private IP ranges specified by\n[RFC 1918](https://tools.ietf.org/html/rfc1918) as non-masquerade\n[CIDR](https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing).\nThese ranges are `10.0.0.0/8`, `172.16.0.0/12`, and `192.168.0.0/16`.\nThe agent will also treat link-local (169.254.0.0/16) as a non-masquerade CIDR by default.\nThe agent is configured to reload its configuration from the location\n*/etc/config/ip-masq-agent* every 60 seconds, which is also configurable.",
+        "heading_path": [
+          "IP Masquerade Agent User Guide",
+          "Key Terms"
+        ],
+        "start_line": 40,
+        "end_line": 53
+      },
+      {
+        "type": "paragraph",
+        "text": "![masq/non-masq example](/images/docs/ip-masq.png)",
+        "heading_path": [
+          "IP Masquerade Agent User Guide",
+          "Key Terms"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "The agent configuration file must be written in YAML or JSON syntax, and may contain three\noptional keys:",
+        "heading_path": [
+          "IP Masquerade Agent User Guide",
+          "Key Terms"
+        ],
+        "start_line": 57,
+        "end_line": 58
+      },
+      {
+        "type": "list_item",
+        "text": "`nonMasqueradeCIDRs`: A list of strings in\n[CIDR](https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing) notation that specify\nthe non-masquerade ranges.",
+        "heading_path": [
+          "IP Masquerade Agent User Guide",
+          "Key Terms"
+        ],
+        "start_line": 60,
+        "end_line": 62
+      },
+      {
+        "type": "list_item",
+        "text": "`masqLinkLocal`: A Boolean (true/false) which indicates whether to masquerade traffic to the\nlink local prefix `169.254.0.0/16`. False by default.",
+        "heading_path": [
+          "IP Masquerade Agent User Guide",
+          "Key Terms"
+        ],
+        "start_line": 63,
+        "end_line": 64
+      },
+      {
+        "type": "list_item",
+        "text": "`resyncInterval`: A time interval at which the agent attempts to reload config from disk.\nFor example: '30s', where 's' means seconds, 'ms' means milliseconds.",
+        "heading_path": [
+          "IP Masquerade Agent User Guide",
+          "Key Terms"
+        ],
+        "start_line": 65,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "Traffic to 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16 ranges will NOT be masqueraded. Any\nother traffic (assumed to be internet) will be masqueraded.  An example of a local destination\nfrom a pod could be its Node's IP address as well as another node's address or one of the IP\naddresses in Cluster's IP range. Any other traffic will be masqueraded by default. The\nbelow entries show the default set of rules that are applied by the ip-masq-agent:",
+        "heading_path": [
+          "IP Masquerade Agent User Guide",
+          "Key Terms"
+        ],
+        "start_line": 68,
+        "end_line": 72
+      },
+      {
+        "type": "code_block",
+        "text": "iptables -t nat -L IP-MASQ-AGENT\n",
+        "heading_path": [
+          "IP Masquerade Agent User Guide",
+          "Key Terms"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 74,
+        "end_line": 76
+      },
+      {
+        "type": "code_block",
+        "text": "target     prot opt source               destination\nRETURN     all  --  anywhere             169.254.0.0/16       /* ip-masq-agent: cluster-local traffic should not be subject to MASQUERADE */ ADDRTYPE match dst-type !LOCAL\nRETURN     all  --  anywhere             10.0.0.0/8           /* ip-masq-agent: cluster-local traffic should not be subject to MASQUERADE */ ADDRTYPE match dst-type !LOCAL\nRETURN     all  --  anywhere             172.16.0.0/12        /* ip-masq-agent: cluster-local traffic should not be subject to MASQUERADE */ ADDRTYPE match dst-type !LOCAL\nRETURN     all  --  anywhere             192.168.0.0/16       /* ip-masq-agent: cluster-local traffic should not be subject to MASQUERADE */ ADDRTYPE match dst-type !LOCAL\nMASQUERADE  all  --  anywhere             anywhere             /* ip-masq-agent: outbound traffic should be subject to MASQUERADE (this match must come after cluster-local CIDR matches) */ ADDRTYPE match dst-type !LOCAL\n\n",
+        "heading_path": [
+          "IP Masquerade Agent User Guide",
+          "Key Terms"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 78,
+        "end_line": 86
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, in GCE/Google Kubernetes Engine, if network policy is enabled or\nyou are using a cluster CIDR not in the 10.0.0.0/8 range, the `ip-masq-agent`\nwill run in your cluster. If you are running in another environment,\nyou can add the `ip-masq-agent` [DaemonSet](/docs/concepts/workloads/controllers/daemonset/)\nto your cluster.",
+        "heading_path": [
+          "IP Masquerade Agent User Guide",
+          "Key Terms"
+        ],
+        "start_line": 88,
+        "end_line": 92
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "IP Masquerade Agent User Guide",
+          "Key Terms"
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "type": "paragraph",
+        "text": "To create an ip-masq-agent, run the following kubectl command:",
+        "heading_path": [
+          "Create an ip-masq-agent"
+        ],
+        "start_line": 98,
+        "end_line": 98
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://raw.githubusercontent.com/kubernetes-sigs/ip-masq-agent/master/ip-masq-agent.yaml\n",
+        "heading_path": [
+          "Create an ip-masq-agent"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 100,
+        "end_line": 102
+      },
+      {
+        "type": "paragraph",
+        "text": "You must also apply the appropriate node label to any nodes in your cluster that you want the\nagent to run on.",
+        "heading_path": [
+          "Create an ip-masq-agent"
+        ],
+        "start_line": 104,
+        "end_line": 105
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl label nodes my-node node.kubernetes.io/masq-agent-ds-ready=true\n",
+        "heading_path": [
+          "Create an ip-masq-agent"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 107,
+        "end_line": 109
+      },
+      {
+        "type": "paragraph",
+        "text": "More information can be found in the ip-masq-agent documentation [here](https://github.com/kubernetes-sigs/ip-masq-agent).",
+        "heading_path": [
+          "Create an ip-masq-agent"
+        ],
+        "start_line": 111,
+        "end_line": 111
+      },
+      {
+        "type": "paragraph",
+        "text": "In most cases, the default set of rules should be sufficient; however, if this is not the case\nfor your cluster, you can create and apply a\n[ConfigMap](/docs/tasks/configure-pod-container/configure-pod-configmap/) to customize the IP\nranges that are affected. For example, to allow\nonly 10.0.0.0/8 to be considered by the ip-masq-agent, you can create the following\n[ConfigMap](/docs/tasks/configure-pod-container/configure-pod-configmap/) in a file called\n\"config\".",
+        "heading_path": [
+          "Create an ip-masq-agent"
+        ],
+        "start_line": 113,
+        "end_line": 119
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nIt is important that the file is called config since, by default, that will be used as the key\nfor lookup by the `ip-masq-agent`:",
+        "heading_path": [
+          "Create an ip-masq-agent"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 121,
+        "end_line": 123
+      },
+      {
+        "type": "code_block",
+        "text": "nonMasqueradeCIDRs:\n  - 10.0.0.0/8\nresyncInterval: 60s\n",
+        "heading_path": [
+          "Create an ip-masq-agent"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 125,
+        "end_line": 129
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /note >}}",
+        "heading_path": [
+          "Create an ip-masq-agent"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "type": "paragraph",
+        "text": "Run the following command to add the configmap to your cluster:",
+        "heading_path": [
+          "Create an ip-masq-agent"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create configmap ip-masq-agent --from-file=config --namespace=kube-system\n",
+        "heading_path": [
+          "Create an ip-masq-agent"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 134,
+        "end_line": 136
+      },
+      {
+        "type": "paragraph",
+        "text": "This will update a file located at `/etc/config/ip-masq-agent` which is periodically checked\nevery `resyncInterval` and applied to the cluster node.\nAfter the resync interval has expired, you should see the iptables rules reflect your changes:",
+        "heading_path": [
+          "Create an ip-masq-agent"
+        ],
+        "start_line": 138,
+        "end_line": 140
+      },
+      {
+        "type": "code_block",
+        "text": "iptables -t nat -L IP-MASQ-AGENT\n",
+        "heading_path": [
+          "Create an ip-masq-agent"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 142,
+        "end_line": 144
+      },
+      {
+        "type": "code_block",
+        "text": "Chain IP-MASQ-AGENT (1 references)\ntarget     prot opt source               destination\nRETURN     all  --  anywhere             169.254.0.0/16       /* ip-masq-agent: cluster-local traffic should not be subject to MASQUERADE */ ADDRTYPE match dst-type !LOCAL\nRETURN     all  --  anywhere             10.0.0.0/8           /* ip-masq-agent: cluster-local\nMASQUERADE  all  --  anywhere             anywhere             /* ip-masq-agent: outbound traffic should be subject to MASQUERADE (this match must come after cluster-local CIDR matches) */ ADDRTYPE match dst-type !LOCAL\n",
+        "heading_path": [
+          "Create an ip-masq-agent"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 146,
+        "end_line": 152
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, the link local range (169.254.0.0/16) is also handled by the ip-masq agent, which\nsets up the appropriate iptables rules. To have the ip-masq-agent ignore link local, you can\nset `masqLinkLocal` to true in the ConfigMap.",
+        "heading_path": [
+          "Create an ip-masq-agent"
+        ],
+        "start_line": 154,
+        "end_line": 156
+      },
+      {
+        "type": "code_block",
+        "text": "nonMasqueradeCIDRs:\n  - 10.0.0.0/8\nresyncInterval: 60s\nmasqLinkLocal: true\n",
+        "heading_path": [
+          "Create an ip-masq-agent"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 158,
+        "end_line": 163
+      }
+    ]
+  }
+}

@@ -1,0 +1,268 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-administer-cluster-limit-storage-consumption",
+  "topic": "limit-storage-consumption",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/administer-cluster/limit-storage-consumption.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/administer-cluster/limit-storage-consumption.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/administer-cluster/limit-storage-consumption.md",
+  "git_blob_sha": "2c5feee555d7422d0ea9980ff9ebf070f7e9b8eb",
+  "size_bytes": 2777,
+  "retrieved_at_utc": "2026-11-20T21:58:36+00:00",
+  "sha256": "58141601719f6b0670e16daf14e467ee28977220e6fbc091251e10cfcefddd6b",
+  "front_matter": {
+    "title": "Limit Storage Consumption",
+    "content_type": "task",
+    "weight": 240
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Limit Storage Consumption",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "level": 2,
+        "text": "Scenario: Limiting Storage Consumption",
+        "raw_text": "Scenario: Limiting Storage Consumption",
+        "heading_path": [
+          "Scenario: Limiting Storage Consumption"
+        ],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "level": 2,
+        "text": "LimitRange to limit requests for storage",
+        "raw_text": "LimitRange to limit requests for storage",
+        "heading_path": [
+          "LimitRange to limit requests for storage"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "level": 2,
+        "text": "ResourceQuota to limit PVC count and cumulative storage capacity",
+        "raw_text": "ResourceQuota to limit PVC count and cumulative storage capacity",
+        "heading_path": [
+          "ResourceQuota to limit PVC count and cumulative storage capacity"
+        ],
+        "start_line": 61,
+        "end_line": 61
+      },
+      {
+        "level": 2,
+        "text": "Summary",
+        "raw_text": "Summary",
+        "heading_path": [
+          "Summary"
+        ],
+        "start_line": 83,
+        "end_line": 83
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This example demonstrates how to limit the amount of storage consumed in a namespace.",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "The following resources are used in the demonstration: [ResourceQuota](/docs/concepts/policy/resource-quotas/),\n[LimitRange](/docs/tasks/administer-cluster/manage-resources/memory-default-namespace/),\nand [PersistentVolumeClaim](/docs/concepts/storage/persistent-volumes/).",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 13
+      },
+      {
+        "type": "list_item",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "paragraph",
+        "text": "The cluster-admin is operating a cluster on behalf of a user population and the admin wants to control\nhow much storage a single namespace can consume in order to control cost.",
+        "heading_path": [
+          "Scenario: Limiting Storage Consumption"
+        ],
+        "start_line": 26,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "The admin would like to limit:",
+        "heading_path": [
+          "Scenario: Limiting Storage Consumption"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "The number of persistent volume claims in a namespace",
+        "heading_path": [
+          "Scenario: Limiting Storage Consumption"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "list_item",
+        "text": "The amount of storage each claim can request",
+        "heading_path": [
+          "Scenario: Limiting Storage Consumption"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "The amount of cumulative storage the namespace can have",
+        "heading_path": [
+          "Scenario: Limiting Storage Consumption"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "paragraph",
+        "text": "Adding a `LimitRange` to a namespace enforces storage request sizes to a minimum and maximum. Storage is requested\nvia `PersistentVolumeClaim`. The admission controller that enforces limit ranges will reject any PVC that is above or below\nthe values set by the admin.",
+        "heading_path": [
+          "LimitRange to limit requests for storage"
+        ],
+        "start_line": 38,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "In this example, a PVC requesting 10Gi of storage would be rejected because it exceeds the 2Gi max.",
+        "heading_path": [
+          "LimitRange to limit requests for storage"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: LimitRange\nmetadata:\n  name: storagelimits\nspec:\n  limits:\n  - type: PersistentVolumeClaim\n    max:\n      storage: 2Gi\n    min:\n      storage: 1Gi\n",
+        "heading_path": [
+          "LimitRange to limit requests for storage"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 44,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "Minimum storage requests are used when the underlying storage provider requires certain minimums. For example,\nAWS EBS volumes have a 1Gi minimum requirement.",
+        "heading_path": [
+          "LimitRange to limit requests for storage"
+        ],
+        "start_line": 58,
+        "end_line": 59
+      },
+      {
+        "type": "paragraph",
+        "text": "Admins can limit the number of PVCs in a namespace as well as the cumulative capacity of those PVCs. New PVCs that exceed\neither maximum value will be rejected.",
+        "heading_path": [
+          "ResourceQuota to limit PVC count and cumulative storage capacity"
+        ],
+        "start_line": 63,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "In this example, a 6th PVC in the namespace would be rejected because it exceeds the maximum count of 5. Alternatively,\na 5Gi maximum quota when combined with the 2Gi max limit above, cannot have 3 PVCs where each has 2Gi. That would be 6Gi requested\n for a namespace capped at 5Gi.",
+        "heading_path": [
+          "ResourceQuota to limit PVC count and cumulative storage capacity"
+        ],
+        "start_line": 66,
+        "end_line": 68
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: ResourceQuota\nmetadata:\n  name: storagequota\nspec:\n  hard:\n    persistentvolumeclaims: \"5\"\n    requests.storage: \"5Gi\"\n",
+        "heading_path": [
+          "ResourceQuota to limit PVC count and cumulative storage capacity"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 70,
+        "end_line": 79
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- discussion -->\n",
+        "heading_path": [
+          "ResourceQuota to limit PVC count and cumulative storage capacity"
+        ],
+        "start_line": 81,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "A limit range can put a ceiling on how much storage is requested while a resource quota can effectively cap the storage\nconsumed by a namespace through claim counts and cumulative storage capacity. The allows a cluster-admin to plan their\ncluster's storage budget without risk of any one project going over their allotment.",
+        "heading_path": [
+          "Summary"
+        ],
+        "start_line": 85,
+        "end_line": 87
+      }
+    ]
+  }
+}

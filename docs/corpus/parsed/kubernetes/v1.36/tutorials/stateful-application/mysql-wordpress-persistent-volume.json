@@ -1,0 +1,947 @@
+{
+  "document_id": "kubernetes-v1.36-tutorials-stateful-application-mysql-wordpress-persistent-volume",
+  "topic": "mysql-wordpress-persistent-volume",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "supplementary-tutorials",
+  "priority": "supplementary",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tutorials/stateful-application/mysql-wordpress-persistent-volume.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tutorials/stateful-application/mysql-wordpress-persistent-volume.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tutorials/stateful-application/mysql-wordpress-persistent-volume.md",
+  "git_blob_sha": "c0c13d2fc18408bf661bcc7773da9e1377143d1d",
+  "size_bytes": 9047,
+  "retrieved_at_utc": "2026-11-20T21:56:58+00:00",
+  "sha256": "481a9af588a806df648f093101419e1df4df3e0d950735cba71ca09c0021a5cb",
+  "front_matter": {
+    "title": "Example: Deploying WordPress and MySQL with Persistent Volumes",
+    "reviewers": [
+      "ahmetb"
+    ],
+    "content_type": "tutorial",
+    "weight": 20,
+    "card": {
+      "name": "tutorials",
+      "weight": 40,
+      "title": "Stateful Example: Wordpress with Persistent Volumes"
+    }
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 11
+  },
+  "title": "Example: Deploying WordPress and MySQL with Persistent Volumes",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"objectives\" %}}",
+        "raw_text": "{{% heading \"objectives\" %}}",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "level": 2,
+        "text": "Create PersistentVolumeClaims and PersistentVolumes",
+        "raw_text": "Create PersistentVolumeClaims and PersistentVolumes",
+        "heading_path": [
+          "Create PersistentVolumeClaims and PersistentVolumes"
+        ],
+        "start_line": 63,
+        "end_line": 63
+      },
+      {
+        "level": 2,
+        "text": "Create a kustomization.yaml",
+        "raw_text": "Create a kustomization.yaml",
+        "heading_path": [
+          "Create a kustomization.yaml"
+        ],
+        "start_line": 93,
+        "end_line": 93
+      },
+      {
+        "level": 3,
+        "text": "Add a Secret generator",
+        "raw_text": "Add a Secret generator",
+        "heading_path": [
+          "Create a kustomization.yaml",
+          "Add a Secret generator"
+        ],
+        "start_line": 95,
+        "end_line": 95
+      },
+      {
+        "level": 2,
+        "text": "Add resource configs for MySQL and WordPress",
+        "raw_text": "Add resource configs for MySQL and WordPress",
+        "heading_path": [
+          "Add resource configs for MySQL and WordPress"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "level": 2,
+        "text": "Apply and Verify",
+        "raw_text": "Apply and Verify",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "start_line": 151,
+        "end_line": 151
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"cleanup\" %}}",
+        "raw_text": "{{% heading \"cleanup\" %}}",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 251,
+        "end_line": 251
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 259,
+        "end_line": 259
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "This tutorial shows you how to deploy a WordPress site and a MySQL database using\nMinikube. Both applications use PersistentVolumes and PersistentVolumeClaims to store data.",
+        "heading_path": [],
+        "start_line": 14,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "A [PersistentVolume](/docs/concepts/storage/persistent-volumes/) (PV) is a piece\nof storage in the cluster that has been manually provisioned by an administrator,\nor dynamically provisioned by Kubernetes using a [StorageClass](/docs/concepts/storage/storage-classes).\nA [PersistentVolumeClaim](/docs/concepts/storage/persistent-volumes/#persistentvolumeclaims) (PVC)\nis a request for storage by a user that can be fulfilled by a PV. PersistentVolumes and\nPersistentVolumeClaims are independent from Pod lifecycles and preserve data through\nrestarting, rescheduling, and even deleting Pods.",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 23
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< warning >}}\nThis deployment is not suitable for production use cases, as it uses single instance\nWordPress and MySQL Pods. Consider using\n[WordPress Helm Chart](https://github.com/bitnami/charts/tree/master/bitnami/wordpress)\nto deploy WordPress in production.\n{{< /warning >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "warning",
+            "syntax": "angle",
+            "raw": "{{< warning >}}"
+          },
+          {
+            "name": "/warning",
+            "syntax": "angle",
+            "raw": "{{< /warning >}}"
+          }
+        ],
+        "start_line": 25,
+        "end_line": 30
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe files provided in this tutorial are using GA Deployment APIs and are specific\nto kubernetes version 1.9 and later. If you wish to use this tutorial with an earlier\nversion of Kubernetes, please update the API version appropriately, or reference\nearlier versions of this tutorial.\n{{< /note >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 32,
+        "end_line": 37
+      },
+      {
+        "type": "list_item",
+        "text": "Create PersistentVolumeClaims and PersistentVolumes",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "list_item",
+        "text": "Create a `kustomization.yaml` with",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "a Secret generator",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "type": "list_item",
+        "text": "MySQL resource configs",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "list_item",
+        "text": "WordPress resource configs",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "type": "list_item",
+        "text": "Apply the kustomization directory by `kubectl apply -k ./`",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "type": "list_item",
+        "text": "Clean up",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "type": "paragraph",
+        "text": "The example shown on this page works with `kubectl` 1.27 and above.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "type": "paragraph",
+        "text": "Download the following configuration files:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "list_item",
+        "text": "[mysql-deployment.yaml](/examples/application/wordpress/mysql-deployment.yaml)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "type": "list_item",
+        "text": "[wordpress-deployment.yaml](/examples/application/wordpress/wordpress-deployment.yaml)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- lessoncontent -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 61,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "MySQL and Wordpress each require a PersistentVolume to store data.\nTheir PersistentVolumeClaims will be created at the deployment step.",
+        "heading_path": [
+          "Create PersistentVolumeClaims and PersistentVolumes"
+        ],
+        "start_line": 65,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "Many cluster environments have a default StorageClass installed.\nWhen a StorageClass is not specified in the PersistentVolumeClaim,\nthe cluster's default StorageClass is used instead.",
+        "heading_path": [
+          "Create PersistentVolumeClaims and PersistentVolumes"
+        ],
+        "start_line": 68,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "When a PersistentVolumeClaim is created, a PersistentVolume is dynamically\nprovisioned based on the StorageClass configuration.",
+        "heading_path": [
+          "Create PersistentVolumeClaims and PersistentVolumes"
+        ],
+        "start_line": 72,
+        "end_line": 73
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< warning >}}\nIn local clusters, the default StorageClass uses the `hostPath` provisioner.\n`hostPath` volumes are only suitable for development and testing. With `hostPath`\nvolumes, your data lives in `/tmp` on the node the Pod is scheduled onto and does\nnot move between nodes. If a Pod dies and gets scheduled to another node in the\ncluster, or the node is rebooted, the data is lost.\n{{< /warning >}}",
+        "heading_path": [
+          "Create PersistentVolumeClaims and PersistentVolumes"
+        ],
+        "shortcodes": [
+          {
+            "name": "warning",
+            "syntax": "angle",
+            "raw": "{{< warning >}}"
+          },
+          {
+            "name": "/warning",
+            "syntax": "angle",
+            "raw": "{{< /warning >}}"
+          }
+        ],
+        "start_line": 75,
+        "end_line": 81
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIf you are bringing up a cluster that needs to use the `hostPath` provisioner,\nthe `--enable-hostpath-provisioner` flag must be set in the `controller-manager` component.\n{{< /note >}}",
+        "heading_path": [
+          "Create PersistentVolumeClaims and PersistentVolumes"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 83,
+        "end_line": 86
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIf you have a Kubernetes cluster running on Google Kubernetes Engine, please\nfollow [this guide](https://cloud.google.com/kubernetes-engine/docs/tutorials/persistent-disk).\n{{< /note >}}",
+        "heading_path": [
+          "Create PersistentVolumeClaims and PersistentVolumes"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 88,
+        "end_line": 91
+      },
+      {
+        "type": "paragraph",
+        "text": "A [Secret](/docs/concepts/configuration/secret/) is an object that stores a piece\nof sensitive data like a password or key. Since 1.14, `kubectl` supports the\nmanagement of Kubernetes objects using a kustomization file. You can create a Secret\nby generators in `kustomization.yaml`.",
+        "heading_path": [
+          "Create a kustomization.yaml",
+          "Add a Secret generator"
+        ],
+        "start_line": 97,
+        "end_line": 100
+      },
+      {
+        "type": "paragraph",
+        "text": "Add a Secret generator in `kustomization.yaml` from the following command.\nYou will need to replace `YOUR_PASSWORD` with the password you want to use.",
+        "heading_path": [
+          "Create a kustomization.yaml",
+          "Add a Secret generator"
+        ],
+        "start_line": 102,
+        "end_line": 103
+      },
+      {
+        "type": "code_block",
+        "text": "cat <<EOF >./kustomization.yaml\nsecretGenerator:\n- name: mysql-pass\n  literals:\n  - password=YOUR_PASSWORD\nEOF\n",
+        "heading_path": [
+          "Create a kustomization.yaml",
+          "Add a Secret generator"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 105,
+        "end_line": 112
+      },
+      {
+        "type": "paragraph",
+        "text": "The following manifest describes a single-instance MySQL Deployment. The MySQL\ncontainer mounts the PersistentVolume at /var/lib/mysql. The `MYSQL_ROOT_PASSWORD`\nenvironment variable sets the database password from the Secret.",
+        "heading_path": [
+          "Add resource configs for MySQL and WordPress"
+        ],
+        "start_line": 116,
+        "end_line": 118
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/wordpress/mysql-deployment.yaml\" %}}",
+        "heading_path": [
+          "Add resource configs for MySQL and WordPress"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/wordpress/mysql-deployment.yaml\" %}}"
+          }
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "paragraph",
+        "text": "The following manifest describes a single-instance WordPress Deployment. The WordPress container mounts the\nPersistentVolume at `/var/www/html` for website data files. The `WORDPRESS_DB_HOST` environment variable sets\nthe name of the MySQL Service defined above, and WordPress will access the database by Service. The\n`WORDPRESS_DB_PASSWORD` environment variable sets the database password from the Secret kustomize generated.",
+        "heading_path": [
+          "Add resource configs for MySQL and WordPress"
+        ],
+        "start_line": 122,
+        "end_line": 125
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/wordpress/wordpress-deployment.yaml\" %}}",
+        "heading_path": [
+          "Add resource configs for MySQL and WordPress"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/wordpress/wordpress-deployment.yaml\" %}}"
+          }
+        ],
+        "start_line": 127,
+        "end_line": 127
+      },
+      {
+        "type": "list_item",
+        "text": "Download the MySQL deployment configuration file.",
+        "heading_path": [
+          "Add resource configs for MySQL and WordPress"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "type": "code_block",
+        "text": "curl -LO https://k8s.io/examples/application/wordpress/mysql-deployment.yaml\n",
+        "heading_path": [
+          "Add resource configs for MySQL and WordPress"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 131,
+        "end_line": 133
+      },
+      {
+        "type": "list_item",
+        "text": "Download the WordPress configuration file.",
+        "heading_path": [
+          "Add resource configs for MySQL and WordPress"
+        ],
+        "start_line": 135,
+        "end_line": 135
+      },
+      {
+        "type": "code_block",
+        "text": "curl -LO https://k8s.io/examples/application/wordpress/wordpress-deployment.yaml\n",
+        "heading_path": [
+          "Add resource configs for MySQL and WordPress"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 137,
+        "end_line": 139
+      },
+      {
+        "type": "list_item",
+        "text": "Add them to `kustomization.yaml` file.",
+        "heading_path": [
+          "Add resource configs for MySQL and WordPress"
+        ],
+        "start_line": 141,
+        "end_line": 141
+      },
+      {
+        "type": "code_block",
+        "text": "cat <<EOF >>./kustomization.yaml\nresources:\n  - mysql-deployment.yaml\n  - wordpress-deployment.yaml\nEOF\n",
+        "heading_path": [
+          "Add resource configs for MySQL and WordPress"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 143,
+        "end_line": 149
+      },
+      {
+        "type": "paragraph",
+        "text": "The `kustomization.yaml` contains all the resources for deploying a WordPress site and a\nMySQL database. You can apply the directory by",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "start_line": 153,
+        "end_line": 154
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -k ./\n",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 156,
+        "end_line": 158
+      },
+      {
+        "type": "paragraph",
+        "text": "Now you can verify that all objects exist.",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "start_line": 160,
+        "end_line": 160
+      },
+      {
+        "type": "list_item",
+        "text": "Verify that the Secret exists by running the following command:",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "start_line": 162,
+        "end_line": 162
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get secrets\n",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 164,
+        "end_line": 166
+      },
+      {
+        "type": "list_item",
+        "text": "The response should be like this:",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "start_line": 168,
+        "end_line": 168
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                    TYPE                                  DATA   AGE\nmysql-pass-c57bb4t7mf   Opaque                                1      9s\n",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "info": "",
+        "start_line": 170,
+        "end_line": 173
+      },
+      {
+        "type": "list_item",
+        "text": "Verify that a PersistentVolume got dynamically provisioned.",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "start_line": 175,
+        "end_line": 175
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pvc\n",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 177,
+        "end_line": 179
+      },
+      {
+        "type": "list_item",
+        "text": "{{< note >}}\nIt can take up to a few minutes for the PVs to be provisioned and bound.\n{{< /note >}}",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 181,
+        "end_line": 183
+      },
+      {
+        "type": "list_item",
+        "text": "The response should be like this:",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "start_line": 185,
+        "end_line": 185
+      },
+      {
+        "type": "code_block",
+        "text": "NAME             STATUS    VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS       AGE\nmysql-pv-claim   Bound     pvc-8cbd7b2e-4044-11e9-b2bb-42010a800002   20Gi       RWO            standard           77s\nwp-pv-claim      Bound     pvc-8cd0df54-4044-11e9-b2bb-42010a800002   20Gi       RWO            standard           77s\n",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "info": "",
+        "start_line": 187,
+        "end_line": 191
+      },
+      {
+        "type": "list_item",
+        "text": "Verify that the Pod is running by running the following command:",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "start_line": 193,
+        "end_line": 193
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods\n",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 195,
+        "end_line": 197
+      },
+      {
+        "type": "list_item",
+        "text": "{{< note >}}\nIt can take up to a few minutes for the Pod's Status to be `RUNNING`.\n{{< /note >}}",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 199,
+        "end_line": 201
+      },
+      {
+        "type": "list_item",
+        "text": "The response should be like this:",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "start_line": 203,
+        "end_line": 203
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                               READY     STATUS    RESTARTS   AGE\nwordpress-mysql-1894417608-x5dzt   1/1       Running   0          40s\n",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "info": "",
+        "start_line": 205,
+        "end_line": 208
+      },
+      {
+        "type": "list_item",
+        "text": "Verify that the Service is running by running the following command:",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "start_line": 210,
+        "end_line": 210
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get services wordpress\n",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 212,
+        "end_line": 214
+      },
+      {
+        "type": "list_item",
+        "text": "The response should be like this:",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "start_line": 216,
+        "end_line": 216
+      },
+      {
+        "type": "code_block",
+        "text": "NAME        TYPE            CLUSTER-IP   EXTERNAL-IP   PORT(S)        AGE\nwordpress   LoadBalancer    10.0.0.89    <pending>     80:32406/TCP   4m\n",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "info": "",
+        "start_line": 218,
+        "end_line": 221
+      },
+      {
+        "type": "list_item",
+        "text": "{{< note >}}\nMinikube can only expose Services through `NodePort`. The EXTERNAL-IP is always pending.\n{{< /note >}}",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 223,
+        "end_line": 225
+      },
+      {
+        "type": "list_item",
+        "text": "Run the following command to get the IP Address for the WordPress Service:",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "start_line": 227,
+        "end_line": 227
+      },
+      {
+        "type": "code_block",
+        "text": "minikube service wordpress --url\n",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 229,
+        "end_line": 231
+      },
+      {
+        "type": "list_item",
+        "text": "The response should be like this:",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "start_line": 233,
+        "end_line": 233
+      },
+      {
+        "type": "code_block",
+        "text": "http://1.2.3.4:32406\n",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "info": "",
+        "start_line": 235,
+        "end_line": 237
+      },
+      {
+        "type": "list_item",
+        "text": "Copy the IP address, and load the page in your browser to view your site.",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "start_line": 239,
+        "end_line": 239
+      },
+      {
+        "type": "list_item",
+        "text": "You should see the WordPress set up page similar to the following screenshot.",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "start_line": 241,
+        "end_line": 241
+      },
+      {
+        "type": "list_item",
+        "text": "![wordpress-init](https://raw.githubusercontent.com/kubernetes/examples/master/mysql-wordpress-pd/WordPress.png)",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "start_line": 243,
+        "end_line": 243
+      },
+      {
+        "type": "list_item",
+        "text": "{{< warning >}}\nDo not leave your WordPress installation on this page. If another user finds it,\nthey can set up a website on your instance and use it to serve malicious content.<br/><br/>\nEither install WordPress by creating a username and password or delete your instance.\n{{< /warning >}}",
+        "heading_path": [
+          "Apply and Verify"
+        ],
+        "shortcodes": [
+          {
+            "name": "warning",
+            "syntax": "angle",
+            "raw": "{{< warning >}}"
+          },
+          {
+            "name": "/warning",
+            "syntax": "angle",
+            "raw": "{{< /warning >}}"
+          }
+        ],
+        "start_line": 245,
+        "end_line": 249
+      },
+      {
+        "type": "list_item",
+        "text": "Run the following command to delete your Secret, Deployments, Services and PersistentVolumeClaims:",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 253,
+        "end_line": 253
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete -k ./\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 255,
+        "end_line": 257
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [Introspection and Debugging](/docs/tasks/debug/debug-application/debug-running-pod/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 261,
+        "end_line": 261
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [Jobs](/docs/concepts/workloads/controllers/job/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 262,
+        "end_line": 262
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [Port Forwarding](/docs/tasks/access-application-cluster/port-forward-access-application-cluster/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 263,
+        "end_line": 263
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how to [Get a Shell to a Container](/docs/tasks/debug/debug-application/get-shell-running-container/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 264,
+        "end_line": 264
+      }
+    ]
+  }
+}

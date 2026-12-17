@@ -1,0 +1,1152 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-configure-pod-container-assign-memory-resource",
+  "topic": "assign-memory-resource",
+  "domain_ids": [
+    "configuration"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/configure-pod-container/assign-memory-resource.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/configure-pod-container/assign-memory-resource.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/configure-pod-container/assign-memory-resource.md",
+  "git_blob_sha": "8bf3d4748f1a87bc10a4ab865e9f3ec22db34327",
+  "size_bytes": 11850,
+  "retrieved_at_utc": "2026-11-20T21:58:50+00:00",
+  "sha256": "0d8b53e0a6268bd6305f19b1ec57e061a58480ee3eed8fac02f0635077f3b726",
+  "front_matter": {
+    "title": "Assign Memory Resources to Containers and Pods",
+    "content_type": "task",
+    "weight": 10
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Assign Memory Resources to Containers and Pods",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "level": 2,
+        "text": "Create a namespace",
+        "raw_text": "Create a namespace",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "level": 2,
+        "text": "Specify a memory request and a memory limit",
+        "raw_text": "Specify a memory request and a memory limit",
+        "heading_path": [
+          "Specify a memory request and a memory limit"
+        ],
+        "start_line": 63,
+        "end_line": 63
+      },
+      {
+        "level": 2,
+        "text": "Exceed a Container's memory limit",
+        "raw_text": "Exceed a Container's memory limit",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "level": 2,
+        "text": "Specify a memory request that is too big for your Nodes",
+        "raw_text": "Specify a memory request that is too big for your Nodes",
+        "heading_path": [
+          "Specify a memory request that is too big for your Nodes"
+        ],
+        "start_line": 236,
+        "end_line": 236
+      },
+      {
+        "level": 2,
+        "text": "Memory units",
+        "raw_text": "Memory units",
+        "heading_path": [
+          "Memory units"
+        ],
+        "start_line": 288,
+        "end_line": 288
+      },
+      {
+        "level": 2,
+        "text": "If you do not specify a memory limit",
+        "raw_text": "If you do not specify a memory limit",
+        "heading_path": [
+          "If you do not specify a memory limit"
+        ],
+        "start_line": 304,
+        "end_line": 304
+      },
+      {
+        "level": 2,
+        "text": "Motivation for memory requests and limits",
+        "raw_text": "Motivation for memory requests and limits",
+        "heading_path": [
+          "Motivation for memory requests and limits"
+        ],
+        "start_line": 316,
+        "end_line": 316
+      },
+      {
+        "level": 2,
+        "text": "Clean up",
+        "raw_text": "Clean up",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 326,
+        "end_line": 326
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 336,
+        "end_line": 336
+      },
+      {
+        "level": 3,
+        "text": "For app developers",
+        "raw_text": "For app developers",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For app developers"
+        ],
+        "start_line": 339,
+        "end_line": 339
+      },
+      {
+        "level": 3,
+        "text": "For cluster administrators",
+        "raw_text": "For cluster administrators",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 349,
+        "end_line": 349
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to assign a memory *request* and a memory *limit* to a\nContainer. A Container is guaranteed to have as much memory as it requests,\nbut is not allowed to use more memory than its limit.",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 11
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "Each node in your cluster must have at least 300 MiB of memory.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "A few of the steps on this page require you to run the\n[metrics-server](https://github.com/kubernetes-sigs/metrics-server)\nservice in your cluster. If you have the metrics-server\nrunning, you can skip those steps.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 23,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are running Minikube, run the following command to enable the\nmetrics-server:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 28,
+        "end_line": 29
+      },
+      {
+        "type": "code_block",
+        "text": "minikube addons enable metrics-server\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 31,
+        "end_line": 33
+      },
+      {
+        "type": "paragraph",
+        "text": "To see whether the metrics-server is running, or another provider of the resource metrics\nAPI (`metrics.k8s.io`), run the following command:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 35,
+        "end_line": 36
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get apiservices\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 38,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "If the resource metrics API is available, the output includes a\nreference to `metrics.k8s.io`.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 42,
+        "end_line": 43
+      },
+      {
+        "type": "code_block",
+        "text": "NAME\nv1beta1.metrics.k8s.io\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 45,
+        "end_line": 48
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 52,
+        "end_line": 52
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a namespace so that the resources you create in this exercise are\nisolated from the rest of your cluster.",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "start_line": 56,
+        "end_line": 57
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create namespace mem-example\n",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 59,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "To specify a memory request for a container, include the `resources.requests.memory` field\nin the container’s resource manifest. To specify a memory limit, include `resources.limits.memory`.",
+        "heading_path": [
+          "Specify a memory request and a memory limit"
+        ],
+        "start_line": 65,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "In this exercise, you create a Pod that has one Container. The Container has a memory\nrequest of 100 MiB and a memory limit of 200 MiB. Here's the configuration file\nfor the Pod:",
+        "heading_path": [
+          "Specify a memory request and a memory limit"
+        ],
+        "start_line": 68,
+        "end_line": 70
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/resource/memory-request-limit.yaml\" options=\"hl_lines=10-14\" %}}",
+        "heading_path": [
+          "Specify a memory request and a memory limit"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/resource/memory-request-limit.yaml\" options=\"hl_lines=10-14\" %}}"
+          }
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "The `args` section in the configuration file provides arguments for the Container when it starts.\nThe `\"--vm-bytes\", \"150M\"` arguments tell the Container to attempt to allocate 150 MiB of memory.",
+        "heading_path": [
+          "Specify a memory request and a memory limit"
+        ],
+        "start_line": 74,
+        "end_line": 75
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "Specify a memory request and a memory limit"
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/resource/memory-request-limit.yaml --namespace=mem-example\n",
+        "heading_path": [
+          "Specify a memory request and a memory limit"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 79,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the Pod Container is running:",
+        "heading_path": [
+          "Specify a memory request and a memory limit"
+        ],
+        "start_line": 83,
+        "end_line": 83
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod memory-demo --namespace=mem-example\n",
+        "heading_path": [
+          "Specify a memory request and a memory limit"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 85,
+        "end_line": 87
+      },
+      {
+        "type": "paragraph",
+        "text": "View detailed information about the Pod:",
+        "heading_path": [
+          "Specify a memory request and a memory limit"
+        ],
+        "start_line": 89,
+        "end_line": 89
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod memory-demo --output=yaml --namespace=mem-example\n",
+        "heading_path": [
+          "Specify a memory request and a memory limit"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 91,
+        "end_line": 93
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the one Container in the Pod has a memory request of 100 MiB\nand a memory limit of 200 MiB.",
+        "heading_path": [
+          "Specify a memory request and a memory limit"
+        ],
+        "start_line": 95,
+        "end_line": 96
+      },
+      {
+        "type": "code_block",
+        "text": "...\nresources:\n  requests:\n    memory: 100Mi\n  limits:\n    memory: 200Mi\n...\n",
+        "heading_path": [
+          "Specify a memory request and a memory limit"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 99,
+        "end_line": 107
+      },
+      {
+        "type": "paragraph",
+        "text": "Run `kubectl top` to fetch the metrics for the pod:",
+        "heading_path": [
+          "Specify a memory request and a memory limit"
+        ],
+        "start_line": 109,
+        "end_line": 109
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl top pod memory-demo --namespace=mem-example\n",
+        "heading_path": [
+          "Specify a memory request and a memory limit"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 111,
+        "end_line": 113
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the Pod is using about 162,900,000 bytes of memory, which\nis about 150 MiB. This is greater than the Pod's 100 MiB request, but within the\nPod's 200 MiB limit.",
+        "heading_path": [
+          "Specify a memory request and a memory limit"
+        ],
+        "start_line": 115,
+        "end_line": 117
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                        CPU(cores)   MEMORY(bytes)\nmemory-demo                 <something>  162856960\n",
+        "heading_path": [
+          "Specify a memory request and a memory limit"
+        ],
+        "info": "",
+        "start_line": 119,
+        "end_line": 122
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete your Pod:",
+        "heading_path": [
+          "Specify a memory request and a memory limit"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pod memory-demo --namespace=mem-example\n",
+        "heading_path": [
+          "Specify a memory request and a memory limit"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 126,
+        "end_line": 128
+      },
+      {
+        "type": "paragraph",
+        "text": "A Container can exceed its memory request if the Node has memory available. But a Container\nis not allowed to use more than its memory limit. If a Container allocates more memory than\nits limit, the Container becomes a candidate for termination. If the Container continues to\nconsume memory beyond its limit, the Container is terminated. If a terminated Container can be\nrestarted, the kubelet restarts it, as with any other type of runtime failure.",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "start_line": 132,
+        "end_line": 136
+      },
+      {
+        "type": "paragraph",
+        "text": "In this exercise, you create a Pod that attempts to allocate more memory than its limit.\nHere is the configuration file for a Pod that has one Container with a\nmemory request of 50 MiB and a memory limit of 100 MiB:",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "start_line": 138,
+        "end_line": 140
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/resource/memory-request-limit-2.yaml\" options=\"hl_lines=10-14\" %}}",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/resource/memory-request-limit-2.yaml\" options=\"hl_lines=10-14\" %}}"
+          }
+        ],
+        "start_line": 142,
+        "end_line": 142
+      },
+      {
+        "type": "paragraph",
+        "text": "In the `args` section of the configuration file, you can see that the Container\nwill attempt to allocate 250 MiB of memory, which is well above the 100 MiB limit.",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "start_line": 144,
+        "end_line": 145
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "start_line": 147,
+        "end_line": 147
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/resource/memory-request-limit-2.yaml --namespace=mem-example\n",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 149,
+        "end_line": 151
+      },
+      {
+        "type": "paragraph",
+        "text": "View detailed information about the Pod:",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "start_line": 153,
+        "end_line": 153
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod memory-demo-2 --namespace=mem-example\n",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 155,
+        "end_line": 157
+      },
+      {
+        "type": "paragraph",
+        "text": "At this point, the Container might be running or killed. Repeat the preceding command until the Container is killed:",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "start_line": 159,
+        "end_line": 159
+      },
+      {
+        "type": "code_block",
+        "text": "NAME            READY     STATUS      RESTARTS   AGE\nmemory-demo-2   0/1       OOMKilled   1          24s\n",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 161,
+        "end_line": 164
+      },
+      {
+        "type": "paragraph",
+        "text": "Get a more detailed view of the Container status:",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "start_line": 166,
+        "end_line": 166
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod memory-demo-2 --output=yaml --namespace=mem-example\n",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 168,
+        "end_line": 170
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the Container was killed because it is out of memory (OOM):",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "start_line": 172,
+        "end_line": 172
+      },
+      {
+        "type": "code_block",
+        "text": "lastState:\n   terminated:\n     containerID: 65183c1877aaec2e8427bc95609cc52677a454b56fcb24340dbd22917c23b10f\n     exitCode: 137\n     finishedAt: 2017-06-20T20:52:19Z\n     reason: OOMKilled\n     startedAt: null\n",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 174,
+        "end_line": 182
+      },
+      {
+        "type": "paragraph",
+        "text": "The Container in this exercise can be restarted, so the kubelet restarts it. Repeat\nthis command several times to see that the Container is repeatedly killed and restarted:",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "start_line": 184,
+        "end_line": 185
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod memory-demo-2 --namespace=mem-example\n",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 187,
+        "end_line": 189
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the Container is killed, restarted, killed again, restarted again, and so on:",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "start_line": 191,
+        "end_line": 191
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod memory-demo-2 --namespace=mem-example\nNAME            READY     STATUS      RESTARTS   AGE\nmemory-demo-2   0/1       OOMKilled   1          37s\n",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "info": "",
+        "start_line": 193,
+        "end_line": 197
+      },
+      {
+        "type": "code_block",
+        "text": "\nkubectl get pod memory-demo-2 --namespace=mem-example\nNAME            READY     STATUS    RESTARTS   AGE\nmemory-demo-2   1/1       Running   2          40s\n",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "info": "",
+        "start_line": 198,
+        "end_line": 203
+      },
+      {
+        "type": "paragraph",
+        "text": "View detailed information about the Pod history:",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "start_line": 205,
+        "end_line": 205
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe pod memory-demo-2 --namespace=mem-example\n",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "info": "",
+        "start_line": 207,
+        "end_line": 209
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the Container starts and fails repeatedly:",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "start_line": 211,
+        "end_line": 211
+      },
+      {
+        "type": "code_block",
+        "text": "... Normal  Created   Created container with id 66a3a20aa7980e61be4922780bf9d24d1a1d8b7395c09861225b0eba1b1f8511\n... Warning BackOff   Back-off restarting failed container\n",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "info": "",
+        "start_line": 213,
+        "end_line": 216
+      },
+      {
+        "type": "paragraph",
+        "text": "View detailed information about your cluster's Nodes:",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "start_line": 218,
+        "end_line": 218
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe nodes\n",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "info": "",
+        "start_line": 220,
+        "end_line": 222
+      },
+      {
+        "type": "paragraph",
+        "text": "The output includes a record of the Container being killed because of an out-of-memory condition:",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "start_line": 224,
+        "end_line": 224
+      },
+      {
+        "type": "code_block",
+        "text": "Warning OOMKilling Memory cgroup out of memory: Kill process 4481 (stress) score 1994 or sacrifice child\n",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "info": "",
+        "start_line": 226,
+        "end_line": 228
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete your Pod:",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "start_line": 230,
+        "end_line": 230
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pod memory-demo-2 --namespace=mem-example\n",
+        "heading_path": [
+          "Exceed a Container's memory limit"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 232,
+        "end_line": 234
+      },
+      {
+        "type": "paragraph",
+        "text": "Memory requests and limits are associated with Containers, but it is useful to think\nof a Pod as having a memory request and limit. The memory request for the Pod is the\nsum of the memory requests for all the Containers in the Pod. Likewise, the memory\nlimit for the Pod is the sum of the limits of all the Containers in the Pod.",
+        "heading_path": [
+          "Specify a memory request that is too big for your Nodes"
+        ],
+        "start_line": 238,
+        "end_line": 241
+      },
+      {
+        "type": "paragraph",
+        "text": "Pod scheduling is based on requests. A Pod is scheduled to run on a Node only if the Node\nhas enough available memory to satisfy the Pod's memory request.",
+        "heading_path": [
+          "Specify a memory request that is too big for your Nodes"
+        ],
+        "start_line": 243,
+        "end_line": 244
+      },
+      {
+        "type": "paragraph",
+        "text": "In this exercise, you create a Pod that has a memory request so big that it exceeds the\ncapacity of any Node in your cluster. Here is the configuration file for a Pod that has one\nContainer with a request for 1000 GiB of memory, which likely exceeds the capacity\nof any Node in your cluster.",
+        "heading_path": [
+          "Specify a memory request that is too big for your Nodes"
+        ],
+        "start_line": 246,
+        "end_line": 249
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/resource/memory-request-limit-3.yaml\" options=\"hl_lines=10-14\" %}}",
+        "heading_path": [
+          "Specify a memory request that is too big for your Nodes"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/resource/memory-request-limit-3.yaml\" options=\"hl_lines=10-14\" %}}"
+          }
+        ],
+        "start_line": 251,
+        "end_line": 251
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "Specify a memory request that is too big for your Nodes"
+        ],
+        "start_line": 253,
+        "end_line": 253
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/resource/memory-request-limit-3.yaml --namespace=mem-example\n",
+        "heading_path": [
+          "Specify a memory request that is too big for your Nodes"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 255,
+        "end_line": 257
+      },
+      {
+        "type": "paragraph",
+        "text": "View the Pod status:",
+        "heading_path": [
+          "Specify a memory request that is too big for your Nodes"
+        ],
+        "start_line": 259,
+        "end_line": 259
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod memory-demo-3 --namespace=mem-example\n",
+        "heading_path": [
+          "Specify a memory request that is too big for your Nodes"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 261,
+        "end_line": 263
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the Pod status is PENDING. That is, the Pod is not scheduled to run on any Node, and it will remain in the PENDING state indefinitely:",
+        "heading_path": [
+          "Specify a memory request that is too big for your Nodes"
+        ],
+        "start_line": 265,
+        "end_line": 265
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod memory-demo-3 --namespace=mem-example\nNAME            READY     STATUS    RESTARTS   AGE\nmemory-demo-3   0/1       Pending   0          25s\n",
+        "heading_path": [
+          "Specify a memory request that is too big for your Nodes"
+        ],
+        "info": "",
+        "start_line": 267,
+        "end_line": 271
+      },
+      {
+        "type": "paragraph",
+        "text": "View detailed information about the Pod, including events:",
+        "heading_path": [
+          "Specify a memory request that is too big for your Nodes"
+        ],
+        "start_line": 273,
+        "end_line": 273
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe pod memory-demo-3 --namespace=mem-example\n",
+        "heading_path": [
+          "Specify a memory request that is too big for your Nodes"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 275,
+        "end_line": 277
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the Container cannot be scheduled because of insufficient memory on the Nodes:",
+        "heading_path": [
+          "Specify a memory request that is too big for your Nodes"
+        ],
+        "start_line": 279,
+        "end_line": 279
+      },
+      {
+        "type": "code_block",
+        "text": "Events:\n  ...  Reason            Message\n       ------            -------\n  ...  FailedScheduling  No nodes are available that match all of the following predicates:: Insufficient memory (3).\n",
+        "heading_path": [
+          "Specify a memory request that is too big for your Nodes"
+        ],
+        "info": "",
+        "start_line": 281,
+        "end_line": 286
+      },
+      {
+        "type": "paragraph",
+        "text": "The memory resource is measured in bytes. You can express memory as a plain integer or a\nfixed-point integer with one of these suffixes: E, P, T, G, M, K, Ei, Pi, Ti, Gi, Mi, Ki.\nFor example, the following represent approximately the same value:",
+        "heading_path": [
+          "Memory units"
+        ],
+        "start_line": 290,
+        "end_line": 292
+      },
+      {
+        "type": "code_block",
+        "text": "128974848, 129e6, 129M, 123Mi\n",
+        "heading_path": [
+          "Memory units"
+        ],
+        "info": "",
+        "start_line": 294,
+        "end_line": 296
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete your Pod:",
+        "heading_path": [
+          "Memory units"
+        ],
+        "start_line": 298,
+        "end_line": 298
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pod memory-demo-3 --namespace=mem-example\n",
+        "heading_path": [
+          "Memory units"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 300,
+        "end_line": 302
+      },
+      {
+        "type": "paragraph",
+        "text": "If you do not specify a memory limit for a Container, one of the following situations applies:",
+        "heading_path": [
+          "If you do not specify a memory limit"
+        ],
+        "start_line": 306,
+        "end_line": 306
+      },
+      {
+        "type": "list_item",
+        "text": "The Container has no upper bound on the amount of memory it uses. The Container\ncould use all of the memory available on the Node where it is running which in turn could invoke the OOM Killer. Further, in case of an OOM Kill, a container with no resource limits will have a greater chance of being killed.",
+        "heading_path": [
+          "If you do not specify a memory limit"
+        ],
+        "start_line": 308,
+        "end_line": 309
+      },
+      {
+        "type": "list_item",
+        "text": "The Container is running in a namespace that has a default memory limit, and the\nContainer is automatically assigned the default limit. Cluster administrators can use a\n[LimitRange](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#limitrange-v1-core)\nto specify a default value for the memory limit.",
+        "heading_path": [
+          "If you do not specify a memory limit"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 311,
+        "end_line": 314
+      },
+      {
+        "type": "paragraph",
+        "text": "By configuring memory requests and limits for the Containers that run in your\ncluster, you can make efficient use of the memory resources available on your cluster's\nNodes. By keeping a Pod's memory request low, you give the Pod a good chance of being\nscheduled. By having a memory limit that is greater than the memory request, you accomplish two things:",
+        "heading_path": [
+          "Motivation for memory requests and limits"
+        ],
+        "start_line": 318,
+        "end_line": 321
+      },
+      {
+        "type": "list_item",
+        "text": "The Pod can have bursts of activity where it makes use of memory that happens to be available.",
+        "heading_path": [
+          "Motivation for memory requests and limits"
+        ],
+        "start_line": 323,
+        "end_line": 323
+      },
+      {
+        "type": "list_item",
+        "text": "The amount of memory a Pod can use during a burst is limited to some reasonable amount.",
+        "heading_path": [
+          "Motivation for memory requests and limits"
+        ],
+        "start_line": 324,
+        "end_line": 324
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete your namespace. This deletes all the Pods that you created for this task:",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 328,
+        "end_line": 328
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete namespace mem-example\n",
+        "heading_path": [
+          "Clean up"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 330,
+        "end_line": 332
+      },
+      {
+        "type": "list_item",
+        "text": "[Assign CPU Resources to Containers and Pods](/docs/tasks/configure-pod-container/assign-cpu-resource/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For app developers"
+        ],
+        "start_line": 341,
+        "end_line": 341
+      },
+      {
+        "type": "list_item",
+        "text": "[Assign Pod-level CPU and memory resources](/docs/tasks/configure-pod-container/assign-pod-level-resources/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For app developers"
+        ],
+        "start_line": 343,
+        "end_line": 343
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Quality of Service for Pods](/docs/tasks/configure-pod-container/quality-service-pod/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For app developers"
+        ],
+        "start_line": 345,
+        "end_line": 345
+      },
+      {
+        "type": "list_item",
+        "text": "[Resize CPU and Memory Resources assigned to Containers](/docs/tasks/configure-pod-container/resize-container-resources/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For app developers"
+        ],
+        "start_line": 347,
+        "end_line": 347
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Default Memory Requests and Limits for a Namespace](/docs/tasks/administer-cluster/manage-resources/memory-default-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 351,
+        "end_line": 351
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Default CPU Requests and Limits for a Namespace](/docs/tasks/administer-cluster/manage-resources/cpu-default-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 353,
+        "end_line": 353
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Minimum and Maximum Memory Constraints for a Namespace](/docs/tasks/administer-cluster/manage-resources/memory-constraint-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 355,
+        "end_line": 355
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Minimum and Maximum CPU Constraints for a Namespace](/docs/tasks/administer-cluster/manage-resources/cpu-constraint-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 357,
+        "end_line": 357
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Memory and CPU Quotas for a Namespace](/docs/tasks/administer-cluster/manage-resources/quota-memory-cpu-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 359,
+        "end_line": 359
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure a Pod Quota for a Namespace](/docs/tasks/administer-cluster/manage-resources/quota-pod-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 361,
+        "end_line": 361
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Quotas for API Objects](/docs/tasks/administer-cluster/quota-api-object/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 363,
+        "end_line": 363
+      },
+      {
+        "type": "list_item",
+        "text": "[Resize CPU and Memory Resources assigned to Containers](/docs/tasks/configure-pod-container/resize-container-resources/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 365,
+        "end_line": 365
+      }
+    ]
+  }
+}

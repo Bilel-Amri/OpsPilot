@@ -1,0 +1,752 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-configure-pod-container-configure-gmsa",
+  "topic": "configure-gmsa",
+  "domain_ids": [
+    "configuration"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/configure-pod-container/configure-gmsa.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/configure-pod-container/configure-gmsa.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/configure-pod-container/configure-gmsa.md",
+  "git_blob_sha": "b70ed308b29f99ca67c9e4963ae667bd903e1603",
+  "size_bytes": 13687,
+  "retrieved_at_utc": "2026-11-20T21:56:03+00:00",
+  "sha256": "f1b65095530229f57bbcb99839b3a7992daf91d69359e9f3d3093e0d23cd7ca7",
+  "front_matter": {
+    "title": "Configure GMSA for Windows Pods and containers",
+    "content_type": "task",
+    "weight": 30
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Configure GMSA for Windows Pods and containers",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "level": 3,
+        "text": "Install the GMSACredentialSpec CRD",
+        "raw_text": "Install the GMSACredentialSpec CRD",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Install the GMSACredentialSpec CRD"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "level": 3,
+        "text": "Install webhooks to validate GMSA users",
+        "raw_text": "Install webhooks to validate GMSA users",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Install webhooks to validate GMSA users"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "level": 2,
+        "text": "Configure GMSAs and Windows nodes in Active Directory",
+        "raw_text": "Configure GMSAs and Windows nodes in Active Directory",
+        "heading_path": [
+          "Configure GMSAs and Windows nodes in Active Directory"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "level": 2,
+        "text": "Create GMSA credential spec resources",
+        "raw_text": "Create GMSA credential spec resources",
+        "heading_path": [
+          "Create GMSA credential spec resources"
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "level": 2,
+        "text": "Configure cluster role to enable RBAC on specific GMSA credential specs",
+        "raw_text": "Configure cluster role to enable RBAC on specific GMSA credential specs",
+        "heading_path": [
+          "Configure cluster role to enable RBAC on specific GMSA credential specs"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "level": 2,
+        "text": "Assign role to service accounts to use specific GMSA credspecs",
+        "raw_text": "Assign role to service accounts to use specific GMSA credspecs",
+        "heading_path": [
+          "Assign role to service accounts to use specific GMSA credspecs"
+        ],
+        "start_line": 150,
+        "end_line": 150
+      },
+      {
+        "level": 2,
+        "text": "Configure GMSA credential spec reference in Pod spec",
+        "raw_text": "Configure GMSA credential spec reference in Pod spec",
+        "heading_path": [
+          "Configure GMSA credential spec reference in Pod spec"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "level": 2,
+        "text": "Authenticating to network shares using hostname or FQDN",
+        "raw_text": "Authenticating to network shares using hostname or FQDN",
+        "heading_path": [
+          "Authenticating to network shares using hostname or FQDN"
+        ],
+        "start_line": 254,
+        "end_line": 254
+      },
+      {
+        "level": 2,
+        "text": "Troubleshooting",
+        "raw_text": "Troubleshooting",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "start_line": 267,
+        "end_line": 267
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.18\" state=\"stable\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.18\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to configure\n[Group Managed Service Accounts](https://docs.microsoft.com/en-us/windows-server/security/group-managed-service-accounts/group-managed-service-accounts-overview) (GMSA)\nfor Pods and containers that will run on Windows nodes. Group Managed Service Accounts\nare a specific type of Active Directory account that provides automatic password management,\nsimplified service principal name (SPN) management, and the ability to delegate the management\nto other administrators across multiple servers.",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 16
+      },
+      {
+        "type": "paragraph",
+        "text": "In Kubernetes, GMSA credential specs are configured at a Kubernetes cluster-wide scope\nas Custom Resources. Windows Pods, as well as individual containers within a Pod,\ncan be configured to use a GMSA for domain based functions (e.g. Kerberos authentication)\nwhen interacting with other Windows services.",
+        "heading_path": [],
+        "start_line": 18,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "You need to have a Kubernetes cluster and the `kubectl` command-line tool must be\nconfigured to communicate with your cluster. The cluster is expected to have Windows worker nodes.\nThis section covers a set of initial steps required once for each cluster:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 25,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "A [CustomResourceDefinition](/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/)(CRD)\nfor GMSA credential spec resources needs to be configured on the cluster to define\nthe custom resource type `GMSACredentialSpec`. Download the GMSA CRD\n[YAML](https://github.com/kubernetes-sigs/windows-gmsa/blob/master/admission-webhook/deploy/gmsa-crd.yml)\nand save it as gmsa-crd.yaml. Next, install the CRD with `kubectl apply -f gmsa-crd.yaml`",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Install the GMSACredentialSpec CRD"
+        ],
+        "start_line": 31,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "Two webhooks need to be configured on the Kubernetes cluster to populate and\nvalidate GMSA credential spec references at the Pod or container level:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Install webhooks to validate GMSA users"
+        ],
+        "start_line": 39,
+        "end_line": 40
+      },
+      {
+        "type": "list_item",
+        "text": "A mutating webhook that expands references to GMSAs (by name from a Pod specification)\ninto the full credential spec in JSON form within the Pod spec.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Install webhooks to validate GMSA users"
+        ],
+        "start_line": 42,
+        "end_line": 43
+      },
+      {
+        "type": "list_item",
+        "text": "A validating webhook ensures all references to GMSAs are authorized to be used by the Pod service account.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Install webhooks to validate GMSA users"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "type": "paragraph",
+        "text": "Installing the above webhooks and associated objects require the steps below:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Install webhooks to validate GMSA users"
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "type": "list_item",
+        "text": "Create a certificate key pair (that will be used to allow the webhook container to communicate to the cluster)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Install webhooks to validate GMSA users"
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "type": "list_item",
+        "text": "Install a secret with the certificate from above.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Install webhooks to validate GMSA users"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "type": "list_item",
+        "text": "Create a deployment for the core webhook logic.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Install webhooks to validate GMSA users"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "type": "list_item",
+        "text": "Create the validating and mutating webhook configurations referring to the deployment.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Install webhooks to validate GMSA users"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "A [script](https://github.com/kubernetes-sigs/windows-gmsa/blob/master/admission-webhook/deploy/deploy-gmsa-webhook.sh)\ncan be used to deploy and configure the GMSA webhooks and associated objects\nmentioned above. The script can be run with a `--dry-run=server` option to\nallow you to review the changes that would be made to your cluster.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Install webhooks to validate GMSA users"
+        ],
+        "start_line": 57,
+        "end_line": 60
+      },
+      {
+        "type": "paragraph",
+        "text": "The [YAML template](https://github.com/kubernetes-sigs/windows-gmsa/blob/master/admission-webhook/deploy/gmsa-webhook.yml.tpl)\nused by the script may also be used to deploy the webhooks and associated objects\nmanually (with appropriate substitutions for the parameters)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Install webhooks to validate GMSA users"
+        ],
+        "start_line": 62,
+        "end_line": 64
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Install webhooks to validate GMSA users"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "Before Pods in Kubernetes can be configured to use GMSAs, the desired GMSAs need\nto be provisioned in Active Directory as described in the\n[Windows GMSA documentation](https://docs.microsoft.com/en-us/windows-server/security/group-managed-service-accounts/getting-started-with-group-managed-service-accounts#BKMK_Step1).\nWindows worker nodes (that are part of the Kubernetes cluster) need to be configured\nin Active Directory to access the secret credentials associated with the desired GMSA as described in the\n[Windows GMSA documentation](https://docs.microsoft.com/en-us/windows-server/security/group-managed-service-accounts/getting-started-with-group-managed-service-accounts#to-add-member-hosts-using-the-set-adserviceaccount-cmdlet).",
+        "heading_path": [
+          "Configure GMSAs and Windows nodes in Active Directory"
+        ],
+        "start_line": 70,
+        "end_line": 75
+      },
+      {
+        "type": "paragraph",
+        "text": "With the GMSACredentialSpec CRD installed (as described earlier), custom resources\ncontaining GMSA credential specs can be configured. The GMSA credential spec does\nnot contain secret or sensitive data. It is information that a container runtime\ncan use to describe the desired GMSA of a container to Windows. GMSA credential\nspecs can be generated in YAML format with a utility\n[PowerShell script](https://github.com/kubernetes-sigs/windows-gmsa/tree/master/scripts/GenerateCredentialSpecResource.ps1).",
+        "heading_path": [
+          "Create GMSA credential spec resources"
+        ],
+        "start_line": 79,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "Following are the steps for generating a GMSA credential spec YAML manually in JSON format and then converting it:",
+        "heading_path": [
+          "Create GMSA credential spec resources"
+        ],
+        "start_line": 86,
+        "end_line": 86
+      },
+      {
+        "type": "list_item",
+        "text": "Import the CredentialSpec\n[module](https://github.com/MicrosoftDocs/Virtualization-Documentation/blob/live/windows-server-container-tools/ServiceAccounts/CredentialSpec.psm1): `ipmo CredentialSpec.psm1`",
+        "heading_path": [
+          "Create GMSA credential spec resources"
+        ],
+        "start_line": 88,
+        "end_line": 89
+      },
+      {
+        "type": "list_item",
+        "text": "Create a credential spec in JSON format using `New-CredentialSpec`.\nTo create a GMSA credential spec named WebApp1, invoke\n`New-CredentialSpec -Name WebApp1 -AccountName WebApp1 -Domain $(Get-ADDomain -Current LocalComputer)`",
+        "heading_path": [
+          "Create GMSA credential spec resources"
+        ],
+        "start_line": 91,
+        "end_line": 93
+      },
+      {
+        "type": "list_item",
+        "text": "Use `Get-CredentialSpec` to show the path of the JSON file.",
+        "heading_path": [
+          "Create GMSA credential spec resources"
+        ],
+        "start_line": 95,
+        "end_line": 95
+      },
+      {
+        "type": "list_item",
+        "text": "Convert the credspec file from JSON to YAML format and apply the necessary\nheader fields `apiVersion`, `kind`, `metadata` and `credspec` to make it a\nGMSACredentialSpec custom resource that can be configured in Kubernetes.",
+        "heading_path": [
+          "Create GMSA credential spec resources"
+        ],
+        "start_line": 97,
+        "end_line": 99
+      },
+      {
+        "type": "paragraph",
+        "text": "The following YAML configuration describes a GMSA credential spec named `gmsa-WebApp1`:",
+        "heading_path": [
+          "Create GMSA credential spec resources"
+        ],
+        "start_line": 101,
+        "end_line": 101
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: windows.k8s.io/v1\nkind: GMSACredentialSpec\nmetadata:\n  name: gmsa-WebApp1  # This is an arbitrary name but it will be used as a reference\ncredspec:\n  ActiveDirectoryConfig:\n    GroupManagedServiceAccounts:\n    - Name: WebApp1   # Username of the GMSA account\n      Scope: CONTOSO  # NETBIOS Domain Name\n    - Name: WebApp1   # Username of the GMSA account\n      Scope: contoso.com # DNS Domain Name\n  CmsPlugins:\n  - ActiveDirectory\n  DomainJoinConfig:\n    DnsName: contoso.com  # DNS Domain Name\n    DnsTreeName: contoso.com # DNS Domain Name Root\n    Guid: 244818ae-87ac-4fcd-92ec-e79e5252348a  # GUID of the Domain\n    MachineAccountName: WebApp1 # Username of the GMSA account\n    NetBiosName: CONTOSO  # NETBIOS Domain Name\n    Sid: S-1-5-21-2126449477-2524075714-3094792973 # SID of the Domain\n",
+        "heading_path": [
+          "Create GMSA credential spec resources"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 103,
+        "end_line": 124
+      },
+      {
+        "type": "paragraph",
+        "text": "The above credential spec resource may be saved as `gmsa-Webapp1-credspec.yaml`\nand applied to the cluster using: `kubectl apply -f gmsa-Webapp1-credspec.yml`",
+        "heading_path": [
+          "Create GMSA credential spec resources"
+        ],
+        "start_line": 126,
+        "end_line": 127
+      },
+      {
+        "type": "paragraph",
+        "text": "A cluster role needs to be defined for each GMSA credential spec resource. This\nauthorizes the `use` verb on a specific GMSA resource by a subject which is typically\na service account. The following example shows a cluster role that authorizes usage\nof the `gmsa-WebApp1` credential spec from above. Save the file as gmsa-webapp1-role.yaml\nand apply using `kubectl apply -f gmsa-webapp1-role.yaml`",
+        "heading_path": [
+          "Configure cluster role to enable RBAC on specific GMSA credential specs"
+        ],
+        "start_line": 131,
+        "end_line": 135
+      },
+      {
+        "type": "code_block",
+        "text": "# Create the Role to read the credspec\napiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRole\nmetadata:\n  name: webapp1-role\nrules:\n- apiGroups: [\"windows.k8s.io\"]\n  resources: [\"gmsacredentialspecs\"]\n  verbs: [\"use\"]\n  resourceNames: [\"gmsa-WebApp1\"]\n",
+        "heading_path": [
+          "Configure cluster role to enable RBAC on specific GMSA credential specs"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 137,
+        "end_line": 148
+      },
+      {
+        "type": "paragraph",
+        "text": "A service account (that Pods will be configured with) needs to be bound to the\ncluster role create above. This authorizes the service account to use the desired\nGMSA credential spec resource. The following shows the default service account\nbeing bound to a cluster role `webapp1-role` to use `gmsa-WebApp1` credential spec resource created above.",
+        "heading_path": [
+          "Assign role to service accounts to use specific GMSA credspecs"
+        ],
+        "start_line": 152,
+        "end_line": 155
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: rbac.authorization.k8s.io/v1\nkind: RoleBinding\nmetadata:\n  name: allow-default-svc-account-read-on-gmsa-WebApp1\n  namespace: default\nsubjects:\n- kind: ServiceAccount\n  name: default\n  namespace: default\nroleRef:\n  kind: ClusterRole\n  name: webapp1-role\n  apiGroup: rbac.authorization.k8s.io\n",
+        "heading_path": [
+          "Assign role to service accounts to use specific GMSA credspecs"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 157,
+        "end_line": 171
+      },
+      {
+        "type": "paragraph",
+        "text": "The Pod spec field `securityContext.windowsOptions.gmsaCredentialSpecName` is used to\nspecify references to desired GMSA credential spec custom resources in Pod specs.\nThis configures all containers in the Pod spec to use the specified GMSA. A sample\nPod spec with the annotation populated to refer to `gmsa-WebApp1`:",
+        "heading_path": [
+          "Configure GMSA credential spec reference in Pod spec"
+        ],
+        "start_line": 175,
+        "end_line": 178
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  labels:\n    run: with-creds\n  name: with-creds\n  namespace: default\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      run: with-creds\n  template:\n    metadata:\n      labels:\n        run: with-creds\n    spec:\n      securityContext:\n        windowsOptions:\n          gmsaCredentialSpecName: gmsa-webapp1\n      containers:\n      - image: mcr.microsoft.com/windows/servercore/iis:windowsservercore-ltsc2019\n        imagePullPolicy: Always\n        name: iis\n      nodeSelector:\n        kubernetes.io/os: windows\n",
+        "heading_path": [
+          "Configure GMSA credential spec reference in Pod spec"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 180,
+        "end_line": 207
+      },
+      {
+        "type": "paragraph",
+        "text": "Individual containers in a Pod spec can also specify the desired GMSA credspec\nusing a per-container `securityContext.windowsOptions.gmsaCredentialSpecName` field. For example:",
+        "heading_path": [
+          "Configure GMSA credential spec reference in Pod spec"
+        ],
+        "start_line": 209,
+        "end_line": 210
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  labels:\n    run: with-creds\n  name: with-creds\n  namespace: default\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      run: with-creds\n  template:\n    metadata:\n      labels:\n        run: with-creds\n    spec:\n      containers:\n      - image: mcr.microsoft.com/windows/servercore/iis:windowsservercore-ltsc2019\n        imagePullPolicy: Always\n        name: iis\n        securityContext:\n          windowsOptions:\n            gmsaCredentialSpecName: gmsa-Webapp1\n      nodeSelector:\n        kubernetes.io/os: windows\n",
+        "heading_path": [
+          "Configure GMSA credential spec reference in Pod spec"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 212,
+        "end_line": 239
+      },
+      {
+        "type": "paragraph",
+        "text": "As Pod specs with GMSA fields populated (as described above) are applied in a cluster,\nthe following sequence of events take place:",
+        "heading_path": [
+          "Configure GMSA credential spec reference in Pod spec"
+        ],
+        "start_line": 241,
+        "end_line": 242
+      },
+      {
+        "type": "list_item",
+        "text": "The mutating webhook resolves and expands all references to GMSA credential spec\nresources to the contents of the GMSA credential spec.",
+        "heading_path": [
+          "Configure GMSA credential spec reference in Pod spec"
+        ],
+        "start_line": 244,
+        "end_line": 245
+      },
+      {
+        "type": "list_item",
+        "text": "The validating webhook ensures the service account associated with the Pod is\nauthorized for the `use` verb on the specified GMSA credential spec.",
+        "heading_path": [
+          "Configure GMSA credential spec reference in Pod spec"
+        ],
+        "start_line": 247,
+        "end_line": 248
+      },
+      {
+        "type": "list_item",
+        "text": "The container runtime configures each Windows container with the specified GMSA\ncredential spec so that the container can assume the identity of the GMSA in\nActive Directory and access services in the domain using that identity.",
+        "heading_path": [
+          "Configure GMSA credential spec reference in Pod spec"
+        ],
+        "start_line": 250,
+        "end_line": 252
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are experiencing issues connecting to SMB shares from Pods using hostname or FQDN,\nbut are able to access the shares via their IPv4 address then make sure the following registry key is set on the Windows nodes.",
+        "heading_path": [
+          "Authenticating to network shares using hostname or FQDN"
+        ],
+        "start_line": 256,
+        "end_line": 257
+      },
+      {
+        "type": "code_block",
+        "text": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\hns\\State\" /v EnableCompartmentNamespace /t REG_DWORD /d 1\n",
+        "heading_path": [
+          "Authenticating to network shares using hostname or FQDN"
+        ],
+        "info": "cmd",
+        "language": "cmd",
+        "start_line": 259,
+        "end_line": 261
+      },
+      {
+        "type": "paragraph",
+        "text": "Running Pods will then need to be recreated to pick up the behavior changes.\nMore information on how this registry key is used can be found\n[here](https://github.com/microsoft/hcsshim/blob/885f896c5a8548ca36c88c4b87fd2208c8d16543/internal/uvm/create.go#L74-L83)",
+        "heading_path": [
+          "Authenticating to network shares using hostname or FQDN"
+        ],
+        "start_line": 263,
+        "end_line": 265
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are having difficulties getting GMSA to work in your environment,\nthere are a few troubleshooting steps you can take.",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "start_line": 269,
+        "end_line": 270
+      },
+      {
+        "type": "paragraph",
+        "text": "First, make sure the credspec has been passed to the Pod. To do this you will need\nto `exec` into one of your Pods and check the output of the `nltest.exe /parentdomain` command.",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "start_line": 272,
+        "end_line": 273
+      },
+      {
+        "type": "paragraph",
+        "text": "In the example below the Pod did not get the credspec correctly:",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "start_line": 275,
+        "end_line": 275
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -it iis-auth-7776966999-n5nzr powershell.exe\n",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "info": "PowerShell",
+        "language": "PowerShell",
+        "start_line": 277,
+        "end_line": 279
+      },
+      {
+        "type": "paragraph",
+        "text": "`nltest.exe /parentdomain` results in the following error:",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "start_line": 281,
+        "end_line": 281
+      },
+      {
+        "type": "code_block",
+        "text": "Getting parent domain failed: Status = 1722 0x6ba RPC_S_SERVER_UNAVAILABLE\n",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "info": "output",
+        "language": "output",
+        "start_line": 283,
+        "end_line": 285
+      },
+      {
+        "type": "paragraph",
+        "text": "If your Pod did get the credspec correctly, then next check communication with the domain.\nFirst, from inside of your Pod, quickly do an nslookup to find the root of your domain.",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "start_line": 287,
+        "end_line": 288
+      },
+      {
+        "type": "paragraph",
+        "text": "This will tell us 3 things:",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "start_line": 290,
+        "end_line": 290
+      },
+      {
+        "type": "list_item",
+        "text": "The Pod can reach the DC",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "start_line": 292,
+        "end_line": 292
+      },
+      {
+        "type": "list_item",
+        "text": "The DC can reach the Pod",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "start_line": 293,
+        "end_line": 293
+      },
+      {
+        "type": "list_item",
+        "text": "DNS is working correctly.",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "start_line": 294,
+        "end_line": 294
+      },
+      {
+        "type": "paragraph",
+        "text": "If the DNS and communication test passes, next you will need to check if the Pod has\nestablished secure channel communication with the domain. To do this, again,\n`exec` into your Pod and run the `nltest.exe /query` command.",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "start_line": 296,
+        "end_line": 298
+      },
+      {
+        "type": "code_block",
+        "text": "nltest.exe /query\n",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "info": "PowerShell",
+        "language": "PowerShell",
+        "start_line": 300,
+        "end_line": 302
+      },
+      {
+        "type": "paragraph",
+        "text": "Results in the following output:",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "start_line": 304,
+        "end_line": 304
+      },
+      {
+        "type": "code_block",
+        "text": "I_NetLogonControl failed: Status = 1722 0x6ba RPC_S_SERVER_UNAVAILABLE\n",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "info": "output",
+        "language": "output",
+        "start_line": 306,
+        "end_line": 308
+      },
+      {
+        "type": "paragraph",
+        "text": "This tells us that for some reason, the Pod was unable to logon to the domain using\nthe account specified in the credspec. You can try to repair the secure channel by running the following:",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "start_line": 310,
+        "end_line": 311
+      },
+      {
+        "type": "code_block",
+        "text": "nltest /sc_reset:domain.example\n",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "info": "PowerShell",
+        "language": "PowerShell",
+        "start_line": 313,
+        "end_line": 315
+      },
+      {
+        "type": "paragraph",
+        "text": "If the command is successful you will see and output similar to this:",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "start_line": 317,
+        "end_line": 317
+      },
+      {
+        "type": "code_block",
+        "text": "Flags: 30 HAS_IP  HAS_TIMESERV\nTrusted DC Name \\\\dc10.domain.example\nTrusted DC Connection Status Status = 0 0x0 NERR_Success\nThe command completed successfully\n",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "info": "output",
+        "language": "output",
+        "start_line": 319,
+        "end_line": 324
+      },
+      {
+        "type": "paragraph",
+        "text": "If the above corrects the error, you can automate the step by adding the following\nlifecycle hook to your Pod spec.  If it did not correct the error, you will need to\nexamine your credspec again and confirm that it is correct and complete.",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "start_line": 326,
+        "end_line": 328
+      },
+      {
+        "type": "code_block",
+        "text": "        image: registry.domain.example/iis-auth:1809v1\n        lifecycle:\n          postStart:\n            exec:\n              command: [\"powershell.exe\",\"-command\",\"do { Restart-Service -Name netlogon } while ( $($Result = (nltest.exe /query); if ($Result -like '*0x0 NERR_Success*') {return $true} else {return $false}) -eq $false)\"]\n        imagePullPolicy: IfNotPresent\n",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 330,
+        "end_line": 337
+      },
+      {
+        "type": "paragraph",
+        "text": "If you add the `lifecycle` section show above to your Pod spec, the Pod will execute\nthe commands listed to restart the `netlogon` service until the `nltest.exe /query` command exits without error.",
+        "heading_path": [
+          "Troubleshooting"
+        ],
+        "start_line": 339,
+        "end_line": 340
+      }
+    ]
+  }
+}

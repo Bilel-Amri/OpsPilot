@@ -1,0 +1,736 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-administer-cluster-kubeadm-change-package-repository",
+  "topic": "change-package-repository",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/administer-cluster/kubeadm/change-package-repository.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/administer-cluster/kubeadm/change-package-repository.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/administer-cluster/kubeadm/change-package-repository.md",
+  "git_blob_sha": "2860abe4c7927e91ee19f7da359ef1add1ae91e9",
+  "size_bytes": 7284,
+  "retrieved_at_utc": "2026-11-20T21:55:40+00:00",
+  "sha256": "b619c10f7da4effd43cfb85de6e1e358695e907a944f8e20f65006eef38800cb",
+  "front_matter": {
+    "title": "Changing The Kubernetes Package Repository",
+    "content_type": "task",
+    "weight": 150
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Changing The Kubernetes Package Repository",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "level": 3,
+        "text": "Verifying if the Kubernetes package repositories are used",
+        "raw_text": "Verifying if the Kubernetes package repositories are used",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "level": 2,
+        "text": "Switching to another Kubernetes package repository",
+        "raw_text": "Switching to another Kubernetes package repository",
+        "heading_path": [
+          "Switching to another Kubernetes package repository"
+        ],
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 204,
+        "end_line": 204
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This page explains how to enable a package repository for the desired\nKubernetes minor release upon upgrading a cluster. This is only needed \nfor users of the community-owned package repositories hosted at `pkgs.k8s.io`.\nUnlike the legacy package repositories, the community-owned package\nrepositories are structured in a way that there's a dedicated package\nrepository for each Kubernetes minor version.",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 14
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThis guide only covers a part of the Kubernetes upgrade process. Please see the\n[upgrade guide](/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/) for\nmore information about upgrading Kubernetes clusters.\n{{</ note >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/",
+            "syntax": "angle",
+            "raw": "{{</ note >}}"
+          }
+        ],
+        "start_line": 16,
+        "end_line": 20
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThis step is only needed upon upgrading a cluster to another **minor** release.\nIf you're upgrading to another patch release within the same minor release (e.g.\nv{{< skew currentVersion >}}.5 to v{{< skew currentVersion >}}.7), you don't\nneed to follow this guide. However, if you're still using the legacy package\nrepositories, you'll need to migrate to the new community-owned package\nrepositories before upgrading (see the next section for more details on how to\ndo this).\n{{</ note >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          },
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          },
+          {
+            "name": "/",
+            "syntax": "angle",
+            "raw": "{{</ note >}}"
+          }
+        ],
+        "start_line": 22,
+        "end_line": 30
+      },
+      {
+        "type": "paragraph",
+        "text": "This document assumes that you're already using the community-owned\npackage repositories (`pkgs.k8s.io`). If that's not the case, it's strongly\nrecommended to migrate to the community-owned package repositories as described\nin the [official announcement](/blog/2023/08/15/pkgs-k8s-io-introduction/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 34,
+        "end_line": 37
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% legacy-repos-deprecation %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "legacy-repos-deprecation",
+            "syntax": "percent",
+            "raw": "{{% legacy-repos-deprecation %}}"
+          }
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "If you're unsure whether you're using the community-owned package repositories or the\nlegacy package repositories, take the following steps to verify:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "start_line": 43,
+        "end_line": 44
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< tabs name=\"k8s_install_versions\" >}}\n{{% tab name=\"Ubuntu, Debian or HypriotOS\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "shortcodes": [
+          {
+            "name": "tabs",
+            "syntax": "angle",
+            "raw": "{{< tabs name=\"k8s_install_versions\" >}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Ubuntu, Debian or HypriotOS\" %}}"
+          }
+        ],
+        "start_line": 46,
+        "end_line": 47
+      },
+      {
+        "type": "paragraph",
+        "text": "Print the contents of the file that defines the Kubernetes `apt` repository:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "type": "code_block",
+        "text": "# On your system, this configuration file could have a different name\npager /etc/apt/sources.list.d/kubernetes.list\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 51,
+        "end_line": 54
+      },
+      {
+        "type": "paragraph",
+        "text": "If you see a line similar to:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "code_block",
+        "text": "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v{{< skew currentVersionAddMinor -1 \".\" >}}/deb/ /\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "info": "",
+        "start_line": 58,
+        "end_line": 60
+      },
+      {
+        "type": "paragraph",
+        "text": "**You're using the Kubernetes package repositories and this guide applies to you.**\nOtherwise, it's strongly recommended to migrate to the Kubernetes package repositories\nas described in the [official announcement](/blog/2023/08/15/pkgs-k8s-io-introduction/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "start_line": 62,
+        "end_line": 64
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% /tab %}}\n{{% tab name=\"CentOS, RHEL or Fedora\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"CentOS, RHEL or Fedora\" %}}"
+          }
+        ],
+        "start_line": 66,
+        "end_line": 67
+      },
+      {
+        "type": "paragraph",
+        "text": "Print the contents of the file that defines the Kubernetes `yum` repository:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "start_line": 69,
+        "end_line": 69
+      },
+      {
+        "type": "code_block",
+        "text": "# On your system, this configuration file could have a different name\ncat /etc/yum.repos.d/kubernetes.repo\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 71,
+        "end_line": 74
+      },
+      {
+        "type": "paragraph",
+        "text": "If you see a `baseurl` similar to the `baseurl` in the output below:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "type": "code_block",
+        "text": "[kubernetes]\nname=Kubernetes\nbaseurl=https://pkgs.k8s.io/core:/stable:/v{{< skew currentVersionAddMinor -1 \".\" >}}/rpm/\nenabled=1\ngpgcheck=1\ngpgkey=https://pkgs.k8s.io/core:/stable:/v{{< skew currentVersionAddMinor -1 \".\" >}}/rpm/repodata/repomd.xml.key\nexclude=kubelet kubeadm kubectl\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "info": "",
+        "start_line": 78,
+        "end_line": 86
+      },
+      {
+        "type": "paragraph",
+        "text": "**You're using the Kubernetes package repositories and this guide applies to you.**\nOtherwise, it's strongly recommended to migrate to the Kubernetes package repositories\nas described in the [official announcement](/blog/2023/08/15/pkgs-k8s-io-introduction/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "start_line": 88,
+        "end_line": 90
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% /tab %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          }
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% tab name=\"openSUSE or SLES\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "shortcodes": [
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"openSUSE or SLES\" %}}"
+          }
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "type": "paragraph",
+        "text": "Print the contents of the file that defines the Kubernetes `zypper` repository:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "start_line": 96,
+        "end_line": 96
+      },
+      {
+        "type": "code_block",
+        "text": "# On your system, this configuration file could have a different name\ncat /etc/zypp/repos.d/kubernetes.repo\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 98,
+        "end_line": 101
+      },
+      {
+        "type": "paragraph",
+        "text": "If you see a `baseurl` similar to the `baseurl` in the output below:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "start_line": 103,
+        "end_line": 103
+      },
+      {
+        "type": "code_block",
+        "text": "[kubernetes]\nname=Kubernetes\nbaseurl=https://pkgs.k8s.io/core:/stable:/v{{< skew currentVersionAddMinor -1 \".\" >}}/rpm/\nenabled=1\ngpgcheck=1\ngpgkey=https://pkgs.k8s.io/core:/stable:/v{{< skew currentVersionAddMinor -1 \".\" >}}/rpm/repodata/repomd.xml.key\nexclude=kubelet kubeadm kubectl\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "info": "",
+        "start_line": 105,
+        "end_line": 113
+      },
+      {
+        "type": "paragraph",
+        "text": "**You're using the Kubernetes package repositories and this guide applies to you.**\nOtherwise, it's strongly recommended to migrate to the Kubernetes package repositories\nas described in the [official announcement](/blog/2023/08/15/pkgs-k8s-io-introduction/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "start_line": 115,
+        "end_line": 117
+      },
+      {
+        "type": "paragraph",
+        "text": "{{% /tab %}}\n{{< /tabs >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "/tabs",
+            "syntax": "angle",
+            "raw": "{{< /tabs >}}"
+          }
+        ],
+        "start_line": 119,
+        "end_line": 120
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nThe URL used for the Kubernetes package repositories is not limited to `pkgs.k8s.io`,\nit can also be one of:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 122,
+        "end_line": 124
+      },
+      {
+        "type": "list_item",
+        "text": "`pkgs.k8s.io`",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "start_line": 126,
+        "end_line": 126
+      },
+      {
+        "type": "list_item",
+        "text": "`pkgs.kubernetes.io`",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "start_line": 127,
+        "end_line": 127
+      },
+      {
+        "type": "list_item",
+        "text": "`packages.kubernetes.io`\n{{</ note >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "shortcodes": [
+          {
+            "name": "/",
+            "syntax": "angle",
+            "raw": "{{</ note >}}"
+          }
+        ],
+        "start_line": 128,
+        "end_line": 129
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Verifying if the Kubernetes package repositories are used"
+        ],
+        "start_line": 131,
+        "end_line": 131
+      },
+      {
+        "type": "paragraph",
+        "text": "This step should be done upon upgrading from one to another Kubernetes minor\nrelease in order to get access to the packages of the desired Kubernetes minor\nversion.",
+        "heading_path": [
+          "Switching to another Kubernetes package repository"
+        ],
+        "start_line": 135,
+        "end_line": 137
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< tabs name=\"k8s_upgrade_versions\" >}}\n{{% tab name=\"Ubuntu, Debian or HypriotOS\" %}}",
+        "heading_path": [
+          "Switching to another Kubernetes package repository"
+        ],
+        "shortcodes": [
+          {
+            "name": "tabs",
+            "syntax": "angle",
+            "raw": "{{< tabs name=\"k8s_upgrade_versions\" >}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Ubuntu, Debian or HypriotOS\" %}}"
+          }
+        ],
+        "start_line": 139,
+        "end_line": 140
+      },
+      {
+        "type": "list_item",
+        "text": "Open the file that defines the Kubernetes `apt` repository using a text editor of your choice:",
+        "heading_path": [
+          "Switching to another Kubernetes package repository"
+        ],
+        "start_line": 142,
+        "end_line": 142
+      },
+      {
+        "type": "code_block",
+        "text": "nano /etc/apt/sources.list.d/kubernetes.list\n",
+        "heading_path": [
+          "Switching to another Kubernetes package repository"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 144,
+        "end_line": 146
+      },
+      {
+        "type": "list_item",
+        "text": "You should see a single line with the URL that contains your current Kubernetes\nminor version. For example, if you're using v{{< skew currentVersionAddMinor -1 \".\" >}},\nyou should see this:",
+        "heading_path": [
+          "Switching to another Kubernetes package repository"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersionAddMinor -1 \".\" >}}"
+          }
+        ],
+        "start_line": 148,
+        "end_line": 150
+      },
+      {
+        "type": "code_block",
+        "text": "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v{{< skew currentVersionAddMinor -1 \".\" >}}/deb/ /\n",
+        "heading_path": [
+          "Switching to another Kubernetes package repository"
+        ],
+        "info": "",
+        "start_line": 152,
+        "end_line": 154
+      },
+      {
+        "type": "list_item",
+        "text": "Change the version in the URL to **the next available minor release**, for example:",
+        "heading_path": [
+          "Switching to another Kubernetes package repository"
+        ],
+        "start_line": 156,
+        "end_line": 156
+      },
+      {
+        "type": "code_block",
+        "text": "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/{{< param \"version\" >}}/deb/ /\n",
+        "heading_path": [
+          "Switching to another Kubernetes package repository"
+        ],
+        "info": "",
+        "start_line": 158,
+        "end_line": 160
+      },
+      {
+        "type": "list_item",
+        "text": "Save the file and exit your text editor. Continue following the relevant upgrade instructions.",
+        "heading_path": [
+          "Switching to another Kubernetes package repository"
+        ],
+        "start_line": 162,
+        "end_line": 162
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% /tab %}}\n{{% tab name=\"CentOS, RHEL or Fedora\" %}}",
+        "heading_path": [
+          "Switching to another Kubernetes package repository"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"CentOS, RHEL or Fedora\" %}}"
+          }
+        ],
+        "start_line": 164,
+        "end_line": 165
+      },
+      {
+        "type": "list_item",
+        "text": "Open the file that defines the Kubernetes `yum` repository using a text editor of your choice:",
+        "heading_path": [
+          "Switching to another Kubernetes package repository"
+        ],
+        "start_line": 167,
+        "end_line": 167
+      },
+      {
+        "type": "code_block",
+        "text": "nano /etc/yum.repos.d/kubernetes.repo\n",
+        "heading_path": [
+          "Switching to another Kubernetes package repository"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 169,
+        "end_line": 171
+      },
+      {
+        "type": "list_item",
+        "text": "You should see a file with two URLs that contain your current Kubernetes\nminor version. For example, if you're using v{{< skew currentVersionAddMinor -1 \".\" >}},\nyou should see this:",
+        "heading_path": [
+          "Switching to another Kubernetes package repository"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersionAddMinor -1 \".\" >}}"
+          }
+        ],
+        "start_line": 173,
+        "end_line": 175
+      },
+      {
+        "type": "code_block",
+        "text": "[kubernetes]\nname=Kubernetes\nbaseurl=https://pkgs.k8s.io/core:/stable:/v{{< skew currentVersionAddMinor -1 \".\" >}}/rpm/\nenabled=1\ngpgcheck=1\ngpgkey=https://pkgs.k8s.io/core:/stable:/v{{< skew currentVersionAddMinor -1 \".\" >}}/rpm/repodata/repomd.xml.key\nexclude=kubelet kubeadm kubectl cri-tools kubernetes-cni\n",
+        "heading_path": [
+          "Switching to another Kubernetes package repository"
+        ],
+        "info": "",
+        "start_line": 177,
+        "end_line": 185
+      },
+      {
+        "type": "list_item",
+        "text": "Change the version in these URLs to **the next available minor release**, for example:",
+        "heading_path": [
+          "Switching to another Kubernetes package repository"
+        ],
+        "start_line": 187,
+        "end_line": 187
+      },
+      {
+        "type": "code_block",
+        "text": "[kubernetes]\nname=Kubernetes\nbaseurl=https://pkgs.k8s.io/core:/stable:/{{< param \"version\" >}}/rpm/\nenabled=1\ngpgcheck=1\ngpgkey=https://pkgs.k8s.io/core:/stable:/{{< param \"version\" >}}/rpm/repodata/repomd.xml.key\nexclude=kubelet kubeadm kubectl cri-tools kubernetes-cni\n",
+        "heading_path": [
+          "Switching to another Kubernetes package repository"
+        ],
+        "info": "",
+        "start_line": 189,
+        "end_line": 197
+      },
+      {
+        "type": "list_item",
+        "text": "Save the file and exit your text editor. Continue following the relevant upgrade instructions.",
+        "heading_path": [
+          "Switching to another Kubernetes package repository"
+        ],
+        "start_line": 199,
+        "end_line": 199
+      },
+      {
+        "type": "paragraph",
+        "text": "{{% /tab %}}\n{{< /tabs >}}",
+        "heading_path": [
+          "Switching to another Kubernetes package repository"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "/tabs",
+            "syntax": "angle",
+            "raw": "{{< /tabs >}}"
+          }
+        ],
+        "start_line": 201,
+        "end_line": 202
+      },
+      {
+        "type": "list_item",
+        "text": "See how to [Upgrade Linux nodes](/docs/tasks/administer-cluster/kubeadm/upgrading-linux-nodes/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 206,
+        "end_line": 206
+      },
+      {
+        "type": "list_item",
+        "text": "See how to [Upgrade Windows nodes](/docs/tasks/administer-cluster/kubeadm/upgrading-windows-nodes/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 207,
+        "end_line": 207
+      }
+    ]
+  }
+}

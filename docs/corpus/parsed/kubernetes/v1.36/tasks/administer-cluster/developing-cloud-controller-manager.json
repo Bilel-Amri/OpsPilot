@@ -1,0 +1,211 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-administer-cluster-developing-cloud-controller-manager",
+  "topic": "developing-cloud-controller-manager",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/administer-cluster/developing-cloud-controller-manager.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/administer-cluster/developing-cloud-controller-manager.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/administer-cluster/developing-cloud-controller-manager.md",
+  "git_blob_sha": "b1939d96793ce5f61ae94fdca06388eefccbc3f6",
+  "size_bytes": 2295,
+  "retrieved_at_utc": "2026-11-20T21:55:34+00:00",
+  "sha256": "56c3b91c7951b0f75174a5320eb1afeec7bec090d7c910cd6cd7ccfbc1571a48",
+  "front_matter": {
+    "reviewers": [
+      "luxas",
+      "thockin",
+      "wlan0"
+    ],
+    "title": "Developing Cloud Controller Manager",
+    "content_type": "concept",
+    "weight": 190
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Developing Cloud Controller Manager",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Background",
+        "raw_text": "Background",
+        "heading_path": [
+          "Background"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "level": 2,
+        "text": "Developing",
+        "raw_text": "Developing",
+        "heading_path": [
+          "Developing"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "level": 3,
+        "text": "Out of tree",
+        "raw_text": "Out of tree",
+        "heading_path": [
+          "Developing",
+          "Out of tree"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "level": 3,
+        "text": "In tree",
+        "raw_text": "In tree",
+        "heading_path": [
+          "Developing",
+          "In tree"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.11\" state=\"beta\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.11\" state=\"beta\" >}}"
+          }
+        ],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< glossary_definition term_id=\"cloud-controller-manager\" length=\"all\" prepend=\"The cloud-controller-manager is\">}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_definition",
+            "syntax": "angle",
+            "raw": "{{< glossary_definition term_id=\"cloud-controller-manager\" length=\"all\" prepend=\"The cloud-controller-manager is\">}}"
+          }
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "Since cloud providers develop and release at a different pace compared to the Kubernetes project, abstracting the provider-specific code to the `cloud-controller-manager` binary allows cloud vendors to evolve independently from the core Kubernetes code.",
+        "heading_path": [
+          "Background"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "paragraph",
+        "text": "The Kubernetes project provides skeleton cloud-controller-manager code with Go interfaces to allow you (or your cloud provider) to plug in your own implementations. This means that a cloud provider can implement a cloud-controller-manager by importing packages from Kubernetes core; each cloudprovider will register their own code by calling `cloudprovider.RegisterCloudProvider` to update a global variable of available cloud providers.",
+        "heading_path": [
+          "Background"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "To build an out-of-tree cloud-controller-manager for your cloud:",
+        "heading_path": [
+          "Developing",
+          "Out of tree"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "list_item",
+        "text": "Create a go package with an implementation that satisfies [cloudprovider.Interface](https://github.com/kubernetes/cloud-provider/blob/master/cloud.go).",
+        "heading_path": [
+          "Developing",
+          "Out of tree"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "list_item",
+        "text": "Use [`main.go` in cloud-controller-manager](https://github.com/kubernetes/kubernetes/blob/master/cmd/cloud-controller-manager/main.go) from Kubernetes core as a template for your `main.go`. As mentioned above, the only difference should be the cloud package that will be imported.",
+        "heading_path": [
+          "Developing",
+          "Out of tree"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "Import your cloud package in `main.go`, ensure your package has an `init` block to run [`cloudprovider.RegisterCloudProvider`](https://github.com/kubernetes/cloud-provider/blob/master/plugins.go).",
+        "heading_path": [
+          "Developing",
+          "Out of tree"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "Many cloud providers publish their controller manager code as open source. If you are creating\na new cloud-controller-manager from scratch, you could take an existing out-of-tree cloud\ncontroller manager as your starting point.",
+        "heading_path": [
+          "Developing",
+          "Out of tree"
+        ],
+        "start_line": 37,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "For in-tree cloud providers, you can run the in-tree cloud controller manager as a {{< glossary_tooltip term_id=\"daemonset\" >}} in your cluster. See [Cloud Controller Manager Administration](/docs/tasks/administer-cluster/running-cloud-controller/) for more details.",
+        "heading_path": [
+          "Developing",
+          "In tree"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"daemonset\" >}}"
+          }
+        ],
+        "start_line": 43,
+        "end_line": 43
+      }
+    ]
+  }
+}

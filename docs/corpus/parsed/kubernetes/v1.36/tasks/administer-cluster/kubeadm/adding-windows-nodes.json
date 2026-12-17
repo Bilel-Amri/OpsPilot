@@ -1,0 +1,659 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-administer-cluster-kubeadm-adding-windows-nodes",
+  "topic": "adding-windows-nodes",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/administer-cluster/kubeadm/adding-windows-nodes.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/administer-cluster/kubeadm/adding-windows-nodes.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/administer-cluster/kubeadm/adding-windows-nodes.md",
+  "git_blob_sha": "143d576dd180262e2a874d3b4954866b8c966b54",
+  "size_bytes": 5754,
+  "retrieved_at_utc": "2026-11-20T21:55:39+00:00",
+  "sha256": "b1ec3bc966a895f51b47da70b34dd7915c40303205c613b09845e0c8ebc2e620",
+  "front_matter": {
+    "title": "Adding Windows worker nodes",
+    "content_type": "task",
+    "weight": 11
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Adding Windows worker nodes",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "level": 2,
+        "text": "Adding Windows worker nodes",
+        "raw_text": "Adding Windows worker nodes",
+        "heading_path": [
+          "Adding Windows worker nodes"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "level": 3,
+        "text": "Install containerd",
+        "raw_text": "Install containerd",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Install containerd"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "level": 3,
+        "text": "Install kubeadm and kubelet",
+        "raw_text": "Install kubeadm and kubelet",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Install kubeadm and kubelet"
+        ],
+        "start_line": 60,
+        "end_line": 60
+      },
+      {
+        "level": 3,
+        "text": "Run `kubeadm join`",
+        "raw_text": "Run `kubeadm join`",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Run `kubeadm join`"
+        ],
+        "start_line": 71,
+        "end_line": 71
+      },
+      {
+        "level": 4,
+        "text": "Additional information about kubeadm join",
+        "raw_text": "Additional information about kubeadm join",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Run `kubeadm join`",
+          "Additional information about kubeadm join"
+        ],
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "level": 3,
+        "text": "Network configuration",
+        "raw_text": "Network configuration",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Network configuration"
+        ],
+        "start_line": 149,
+        "end_line": 149
+      },
+      {
+        "level": 3,
+        "text": "Install kubectl for Windows (optional)",
+        "raw_text": "Install kubectl for Windows (optional) {#install-kubectl}",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Install kubectl for Windows (optional)"
+        ],
+        "anchor_id": "install-kubectl",
+        "start_line": 160,
+        "end_line": 160
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 164,
+        "end_line": 164
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.18\" state=\"beta\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.18\" state=\"beta\" >}}"
+          }
+        ],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "This page explains how to add Windows worker nodes to a kubeadm cluster.",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "list_item",
+        "text": "A running [Windows Server 2022](https://www.microsoft.com/cloud-platform/windows-server-pricing)\n(or higher) instance with administrative access.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 15,
+        "end_line": 16
+      },
+      {
+        "type": "list_item",
+        "text": "A running kubeadm cluster created by `kubeadm init` and following the steps\nin the document [Creating a cluster with kubeadm](/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 17,
+        "end_line": 18
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nTo facilitate the addition of Windows worker nodes to a cluster, PowerShell scripts from the repository\nhttps://sigs.k8s.io/sig-windows-tools are used.\n{{< /note >}}",
+        "heading_path": [
+          "Adding Windows worker nodes"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 24,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "Do the following for each machine:",
+        "heading_path": [
+          "Adding Windows worker nodes"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "Open a PowerShell session on the machine.",
+        "heading_path": [
+          "Adding Windows worker nodes"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "list_item",
+        "text": "Make sure you are Administrator or a privileged user.",
+        "heading_path": [
+          "Adding Windows worker nodes"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "Then proceed with the steps outlined below.",
+        "heading_path": [
+          "Adding Windows worker nodes"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% thirdparty-content %}}",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Install containerd"
+        ],
+        "shortcodes": [
+          {
+            "name": "thirdparty-content",
+            "syntax": "percent",
+            "raw": "{{% thirdparty-content %}}"
+          }
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "To install containerd, first run the following command:",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Install containerd"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "code_block",
+        "text": "curl.exe -LO https://raw.githubusercontent.com/kubernetes-sigs/sig-windows-tools/master/hostprocess/Install-Containerd.ps1\n",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Install containerd"
+        ],
+        "info": "PowerShell",
+        "language": "PowerShell",
+        "start_line": 42,
+        "end_line": 44
+      },
+      {
+        "type": "paragraph",
+        "text": "Then run the following command, but first replace `CONTAINERD_VERSION` with a recent release\nfrom the [containerd repository](https://github.com/containerd/containerd/releases).\nThe version must not have a `v` prefix. For example, use `1.7.22` instead of `v1.7.22`:",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Install containerd"
+        ],
+        "start_line": 46,
+        "end_line": 48
+      },
+      {
+        "type": "code_block",
+        "text": ".\\Install-Containerd.ps1 -ContainerDVersion CONTAINERD_VERSION\n",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Install containerd"
+        ],
+        "info": "PowerShell",
+        "language": "PowerShell",
+        "start_line": 50,
+        "end_line": 52
+      },
+      {
+        "type": "list_item",
+        "text": "Adjust any other parameters for `Install-Containerd.ps1` such as `netAdapterName` as you need them.",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Install containerd"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "type": "list_item",
+        "text": "Set `skipHypervisorSupportCheck` if your machine does not support Hyper-V and cannot host Hyper-V isolated\ncontainers.",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Install containerd"
+        ],
+        "start_line": 55,
+        "end_line": 56
+      },
+      {
+        "type": "list_item",
+        "text": "If you change the `Install-Containerd.ps1` optional parameters `CNIBinPath` and/or `CNIConfigPath` you will\nneed to configure the installed Windows CNI plugin with matching values.",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Install containerd"
+        ],
+        "start_line": 57,
+        "end_line": 58
+      },
+      {
+        "type": "paragraph",
+        "text": "Run the following commands to install kubeadm and the kubelet:",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Install kubeadm and kubelet"
+        ],
+        "start_line": 62,
+        "end_line": 62
+      },
+      {
+        "type": "code_block",
+        "text": "curl.exe -LO https://raw.githubusercontent.com/kubernetes-sigs/sig-windows-tools/master/hostprocess/PrepareNode.ps1\n.\\PrepareNode.ps1 -KubernetesVersion v{{< skew currentPatchVersion >}}\n",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Install kubeadm and kubelet"
+        ],
+        "info": "PowerShell",
+        "language": "PowerShell",
+        "start_line": 64,
+        "end_line": 67
+      },
+      {
+        "type": "list_item",
+        "text": "Adjust the parameter `KubernetesVersion` of `PrepareNode.ps1` if needed.",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Install kubeadm and kubelet"
+        ],
+        "start_line": 69,
+        "end_line": 69
+      },
+      {
+        "type": "paragraph",
+        "text": "Run the command that was output by `kubeadm init`. For example:",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Run `kubeadm join`"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "type": "code_block",
+        "text": "kubeadm join --token <token> <control-plane-host>:<control-plane-port> --discovery-token-ca-cert-hash sha256:<hash>\n",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Run `kubeadm join`"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 75,
+        "end_line": 77
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nTo specify an IPv6 tuple for `<control-plane-host>:<control-plane-port>`, IPv6 address must be enclosed in square brackets, for example: `[2001:db8::101]:2073`.\n{{< /note >}}",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Run `kubeadm join`",
+          "Additional information about kubeadm join"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 81,
+        "end_line": 83
+      },
+      {
+        "type": "paragraph",
+        "text": "If you do not have the token, you can get it by running the following command on the control plane node:",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Run `kubeadm join`",
+          "Additional information about kubeadm join"
+        ],
+        "start_line": 85,
+        "end_line": 85
+      },
+      {
+        "type": "code_block",
+        "text": "# Run this on a control plane node\nsudo kubeadm token list\n",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Run `kubeadm join`",
+          "Additional information about kubeadm join"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 87,
+        "end_line": 90
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Run `kubeadm join`",
+          "Additional information about kubeadm join"
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "type": "code_block",
+        "text": "TOKEN                    TTL  EXPIRES              USAGES           DESCRIPTION            EXTRA GROUPS\n8ewj1p.9r9hcjoqgajrj4gi  23h  2018-06-12T02:51:28Z authentication,  The default bootstrap  system:\n                                                   signing          token generated by     bootstrappers:\n                                                                    'kubeadm init'.        kubeadm:\n                                                                                           default-node-token\n",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Run `kubeadm join`",
+          "Additional information about kubeadm join"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 94,
+        "end_line": 100
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, node join tokens expire after 24 hours. If you are joining a node to the cluster after the\ncurrent token has expired, you can create a new token by running the following command on the\ncontrol plane node:",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Run `kubeadm join`",
+          "Additional information about kubeadm join"
+        ],
+        "start_line": 102,
+        "end_line": 104
+      },
+      {
+        "type": "code_block",
+        "text": "# Run this on a control plane node\nsudo kubeadm token create\n",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Run `kubeadm join`",
+          "Additional information about kubeadm join"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 106,
+        "end_line": 109
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Run `kubeadm join`",
+          "Additional information about kubeadm join"
+        ],
+        "start_line": 111,
+        "end_line": 111
+      },
+      {
+        "type": "code_block",
+        "text": "5didvk.d09sbcov8ph2amjw\n",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Run `kubeadm join`",
+          "Additional information about kubeadm join"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 113,
+        "end_line": 115
+      },
+      {
+        "type": "paragraph",
+        "text": "If you don't have the value of `--discovery-token-ca-cert-hash`, you can get it by running the\nfollowing commands on the control plane node:",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Run `kubeadm join`",
+          "Additional information about kubeadm join"
+        ],
+        "start_line": 117,
+        "end_line": 118
+      },
+      {
+        "type": "code_block",
+        "text": "sudo cat /etc/kubernetes/pki/ca.crt | openssl x509 -pubkey  | openssl rsa -pubin -outform der 2>/dev/null | \\\n   openssl dgst -sha256 -hex | sed 's/^.* //'\n",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Run `kubeadm join`",
+          "Additional information about kubeadm join"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 120,
+        "end_line": 123
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Run `kubeadm join`",
+          "Additional information about kubeadm join"
+        ],
+        "start_line": 125,
+        "end_line": 125
+      },
+      {
+        "type": "code_block",
+        "text": "8cb2de97839780a412b93877f8507ad6c94f73add17d5d7058e91741c9d5ec78\n",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Run `kubeadm join`",
+          "Additional information about kubeadm join"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 127,
+        "end_line": 129
+      },
+      {
+        "type": "paragraph",
+        "text": "The output of the `kubeadm join` command should look something like:",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Run `kubeadm join`",
+          "Additional information about kubeadm join"
+        ],
+        "start_line": 131,
+        "end_line": 131
+      },
+      {
+        "type": "code_block",
+        "text": "[preflight] Running pre-flight checks\n\n... (log output of join workflow) ...\n\nNode join complete:\n* Certificate signing request sent to control-plane and response\n  received.\n* Kubelet informed of new secure connection details.\n\nRun 'kubectl get nodes' on control-plane to see this machine join.\n",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Run `kubeadm join`",
+          "Additional information about kubeadm join"
+        ],
+        "info": "",
+        "start_line": 133,
+        "end_line": 144
+      },
+      {
+        "type": "paragraph",
+        "text": "A few seconds later, you should notice this node in the output from `kubectl get nodes`.\n(for example, run `kubectl` on a  control plane node).",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Run `kubeadm join`",
+          "Additional information about kubeadm join"
+        ],
+        "start_line": 146,
+        "end_line": 147
+      },
+      {
+        "type": "paragraph",
+        "text": "CNI setup on clusters mixed with Linux and Windows nodes requires more steps than just\nrunning `kubectl apply` on a manifest file. Additionally, the CNI plugin running on control\nplane nodes must be prepared to support the CNI plugin running on Windows worker nodes.",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Network configuration"
+        ],
+        "start_line": 151,
+        "end_line": 153
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% thirdparty-content %}}",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Network configuration"
+        ],
+        "shortcodes": [
+          {
+            "name": "thirdparty-content",
+            "syntax": "percent",
+            "raw": "{{% thirdparty-content %}}"
+          }
+        ],
+        "start_line": 155,
+        "end_line": 155
+      },
+      {
+        "type": "paragraph",
+        "text": "Only a few CNI plugins currently support Windows. Below you can find individual setup instructions for them:",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Network configuration"
+        ],
+        "start_line": 157,
+        "end_line": 157
+      },
+      {
+        "type": "list_item",
+        "text": "[Calico](https://docs.tigera.io/calico/latest/getting-started/kubernetes/windows-calico/)",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Network configuration"
+        ],
+        "start_line": 158,
+        "end_line": 158
+      },
+      {
+        "type": "paragraph",
+        "text": "See [Install and Set Up kubectl on Windows](/docs/tasks/tools/install-kubectl-windows/).",
+        "heading_path": [
+          "Adding Windows worker nodes",
+          "Install kubectl for Windows (optional)"
+        ],
+        "start_line": 162,
+        "end_line": 162
+      },
+      {
+        "type": "list_item",
+        "text": "See how to [add Linux worker nodes](/docs/tasks/administer-cluster/kubeadm/adding-linux-nodes/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 166,
+        "end_line": 166
+      }
+    ]
+  }
+}

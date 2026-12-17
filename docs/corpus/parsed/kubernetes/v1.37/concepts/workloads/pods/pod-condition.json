@@ -1,0 +1,1034 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-workloads-pods-pod-condition",
+  "topic": "pod-condition",
+  "domain_ids": [
+    "workloads-and-containers"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/workloads/pods/pod-condition.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/workloads/pods/pod-condition.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/workloads/pods/pod-condition.md",
+  "git_blob_sha": "bd657472e40816cb76912113e67326a7919b9a84",
+  "size_bytes": 14434,
+  "retrieved_at_utc": "2026-11-20T21:58:02+00:00",
+  "sha256": "993c3a3630cdfe7d26d0ec707eb9721a6483d17b33dc563c3d121564c40cc9ae",
+  "front_matter": {
+    "title": "Pod Conditions",
+    "content_type": "concept",
+    "weight": 35
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Pod Conditions",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Structure of a Pod condition",
+        "raw_text": "Structure of a Pod condition",
+        "heading_path": [
+          "Structure of a Pod condition"
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "level": 2,
+        "text": "Built-in Pod conditions",
+        "raw_text": "Built-in Pod conditions {#built-in-pod-conditions}",
+        "heading_path": [
+          "Built-in Pod conditions"
+        ],
+        "anchor_id": "built-in-pod-conditions",
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "level": 2,
+        "text": "Lifecycle Pod conditions",
+        "raw_text": "Lifecycle Pod conditions {#lifecycle-pod-conditions}",
+        "heading_path": [
+          "Lifecycle Pod conditions"
+        ],
+        "anchor_id": "lifecycle-pod-conditions",
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "level": 3,
+        "text": "PodReadyToStartContainers",
+        "raw_text": "PodReadyToStartContainers {#pod-ready-to-start-containers}",
+        "heading_path": [
+          "Lifecycle Pod conditions",
+          "PodReadyToStartContainers"
+        ],
+        "anchor_id": "pod-ready-to-start-containers",
+        "start_line": 105,
+        "end_line": 105
+      },
+      {
+        "level": 2,
+        "text": "Other Pod conditions",
+        "raw_text": "Other Pod conditions {#other-pod-conditions}",
+        "heading_path": [
+          "Other Pod conditions"
+        ],
+        "anchor_id": "other-pod-conditions",
+        "start_line": 131,
+        "end_line": 131
+      },
+      {
+        "level": 3,
+        "text": "DisruptionTarget",
+        "raw_text": "DisruptionTarget {#disruption-target}",
+        "heading_path": [
+          "Other Pod conditions",
+          "DisruptionTarget"
+        ],
+        "anchor_id": "disruption-target",
+        "start_line": 136,
+        "end_line": 136
+      },
+      {
+        "level": 3,
+        "text": "PodResizePending and PodResizeInProgress",
+        "raw_text": "PodResizePending and PodResizeInProgress {#pod-resize-conditions}",
+        "heading_path": [
+          "Other Pod conditions",
+          "PodResizePending and PodResizeInProgress"
+        ],
+        "anchor_id": "pod-resize-conditions",
+        "start_line": 181,
+        "end_line": 181
+      },
+      {
+        "level": 2,
+        "text": "Enhanced Pod readiness",
+        "raw_text": "Enhanced Pod readiness",
+        "heading_path": [
+          "Enhanced Pod readiness"
+        ],
+        "start_line": 194,
+        "end_line": 194
+      },
+      {
+        "level": 3,
+        "text": "Status for Pod readiness",
+        "raw_text": "Status for Pod readiness",
+        "heading_path": [
+          "Enhanced Pod readiness",
+          "Status for Pod readiness"
+        ],
+        "start_line": 230,
+        "end_line": 230
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 246,
+        "end_line": 246
+      }
+    ],
+    "blocks": [
+      {
+        "type": "paragraph",
+        "text": "In Kubernetes, many objects have _conditions_. \nConditions are markers for some aspect of the actual state of the thing the object represents.\nPods have conditions, and Kubernetes Pod conditions are an important aspect of how controllers\n(and people doing troubleshooting) can understand the health of a Pod.",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "A Pod's [phase](/docs/concepts/workloads/pods/pod-lifecycle/#pod-phase) provides a high-level\nsummary of where the Pod is in its lifecycle, but a single value cannot capture the full\npicture. For example, a Pod may be in the `Running` phase but not yet ready to serve traffic.\nPod conditions complement the phase by tracking multiple aspects of the Pod's state\nindependently, such as whether it has been scheduled, whether its containers are ready,\nwhether a resize is in progress, or whether the Pod is about to be disrupted due to a\n{{< glossary_tooltip text=\"taint\" term_id=\"taint\" >}}.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"taint\" term_id=\"taint\" >}}"
+          }
+        ],
+        "start_line": 12,
+        "end_line": 18
+      },
+      {
+        "type": "paragraph",
+        "text": "A Pod's status includes an array of\n[PodConditions](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#podcondition-v1-core)\nthat indicate whether the Pod has passed certain checkpoints.",
+        "heading_path": [
+          "Structure of a Pod condition"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 22,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "Each element of the PodCondition array has the following fields:",
+        "heading_path": [
+          "Structure of a Pod condition"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< table caption=\"Fields of a PodCondition\" >}}",
+        "heading_path": [
+          "Structure of a Pod condition"
+        ],
+        "shortcodes": [
+          {
+            "name": "table",
+            "syntax": "angle",
+            "raw": "{{< table caption=\"Fields of a PodCondition\" >}}"
+          }
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "table_cell",
+        "text": "Field name",
+        "heading_path": [
+          "Structure of a Pod condition"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "table_cell",
+        "text": "Description",
+        "heading_path": [
+          "Structure of a Pod condition"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "table_cell",
+        "text": "`type`",
+        "heading_path": [
+          "Structure of a Pod condition"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "table_cell",
+        "text": "Name of this Pod condition.",
+        "heading_path": [
+          "Structure of a Pod condition"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "table_cell",
+        "text": "`status`",
+        "heading_path": [
+          "Structure of a Pod condition"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "table_cell",
+        "text": "Indicates whether that condition is applicable, with possible values `\"True\"`, `\"False\"`, or `\"Unknown\"`.",
+        "heading_path": [
+          "Structure of a Pod condition"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "table_cell",
+        "text": "`lastProbeTime`",
+        "heading_path": [
+          "Structure of a Pod condition"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "table_cell",
+        "text": "Timestamp of when the Pod condition was last probed.",
+        "heading_path": [
+          "Structure of a Pod condition"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "table_cell",
+        "text": "`lastTransitionTime`",
+        "heading_path": [
+          "Structure of a Pod condition"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "table_cell",
+        "text": "Timestamp for when the Pod last transitioned from one status to another.",
+        "heading_path": [
+          "Structure of a Pod condition"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "table_cell",
+        "text": "`reason`",
+        "heading_path": [
+          "Structure of a Pod condition"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "table_cell",
+        "text": "Machine-readable, UpperCamelCase text indicating the reason for the condition's last transition.",
+        "heading_path": [
+          "Structure of a Pod condition"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "table_cell",
+        "text": "`message`",
+        "heading_path": [
+          "Structure of a Pod condition"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "type": "table_cell",
+        "text": "Human-readable message indicating details about the last status transition.",
+        "heading_path": [
+          "Structure of a Pod condition"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "type": "table_cell",
+        "text": "`observedGeneration`",
+        "heading_path": [
+          "Structure of a Pod condition"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "table_cell",
+        "text": "The `.metadata.generation` of the Pod at the time the condition was recorded. See [Pod generation](/docs/concepts/workloads/pods/#pod-generation).",
+        "heading_path": [
+          "Structure of a Pod condition"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "table_cell",
+        "text": "{{< /table >}}",
+        "heading_path": [
+          "Structure of a Pod condition"
+        ],
+        "shortcodes": [
+          {
+            "name": "/table",
+            "syntax": "angle",
+            "raw": "{{< /table >}}"
+          }
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "table_cell",
+        "text": "",
+        "heading_path": [
+          "Structure of a Pod condition"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes manages the following Pod conditions:",
+        "heading_path": [
+          "Built-in Pod conditions"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "paragraph",
+        "text": "[Lifecycle conditions](#lifecycle-pod-conditions): set as a Pod progresses through its lifecycle, roughly in this order:\n`PodScheduled`, `PodReadyToStartContainers`, `Initialized`, `ContainersReady`, `Ready`.",
+        "heading_path": [
+          "Built-in Pod conditions"
+        ],
+        "start_line": 44,
+        "end_line": 45
+      },
+      {
+        "type": "paragraph",
+        "text": "[Other conditions](#other-pod-conditions): set in response to specific operations or events:\n`DisruptionTarget`, `PodResizePending`, `PodResizeInProgress`.",
+        "heading_path": [
+          "Built-in Pod conditions"
+        ],
+        "start_line": 47,
+        "end_line": 48
+      },
+      {
+        "type": "paragraph",
+        "text": "In addition to the built-in conditions above, you can define custom conditions\nusing [Pod readiness gates](#enhanced-pod-readiness).",
+        "heading_path": [
+          "Built-in Pod conditions"
+        ],
+        "start_line": 50,
+        "end_line": 51
+      },
+      {
+        "type": "paragraph",
+        "text": "As a Pod progresses through its lifecycle, the kubelet sets the following conditions roughly in this order:",
+        "heading_path": [
+          "Lifecycle Pod conditions"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "list_item",
+        "text": "`PodScheduled`: the Pod has been scheduled to a node.",
+        "heading_path": [
+          "Lifecycle Pod conditions"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "type": "list_item",
+        "text": "`PodReadyToStartContainers`: the Pod sandbox has been successfully created and networking configured. The sandbox and network are set up by the {{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}} and {{< glossary_tooltip text=\"CNI\" term_id=\"cni\" >}} plugin.",
+        "heading_path": [
+          "Lifecycle Pod conditions"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"CNI\" term_id=\"cni\" >}}"
+          }
+        ],
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "type": "list_item",
+        "text": "`Initialized`: all [init containers](/docs/concepts/workloads/pods/init-containers/) have completed successfully. For a Pod without init containers, this is set to `True` before sandbox creation.",
+        "heading_path": [
+          "Lifecycle Pod conditions"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "type": "list_item",
+        "text": "`ContainersReady`: all containers in the Pod are ready. A container's readiness is determined by its [readiness probe](/docs/concepts/workloads/pods/probes/#readiness-probe), if configured.",
+        "heading_path": [
+          "Lifecycle Pod conditions"
+        ],
+        "start_line": 60,
+        "end_line": 60
+      },
+      {
+        "type": "list_item",
+        "text": "`Ready`: the Pod is able to serve requests and should be added to the load balancing pools of all matching [Services](/docs/concepts/services-networking/service/). Pods that are not `Ready` are removed from Service endpoints.",
+        "heading_path": [
+          "Lifecycle Pod conditions"
+        ],
+        "start_line": 61,
+        "end_line": 61
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe `Ready` condition depends on more than just `ContainersReady`. If the Pod specifies `readinessGates`, all of those custom conditions must also be `True` for the Pod to be `Ready`. See [Pod readiness](#enhanced-pod-readiness) for details.\n{{< /note >}}",
+        "heading_path": [
+          "Lifecycle Pod conditions"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 63,
+        "end_line": 65
+      },
+      {
+        "type": "paragraph",
+        "text": "You can inspect a Pod's conditions using kubectl:",
+        "heading_path": [
+          "Lifecycle Pod conditions"
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod <pod-name> -o yaml\n",
+        "heading_path": [
+          "Lifecycle Pod conditions"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 69,
+        "end_line": 71
+      },
+      {
+        "type": "paragraph",
+        "text": "The following shows what `status.conditions` looks like for a running Pod:",
+        "heading_path": [
+          "Lifecycle Pod conditions"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "type": "code_block",
+        "text": "status:\n  conditions:\n    - type: PodScheduled\n      status: \"True\"\n      lastProbeTime: null\n      lastTransitionTime: \"2026-03-29T08:52:21Z\"\n      observedGeneration: 1\n    - type: PodReadyToStartContainers\n      status: \"True\"\n      lastProbeTime: null\n      lastTransitionTime: \"2026-04-11T06:02:16Z\"\n      observedGeneration: 1\n    - type: Initialized\n      status: \"True\"\n      lastProbeTime: null\n      lastTransitionTime: \"2026-03-29T08:52:21Z\"\n      observedGeneration: 1\n    - type: ContainersReady\n      status: \"True\"\n      lastProbeTime: null\n      lastTransitionTime: \"2026-04-11T06:02:45Z\"\n      observedGeneration: 1\n    - type: Ready\n      status: \"True\"\n      lastProbeTime: null\n      lastTransitionTime: \"2026-04-11T06:02:45Z\"\n      observedGeneration: 1\n",
+        "heading_path": [
+          "Lifecycle Pod conditions"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 75,
+        "end_line": 103
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"PodReadyToStartContainersCondition\" >}}",
+        "heading_path": [
+          "Lifecycle Pod conditions",
+          "PodReadyToStartContainers"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"PodReadyToStartContainersCondition\" >}}"
+          }
+        ],
+        "start_line": 107,
+        "end_line": 107
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nDuring its early development, this condition was named `PodHasNetwork`.\n{{< /note >}}",
+        "heading_path": [
+          "Lifecycle Pod conditions",
+          "PodReadyToStartContainers"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 109,
+        "end_line": 111
+      },
+      {
+        "type": "paragraph",
+        "text": "After a Pod gets scheduled on a node, it needs to be admitted by the kubelet\nand to have any required storage volumes mounted. Once these phases are complete,\nthe kubelet works with a container runtime\n(using {{< glossary_tooltip text=\"Container Runtime Interface (CRI)\" term_id=\"cri\" >}})\nto set up a runtime sandbox and configure networking for the Pod.\nThe `PodReadyToStartContainers` condition is added to the `status.conditions` field of a Pod.",
+        "heading_path": [
+          "Lifecycle Pod conditions",
+          "PodReadyToStartContainers"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Container Runtime Interface (CRI)\" term_id=\"cri\" >}}"
+          }
+        ],
+        "start_line": 113,
+        "end_line": 118
+      },
+      {
+        "type": "paragraph",
+        "text": "The condition is set to `False` by the kubelet when it detects a Pod does not have a runtime sandbox with networking configured. This occurs in the following scenarios:",
+        "heading_path": [
+          "Lifecycle Pod conditions",
+          "PodReadyToStartContainers"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "list_item",
+        "text": "Early in the lifecycle of the Pod, when the kubelet has not yet begun to set up a sandbox for the Pod using the container runtime.",
+        "heading_path": [
+          "Lifecycle Pod conditions",
+          "PodReadyToStartContainers"
+        ],
+        "start_line": 122,
+        "end_line": 122
+      },
+      {
+        "type": "list_item",
+        "text": "Later in the lifecycle of the Pod, when the Pod sandbox has been destroyed due to either:",
+        "heading_path": [
+          "Lifecycle Pod conditions",
+          "PodReadyToStartContainers"
+        ],
+        "start_line": 123,
+        "end_line": 123
+      },
+      {
+        "type": "list_item",
+        "text": "the node rebooting, without the Pod getting evicted",
+        "heading_path": [
+          "Lifecycle Pod conditions",
+          "PodReadyToStartContainers"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "list_item",
+        "text": "for container runtimes that use virtual machines for isolation, the Pod sandbox virtual machine rebooting, which then requires creating a new sandbox and fresh container network configuration.",
+        "heading_path": [
+          "Lifecycle Pod conditions",
+          "PodReadyToStartContainers"
+        ],
+        "start_line": 125,
+        "end_line": 125
+      },
+      {
+        "type": "paragraph",
+        "text": "The `PodReadyToStartContainers` condition is set to `True` by the kubelet after the successful completion of sandbox creation and network configuration for the Pod by the runtime plugin. The kubelet can start pulling container images and create containers after `PodReadyToStartContainers` condition has been set to `True`.",
+        "heading_path": [
+          "Lifecycle Pod conditions",
+          "PodReadyToStartContainers"
+        ],
+        "start_line": 127,
+        "end_line": 127
+      },
+      {
+        "type": "paragraph",
+        "text": "For a Pod with init containers, the kubelet sets the `Initialized` condition to `True` after the init containers have successfully completed (which happens after successful sandbox creation and network configuration by the runtime plugin). For a Pod without init containers, the kubelet sets the `Initialized` condition to `True` before sandbox creation and network configuration starts.",
+        "heading_path": [
+          "Lifecycle Pod conditions",
+          "PodReadyToStartContainers"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "type": "paragraph",
+        "text": "The following conditions are not part of the normal Pod lifecycle progression.\nThey are set in response to specific operations or events.",
+        "heading_path": [
+          "Other Pod conditions"
+        ],
+        "start_line": 133,
+        "end_line": 134
+      },
+      {
+        "type": "paragraph",
+        "text": "A dedicated Pod `DisruptionTarget` condition is added to indicate that\nthe Pod is about to be deleted due to a {{<glossary_tooltip term_id=\"disruption\" text=\"disruption\">}}.\nThe `reason` field of the condition additionally\nindicates one of the following reasons for the Pod termination:",
+        "heading_path": [
+          "Other Pod conditions",
+          "DisruptionTarget"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip term_id=\"disruption\" text=\"disruption\">}}"
+          }
+        ],
+        "start_line": 138,
+        "end_line": 141
+      },
+      {
+        "type": "paragraph",
+        "text": "`PreemptionByScheduler`\n: Pod is due to be {{<glossary_tooltip term_id=\"preemption\" text=\"preempted\">}} by a scheduler in order to accommodate a new Pod with a higher priority. For more information, see [Pod priority preemption](/docs/concepts/scheduling-eviction/pod-priority-preemption/).",
+        "heading_path": [
+          "Other Pod conditions",
+          "DisruptionTarget"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip term_id=\"preemption\" text=\"preempted\">}}"
+          }
+        ],
+        "start_line": 143,
+        "end_line": 144
+      },
+      {
+        "type": "paragraph",
+        "text": "`DeletionByTaintManager`\n: Pod is due to be deleted by Taint Manager (which is part of the node lifecycle controller within `kube-controller-manager`) due to a `NoExecute` taint that the Pod does not tolerate; see {{<glossary_tooltip term_id=\"taint\" text=\"taint\">}}-based evictions.",
+        "heading_path": [
+          "Other Pod conditions",
+          "DisruptionTarget"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip term_id=\"taint\" text=\"taint\">}}"
+          }
+        ],
+        "start_line": 146,
+        "end_line": 147
+      },
+      {
+        "type": "paragraph",
+        "text": "`EvictionByEvictionAPI`\n: Pod has been marked for {{<glossary_tooltip term_id=\"api-eviction\" text=\"eviction using the Kubernetes API\">}} .",
+        "heading_path": [
+          "Other Pod conditions",
+          "DisruptionTarget"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip term_id=\"api-eviction\" text=\"eviction using the Kubernetes API\">}}"
+          }
+        ],
+        "start_line": 149,
+        "end_line": 150
+      },
+      {
+        "type": "paragraph",
+        "text": "`DeletionByPodGC`\n: Pod, that is bound to a no longer existing Node, is due to be deleted by [Pod garbage collection](/docs/concepts/workloads/pods/pod-lifecycle/#pod-garbage-collection).",
+        "heading_path": [
+          "Other Pod conditions",
+          "DisruptionTarget"
+        ],
+        "start_line": 152,
+        "end_line": 153
+      },
+      {
+        "type": "paragraph",
+        "text": "`TerminationByKubelet`\n: Pod has been terminated by the kubelet, because of either {{<glossary_tooltip term_id=\"node-pressure-eviction\" text=\"node pressure eviction\">}},\n  the [graceful node shutdown](/docs/concepts/architecture/nodes/#graceful-node-shutdown),\n  or preemption for [system critical pods](/docs/tasks/administer-cluster/guaranteed-scheduling-critical-addon-pods/).",
+        "heading_path": [
+          "Other Pod conditions",
+          "DisruptionTarget"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip term_id=\"node-pressure-eviction\" text=\"node pressure eviction\">}}"
+          }
+        ],
+        "start_line": 155,
+        "end_line": 158
+      },
+      {
+        "type": "paragraph",
+        "text": "In all other disruption scenarios, like eviction due to exceeding\n[Pod container limits](/docs/concepts/configuration/manage-resources-containers/),\nPods don't receive the `DisruptionTarget` condition because the disruptions were\nprobably caused by the Pod and would reoccur on retry.",
+        "heading_path": [
+          "Other Pod conditions",
+          "DisruptionTarget"
+        ],
+        "start_line": 160,
+        "end_line": 163
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nA Pod disruption might be interrupted. The control plane might re-attempt to\ncontinue the disruption of the same Pod, but it is not guaranteed. As a result,\nthe `DisruptionTarget` condition might be added to a Pod, but that Pod might then not actually be\ndeleted. In such a situation, after some time, the\nPod disruption condition will be cleared.\n{{< /note >}}",
+        "heading_path": [
+          "Other Pod conditions",
+          "DisruptionTarget"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 165,
+        "end_line": 171
+      },
+      {
+        "type": "paragraph",
+        "text": "Along with cleaning up the pods, the Pod garbage collector (PodGC) will also mark them as failed if they are in a non-terminal\nphase (see also [Pod garbage collection](/docs/concepts/workloads/pods/pod-lifecycle/#pod-garbage-collection)).",
+        "heading_path": [
+          "Other Pod conditions",
+          "DisruptionTarget"
+        ],
+        "start_line": 173,
+        "end_line": 174
+      },
+      {
+        "type": "paragraph",
+        "text": "When using a Job (or CronJob), you may want to use these Pod disruption conditions as part of your Job's\n[Pod failure policy](/docs/concepts/workloads/controllers/job#pod-failure-policy).",
+        "heading_path": [
+          "Other Pod conditions",
+          "DisruptionTarget"
+        ],
+        "start_line": 176,
+        "end_line": 177
+      },
+      {
+        "type": "paragraph",
+        "text": "For more details, see [Disruptions](/docs/concepts/workloads/pods/disruptions/).",
+        "heading_path": [
+          "Other Pod conditions",
+          "DisruptionTarget"
+        ],
+        "start_line": 179,
+        "end_line": 179
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet updates the Pod's status conditions to indicate the state of a resize request:",
+        "heading_path": [
+          "Other Pod conditions",
+          "PodResizePending and PodResizeInProgress"
+        ],
+        "start_line": 183,
+        "end_line": 183
+      },
+      {
+        "type": "list_item",
+        "text": "`type: PodResizePending`: The kubelet cannot immediately grant the request. The `message` field provides an explanation of why.",
+        "heading_path": [
+          "Other Pod conditions",
+          "PodResizePending and PodResizeInProgress"
+        ],
+        "start_line": 185,
+        "end_line": 185
+      },
+      {
+        "type": "list_item",
+        "text": "`reason: Infeasible`: The requested resize is impossible on the current node (for example, requesting more resources than the node has).",
+        "heading_path": [
+          "Other Pod conditions",
+          "PodResizePending and PodResizeInProgress"
+        ],
+        "start_line": 186,
+        "end_line": 186
+      },
+      {
+        "type": "list_item",
+        "text": "`reason: Deferred`: The requested resize is currently not possible, but might become feasible later (for example if another pod is removed). The kubelet will retry the resize.",
+        "heading_path": [
+          "Other Pod conditions",
+          "PodResizePending and PodResizeInProgress"
+        ],
+        "start_line": 187,
+        "end_line": 187
+      },
+      {
+        "type": "list_item",
+        "text": "`type: PodResizeInProgress`: The kubelet has accepted the resize and allocated resources, but the changes are still being applied. This is usually brief but might take longer depending on the resource type and runtime behavior. Any errors during actuation are reported in the `message` field (along with `reason: Error`).",
+        "heading_path": [
+          "Other Pod conditions",
+          "PodResizePending and PodResizeInProgress"
+        ],
+        "start_line": 188,
+        "end_line": 188
+      },
+      {
+        "type": "paragraph",
+        "text": "If the requested resize is _Deferred_, the kubelet will periodically re-attempt the resize, for example when another pod is removed or scaled down.",
+        "heading_path": [
+          "Other Pod conditions",
+          "PodResizePending and PodResizeInProgress"
+        ],
+        "start_line": 190,
+        "end_line": 190
+      },
+      {
+        "type": "paragraph",
+        "text": "For more details on Pod resize, see [Resize CPU and Memory Resources assigned to Containers](/docs/tasks/configure-pod-container/resize-container-resources/).",
+        "heading_path": [
+          "Other Pod conditions",
+          "PodResizePending and PodResizeInProgress"
+        ],
+        "start_line": 192,
+        "end_line": 192
+      },
+      {
+        "type": "paragraph",
+        "text": "Your application can inject extra feedback or signals into the Pod's `.status`;\nthis is known as _enhanced Pod readiness_.\nTo use this, set `readinessGates` in the Pod's `spec` to specify a list of additional\nconditions that the kubelet evaluates for Pod readiness.\nYou then implement, or install, a controller that manages these custom conditions,\nand the kubelet uses that as an extra input to decide if the Pod is ready.",
+        "heading_path": [
+          "Enhanced Pod readiness"
+        ],
+        "start_line": 196,
+        "end_line": 201
+      },
+      {
+        "type": "paragraph",
+        "text": "Readiness gates are determined by the current state of `status.condition` fields for the Pod.\nIf Kubernetes cannot find such a condition in the `status.conditions` field of a Pod, the status of the condition is defaulted to \"`False`\".",
+        "heading_path": [
+          "Enhanced Pod readiness"
+        ],
+        "start_line": 203,
+        "end_line": 204
+      },
+      {
+        "type": "code_block",
+        "text": "kind: Pod\n...\nspec:\n  readinessGates:\n    - conditionType: \"www.example.com/feature-1\"\nstatus:\n  conditions:\n    - type: Ready                              # a built-in PodCondition\n      status: \"False\"\n      lastProbeTime: null\n      lastTransitionTime: 2018-01-01T00:00:00Z\n    - type: \"www.example.com/feature-1\"        # an extra PodCondition\n      status: \"False\"\n      lastProbeTime: null\n      lastTransitionTime: 2018-01-01T00:00:00Z\n  containerStatuses:\n    - containerID: docker://abcd...\n      ready: true\n...\n",
+        "heading_path": [
+          "Enhanced Pod readiness"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 206,
+        "end_line": 226
+      },
+      {
+        "type": "paragraph",
+        "text": "The Pod conditions you add must have names that meet the Kubernetes [label key format](/docs/concepts/overview/working-with-objects/labels/#syntax-and-character-set).",
+        "heading_path": [
+          "Enhanced Pod readiness"
+        ],
+        "start_line": 228,
+        "end_line": 228
+      },
+      {
+        "type": "paragraph",
+        "text": "To set these `status.conditions` for the Pod, applications and\n{{< glossary_tooltip term_id=\"operator-pattern\" text=\"operators\">}} should use\nthe `PATCH` action on the Pod's status subresource. You can use `kubectl patch`\nwith `--subresource=status`, or a [Kubernetes client library](/docs/reference/using-api/client-libraries/) to write\ncode that sets custom Pod conditions for Pod readiness.",
+        "heading_path": [
+          "Enhanced Pod readiness",
+          "Status for Pod readiness"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"operator-pattern\" text=\"operators\">}}"
+          }
+        ],
+        "start_line": 232,
+        "end_line": 236
+      },
+      {
+        "type": "paragraph",
+        "text": "For a Pod that uses custom conditions, that Pod is evaluated to be ready **only** when both the following statements apply:",
+        "heading_path": [
+          "Enhanced Pod readiness",
+          "Status for Pod readiness"
+        ],
+        "start_line": 238,
+        "end_line": 238
+      },
+      {
+        "type": "list_item",
+        "text": "All containers in the Pod are ready.",
+        "heading_path": [
+          "Enhanced Pod readiness",
+          "Status for Pod readiness"
+        ],
+        "start_line": 240,
+        "end_line": 240
+      },
+      {
+        "type": "list_item",
+        "text": "All conditions specified in `readinessGates` are `True`.",
+        "heading_path": [
+          "Enhanced Pod readiness",
+          "Status for Pod readiness"
+        ],
+        "start_line": 241,
+        "end_line": 241
+      },
+      {
+        "type": "paragraph",
+        "text": "When a Pod's containers are Ready but at least one custom condition is missing or `False`,\nthe kubelet sets the Pod's `Ready` condition to `status: \"False\"` with `reason: ReadinessGatesNotReady`.",
+        "heading_path": [
+          "Enhanced Pod readiness",
+          "Status for Pod readiness"
+        ],
+        "start_line": 243,
+        "end_line": 244
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about the [Pod Lifecycle](/docs/concepts/workloads/pods/pod-lifecycle/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 248,
+        "end_line": 248
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about [Disruptions](/docs/concepts/workloads/pods/disruptions/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 249,
+        "end_line": 249
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about [container probes](/docs/concepts/workloads/pods/probes/) and how they affect Pod readiness.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 250,
+        "end_line": 250
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how to [resize Pod resources in-place](/docs/tasks/configure-pod-container/resize-container-resources/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 251,
+        "end_line": 251
+      }
+    ]
+  }
+}

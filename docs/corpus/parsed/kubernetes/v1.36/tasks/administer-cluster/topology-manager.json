@@ -1,0 +1,1203 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-administer-cluster-topology-manager",
+  "topic": "topology-manager",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/administer-cluster/topology-manager.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/administer-cluster/topology-manager.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/administer-cluster/topology-manager.md",
+  "git_blob_sha": "441e97e36dc801003b6f58efd2902a2a1f340f87",
+  "size_bytes": 17909,
+  "retrieved_at_utc": "2026-11-20T21:55:56+00:00",
+  "sha256": "b3f217df120d7bf77d137e5a8fb7178f474a70e2e97f7938963cae321afd7f2d",
+  "front_matter": {
+    "title": "Control Topology Management Policies on a node",
+    "reviewers": [
+      "ConnorDoyle",
+      "klueska",
+      "lmdaly",
+      "nolancon",
+      "bg-chun"
+    ],
+    "content_type": "task",
+    "min-kubernetes-server-version": "v1.18",
+    "weight": 150
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 12
+  },
+  "title": "Control Topology Management Policies on a node",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "level": 2,
+        "text": "How topology manager works",
+        "raw_text": "How topology manager works",
+        "heading_path": [
+          "How topology manager works"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "level": 2,
+        "text": "Windows Support",
+        "raw_text": "Windows Support",
+        "heading_path": [
+          "Windows Support"
+        ],
+        "start_line": 65,
+        "end_line": 65
+      },
+      {
+        "level": 2,
+        "text": "Topology manager scopes and policies",
+        "raw_text": "Topology manager scopes and policies",
+        "heading_path": [
+          "Topology manager scopes and policies"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "level": 2,
+        "text": "Topology manager scopes",
+        "raw_text": "Topology manager scopes",
+        "heading_path": [
+          "Topology manager scopes"
+        ],
+        "start_line": 101,
+        "end_line": 101
+      },
+      {
+        "level": 3,
+        "text": "`container` scope",
+        "raw_text": "`container` scope",
+        "heading_path": [
+          "Topology manager scopes",
+          "`container` scope"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "level": 3,
+        "text": "`pod` scope",
+        "raw_text": "`pod` scope",
+        "heading_path": [
+          "Topology manager scopes",
+          "`pod` scope"
+        ],
+        "start_line": 126,
+        "end_line": 126
+      },
+      {
+        "level": 2,
+        "text": "Topology manager policies",
+        "raw_text": "Topology manager policies",
+        "heading_path": [
+          "Topology manager policies"
+        ],
+        "start_line": 163,
+        "end_line": 163
+      },
+      {
+        "level": 3,
+        "text": "`none` policy",
+        "raw_text": "`none` policy {#policy-none}",
+        "heading_path": [
+          "Topology manager policies",
+          "`none` policy"
+        ],
+        "anchor_id": "policy-none",
+        "start_line": 179,
+        "end_line": 179
+      },
+      {
+        "level": 3,
+        "text": "`best-effort` policy",
+        "raw_text": "`best-effort` policy {#policy-best-effort}",
+        "heading_path": [
+          "Topology manager policies",
+          "`best-effort` policy"
+        ],
+        "anchor_id": "policy-best-effort",
+        "start_line": 183,
+        "end_line": 183
+      },
+      {
+        "level": 3,
+        "text": "`restricted` policy",
+        "raw_text": "`restricted` policy {#policy-restricted}",
+        "heading_path": [
+          "Topology manager policies",
+          "`restricted` policy"
+        ],
+        "anchor_id": "policy-restricted",
+        "start_line": 193,
+        "end_line": 193
+      },
+      {
+        "level": 3,
+        "text": "`single-numa-node` policy",
+        "raw_text": "`single-numa-node` policy {#policy-single-numa-node}",
+        "heading_path": [
+          "Topology manager policies",
+          "`single-numa-node` policy"
+        ],
+        "anchor_id": "policy-single-numa-node",
+        "start_line": 209,
+        "end_line": 209
+      },
+      {
+        "level": 2,
+        "text": "Topology manager policy options",
+        "raw_text": "Topology manager policy options",
+        "heading_path": [
+          "Topology manager policy options"
+        ],
+        "start_line": 224,
+        "end_line": 224
+      },
+      {
+        "level": 3,
+        "text": "`prefer-closest-numa-nodes`",
+        "raw_text": "`prefer-closest-numa-nodes` {#policy-option-prefer-closest-numa-nodes}",
+        "heading_path": [
+          "Topology manager policy options",
+          "`prefer-closest-numa-nodes`"
+        ],
+        "anchor_id": "policy-option-prefer-closest-numa-nodes",
+        "start_line": 237,
+        "end_line": 237
+      },
+      {
+        "level": 3,
+        "text": "`max-allowable-numa-nodes`",
+        "raw_text": "`max-allowable-numa-nodes` {#policy-option-max-allowable-numa-nodes}",
+        "heading_path": [
+          "Topology manager policy options",
+          "`max-allowable-numa-nodes`"
+        ],
+        "anchor_id": "policy-option-max-allowable-numa-nodes",
+        "start_line": 256,
+        "end_line": 256
+      },
+      {
+        "level": 2,
+        "text": "Pod interactions with topology manager policies",
+        "raw_text": "Pod interactions with topology manager policies",
+        "heading_path": [
+          "Pod interactions with topology manager policies"
+        ],
+        "start_line": 281,
+        "end_line": 281
+      },
+      {
+        "level": 2,
+        "text": "Known limitations",
+        "raw_text": "Known limitations",
+        "heading_path": [
+          "Known limitations"
+        ],
+        "start_line": 389,
+        "end_line": 389
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 399,
+        "end_line": 399
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state state=\"stable\" for_k8s_version=\"v1.27\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state state=\"stable\" for_k8s_version=\"v1.27\" >}}"
+          }
+        ],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "type": "paragraph",
+        "text": "An increasing number of systems leverage a combination of CPUs and hardware accelerators to\nsupport latency-critical execution and high-throughput parallel computation. These include\nworkloads in fields such as telecommunications, scientific computing, machine learning, financial\nservices and data analytics. Such hybrid systems comprise a high performance environment.",
+        "heading_path": [],
+        "start_line": 18,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "In order to extract the best performance, optimizations related to CPU isolation, memory and\ndevice locality are required. However, in Kubernetes, these optimizations are handled by a\ndisjoint set of components.",
+        "heading_path": [],
+        "start_line": 23,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "_Topology Manager_ is a kubelet component that aims to coordinate the set of components that are\nresponsible for these optimizations.",
+        "heading_path": [],
+        "start_line": 27,
+        "end_line": 28
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "paragraph",
+        "text": "Prior to the introduction of Topology Manager, the CPU and Device Manager in Kubernetes make\nresource allocation decisions independently of each other. This can result in undesirable\nallocations on multiple-socketed systems, and performance/latency sensitive applications will suffer\ndue to these undesirable allocations. Undesirable in this case meaning, for example, CPUs and\ndevices being allocated from different NUMA Nodes, thus incurring additional latency.",
+        "heading_path": [
+          "How topology manager works"
+        ],
+        "start_line": 38,
+        "end_line": 42
+      },
+      {
+        "type": "paragraph",
+        "text": "The Topology Manager is a kubelet component, which acts as a source of truth so that other kubelet\ncomponents can make topology aligned resource allocation choices.",
+        "heading_path": [
+          "How topology manager works"
+        ],
+        "start_line": 44,
+        "end_line": 45
+      },
+      {
+        "type": "paragraph",
+        "text": "The Topology Manager provides an interface for components, called *Hint Providers*, to send and\nreceive topology information. The Topology Manager has a set of node level policies which are\nexplained below.",
+        "heading_path": [
+          "How topology manager works"
+        ],
+        "start_line": 47,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "The Topology Manager receives topology information from the *Hint Providers* as a bitmask denoting\nNUMA Nodes available and a preferred allocation indication. The Topology Manager policies perform\na set of operations on the hints provided and converge on the hint determined by the policy to\ngive the optimal result. If an undesirable hint is stored, the preferred field for the hint will be\nset to false. In the current policies preferred is the narrowest preferred mask.\nThe selected hint is stored as part of the Topology Manager. Depending on the policy configured,\nthe pod can be accepted or rejected from the node based on the selected hint.\nThe hint is then stored in the Topology Manager for use by the *Hint Providers* when making the\nresource allocation decisions.",
+        "heading_path": [
+          "How topology manager works"
+        ],
+        "start_line": 51,
+        "end_line": 59
+      },
+      {
+        "type": "paragraph",
+        "text": "The flow can be seen in the following diagram.",
+        "heading_path": [
+          "How topology manager works"
+        ],
+        "start_line": 61,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "![topology_manager_flow](/images/docs/topology-manager-flow.png)",
+        "heading_path": [
+          "How topology manager works"
+        ],
+        "start_line": 63,
+        "end_line": 63
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"WindowsCPUAndMemoryAffinity\" >}}",
+        "heading_path": [
+          "Windows Support"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"WindowsCPUAndMemoryAffinity\" >}}"
+          }
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "type": "paragraph",
+        "text": "The Topology Manager support can be enabled on Windows by using the `WindowsCPUAndMemoryAffinity` feature gate and\nit requires support in the container runtime.",
+        "heading_path": [
+          "Windows Support"
+        ],
+        "start_line": 69,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "The Topology Manager currently:",
+        "heading_path": [
+          "Topology manager scopes and policies"
+        ],
+        "start_line": 74,
+        "end_line": 74
+      },
+      {
+        "type": "list_item",
+        "text": "aligns Pods of all QoS classes.",
+        "heading_path": [
+          "Topology manager scopes and policies"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "type": "list_item",
+        "text": "aligns the requested resources that Hint Provider provides topology hints for.",
+        "heading_path": [
+          "Topology manager scopes and policies"
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "type": "paragraph",
+        "text": "If these conditions are met, the Topology Manager will align the requested resources.",
+        "heading_path": [
+          "Topology manager scopes and policies"
+        ],
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "type": "paragraph",
+        "text": "In order to customize how this alignment is carried out, the Topology Manager provides two\ndistinct options: `scope` and `policy`.",
+        "heading_path": [
+          "Topology manager scopes and policies"
+        ],
+        "start_line": 81,
+        "end_line": 82
+      },
+      {
+        "type": "paragraph",
+        "text": "The `scope` defines the granularity at which you would like resource alignment to be performed,\nfor example, at the `pod` or `container` level. And the `policy` defines the actual policy used to\ncarry out the alignment, for example, `best-effort`, `restricted`, and `single-numa-node`.\nDetails on the various `scopes` and `policies` available today can be found below.",
+        "heading_path": [
+          "Topology manager scopes and policies"
+        ],
+        "start_line": 84,
+        "end_line": 87
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nTo align CPU resources with other requested resources in a Pod spec, the CPU Manager should be\nenabled and proper CPU Manager policy should be configured on a Node.\nSee [Control CPU Management Policies on the Node](/docs/tasks/administer-cluster/cpu-management-policies/).\n{{< /note >}}",
+        "heading_path": [
+          "Topology manager scopes and policies"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 89,
+        "end_line": 93
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nTo align memory (and hugepages) resources with other requested resources in a Pod spec, the Memory\nManager should be enabled and proper Memory Manager policy should be configured on a Node. Refer to\n[Memory Manager](/docs/tasks/administer-cluster/memory-manager/) documentation.\n{{< /note >}}",
+        "heading_path": [
+          "Topology manager scopes and policies"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 95,
+        "end_line": 99
+      },
+      {
+        "type": "paragraph",
+        "text": "The Topology Manager can deal with the alignment of resources in a couple of distinct scopes:",
+        "heading_path": [
+          "Topology manager scopes"
+        ],
+        "start_line": 103,
+        "end_line": 103
+      },
+      {
+        "type": "list_item",
+        "text": "`container` (default)",
+        "heading_path": [
+          "Topology manager scopes"
+        ],
+        "start_line": 105,
+        "end_line": 105
+      },
+      {
+        "type": "list_item",
+        "text": "`pod`",
+        "heading_path": [
+          "Topology manager scopes"
+        ],
+        "start_line": 106,
+        "end_line": 106
+      },
+      {
+        "type": "paragraph",
+        "text": "Either option can be selected at a time of the kubelet startup, by setting the\n`topologyManagerScope` in the\n[kubelet configuration file](/docs/tasks/administer-cluster/kubelet-config-file/).",
+        "heading_path": [
+          "Topology manager scopes"
+        ],
+        "start_line": 108,
+        "end_line": 110
+      },
+      {
+        "type": "paragraph",
+        "text": "The `container` scope is used by default. You can also explicitly set the\n`topologyManagerScope` to `container` in the\n[kubelet configuration file](/docs/tasks/administer-cluster/kubelet-config-file/).",
+        "heading_path": [
+          "Topology manager scopes",
+          "`container` scope"
+        ],
+        "start_line": 114,
+        "end_line": 116
+      },
+      {
+        "type": "paragraph",
+        "text": "Within this scope, the Topology Manager performs a number of sequential resource alignments, i.e.,\nfor each container (in a pod) a separate alignment is computed. In other words, there is no notion\nof grouping the containers to a specific set of NUMA nodes, for this particular scope. In effect,\nthe Topology Manager performs an arbitrary alignment of individual containers to NUMA nodes.",
+        "heading_path": [
+          "Topology manager scopes",
+          "`container` scope"
+        ],
+        "start_line": 118,
+        "end_line": 121
+      },
+      {
+        "type": "paragraph",
+        "text": "The notion of grouping the containers was endorsed and implemented on purpose in the following\nscope, for example the `pod` scope.",
+        "heading_path": [
+          "Topology manager scopes",
+          "`container` scope"
+        ],
+        "start_line": 123,
+        "end_line": 124
+      },
+      {
+        "type": "paragraph",
+        "text": "To select the `pod` scope, set `topologyManagerScope` in the\n[kubelet configuration file](/docs/tasks/administer-cluster/kubelet-config-file/) to `pod`.",
+        "heading_path": [
+          "Topology manager scopes",
+          "`pod` scope"
+        ],
+        "start_line": 128,
+        "end_line": 129
+      },
+      {
+        "type": "paragraph",
+        "text": "This scope allows for grouping all containers in a pod to a common set of NUMA nodes. That is, the\nTopology Manager treats a pod as a whole and attempts to allocate the entire pod (all containers)\nto either a single NUMA node or a common set of NUMA nodes. The following examples illustrate the\nalignments produced by the Topology Manager on different occasions:",
+        "heading_path": [
+          "Topology manager scopes",
+          "`pod` scope"
+        ],
+        "start_line": 131,
+        "end_line": 134
+      },
+      {
+        "type": "list_item",
+        "text": "all containers can be and are allocated to a single NUMA node;",
+        "heading_path": [
+          "Topology manager scopes",
+          "`pod` scope"
+        ],
+        "start_line": 136,
+        "end_line": 136
+      },
+      {
+        "type": "list_item",
+        "text": "all containers can be and are allocated to a shared set of NUMA nodes.",
+        "heading_path": [
+          "Topology manager scopes",
+          "`pod` scope"
+        ],
+        "start_line": 137,
+        "end_line": 137
+      },
+      {
+        "type": "paragraph",
+        "text": "The total amount of particular resource demanded for the entire pod is calculated according to\n[effective requests/limits](/docs/concepts/workloads/pods/init-containers/#resource-sharing-within-containers)\nformula, and thus, this total value is equal to the maximum of:",
+        "heading_path": [
+          "Topology manager scopes",
+          "`pod` scope"
+        ],
+        "start_line": 139,
+        "end_line": 141
+      },
+      {
+        "type": "list_item",
+        "text": "the sum of all app container requests,",
+        "heading_path": [
+          "Topology manager scopes",
+          "`pod` scope"
+        ],
+        "start_line": 143,
+        "end_line": 143
+      },
+      {
+        "type": "list_item",
+        "text": "the maximum of init container requests,",
+        "heading_path": [
+          "Topology manager scopes",
+          "`pod` scope"
+        ],
+        "start_line": 144,
+        "end_line": 144
+      },
+      {
+        "type": "paragraph",
+        "text": "for a resource.",
+        "heading_path": [
+          "Topology manager scopes",
+          "`pod` scope"
+        ],
+        "start_line": 146,
+        "end_line": 146
+      },
+      {
+        "type": "paragraph",
+        "text": "Using the `pod` scope in tandem with `single-numa-node` Topology Manager policy is specifically\nvaluable for workloads that are latency sensitive or for high-throughput applications that perform\nIPC. By combining both options, you are able to place all containers in a pod onto a single NUMA\nnode; hence, the inter-NUMA communication overhead can be eliminated for that pod.",
+        "heading_path": [
+          "Topology manager scopes",
+          "`pod` scope"
+        ],
+        "start_line": 148,
+        "end_line": 151
+      },
+      {
+        "type": "paragraph",
+        "text": "In the case of `single-numa-node` policy, a pod is accepted only if a suitable set of NUMA nodes\nis present among possible allocations. Reconsider the example above:",
+        "heading_path": [
+          "Topology manager scopes",
+          "`pod` scope"
+        ],
+        "start_line": 153,
+        "end_line": 154
+      },
+      {
+        "type": "list_item",
+        "text": "a set containing only a single NUMA node - it leads to pod being admitted,",
+        "heading_path": [
+          "Topology manager scopes",
+          "`pod` scope"
+        ],
+        "start_line": 156,
+        "end_line": 156
+      },
+      {
+        "type": "list_item",
+        "text": "whereas a set containing more NUMA nodes - it results in pod rejection (because instead of one\nNUMA node, two or more NUMA nodes are required to satisfy the allocation).",
+        "heading_path": [
+          "Topology manager scopes",
+          "`pod` scope"
+        ],
+        "start_line": 157,
+        "end_line": 158
+      },
+      {
+        "type": "paragraph",
+        "text": "To recap, the Topology Manager first computes a set of NUMA nodes and then tests it against the Topology\nManager policy, which either leads to the rejection or admission of the pod.",
+        "heading_path": [
+          "Topology manager scopes",
+          "`pod` scope"
+        ],
+        "start_line": 160,
+        "end_line": 161
+      },
+      {
+        "type": "paragraph",
+        "text": "The Topology Manager supports four allocation policies. You can set a policy via a kubelet flag,\n`--topology-manager-policy`. There are four supported policies:",
+        "heading_path": [
+          "Topology manager policies"
+        ],
+        "start_line": 165,
+        "end_line": 166
+      },
+      {
+        "type": "list_item",
+        "text": "`none` (default)",
+        "heading_path": [
+          "Topology manager policies"
+        ],
+        "start_line": 168,
+        "end_line": 168
+      },
+      {
+        "type": "list_item",
+        "text": "`best-effort`",
+        "heading_path": [
+          "Topology manager policies"
+        ],
+        "start_line": 169,
+        "end_line": 169
+      },
+      {
+        "type": "list_item",
+        "text": "`restricted`",
+        "heading_path": [
+          "Topology manager policies"
+        ],
+        "start_line": 170,
+        "end_line": 170
+      },
+      {
+        "type": "list_item",
+        "text": "`single-numa-node`",
+        "heading_path": [
+          "Topology manager policies"
+        ],
+        "start_line": 171,
+        "end_line": 171
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIf the Topology Manager is configured with the **pod** scope, the container, which is considered by\nthe policy, is reflecting requirements of the entire pod, and thus each container from the pod\nwill result with **the same** topology alignment decision.\n{{< /note >}}",
+        "heading_path": [
+          "Topology manager policies"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 173,
+        "end_line": 177
+      },
+      {
+        "type": "paragraph",
+        "text": "This is the default policy and does not perform any topology alignment.",
+        "heading_path": [
+          "Topology manager policies",
+          "`none` policy"
+        ],
+        "start_line": 181,
+        "end_line": 181
+      },
+      {
+        "type": "paragraph",
+        "text": "For each container in a Pod, the kubelet, with `best-effort` topology management policy, calls\neach Hint Provider to discover their resource availability. Using this information, the Topology\nManager stores the preferred NUMA Node affinity for that container. If the affinity is not\npreferred, the Topology Manager will store this and admit the pod to the node anyway.",
+        "heading_path": [
+          "Topology manager policies",
+          "`best-effort` policy"
+        ],
+        "start_line": 185,
+        "end_line": 188
+      },
+      {
+        "type": "paragraph",
+        "text": "The *Hint Providers* can then use this information when making the\nresource allocation decision.",
+        "heading_path": [
+          "Topology manager policies",
+          "`best-effort` policy"
+        ],
+        "start_line": 190,
+        "end_line": 191
+      },
+      {
+        "type": "paragraph",
+        "text": "For each container in a Pod, the kubelet, with `restricted` topology management policy, calls each\nHint Provider to discover their resource availability. Using this information, the Topology\nManager stores the preferred NUMA Node affinity for that container. If the affinity is not\npreferred, the Topology Manager will reject this pod from the node. This will result in a pod entering a\n`Terminated` state with a pod admission failure.",
+        "heading_path": [
+          "Topology manager policies",
+          "`restricted` policy"
+        ],
+        "start_line": 195,
+        "end_line": 199
+      },
+      {
+        "type": "paragraph",
+        "text": "Once the pod is in a `Terminated` state, the Kubernetes scheduler will **not** attempt to\nreschedule the pod. It is recommended to use a ReplicaSet or Deployment to trigger a redeployment of\nthe pod. An external control loop could be also implemented to trigger a redeployment of pods that\nhave the `Topology Affinity` error.",
+        "heading_path": [
+          "Topology manager policies",
+          "`restricted` policy"
+        ],
+        "start_line": 201,
+        "end_line": 204
+      },
+      {
+        "type": "paragraph",
+        "text": "If the pod is admitted, the *Hint Providers* can then use this information when making the\nresource allocation decision.",
+        "heading_path": [
+          "Topology manager policies",
+          "`restricted` policy"
+        ],
+        "start_line": 206,
+        "end_line": 207
+      },
+      {
+        "type": "paragraph",
+        "text": "For each container in a Pod, the kubelet, with `single-numa-node` topology management policy,\ncalls each Hint Provider to discover their resource availability. Using this information, the\nTopology Manager determines if a single NUMA Node affinity is possible. If it is, Topology\nManager will store this and the *Hint Providers* can then use this information when making the\nresource allocation decision. If, however, this is not possible then the Topology Manager will\nreject the pod from the node. This will result in a pod in a `Terminated` state with a pod\nadmission failure.",
+        "heading_path": [
+          "Topology manager policies",
+          "`single-numa-node` policy"
+        ],
+        "start_line": 211,
+        "end_line": 217
+      },
+      {
+        "type": "paragraph",
+        "text": "Once the pod is in a `Terminated` state, the Kubernetes scheduler will **not** attempt to\nreschedule the pod. It is recommended to use a Deployment with replicas to trigger a redeployment of\nthe Pod. An external control loop could be also implemented to trigger a redeployment of pods\nthat have the `Topology Affinity` error.",
+        "heading_path": [
+          "Topology manager policies",
+          "`single-numa-node` policy"
+        ],
+        "start_line": 219,
+        "end_line": 222
+      },
+      {
+        "type": "paragraph",
+        "text": "Support for the Topology Manager policy options requires `TopologyManagerPolicyOptions`\n[feature gate](/docs/reference/command-line-tools-reference/feature-gates/) to be enabled\n(it is enabled by default).",
+        "heading_path": [
+          "Topology manager policy options"
+        ],
+        "start_line": 226,
+        "end_line": 228
+      },
+      {
+        "type": "paragraph",
+        "text": "You can toggle groups of options on and off based upon their maturity level using the following feature gates:",
+        "heading_path": [
+          "Topology manager policy options"
+        ],
+        "start_line": 230,
+        "end_line": 230
+      },
+      {
+        "type": "list_item",
+        "text": "`TopologyManagerPolicyBetaOptions` default enabled. Enable to show beta-level options.",
+        "heading_path": [
+          "Topology manager policy options"
+        ],
+        "start_line": 232,
+        "end_line": 232
+      },
+      {
+        "type": "list_item",
+        "text": "`TopologyManagerPolicyAlphaOptions` default disabled. Enable to show alpha-level options.",
+        "heading_path": [
+          "Topology manager policy options"
+        ],
+        "start_line": 233,
+        "end_line": 233
+      },
+      {
+        "type": "paragraph",
+        "text": "You will still have to enable each option using the `TopologyManagerPolicyOptions` kubelet option.",
+        "heading_path": [
+          "Topology manager policy options"
+        ],
+        "start_line": 235,
+        "end_line": 235
+      },
+      {
+        "type": "paragraph",
+        "text": "The `prefer-closest-numa-nodes` option is GA since Kubernetes 1.32. In Kubernetes {{< skew currentVersion >}}\nthis policy option is visible by default provided that the `TopologyManagerPolicyOptions`\n[feature gate](/docs/reference/command-line-tools-reference/feature-gates/) is enabled.",
+        "heading_path": [
+          "Topology manager policy options",
+          "`prefer-closest-numa-nodes`"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 239,
+        "end_line": 241
+      },
+      {
+        "type": "paragraph",
+        "text": "The Topology Manager is not aware by default of NUMA distances, and does not take them into account when making\nPod admission decisions. This limitation surfaces in multi-socket, as well as single-socket multi NUMA systems,\nand can cause significant performance degradation in latency-critical execution and high-throughput applications\nif the Topology Manager decides to align resources on non-adjacent NUMA nodes.",
+        "heading_path": [
+          "Topology manager policy options",
+          "`prefer-closest-numa-nodes`"
+        ],
+        "start_line": 243,
+        "end_line": 246
+      },
+      {
+        "type": "paragraph",
+        "text": "If you specify the `prefer-closest-numa-nodes` policy option, the `best-effort` and `restricted`\npolicies favor sets of NUMA nodes with shorter distance between them when making admission decisions.",
+        "heading_path": [
+          "Topology manager policy options",
+          "`prefer-closest-numa-nodes`"
+        ],
+        "start_line": 248,
+        "end_line": 249
+      },
+      {
+        "type": "paragraph",
+        "text": "You can enable this option by adding `prefer-closest-numa-nodes=true` to the Topology Manager policy options.",
+        "heading_path": [
+          "Topology manager policy options",
+          "`prefer-closest-numa-nodes`"
+        ],
+        "start_line": 251,
+        "end_line": 251
+      },
+      {
+        "type": "paragraph",
+        "text": "By default (without this option), the Topology Manager aligns resources on either a single NUMA node or,\nin the case where more than one NUMA node is required, using the minimum number of NUMA nodes.",
+        "heading_path": [
+          "Topology manager policy options",
+          "`prefer-closest-numa-nodes`"
+        ],
+        "start_line": 253,
+        "end_line": 254
+      },
+      {
+        "type": "paragraph",
+        "text": "The `max-allowable-numa-nodes` option is GA since Kubernetes 1.35. In Kubernetes {{< skew currentVersion >}},\nthis policy option is visible by default provided that the `TopologyManagerPolicyOptions`\n[feature gate](/docs/reference/command-line-tools-reference/feature-gates/) is enabled.",
+        "heading_path": [
+          "Topology manager policy options",
+          "`max-allowable-numa-nodes`"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 258,
+        "end_line": 260
+      },
+      {
+        "type": "paragraph",
+        "text": "The time to admit a pod is tied to the number of NUMA nodes on the physical machine.\nBy default, Kubernetes does not run a kubelet with the Topology Manager enabled, on any (Kubernetes) node where\nmore than 8 NUMA nodes are detected.",
+        "heading_path": [
+          "Topology manager policy options",
+          "`max-allowable-numa-nodes`"
+        ],
+        "start_line": 262,
+        "end_line": 264
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIf you select the `max-allowable-numa-nodes` policy option, nodes with more than 8 NUMA nodes can\nbe allowed to run with the Topology Manager enabled. The Kubernetes project only has limited data on the impact\nof using the Topology Manager on (Kubernetes) nodes with more than 8 NUMA nodes. Because of that\nlack of data, using this policy option with Kubernetes {{< skew currentVersion >}} is **not** recommended and is\nat your own risk.\n{{< /note >}}",
+        "heading_path": [
+          "Topology manager policy options",
+          "`max-allowable-numa-nodes`"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 266,
+        "end_line": 272
+      },
+      {
+        "type": "paragraph",
+        "text": "You can enable this option by adding `max-allowable-numa-nodes=true` to the Topology Manager policy options.",
+        "heading_path": [
+          "Topology manager policy options",
+          "`max-allowable-numa-nodes`"
+        ],
+        "start_line": 274,
+        "end_line": 274
+      },
+      {
+        "type": "paragraph",
+        "text": "Setting a value of `max-allowable-numa-nodes` does not (in and of itself) affect the\nlatency of pod admission, but binding a Pod to a (Kubernetes) node with many NUMA does have an impact.\nFuture, potential improvements to Kubernetes may improve Pod admission performance and the high\nlatency that happens as the number of NUMA nodes increases.",
+        "heading_path": [
+          "Topology manager policy options",
+          "`max-allowable-numa-nodes`"
+        ],
+        "start_line": 276,
+        "end_line": 279
+      },
+      {
+        "type": "paragraph",
+        "text": "Consider the containers in the following Pod manifest:",
+        "heading_path": [
+          "Pod interactions with topology manager policies"
+        ],
+        "start_line": 283,
+        "end_line": 283
+      },
+      {
+        "type": "code_block",
+        "text": "spec:\n  containers:\n  - name: nginx\n    image: nginx\n",
+        "heading_path": [
+          "Pod interactions with topology manager policies"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 285,
+        "end_line": 290
+      },
+      {
+        "type": "paragraph",
+        "text": "This pod runs in the `BestEffort` QoS class because no resource `requests` or `limits` are specified.",
+        "heading_path": [
+          "Pod interactions with topology manager policies"
+        ],
+        "start_line": 292,
+        "end_line": 292
+      },
+      {
+        "type": "code_block",
+        "text": "spec:\n  containers:\n  - name: nginx\n    image: nginx\n    resources:\n      limits:\n        memory: \"200Mi\"\n      requests:\n        memory: \"100Mi\"\n",
+        "heading_path": [
+          "Pod interactions with topology manager policies"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 294,
+        "end_line": 304
+      },
+      {
+        "type": "paragraph",
+        "text": "This pod runs in the `Burstable` QoS class because requests are less than limits.",
+        "heading_path": [
+          "Pod interactions with topology manager policies"
+        ],
+        "start_line": 306,
+        "end_line": 306
+      },
+      {
+        "type": "paragraph",
+        "text": "If the selected policy is anything other than `none`, the Topology Manager would consider these Pod\nspecifications. The Topology Manager would consult the Hint Providers to get topology hints.\nIn the case of the `static`, the CPU Manager policy would return default topology hint, because\nthese Pods do not explicitly request CPU resources.",
+        "heading_path": [
+          "Pod interactions with topology manager policies"
+        ],
+        "start_line": 308,
+        "end_line": 311
+      },
+      {
+        "type": "code_block",
+        "text": "spec:\n  containers:\n  - name: nginx\n    image: nginx\n    resources:\n      limits:\n        memory: \"200Mi\"\n        cpu: \"2\"\n        example.com/device: \"1\"\n      requests:\n        memory: \"200Mi\"\n        cpu: \"2\"\n        example.com/device: \"1\"\n",
+        "heading_path": [
+          "Pod interactions with topology manager policies"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 313,
+        "end_line": 327
+      },
+      {
+        "type": "paragraph",
+        "text": "This pod with integer CPU request runs in the `Guaranteed` QoS class because `requests` are equal\nto `limits`.",
+        "heading_path": [
+          "Pod interactions with topology manager policies"
+        ],
+        "start_line": 329,
+        "end_line": 330
+      },
+      {
+        "type": "code_block",
+        "text": "spec:\n  containers:\n  - name: nginx\n    image: nginx\n    resources:\n      limits:\n        memory: \"200Mi\"\n        cpu: \"300m\"\n        example.com/device: \"1\"\n      requests:\n        memory: \"200Mi\"\n        cpu: \"300m\"\n        example.com/device: \"1\"\n",
+        "heading_path": [
+          "Pod interactions with topology manager policies"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 332,
+        "end_line": 346
+      },
+      {
+        "type": "paragraph",
+        "text": "This pod with sharing CPU request runs in the `Guaranteed` QoS class because `requests` are equal\nto `limits`.",
+        "heading_path": [
+          "Pod interactions with topology manager policies"
+        ],
+        "start_line": 348,
+        "end_line": 349
+      },
+      {
+        "type": "code_block",
+        "text": "spec:\n  containers:\n  - name: nginx\n    image: nginx\n    resources:\n      limits:\n        example.com/deviceA: \"1\"\n        example.com/deviceB: \"1\"\n      requests:\n        example.com/deviceA: \"1\"\n        example.com/deviceB: \"1\"\n",
+        "heading_path": [
+          "Pod interactions with topology manager policies"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 351,
+        "end_line": 363
+      },
+      {
+        "type": "paragraph",
+        "text": "This pod runs in the `BestEffort` QoS class because there are no CPU and memory requests.",
+        "heading_path": [
+          "Pod interactions with topology manager policies"
+        ],
+        "start_line": 365,
+        "end_line": 365
+      },
+      {
+        "type": "paragraph",
+        "text": "The Topology Manager would consider the above pods. The Topology Manager would consult the Hint\nProviders, which are CPU and Device Manager to get topology hints for the pods.",
+        "heading_path": [
+          "Pod interactions with topology manager policies"
+        ],
+        "start_line": 367,
+        "end_line": 368
+      },
+      {
+        "type": "paragraph",
+        "text": "In the case of the `Guaranteed` pod with integer CPU request, the `static` CPU Manager policy\nwould return topology hints relating to the exclusive CPU and the Device Manager would send back\nhints for the requested device.",
+        "heading_path": [
+          "Pod interactions with topology manager policies"
+        ],
+        "start_line": 370,
+        "end_line": 372
+      },
+      {
+        "type": "paragraph",
+        "text": "In the case of the `Guaranteed` pod with sharing CPU request, the `static` CPU Manager policy\nwould return default topology hint as there is no exclusive CPU request and the Device Manager\nwould send back hints for the requested device.",
+        "heading_path": [
+          "Pod interactions with topology manager policies"
+        ],
+        "start_line": 374,
+        "end_line": 376
+      },
+      {
+        "type": "paragraph",
+        "text": "In the above two cases of the `Guaranteed` pod, the `none` CPU Manager policy would return default\ntopology hint.",
+        "heading_path": [
+          "Pod interactions with topology manager policies"
+        ],
+        "start_line": 378,
+        "end_line": 379
+      },
+      {
+        "type": "paragraph",
+        "text": "In the case of the `BestEffort` pod, the `static` CPU Manager policy would send back the default\ntopology hint as there is no CPU request and the Device Manager would send back the hints for each\nof the requested devices.",
+        "heading_path": [
+          "Pod interactions with topology manager policies"
+        ],
+        "start_line": 381,
+        "end_line": 383
+      },
+      {
+        "type": "paragraph",
+        "text": "Using this information the Topology Manager calculates the optimal hint for the pod and stores\nthis information, which will be used by the Hint Providers when they are making their resource\nassignments.",
+        "heading_path": [
+          "Pod interactions with topology manager policies"
+        ],
+        "start_line": 385,
+        "end_line": 387
+      },
+      {
+        "type": "list_item",
+        "text": "The maximum number of NUMA nodes that Topology Manager allows is 8. With more than 8 NUMA nodes,\nthere will be a state explosion when trying to enumerate the possible NUMA affinities and\ngenerating their hints. See [`max-allowable-numa-nodes`](#policy-option-max-allowable-numa-nodes)\n(beta) for more options.",
+        "heading_path": [
+          "Known limitations"
+        ],
+        "start_line": 391,
+        "end_line": 394
+      },
+      {
+        "type": "list_item",
+        "text": "The scheduler is not topology-aware, so it is possible to be scheduled on a node and then fail\non the node due to the Topology Manager.",
+        "heading_path": [
+          "Known limitations"
+        ],
+        "start_line": 396,
+        "end_line": 397
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [Pod-level resource managers](/docs/concepts/workloads/resource-managers/#pod-level-resource-managers).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 401,
+        "end_line": 401
+      }
+    ]
+  }
+}

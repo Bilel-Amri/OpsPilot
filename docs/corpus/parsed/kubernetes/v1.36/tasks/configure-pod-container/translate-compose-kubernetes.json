@@ -1,0 +1,1413 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-configure-pod-container-translate-compose-kubernetes",
+  "topic": "translate-compose-kubernetes",
+  "domain_ids": [
+    "configuration"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/configure-pod-container/translate-compose-kubernetes.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/configure-pod-container/translate-compose-kubernetes.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/configure-pod-container/translate-compose-kubernetes.md",
+  "git_blob_sha": "ca565327de1d6c3de7d13f7605f9cfed9d921e81",
+  "size_bytes": 16403,
+  "retrieved_at_utc": "2026-11-20T21:56:13+00:00",
+  "sha256": "ff331b5313c7376dd5f3d80a33af53ccf3d6d5e489aa273f05b4ca8719bee728",
+  "front_matter": {
+    "reviewers": [
+      "cdrage"
+    ],
+    "title": "Translate a Docker Compose File to Kubernetes Resources",
+    "content_type": "task",
+    "weight": 230
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 7
+  },
+  "title": "Translate a Docker Compose File to Kubernetes Resources",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "level": 2,
+        "text": "Install Kompose",
+        "raw_text": "Install Kompose",
+        "heading_path": [
+          "Install Kompose"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "level": 2,
+        "text": "Use Kompose",
+        "raw_text": "Use Kompose",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "level": 2,
+        "text": "User Guide",
+        "raw_text": "User Guide",
+        "heading_path": [
+          "User Guide"
+        ],
+        "start_line": 190,
+        "end_line": 190
+      },
+      {
+        "level": 2,
+        "text": "`kompose convert`",
+        "raw_text": "`kompose convert`",
+        "heading_path": [
+          "`kompose convert`"
+        ],
+        "start_line": 203,
+        "end_line": 203
+      },
+      {
+        "level": 3,
+        "text": "Kubernetes `kompose convert` example",
+        "raw_text": "Kubernetes `kompose convert` example",
+        "heading_path": [
+          "`kompose convert`",
+          "Kubernetes `kompose convert` example"
+        ],
+        "start_line": 207,
+        "end_line": 207
+      },
+      {
+        "level": 3,
+        "text": "OpenShift `kompose convert` example",
+        "raw_text": "OpenShift `kompose convert` example",
+        "heading_path": [
+          "`kompose convert`",
+          "OpenShift `kompose convert` example"
+        ],
+        "start_line": 270,
+        "end_line": 270
+      },
+      {
+        "level": 2,
+        "text": "Alternative Conversions",
+        "raw_text": "Alternative Conversions",
+        "heading_path": [
+          "Alternative Conversions"
+        ],
+        "start_line": 312,
+        "end_line": 312
+      },
+      {
+        "level": 2,
+        "text": "Labels",
+        "raw_text": "Labels",
+        "heading_path": [
+          "Labels"
+        ],
+        "start_line": 377,
+        "end_line": 377
+      },
+      {
+        "level": 2,
+        "text": "Restart",
+        "raw_text": "Restart",
+        "heading_path": [
+          "Restart"
+        ],
+        "start_line": 433,
+        "end_line": 433
+      },
+      {
+        "level": 3,
+        "text": "Warning about Deployment Configurations",
+        "raw_text": "Warning about Deployment Configurations",
+        "heading_path": [
+          "Restart",
+          "Warning about Deployment Configurations"
+        ],
+        "start_line": 460,
+        "end_line": 460
+      },
+      {
+        "level": 2,
+        "text": "Docker Compose Versions",
+        "raw_text": "Docker Compose Versions",
+        "heading_path": [
+          "Docker Compose Versions"
+        ],
+        "start_line": 468,
+        "end_line": 468
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "What's Kompose? It's a conversion tool for all things compose (namely Docker Compose) to container orchestrators (Kubernetes or OpenShift).",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "More information can be found on the Kompose website at [https://kompose.io/](https://kompose.io/).",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "We have multiple ways to install Kompose. Our preferred method is downloading the binary from the latest GitHub release.",
+        "heading_path": [
+          "Install Kompose"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< tabs name=\"install_ways\" >}}\n{{% tab name=\"GitHub download\" %}}",
+        "heading_path": [
+          "Install Kompose"
+        ],
+        "shortcodes": [
+          {
+            "name": "tabs",
+            "syntax": "angle",
+            "raw": "{{< tabs name=\"install_ways\" >}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"GitHub download\" %}}"
+          }
+        ],
+        "start_line": 25,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "Kompose is released via GitHub on a three-week cycle, you can see all current releases on the [GitHub release page](https://github.com/kubernetes/kompose/releases).",
+        "heading_path": [
+          "Install Kompose"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "code_block",
+        "text": "# Linux\ncurl -L https://github.com/kubernetes/kompose/releases/download/v1.34.0/kompose-linux-amd64 -o kompose\n\n# macOS\ncurl -L https://github.com/kubernetes/kompose/releases/download/v1.34.0/kompose-darwin-amd64 -o kompose\n\n# Windows\ncurl -L https://github.com/kubernetes/kompose/releases/download/v1.34.0/kompose-windows-amd64.exe -o kompose.exe\n\nchmod +x kompose\nsudo mv ./kompose /usr/local/bin/kompose\n",
+        "heading_path": [
+          "Install Kompose"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 30,
+        "end_line": 42
+      },
+      {
+        "type": "paragraph",
+        "text": "Alternatively, you can download the [tarball](https://github.com/kubernetes/kompose/releases).",
+        "heading_path": [
+          "Install Kompose"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% /tab %}}\n{{% tab name=\"Build from source\" %}}",
+        "heading_path": [
+          "Install Kompose"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Build from source\" %}}"
+          }
+        ],
+        "start_line": 46,
+        "end_line": 47
+      },
+      {
+        "type": "paragraph",
+        "text": "Installing using `go get` pulls from the master branch with the latest development changes.",
+        "heading_path": [
+          "Install Kompose"
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "type": "code_block",
+        "text": "go get -u github.com/kubernetes/kompose\n",
+        "heading_path": [
+          "Install Kompose"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 51,
+        "end_line": 53
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% /tab %}}\n{{% tab name=\"Homebrew (macOS)\" %}}",
+        "heading_path": [
+          "Install Kompose"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Homebrew (macOS)\" %}}"
+          }
+        ],
+        "start_line": 55,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "On macOS you can install the latest release via [Homebrew](https://brew.sh):",
+        "heading_path": [
+          "Install Kompose"
+        ],
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "type": "code_block",
+        "text": "brew install kompose\n",
+        "heading_path": [
+          "Install Kompose"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 60,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "{{% /tab %}}\n{{< /tabs >}}",
+        "heading_path": [
+          "Install Kompose"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "/tabs",
+            "syntax": "angle",
+            "raw": "{{< /tabs >}}"
+          }
+        ],
+        "start_line": 64,
+        "end_line": 65
+      },
+      {
+        "type": "paragraph",
+        "text": "In a few steps, we'll take you from Docker Compose to Kubernetes. All\nyou need is an existing `docker-compose.yml` file.",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "start_line": 69,
+        "end_line": 70
+      },
+      {
+        "type": "list_item",
+        "text": "Go to the directory containing your `docker-compose.yml` file. If you don't have one, test using this one.",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "type": "code_block",
+        "text": "\nservices:\n\n  redis-leader:\n    container_name: redis-leader\n    image: redis\n    ports:\n      - \"6379\"\n\n  redis-replica:\n    container_name: redis-replica\n    image: redis\n    ports:\n      - \"6379\"\n    command: redis-server --replicaof redis-leader 6379 --dir /tmp\n\n  web:\n    container_name: web\n    image: quay.io/kompose/web\n    ports:\n      - \"8080:8080\"\n    environment:\n      - GET_HOSTS_FROM=dns\n    labels:\n      kompose.service.type: LoadBalancer\n",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 74,
+        "end_line": 100
+      },
+      {
+        "type": "list_item",
+        "text": "To convert the `docker-compose.yml` file to files that you can use with\n`kubectl`, run `kompose convert` and then `kubectl apply -f <output file>`.",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "start_line": 102,
+        "end_line": 103
+      },
+      {
+        "type": "code_block",
+        "text": "kompose convert\n",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 105,
+        "end_line": 107
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "start_line": 109,
+        "end_line": 109
+      },
+      {
+        "type": "code_block",
+        "text": "INFO Kubernetes file \"redis-leader-service.yaml\" created\nINFO Kubernetes file \"redis-replica-service.yaml\" created\nINFO Kubernetes file \"web-tcp-service.yaml\" created\nINFO Kubernetes file \"redis-leader-deployment.yaml\" created\nINFO Kubernetes file \"redis-replica-deployment.yaml\" created\nINFO Kubernetes file \"web-deployment.yaml\" created\n",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 111,
+        "end_line": 118
+      },
+      {
+        "type": "code_block",
+        "text": " kubectl apply -f web-tcp-service.yaml,redis-leader-service.yaml,redis-replica-service.yaml,web-deployment.yaml,redis-leader-deployment.yaml,redis-replica-deployment.yaml\n",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 120,
+        "end_line": 122
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "code_block",
+        "text": "deployment.apps/redis-leader created\ndeployment.apps/redis-replica created\ndeployment.apps/web created\nservice/redis-leader created\nservice/redis-replica created\nservice/web-tcp created\n",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 126,
+        "end_line": 133
+      },
+      {
+        "type": "list_item",
+        "text": "Your deployments are running in Kubernetes.",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "start_line": 135,
+        "end_line": 135
+      },
+      {
+        "type": "list_item",
+        "text": "Access your application.",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "start_line": 137,
+        "end_line": 137
+      },
+      {
+        "type": "list_item",
+        "text": "If you're already using `minikube` for your development process:",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "start_line": 139,
+        "end_line": 139
+      },
+      {
+        "type": "code_block",
+        "text": "minikube service web-tcp\n",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 141,
+        "end_line": 143
+      },
+      {
+        "type": "list_item",
+        "text": "Otherwise, let's look up what IP your service is using!",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "start_line": 145,
+        "end_line": 145
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe svc web-tcp\n",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 147,
+        "end_line": 149
+      },
+      {
+        "type": "code_block",
+        "text": " Name:                     web-tcp\n Namespace:                default\n Labels:                   io.kompose.service=web-tcp\n Annotations:              kompose.cmd: kompose convert\n                           kompose.service.type: LoadBalancer\n                           kompose.version: 1.33.0 (3ce457399)\n Selector:                 io.kompose.service=web\n Type:                     LoadBalancer\n IP Family Policy:         SingleStack\n IP Families:              IPv4\n IP:                       10.102.30.3\n IPs:                      10.102.30.3\n Port:                     8080  8080/TCP\n TargetPort:               8080/TCP\n NodePort:                 8080  31624/TCP\n Endpoints:                10.244.0.5:8080\n Session Affinity:         None\n External Traffic Policy:  Cluster\n Events:                   <none>\n",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 151,
+        "end_line": 171
+      },
+      {
+        "type": "list_item",
+        "text": "If you're using a cloud provider, your IP will be listed next to `LoadBalancer Ingress`.",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "code_block",
+        "text": "curl http://192.0.2.89\n",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 175,
+        "end_line": 177
+      },
+      {
+        "type": "list_item",
+        "text": "Clean-up.",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "start_line": 179,
+        "end_line": 179
+      },
+      {
+        "type": "list_item",
+        "text": "After you are finished testing out the example application deployment, simply run the following command in your shell to delete the\nresources used.",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "start_line": 181,
+        "end_line": 182
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete -f web-tcp-service.yaml,redis-leader-service.yaml,redis-replica-service.yaml,web-deployment.yaml,redis-leader-deployment.yaml,redis-replica-deployment.yaml\n",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 184,
+        "end_line": 186
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- discussion -->\n",
+        "heading_path": [
+          "Use Kompose"
+        ],
+        "start_line": 188,
+        "end_line": 188
+      },
+      {
+        "type": "list_item",
+        "text": "CLI",
+        "heading_path": [
+          "User Guide"
+        ],
+        "start_line": 192,
+        "end_line": 192
+      },
+      {
+        "type": "list_item",
+        "text": "[`kompose convert`](#kompose-convert)",
+        "heading_path": [
+          "User Guide"
+        ],
+        "start_line": 193,
+        "end_line": 193
+      },
+      {
+        "type": "list_item",
+        "text": "Documentation",
+        "heading_path": [
+          "User Guide"
+        ],
+        "start_line": 194,
+        "end_line": 194
+      },
+      {
+        "type": "list_item",
+        "text": "[Alternative Conversions](#alternative-conversions)",
+        "heading_path": [
+          "User Guide"
+        ],
+        "start_line": 195,
+        "end_line": 195
+      },
+      {
+        "type": "list_item",
+        "text": "[Labels](#labels)",
+        "heading_path": [
+          "User Guide"
+        ],
+        "start_line": 196,
+        "end_line": 196
+      },
+      {
+        "type": "list_item",
+        "text": "[Restart](#restart)",
+        "heading_path": [
+          "User Guide"
+        ],
+        "start_line": 197,
+        "end_line": 197
+      },
+      {
+        "type": "list_item",
+        "text": "[Docker Compose Versions](#docker-compose-versions)",
+        "heading_path": [
+          "User Guide"
+        ],
+        "start_line": 198,
+        "end_line": 198
+      },
+      {
+        "type": "paragraph",
+        "text": "Kompose has support for two providers: OpenShift and Kubernetes.\nYou can choose a targeted provider using global option `--provider`. If no provider is specified, Kubernetes is set by default.",
+        "heading_path": [
+          "User Guide"
+        ],
+        "start_line": 200,
+        "end_line": 201
+      },
+      {
+        "type": "paragraph",
+        "text": "Kompose supports conversion of V1, V2, and V3 Docker Compose files into Kubernetes and OpenShift objects.",
+        "heading_path": [
+          "`kompose convert`"
+        ],
+        "start_line": 205,
+        "end_line": 205
+      },
+      {
+        "type": "code_block",
+        "text": "kompose --file docker-voting.yml convert\n",
+        "heading_path": [
+          "`kompose convert`",
+          "Kubernetes `kompose convert` example"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 209,
+        "end_line": 211
+      },
+      {
+        "type": "code_block",
+        "text": "WARN Unsupported key networks - ignoring\nWARN Unsupported key build - ignoring\nINFO Kubernetes file \"worker-svc.yaml\" created\nINFO Kubernetes file \"db-svc.yaml\" created\nINFO Kubernetes file \"redis-svc.yaml\" created\nINFO Kubernetes file \"result-svc.yaml\" created\nINFO Kubernetes file \"vote-svc.yaml\" created\nINFO Kubernetes file \"redis-deployment.yaml\" created\nINFO Kubernetes file \"result-deployment.yaml\" created\nINFO Kubernetes file \"vote-deployment.yaml\" created\nINFO Kubernetes file \"worker-deployment.yaml\" created\nINFO Kubernetes file \"db-deployment.yaml\" created\n",
+        "heading_path": [
+          "`kompose convert`",
+          "Kubernetes `kompose convert` example"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 213,
+        "end_line": 226
+      },
+      {
+        "type": "code_block",
+        "text": "ls\n",
+        "heading_path": [
+          "`kompose convert`",
+          "Kubernetes `kompose convert` example"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 228,
+        "end_line": 230
+      },
+      {
+        "type": "code_block",
+        "text": "db-deployment.yaml  docker-compose.yml         docker-gitlab.yml  redis-deployment.yaml  result-deployment.yaml  vote-deployment.yaml  worker-deployment.yaml\ndb-svc.yaml         docker-voting.yml          redis-svc.yaml     result-svc.yaml        vote-svc.yaml           worker-svc.yaml\n",
+        "heading_path": [
+          "`kompose convert`",
+          "Kubernetes `kompose convert` example"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 232,
+        "end_line": 235
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also provide multiple docker-compose files at the same time:",
+        "heading_path": [
+          "`kompose convert`",
+          "Kubernetes `kompose convert` example"
+        ],
+        "start_line": 237,
+        "end_line": 237
+      },
+      {
+        "type": "code_block",
+        "text": "kompose -f docker-compose.yml -f docker-guestbook.yml convert\n",
+        "heading_path": [
+          "`kompose convert`",
+          "Kubernetes `kompose convert` example"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 239,
+        "end_line": 241
+      },
+      {
+        "type": "code_block",
+        "text": "INFO Kubernetes file \"frontend-service.yaml\" created         \nINFO Kubernetes file \"mlbparks-service.yaml\" created         \nINFO Kubernetes file \"mongodb-service.yaml\" created          \nINFO Kubernetes file \"redis-master-service.yaml\" created     \nINFO Kubernetes file \"redis-slave-service.yaml\" created      \nINFO Kubernetes file \"frontend-deployment.yaml\" created      \nINFO Kubernetes file \"mlbparks-deployment.yaml\" created      \nINFO Kubernetes file \"mongodb-deployment.yaml\" created       \nINFO Kubernetes file \"mongodb-claim0-persistentvolumeclaim.yaml\" created\nINFO Kubernetes file \"redis-master-deployment.yaml\" created  \nINFO Kubernetes file \"redis-slave-deployment.yaml\" created   \n",
+        "heading_path": [
+          "`kompose convert`",
+          "Kubernetes `kompose convert` example"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 243,
+        "end_line": 255
+      },
+      {
+        "type": "code_block",
+        "text": "ls\n",
+        "heading_path": [
+          "`kompose convert`",
+          "Kubernetes `kompose convert` example"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 257,
+        "end_line": 259
+      },
+      {
+        "type": "code_block",
+        "text": "mlbparks-deployment.yaml  mongodb-service.yaml                       redis-slave-service.jsonmlbparks-service.yaml  \nfrontend-deployment.yaml  mongodb-claim0-persistentvolumeclaim.yaml  redis-master-service.yaml\nfrontend-service.yaml     mongodb-deployment.yaml                    redis-slave-deployment.yaml\nredis-master-deployment.yaml\n",
+        "heading_path": [
+          "`kompose convert`",
+          "Kubernetes `kompose convert` example"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 261,
+        "end_line": 266
+      },
+      {
+        "type": "paragraph",
+        "text": "When multiple docker-compose files are provided the configuration is merged. Any configuration that is common will be overridden by subsequent file.",
+        "heading_path": [
+          "`kompose convert`",
+          "Kubernetes `kompose convert` example"
+        ],
+        "start_line": 268,
+        "end_line": 268
+      },
+      {
+        "type": "code_block",
+        "text": "kompose --provider openshift --file docker-voting.yml convert\n",
+        "heading_path": [
+          "`kompose convert`",
+          "OpenShift `kompose convert` example"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 272,
+        "end_line": 274
+      },
+      {
+        "type": "code_block",
+        "text": "WARN [worker] Service cannot be created because of missing port.\nINFO OpenShift file \"vote-service.yaml\" created             \nINFO OpenShift file \"db-service.yaml\" created               \nINFO OpenShift file \"redis-service.yaml\" created            \nINFO OpenShift file \"result-service.yaml\" created           \nINFO OpenShift file \"vote-deploymentconfig.yaml\" created    \nINFO OpenShift file \"vote-imagestream.yaml\" created         \nINFO OpenShift file \"worker-deploymentconfig.yaml\" created  \nINFO OpenShift file \"worker-imagestream.yaml\" created       \nINFO OpenShift file \"db-deploymentconfig.yaml\" created      \nINFO OpenShift file \"db-imagestream.yaml\" created           \nINFO OpenShift file \"redis-deploymentconfig.yaml\" created   \nINFO OpenShift file \"redis-imagestream.yaml\" created        \nINFO OpenShift file \"result-deploymentconfig.yaml\" created  \nINFO OpenShift file \"result-imagestream.yaml\" created  \n",
+        "heading_path": [
+          "`kompose convert`",
+          "OpenShift `kompose convert` example"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 276,
+        "end_line": 292
+      },
+      {
+        "type": "paragraph",
+        "text": "It also supports creating buildconfig for build directive in a service. By default, it uses the remote repo for the current git branch as the source repo, and the current branch as the source branch for the build. You can specify a different source repo and branch using ``--build-repo`` and ``--build-branch`` options respectively.",
+        "heading_path": [
+          "`kompose convert`",
+          "OpenShift `kompose convert` example"
+        ],
+        "start_line": 294,
+        "end_line": 294
+      },
+      {
+        "type": "code_block",
+        "text": "kompose --provider openshift --file buildconfig/docker-compose.yml convert\n",
+        "heading_path": [
+          "`kompose convert`",
+          "OpenShift `kompose convert` example"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 296,
+        "end_line": 298
+      },
+      {
+        "type": "code_block",
+        "text": "WARN [foo] Service cannot be created because of missing port.\nINFO OpenShift Buildconfig using git@github.com:rtnpro/kompose.git::master as source.\nINFO OpenShift file \"foo-deploymentconfig.yaml\" created     \nINFO OpenShift file \"foo-imagestream.yaml\" created          \nINFO OpenShift file \"foo-buildconfig.yaml\" created\n",
+        "heading_path": [
+          "`kompose convert`",
+          "OpenShift `kompose convert` example"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 300,
+        "end_line": 306
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIf you are manually pushing the OpenShift artifacts using ``oc create -f``, you need to ensure that you push the imagestream artifact before the buildconfig artifact, to workaround this OpenShift issue: https://github.com/openshift/origin/issues/4518 .\n{{< /note >}}",
+        "heading_path": [
+          "`kompose convert`",
+          "OpenShift `kompose convert` example"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 308,
+        "end_line": 310
+      },
+      {
+        "type": "paragraph",
+        "text": "The default `kompose` transformation will generate Kubernetes [Deployments](/docs/concepts/workloads/controllers/deployment/) and [Services](/docs/concepts/services-networking/service/), in yaml format. You have alternative option to generate json with `-j`. Also, you can alternatively generate [Replication Controllers](/docs/concepts/workloads/controllers/replicationcontroller/) objects, [Daemon Sets](/docs/concepts/workloads/controllers/daemonset/), or [Helm](https://github.com/helm/helm) charts.",
+        "heading_path": [
+          "Alternative Conversions"
+        ],
+        "start_line": 314,
+        "end_line": 314
+      },
+      {
+        "type": "code_block",
+        "text": "kompose convert -j\nINFO Kubernetes file \"redis-svc.json\" created\nINFO Kubernetes file \"web-svc.json\" created\nINFO Kubernetes file \"redis-deployment.json\" created\nINFO Kubernetes file \"web-deployment.json\" created\n",
+        "heading_path": [
+          "Alternative Conversions"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 316,
+        "end_line": 322
+      },
+      {
+        "type": "paragraph",
+        "text": "The `*-deployment.json` files contain the Deployment objects.",
+        "heading_path": [
+          "Alternative Conversions"
+        ],
+        "start_line": 324,
+        "end_line": 324
+      },
+      {
+        "type": "code_block",
+        "text": "kompose convert --replication-controller\nINFO Kubernetes file \"redis-svc.yaml\" created\nINFO Kubernetes file \"web-svc.yaml\" created\nINFO Kubernetes file \"redis-replicationcontroller.yaml\" created\nINFO Kubernetes file \"web-replicationcontroller.yaml\" created\n",
+        "heading_path": [
+          "Alternative Conversions"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 326,
+        "end_line": 332
+      },
+      {
+        "type": "paragraph",
+        "text": "The `*-replicationcontroller.yaml` files contain the Replication Controller objects. If you want to specify replicas (default is 1), use `--replicas` flag: `kompose convert --replication-controller --replicas 3`.",
+        "heading_path": [
+          "Alternative Conversions"
+        ],
+        "start_line": 334,
+        "end_line": 334
+      },
+      {
+        "type": "code_block",
+        "text": "kompose convert --daemon-set\nINFO Kubernetes file \"redis-svc.yaml\" created\nINFO Kubernetes file \"web-svc.yaml\" created\nINFO Kubernetes file \"redis-daemonset.yaml\" created\nINFO Kubernetes file \"web-daemonset.yaml\" created\n",
+        "heading_path": [
+          "Alternative Conversions"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 336,
+        "end_line": 342
+      },
+      {
+        "type": "paragraph",
+        "text": "The `*-daemonset.yaml` files contain the DaemonSet objects.",
+        "heading_path": [
+          "Alternative Conversions"
+        ],
+        "start_line": 344,
+        "end_line": 344
+      },
+      {
+        "type": "paragraph",
+        "text": "If you want to generate a Chart to be used with [Helm](https://github.com/kubernetes/helm) run:",
+        "heading_path": [
+          "Alternative Conversions"
+        ],
+        "start_line": 346,
+        "end_line": 346
+      },
+      {
+        "type": "code_block",
+        "text": "kompose convert -c\n",
+        "heading_path": [
+          "Alternative Conversions"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 348,
+        "end_line": 350
+      },
+      {
+        "type": "code_block",
+        "text": "INFO Kubernetes file \"web-svc.yaml\" created\nINFO Kubernetes file \"redis-svc.yaml\" created\nINFO Kubernetes file \"web-deployment.yaml\" created\nINFO Kubernetes file \"redis-deployment.yaml\" created\nchart created in \"./docker-compose/\"\n",
+        "heading_path": [
+          "Alternative Conversions"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 352,
+        "end_line": 358
+      },
+      {
+        "type": "code_block",
+        "text": "tree docker-compose/\n",
+        "heading_path": [
+          "Alternative Conversions"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 360,
+        "end_line": 362
+      },
+      {
+        "type": "code_block",
+        "text": "docker-compose\n├── Chart.yaml\n├── README.md\n└── templates\n    ├── redis-deployment.yaml\n    ├── redis-svc.yaml\n    ├── web-deployment.yaml\n    └── web-svc.yaml\n",
+        "heading_path": [
+          "Alternative Conversions"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 364,
+        "end_line": 373
+      },
+      {
+        "type": "paragraph",
+        "text": "The chart structure is aimed at providing a skeleton for building your Helm charts.",
+        "heading_path": [
+          "Alternative Conversions"
+        ],
+        "start_line": 375,
+        "end_line": 375
+      },
+      {
+        "type": "paragraph",
+        "text": "`kompose` supports Kompose-specific labels within the `docker-compose.yml` file in order to explicitly define a service's behavior upon conversion.",
+        "heading_path": [
+          "Labels"
+        ],
+        "start_line": 379,
+        "end_line": 379
+      },
+      {
+        "type": "list_item",
+        "text": "`kompose.service.type` defines the type of service to be created.",
+        "heading_path": [
+          "Labels"
+        ],
+        "start_line": 381,
+        "end_line": 381
+      },
+      {
+        "type": "list_item",
+        "text": "For example:",
+        "heading_path": [
+          "Labels"
+        ],
+        "start_line": 383,
+        "end_line": 383
+      },
+      {
+        "type": "code_block",
+        "text": "version: \"2\"\nservices:\n  nginx:\n    image: nginx\n    dockerfile: foobar\n    build: ./foobar\n    cap_add:\n      - ALL\n    container_name: foobar\n    labels:\n      kompose.service.type: nodeport\n",
+        "heading_path": [
+          "Labels"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 385,
+        "end_line": 397
+      },
+      {
+        "type": "list_item",
+        "text": "`kompose.service.expose` defines if the service needs to be made accessible from outside the cluster or not. If the value is set to \"true\", the provider sets the endpoint automatically, and for any other value, the value is set as the hostname. If multiple ports are defined in a service, the first one is chosen to be the exposed.",
+        "heading_path": [
+          "Labels"
+        ],
+        "start_line": 399,
+        "end_line": 399
+      },
+      {
+        "type": "list_item",
+        "text": "For the Kubernetes provider, an ingress resource is created and it is assumed that an ingress controller has already been configured.",
+        "heading_path": [
+          "Labels"
+        ],
+        "start_line": 400,
+        "end_line": 400
+      },
+      {
+        "type": "list_item",
+        "text": "For the OpenShift provider, a route is created.",
+        "heading_path": [
+          "Labels"
+        ],
+        "start_line": 401,
+        "end_line": 401
+      },
+      {
+        "type": "list_item",
+        "text": "For example:",
+        "heading_path": [
+          "Labels"
+        ],
+        "start_line": 403,
+        "end_line": 403
+      },
+      {
+        "type": "code_block",
+        "text": "version: \"2\"\nservices:\n  web:\n    image: tuna/docker-counter23\n    ports:\n    - \"5000:5000\"\n    links:\n    - redis\n    labels:\n      kompose.service.expose: \"counter.example.com\"\n  redis:\n    image: redis:3.0\n    ports:\n    - \"6379\"\n",
+        "heading_path": [
+          "Labels"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 405,
+        "end_line": 420
+      },
+      {
+        "type": "paragraph",
+        "text": "The currently supported options are:",
+        "heading_path": [
+          "Labels"
+        ],
+        "start_line": 422,
+        "end_line": 422
+      },
+      {
+        "type": "table_cell",
+        "text": "Key",
+        "heading_path": [
+          "Labels"
+        ],
+        "start_line": 424,
+        "end_line": 424
+      },
+      {
+        "type": "table_cell",
+        "text": "Value",
+        "heading_path": [
+          "Labels"
+        ],
+        "start_line": 424,
+        "end_line": 424
+      },
+      {
+        "type": "table_cell",
+        "text": "kompose.service.type",
+        "heading_path": [
+          "Labels"
+        ],
+        "start_line": 426,
+        "end_line": 426
+      },
+      {
+        "type": "table_cell",
+        "text": "nodeport / clusterip / loadbalancer",
+        "heading_path": [
+          "Labels"
+        ],
+        "start_line": 426,
+        "end_line": 426
+      },
+      {
+        "type": "table_cell",
+        "text": "kompose.service.expose",
+        "heading_path": [
+          "Labels"
+        ],
+        "start_line": 427,
+        "end_line": 427
+      },
+      {
+        "type": "table_cell",
+        "text": "true / hostname",
+        "heading_path": [
+          "Labels"
+        ],
+        "start_line": 427,
+        "end_line": 427
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe `kompose.service.type` label should be defined with `ports` only, otherwise `kompose` will fail.\n{{< /note >}}",
+        "heading_path": [
+          "Labels"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 429,
+        "end_line": 431
+      },
+      {
+        "type": "paragraph",
+        "text": "If you want to create normal pods without controllers you can use `restart` construct of docker-compose to define that. Follow table below to see what happens on the `restart` value.",
+        "heading_path": [
+          "Restart"
+        ],
+        "start_line": 435,
+        "end_line": 435
+      },
+      {
+        "type": "table_cell",
+        "text": "`docker-compose` `restart`",
+        "heading_path": [
+          "Restart"
+        ],
+        "start_line": 437,
+        "end_line": 437
+      },
+      {
+        "type": "table_cell",
+        "text": "object created",
+        "heading_path": [
+          "Restart"
+        ],
+        "start_line": 437,
+        "end_line": 437
+      },
+      {
+        "type": "table_cell",
+        "text": "Pod `restartPolicy`",
+        "heading_path": [
+          "Restart"
+        ],
+        "start_line": 437,
+        "end_line": 437
+      },
+      {
+        "type": "table_cell",
+        "text": "`\"\"`",
+        "heading_path": [
+          "Restart"
+        ],
+        "start_line": 439,
+        "end_line": 439
+      },
+      {
+        "type": "table_cell",
+        "text": "controller object",
+        "heading_path": [
+          "Restart"
+        ],
+        "start_line": 439,
+        "end_line": 439
+      },
+      {
+        "type": "table_cell",
+        "text": "`Always`",
+        "heading_path": [
+          "Restart"
+        ],
+        "start_line": 439,
+        "end_line": 439
+      },
+      {
+        "type": "table_cell",
+        "text": "`always`",
+        "heading_path": [
+          "Restart"
+        ],
+        "start_line": 440,
+        "end_line": 440
+      },
+      {
+        "type": "table_cell",
+        "text": "controller object",
+        "heading_path": [
+          "Restart"
+        ],
+        "start_line": 440,
+        "end_line": 440
+      },
+      {
+        "type": "table_cell",
+        "text": "`Always`",
+        "heading_path": [
+          "Restart"
+        ],
+        "start_line": 440,
+        "end_line": 440
+      },
+      {
+        "type": "table_cell",
+        "text": "`on-failure`",
+        "heading_path": [
+          "Restart"
+        ],
+        "start_line": 441,
+        "end_line": 441
+      },
+      {
+        "type": "table_cell",
+        "text": "Pod",
+        "heading_path": [
+          "Restart"
+        ],
+        "start_line": 441,
+        "end_line": 441
+      },
+      {
+        "type": "table_cell",
+        "text": "`OnFailure`",
+        "heading_path": [
+          "Restart"
+        ],
+        "start_line": 441,
+        "end_line": 441
+      },
+      {
+        "type": "table_cell",
+        "text": "`no`",
+        "heading_path": [
+          "Restart"
+        ],
+        "start_line": 442,
+        "end_line": 442
+      },
+      {
+        "type": "table_cell",
+        "text": "Pod",
+        "heading_path": [
+          "Restart"
+        ],
+        "start_line": 442,
+        "end_line": 442
+      },
+      {
+        "type": "table_cell",
+        "text": "`Never`",
+        "heading_path": [
+          "Restart"
+        ],
+        "start_line": 442,
+        "end_line": 442
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe controller object could be `deployment` or `replicationcontroller`.\n{{< /note >}}",
+        "heading_path": [
+          "Restart"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 444,
+        "end_line": 446
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, the `pival` service will become pod down here. This container calculated value of `pi`.",
+        "heading_path": [
+          "Restart"
+        ],
+        "start_line": 448,
+        "end_line": 448
+      },
+      {
+        "type": "code_block",
+        "text": "version: '2'\n\nservices:\n  pival:\n    image: perl\n    command: [\"perl\",  \"-Mbignum=bpi\", \"-wle\", \"print bpi(2000)\"]\n    restart: \"on-failure\"\n",
+        "heading_path": [
+          "Restart"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 450,
+        "end_line": 458
+      },
+      {
+        "type": "paragraph",
+        "text": "If the Docker Compose file has a volume specified for a service, the Deployment (Kubernetes) or DeploymentConfig (OpenShift) strategy is changed to \"Recreate\" instead of \"RollingUpdate\" (default). This is done to avoid multiple instances of a service from accessing a volume at the same time.",
+        "heading_path": [
+          "Restart",
+          "Warning about Deployment Configurations"
+        ],
+        "start_line": 462,
+        "end_line": 462
+      },
+      {
+        "type": "paragraph",
+        "text": "If the Docker Compose file has service name with `_` in it (for example, `web_service`), then it will be replaced by `-` and the service name will be renamed accordingly (for example, `web-service`). Kompose does this because \"Kubernetes\" doesn't allow `_` in object name.",
+        "heading_path": [
+          "Restart",
+          "Warning about Deployment Configurations"
+        ],
+        "start_line": 464,
+        "end_line": 464
+      },
+      {
+        "type": "paragraph",
+        "text": "Please note that changing service name might break some `docker-compose` files.",
+        "heading_path": [
+          "Restart",
+          "Warning about Deployment Configurations"
+        ],
+        "start_line": 466,
+        "end_line": 466
+      },
+      {
+        "type": "paragraph",
+        "text": "Kompose supports Docker Compose versions: 1, 2 and 3. We have limited support on versions 2.1 and 3.2 due to their experimental nature.",
+        "heading_path": [
+          "Docker Compose Versions"
+        ],
+        "start_line": 470,
+        "end_line": 470
+      },
+      {
+        "type": "paragraph",
+        "text": "A full list on compatibility between all three versions is listed in our [conversion document](https://github.com/kubernetes/kompose/blob/master/docs/conversion.md) including a list of all incompatible Docker Compose keys.",
+        "heading_path": [
+          "Docker Compose Versions"
+        ],
+        "start_line": 472,
+        "end_line": 472
+      }
+    ]
+  }
+}

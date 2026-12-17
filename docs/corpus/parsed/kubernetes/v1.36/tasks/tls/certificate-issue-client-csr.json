@@ -1,0 +1,640 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-tls-certificate-issue-client-csr",
+  "topic": "certificate-issue-client-csr",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/tls/certificate-issue-client-csr.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/tls/certificate-issue-client-csr.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/tls/certificate-issue-client-csr.md",
+  "git_blob_sha": "890e7891aaea0a24110fac4d71e4cca447c52af9",
+  "size_bytes": 7067,
+  "retrieved_at_utc": "2026-11-20T21:56:41+00:00",
+  "sha256": "997623692f63d80531f39fcc2620e75fe623295879fe4d381124528261ada8e7",
+  "front_matter": {
+    "title": "Issue a Certificate for a Kubernetes API Client Using A CertificateSigningRequest",
+    "api_metadata": [
+      {
+        "apiVersion": "certificates.k8s.io/v1",
+        "kind": "CertificateSigningRequest",
+        "override_link_text": "CSR v1"
+      }
+    ],
+    "weight": 80
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 13
+  },
+  "title": "Issue a Certificate for a Kubernetes API Client Using A CertificateSigningRequest",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "level": 2,
+        "text": "Create private key",
+        "raw_text": "Create private key",
+        "heading_path": [
+          "Create private key"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "level": 2,
+        "text": "Create an X.509 certificate signing request",
+        "raw_text": "Create an X.509 certificate signing request {#create-x.509-certificatessigningrequest}",
+        "heading_path": [
+          "Create an X.509 certificate signing request"
+        ],
+        "anchor_id": "create-x.509-certificatessigningrequest",
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "level": 2,
+        "text": "Create a Kubernetes CertificateSigningRequest",
+        "raw_text": "Create a Kubernetes CertificateSigningRequest {#create-k8s-certificatessigningrequest}",
+        "heading_path": [
+          "Create a Kubernetes CertificateSigningRequest"
+        ],
+        "anchor_id": "create-k8s-certificatessigningrequest",
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "level": 2,
+        "text": "Approve the CertificateSigningRequest",
+        "raw_text": "Approve the CertificateSigningRequest {#approve-certificate-signing-request}",
+        "heading_path": [
+          "Approve the CertificateSigningRequest"
+        ],
+        "anchor_id": "approve-certificate-signing-request",
+        "start_line": 101,
+        "end_line": 101
+      },
+      {
+        "level": 2,
+        "text": "Get the certificate",
+        "raw_text": "Get the certificate",
+        "heading_path": [
+          "Get the certificate"
+        ],
+        "start_line": 117,
+        "end_line": 117
+      },
+      {
+        "level": 2,
+        "text": "Configure the certificate into kubeconfig",
+        "raw_text": "Configure the certificate into kubeconfig",
+        "heading_path": [
+          "Configure the certificate into kubeconfig"
+        ],
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "level": 2,
+        "text": "Create Role and RoleBinding",
+        "raw_text": "Create Role and RoleBinding",
+        "heading_path": [
+          "Create Role and RoleBinding"
+        ],
+        "start_line": 158,
+        "end_line": 158
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 180,
+        "end_line": 180
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes lets you use a public key infrastructure (PKI) to authenticate to your cluster\nas a client.",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 18
+      },
+      {
+        "type": "paragraph",
+        "text": "A few steps are required in order to get a normal user to be able to\nauthenticate and invoke an API. First, this user must have an [X.509](https://www.itu.int/rec/T-REC-X.509) certificate\nissued by an authority that your Kubernetes cluster trusts. The client must then present that certificate to the Kubernetes API.",
+        "heading_path": [],
+        "start_line": 20,
+        "end_line": 22
+      },
+      {
+        "type": "paragraph",
+        "text": "You use a [CertificateSigningRequest](/docs/reference/access-authn-authz/certificate-signing-requests/)\nas part of this process, and either you or some other principal must approve the request.",
+        "heading_path": [],
+        "start_line": 24,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "You will create a private key, and then get a certificate issued, and finally configure\nthat private key for a client.",
+        "heading_path": [],
+        "start_line": 28,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "list_item",
+        "text": "You need the `kubectl`, `openssl` and `base64` utilities.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "This page assumes you are using Kubernetes {{< glossary_tooltip term_id=\"rbac\" text=\"role based access control\" >}} (RBAC).\nIf you have alternative or additional security mechanisms around authorization, you need to account for those as well.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"rbac\" text=\"role based access control\" >}}"
+          }
+        ],
+        "start_line": 37,
+        "end_line": 38
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "In this step, you create a private key. You need to keep this document secret; anyone who has it can impersonate the user.",
+        "heading_path": [
+          "Create private key"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "code_block",
+        "text": "# Create a private key\nopenssl genrsa -out myuser.key 3072\n",
+        "heading_path": [
+          "Create private key"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 46,
+        "end_line": 49
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThis is not the same as the similarly-named CertificateSigningRequest API; the file you generate here goes into the\nCertificateSigningRequest.\n{{< /note >}}",
+        "heading_path": [
+          "Create an X.509 certificate signing request"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 53,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "It is important to set CN and O attribute of the CSR. CN is the name of the user and O is the group that this user will belong to.\nYou can refer to [RBAC](/docs/reference/access-authn-authz/rbac/) for standard groups.",
+        "heading_path": [
+          "Create an X.509 certificate signing request"
+        ],
+        "start_line": 58,
+        "end_line": 59
+      },
+      {
+        "type": "code_block",
+        "text": "# Change the common name \"myuser\" to the actual username that you want to use\nopenssl req -new -key myuser.key -out myuser.csr -subj \"/CN=myuser\"\n",
+        "heading_path": [
+          "Create an X.509 certificate signing request"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 61,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "Encode the CSR document using this command:",
+        "heading_path": [
+          "Create a Kubernetes CertificateSigningRequest"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "type": "code_block",
+        "text": "cat myuser.csr | base64 | tr -d \"\\n\"\n",
+        "heading_path": [
+          "Create a Kubernetes CertificateSigningRequest"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 70,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a [CertificateSigningRequest](/docs/reference/kubernetes-api/authentication-resources/certificate-signing-request-v1/)\nand submit it to a Kubernetes Cluster via kubectl. Below is a snippet of shell that you can use to generate the\nCertificateSigningRequest.",
+        "heading_path": [
+          "Create a Kubernetes CertificateSigningRequest"
+        ],
+        "start_line": 74,
+        "end_line": 76
+      },
+      {
+        "type": "code_block",
+        "text": "cat <<EOF | kubectl apply -f -\napiVersion: certificates.k8s.io/v1\nkind: CertificateSigningRequest\nmetadata:\n  name: myuser # example\nspec:\n  # This is an encoded CSR. Change this to the base64-encoded contents of myuser.csr\n  request: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURSBSRVFVRVNULS0tLS0KTUlJQ1ZqQ0NBVDRDQVFBd0VURVBNQTBHQTFVRUF3d0dZVzVuWld4aE1JSUJJakFOQmdrcWhraUc5dzBCQVFFRgpBQU9DQVE4QU1JSUJDZ0tDQVFFQTByczhJTHRHdTYxakx2dHhWTTJSVlRWMDNHWlJTWWw0dWluVWo4RElaWjBOCnR2MUZtRVFSd3VoaUZsOFEzcWl0Qm0wMUFSMkNJVXBGd2ZzSjZ4MXF3ckJzVkhZbGlBNVhwRVpZM3ExcGswSDQKM3Z3aGJlK1o2MVNrVHF5SVBYUUwrTWM5T1Nsbm0xb0R2N0NtSkZNMUlMRVI3QTVGZnZKOEdFRjJ6dHBoaUlFMwpub1dtdHNZb3JuT2wzc2lHQ2ZGZzR4Zmd4eW8ybmlneFNVekl1bXNnVm9PM2ttT0x1RVF6cXpkakJ3TFJXbWlECklmMXBMWnoyalVnald4UkhCM1gyWnVVV1d1T09PZnpXM01LaE8ybHEvZi9DdS8wYk83c0x0MCt3U2ZMSU91TFcKcW90blZtRmxMMytqTy82WDNDKzBERHk5aUtwbXJjVDBnWGZLemE1dHJRSURBUUFCb0FBd0RRWUpLb1pJaHZjTgpBUUVMQlFBRGdnRUJBR05WdmVIOGR4ZzNvK21VeVRkbmFjVmQ1N24zSkExdnZEU1JWREkyQTZ1eXN3ZFp1L1BVCkkwZXpZWFV0RVNnSk1IRmQycVVNMjNuNVJsSXJ3R0xuUXFISUh5VStWWHhsdnZsRnpNOVpEWllSTmU3QlJvYXgKQVlEdUI5STZXT3FYbkFvczFqRmxNUG5NbFpqdU5kSGxpT1BjTU1oNndLaTZzZFhpVStHYTJ2RUVLY01jSVUyRgpvU2djUWdMYTk0aEpacGk3ZnNMdm1OQUxoT045UHdNMGM1dVJVejV4T0dGMUtCbWRSeEgvbUNOS2JKYjFRQm1HCkkwYitEUEdaTktXTU0xMzhIQXdoV0tkNjVoVHdYOWl4V3ZHMkh4TG1WQzg0L1BHT0tWQW9FNkpsYWFHdTlQVmkKdjlOSjVaZlZrcXdCd0hKbzZXdk9xVlA3SVFjZmg3d0drWm89Ci0tLS0tRU5EIENFUlRJRklDQVRFIFJFUVVFU1QtLS0tLQo=\n  signerName: kubernetes.io/kube-apiserver-client\n  expirationSeconds: 86400  # one day\n  usages:\n  - client auth\nEOF\n",
+        "heading_path": [
+          "Create a Kubernetes CertificateSigningRequest"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 78,
+        "end_line": 92
+      },
+      {
+        "type": "paragraph",
+        "text": "Some points to note:",
+        "heading_path": [
+          "Create a Kubernetes CertificateSigningRequest"
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "type": "list_item",
+        "text": "`usages` has to be `client auth`",
+        "heading_path": [
+          "Create a Kubernetes CertificateSigningRequest"
+        ],
+        "start_line": 96,
+        "end_line": 96
+      },
+      {
+        "type": "list_item",
+        "text": "`expirationSeconds` could be made longer (i.e. `864000` for ten days) or shorter (i.e. `3600` for one hour).\nYou cannot request a duration shorter than 10 minutes.",
+        "heading_path": [
+          "Create a Kubernetes CertificateSigningRequest"
+        ],
+        "start_line": 97,
+        "end_line": 98
+      },
+      {
+        "type": "list_item",
+        "text": "`request` is the base64 encoded value of the CSR file content.",
+        "heading_path": [
+          "Create a Kubernetes CertificateSigningRequest"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "type": "paragraph",
+        "text": "Use kubectl to find the CSR you made, and manually approve it.",
+        "heading_path": [
+          "Approve the CertificateSigningRequest"
+        ],
+        "start_line": 103,
+        "end_line": 103
+      },
+      {
+        "type": "paragraph",
+        "text": "Get the list of CSRs:",
+        "heading_path": [
+          "Approve the CertificateSigningRequest"
+        ],
+        "start_line": 105,
+        "end_line": 105
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get csr\n",
+        "heading_path": [
+          "Approve the CertificateSigningRequest"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 107,
+        "end_line": 109
+      },
+      {
+        "type": "paragraph",
+        "text": "Approve the CSR:",
+        "heading_path": [
+          "Approve the CertificateSigningRequest"
+        ],
+        "start_line": 111,
+        "end_line": 111
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl certificate approve myuser\n",
+        "heading_path": [
+          "Approve the CertificateSigningRequest"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 113,
+        "end_line": 115
+      },
+      {
+        "type": "paragraph",
+        "text": "Retrieve the certificate from the CSR, to check it looks OK.",
+        "heading_path": [
+          "Get the certificate"
+        ],
+        "start_line": 119,
+        "end_line": 119
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get csr/myuser -o yaml\n",
+        "heading_path": [
+          "Get the certificate"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 121,
+        "end_line": 123
+      },
+      {
+        "type": "paragraph",
+        "text": "The certificate value is in Base64-encoded format under `.status.certificate`.",
+        "heading_path": [
+          "Get the certificate"
+        ],
+        "start_line": 125,
+        "end_line": 125
+      },
+      {
+        "type": "paragraph",
+        "text": "Export the issued certificate from the CertificateSigningRequest.",
+        "heading_path": [
+          "Get the certificate"
+        ],
+        "start_line": 127,
+        "end_line": 127
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get csr myuser -o jsonpath='{.status.certificate}'| base64 -d > myuser.crt\n",
+        "heading_path": [
+          "Get the certificate"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 129,
+        "end_line": 131
+      },
+      {
+        "type": "paragraph",
+        "text": "The next step is to add this user into the kubeconfig file.",
+        "heading_path": [
+          "Configure the certificate into kubeconfig"
+        ],
+        "start_line": 135,
+        "end_line": 135
+      },
+      {
+        "type": "paragraph",
+        "text": "First, you need to add new credentials:",
+        "heading_path": [
+          "Configure the certificate into kubeconfig"
+        ],
+        "start_line": 137,
+        "end_line": 137
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl config set-credentials myuser --client-key=myuser.key --client-certificate=myuser.crt --embed-certs=true\n\n",
+        "heading_path": [
+          "Configure the certificate into kubeconfig"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 139,
+        "end_line": 142
+      },
+      {
+        "type": "paragraph",
+        "text": "Then, you need to add the context:",
+        "heading_path": [
+          "Configure the certificate into kubeconfig"
+        ],
+        "start_line": 144,
+        "end_line": 144
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl config set-context myuser --cluster=kubernetes --user=myuser\n",
+        "heading_path": [
+          "Configure the certificate into kubeconfig"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 146,
+        "end_line": 148
+      },
+      {
+        "type": "paragraph",
+        "text": "To test it:",
+        "heading_path": [
+          "Configure the certificate into kubeconfig"
+        ],
+        "start_line": 150,
+        "end_line": 150
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl --context myuser auth whoami\n",
+        "heading_path": [
+          "Configure the certificate into kubeconfig"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 152,
+        "end_line": 154
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see output confirming that you are “myuser“.",
+        "heading_path": [
+          "Configure the certificate into kubeconfig"
+        ],
+        "start_line": 156,
+        "end_line": 156
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIf you don't use Kubernetes RBAC, skip this step and make the appropriate changes for the authorization mechanism\nyour cluster actually uses.\n{{< /note >}}",
+        "heading_path": [
+          "Create Role and RoleBinding"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 160,
+        "end_line": 163
+      },
+      {
+        "type": "paragraph",
+        "text": "With the certificate created it is time to define the Role and RoleBinding for\nthis user to access Kubernetes cluster resources.",
+        "heading_path": [
+          "Create Role and RoleBinding"
+        ],
+        "start_line": 165,
+        "end_line": 166
+      },
+      {
+        "type": "paragraph",
+        "text": "This is a sample command to create a Role for this new user:",
+        "heading_path": [
+          "Create Role and RoleBinding"
+        ],
+        "start_line": 168,
+        "end_line": 168
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create role developer --verb=create --verb=get --verb=list --verb=update --verb=delete --resource=pods\n",
+        "heading_path": [
+          "Create Role and RoleBinding"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 170,
+        "end_line": 172
+      },
+      {
+        "type": "paragraph",
+        "text": "This is a sample command to create a RoleBinding for this new user:",
+        "heading_path": [
+          "Create Role and RoleBinding"
+        ],
+        "start_line": 174,
+        "end_line": 174
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create rolebinding developer-binding-myuser --role=developer --user=myuser\n",
+        "heading_path": [
+          "Create Role and RoleBinding"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 176,
+        "end_line": 178
+      },
+      {
+        "type": "list_item",
+        "text": "Read [Manage TLS Certificates in a Cluster](/docs/tasks/tls/managing-tls-in-a-cluster/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 182,
+        "end_line": 182
+      },
+      {
+        "type": "list_item",
+        "text": "For details of X.509 itself, refer to [RFC 5280](https://tools.ietf.org/html/rfc5280#section-3.1) section 3.1",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 183,
+        "end_line": 183
+      },
+      {
+        "type": "list_item",
+        "text": "For information on the syntax of PKCS#10 certificate signing requests, refer to [RFC 2986](https://tools.ietf.org/html/rfc2986)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 184,
+        "end_line": 184
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [ClusterTrustBundles](/docs/reference/access-authn-authz/certificate-signing-requests/#cluster-trust-bundles)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 185,
+        "end_line": 185
+      }
+    ]
+  }
+}

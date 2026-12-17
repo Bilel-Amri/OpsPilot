@@ -1,0 +1,456 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-job-indexed-parallel-processing-static",
+  "topic": "indexed-parallel-processing-static",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/job/indexed-parallel-processing-static.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/job/indexed-parallel-processing-static.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/job/indexed-parallel-processing-static.md",
+  "git_blob_sha": "520c72f6c2e4d31e1456b9d05e9da93f43050bfe",
+  "size_bytes": 7136,
+  "retrieved_at_utc": "2026-11-20T21:56:28+00:00",
+  "sha256": "848368ee8d21739b40a7668e573cbb611829f398ad37701316cad9e15247dc19",
+  "front_matter": {
+    "title": "Indexed Job for Parallel Processing with Static Work Assignment",
+    "content_type": "task",
+    "min-kubernetes-server-version": "v1.21",
+    "weight": 30
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 6
+  },
+  "title": "Indexed Job for Parallel Processing with Static Work Assignment",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "level": 2,
+        "text": "Choose an approach",
+        "raw_text": "Choose an approach",
+        "heading_path": [
+          "Choose an approach"
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "level": 2,
+        "text": "Define an Indexed Job",
+        "raw_text": "Define an Indexed Job",
+        "heading_path": [
+          "Define an Indexed Job"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "level": 2,
+        "text": "Running the Job",
+        "raw_text": "Running the Job",
+        "heading_path": [
+          "Running the Job"
+        ],
+        "start_line": 97,
+        "end_line": 97
+      }
+    ],
+    "blocks": [
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.24\" state=\"stable\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.24\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "In this example, you will run a Kubernetes Job that uses multiple parallel\nworker processes.\nEach worker is a different container running in its own Pod. The Pods have an\n_index number_ that the control plane sets automatically, which allows each Pod\nto identify which part of the overall task to work on.",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 17
+      },
+      {
+        "type": "paragraph",
+        "text": "The pod index is available in the {{< glossary_tooltip text=\"annotation\" term_id=\"annotation\" >}}\n`batch.kubernetes.io/job-completion-index` as a string representing its\ndecimal value. In order for the containerized task process to obtain this index,\nyou can publish the value of the annotation using the [downward API](/docs/concepts/workloads/pods/downward-api/)\nmechanism.\nFor convenience, the control plane automatically sets the downward API to\nexpose the index in the `JOB_COMPLETION_INDEX` environment variable.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"annotation\" term_id=\"annotation\" >}}"
+          }
+        ],
+        "start_line": 19,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is an overview of the steps in this example:",
+        "heading_path": [],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "list_item",
+        "text": "**Define a Job manifest using indexed completion**.\nThe downward API allows you to pass the pod index annotation as an\nenvironment variable or file to the container.",
+        "heading_path": [],
+        "start_line": 29,
+        "end_line": 31
+      },
+      {
+        "type": "list_item",
+        "text": "**Start an `Indexed` Job based on that manifest**.",
+        "heading_path": [],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "You should already be familiar with the basic,\nnon-parallel, use of [Job](/docs/concepts/workloads/controllers/job/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 36,
+        "end_line": 37
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "paragraph",
+        "text": "To access the work item from the worker program, you have a few options:",
+        "heading_path": [
+          "Choose an approach"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "type": "list_item",
+        "text": "Read the `JOB_COMPLETION_INDEX` environment variable. The Job\n{{< glossary_tooltip text=\"controller\" term_id=\"controller\" >}}\nautomatically links this variable to the annotation containing the completion\nindex.",
+        "heading_path": [
+          "Choose an approach"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"controller\" term_id=\"controller\" >}}"
+          }
+        ],
+        "start_line": 47,
+        "end_line": 50
+      },
+      {
+        "type": "list_item",
+        "text": "Read a file that contains the completion index.",
+        "heading_path": [
+          "Choose an approach"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "type": "list_item",
+        "text": "Assuming that you can't modify the program, you can wrap it with a script\nthat reads the index using any of the methods above and converts it into\nsomething that the program can use as input.",
+        "heading_path": [
+          "Choose an approach"
+        ],
+        "start_line": 52,
+        "end_line": 54
+      },
+      {
+        "type": "paragraph",
+        "text": "For this example, imagine that you chose option 3 and you want to run the\n[rev](https://man7.org/linux/man-pages/man1/rev.1.html) utility. This\nprogram accepts a file as an argument and prints its content reversed.",
+        "heading_path": [
+          "Choose an approach"
+        ],
+        "start_line": 56,
+        "end_line": 58
+      },
+      {
+        "type": "code_block",
+        "text": "rev data.txt\n",
+        "heading_path": [
+          "Choose an approach"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 60,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "You'll use the `rev` tool from the\n[`busybox`](https://hub.docker.com/_/busybox) container image.",
+        "heading_path": [
+          "Choose an approach"
+        ],
+        "start_line": 64,
+        "end_line": 65
+      },
+      {
+        "type": "paragraph",
+        "text": "As this is only an example, each Pod only does a tiny piece of work (reversing a short\nstring). In a real workload you might, for example, create a Job that represents\n the\ntask of producing 60 seconds of video based on scene data.\nEach work item in the video rendering Job would be to render a particular\nframe of that video clip. Indexed completion would mean that each Pod in\nthe Job knows which frame to render and publish, by counting frames from\nthe start of the clip.",
+        "heading_path": [
+          "Choose an approach"
+        ],
+        "start_line": 67,
+        "end_line": 74
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is a sample Job manifest that uses `Indexed` completion mode:",
+        "heading_path": [
+          "Define an Indexed Job"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample language=\"yaml\" file=\"application/job/indexed-job.yaml\" %}}",
+        "heading_path": [
+          "Define an Indexed Job"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample language=\"yaml\" file=\"application/job/indexed-job.yaml\" %}}"
+          }
+        ],
+        "start_line": 80,
+        "end_line": 80
+      },
+      {
+        "type": "paragraph",
+        "text": "In the example above, you use the builtin `JOB_COMPLETION_INDEX` environment\nvariable set by the Job controller for all containers. An [init container](/docs/concepts/workloads/pods/init-containers/)\nmaps the index to a static value and writes it to a file that is shared with the\ncontainer running the worker through an [emptyDir volume](/docs/concepts/storage/volumes/#emptydir).\nOptionally, you can [define your own environment variable through the downward\nAPI](/docs/tasks/inject-data-application/environment-variable-expose-pod-information/)\nto publish the index to containers. You can also choose to load a list of values\nfrom a [ConfigMap as an environment variable or file](/docs/tasks/configure-pod-container/configure-pod-configmap/).",
+        "heading_path": [
+          "Define an Indexed Job"
+        ],
+        "start_line": 82,
+        "end_line": 89
+      },
+      {
+        "type": "paragraph",
+        "text": "Alternatively, you can directly [use the downward API to pass the annotation\nvalue as a volume file](/docs/tasks/inject-data-application/downward-api-volume-expose-pod-information/#store-pod-fields),\nlike shown in the following example:",
+        "heading_path": [
+          "Define an Indexed Job"
+        ],
+        "start_line": 91,
+        "end_line": 93
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample language=\"yaml\" file=\"application/job/indexed-job-vol.yaml\" %}}",
+        "heading_path": [
+          "Define an Indexed Job"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample language=\"yaml\" file=\"application/job/indexed-job-vol.yaml\" %}}"
+          }
+        ],
+        "start_line": 95,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "Now run the Job:",
+        "heading_path": [
+          "Running the Job"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "type": "code_block",
+        "text": "# This uses the first approach (relying on $JOB_COMPLETION_INDEX)\nkubectl apply -f https://kubernetes.io/examples/application/job/indexed-job.yaml\n",
+        "heading_path": [
+          "Running the Job"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 101,
+        "end_line": 104
+      },
+      {
+        "type": "paragraph",
+        "text": "When you create this Job, the control plane creates a series of Pods, one for each index you specified. The value of `.spec.parallelism` determines how many can run at once whereas `.spec.completions` determines how many Pods the Job creates in total.",
+        "heading_path": [
+          "Running the Job"
+        ],
+        "start_line": 106,
+        "end_line": 106
+      },
+      {
+        "type": "paragraph",
+        "text": "Because `.spec.parallelism` is less than `.spec.completions`, the control plane waits for some of the first Pods to complete before starting more of them.",
+        "heading_path": [
+          "Running the Job"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "type": "paragraph",
+        "text": "You can wait for the Job to succeed, with a timeout:",
+        "heading_path": [
+          "Running the Job"
+        ],
+        "start_line": 110,
+        "end_line": 110
+      },
+      {
+        "type": "code_block",
+        "text": "# The check for condition name is case insensitive\nkubectl wait --for=condition=complete --timeout=300s job/indexed-job\n",
+        "heading_path": [
+          "Running the Job"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 111,
+        "end_line": 114
+      },
+      {
+        "type": "paragraph",
+        "text": "Now, describe the Job and check that it was successful.",
+        "heading_path": [
+          "Running the Job"
+        ],
+        "start_line": 116,
+        "end_line": 116
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe jobs/indexed-job\n",
+        "heading_path": [
+          "Running the Job"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 119,
+        "end_line": 121
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Running the Job"
+        ],
+        "start_line": 123,
+        "end_line": 123
+      },
+      {
+        "type": "code_block",
+        "text": "Name:              indexed-job\nNamespace:         default\nSelector:          controller-uid=bf865e04-0b67-483b-9a90-74cfc4c3e756\nLabels:            controller-uid=bf865e04-0b67-483b-9a90-74cfc4c3e756\n                   job-name=indexed-job\nAnnotations:       <none>\nParallelism:       3\nCompletions:       5\nStart Time:        Thu, 11 Mar 2021 15:47:34 +0000\nPods Statuses:     2 Running / 3 Succeeded / 0 Failed\nCompleted Indexes: 0-2\nPod Template:\n  Labels:  controller-uid=bf865e04-0b67-483b-9a90-74cfc4c3e756\n           job-name=indexed-job\n  Init Containers:\n   input:\n    Image:      docker.io/library/bash\n    Port:       <none>\n    Host Port:  <none>\n    Command:\n      bash\n      -c\n      items=(foo bar baz qux xyz)\n      echo ${items[$JOB_COMPLETION_INDEX]} > /input/data.txt\n\n    Environment:  <none>\n    Mounts:\n      /input from input (rw)\n  Containers:\n   worker:\n    Image:      docker.io/library/busybox\n    Port:       <none>\n    Host Port:  <none>\n    Command:\n      rev\n      /input/data.txt\n    Environment:  <none>\n    Mounts:\n      /input from input (rw)\n  Volumes:\n   input:\n    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)\n    Medium:\n    SizeLimit:  <unset>\nEvents:\n  Type    Reason            Age   From            Message\n  ----    ------            ----  ----            -------\n  Normal  SuccessfulCreate  4s    job-controller  Created pod: indexed-job-njkjj\n  Normal  SuccessfulCreate  4s    job-controller  Created pod: indexed-job-9kd4h\n  Normal  SuccessfulCreate  4s    job-controller  Created pod: indexed-job-qjwsz\n  Normal  SuccessfulCreate  1s    job-controller  Created pod: indexed-job-fdhq5\n  Normal  SuccessfulCreate  1s    job-controller  Created pod: indexed-job-ncslj\n",
+        "heading_path": [
+          "Running the Job"
+        ],
+        "info": "",
+        "start_line": 125,
+        "end_line": 178
+      },
+      {
+        "type": "paragraph",
+        "text": "In this example, you run the Job with custom values for each index. You can\ninspect the output of one of the pods:",
+        "heading_path": [
+          "Running the Job"
+        ],
+        "start_line": 180,
+        "end_line": 181
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl logs indexed-job-fdhq5 # Change this to match the name of a Pod from that Job\n",
+        "heading_path": [
+          "Running the Job"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 183,
+        "end_line": 185
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Running the Job"
+        ],
+        "start_line": 188,
+        "end_line": 188
+      },
+      {
+        "type": "code_block",
+        "text": "xuq\n",
+        "heading_path": [
+          "Running the Job"
+        ],
+        "info": "",
+        "start_line": 190,
+        "end_line": 192
+      }
+    ]
+  }
+}

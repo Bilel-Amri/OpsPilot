@@ -1,0 +1,213 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-workloads-pods-scheduling-group",
+  "topic": "scheduling-group",
+  "domain_ids": [
+    "workloads-and-containers"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/workloads/pods/scheduling-group.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/workloads/pods/scheduling-group.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/workloads/pods/scheduling-group.md",
+  "git_blob_sha": "f3fbb72a979f1c7a90c5a8eaad645aeda780bf1a",
+  "size_bytes": 2394,
+  "retrieved_at_utc": "2026-11-20T21:55:14+00:00",
+  "sha256": "3df7a466c977305f52d146f9a3dbcd49f7c35c1080fd045842b29cc144e07818",
+  "front_matter": {
+    "title": "Scheduling Group",
+    "content_type": "concept",
+    "weight": 90
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Scheduling Group",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Specifying a scheduling group",
+        "raw_text": "Specifying a scheduling group",
+        "heading_path": [
+          "Specifying a scheduling group"
+        ],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "level": 2,
+        "text": "Behavior",
+        "raw_text": "Behavior",
+        "heading_path": [
+          "Behavior"
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "level": 2,
+        "text": "Missing PodGroup reference",
+        "raw_text": "Missing PodGroup reference",
+        "heading_path": [
+          "Missing PodGroup reference"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"GenericWorkload\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"GenericWorkload\" >}}"
+          }
+        ],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "paragraph",
+        "text": "You can link a `Pod` to a [PodGroup](/docs/concepts/workloads/podgroup-api/) to indicate\nthat the `Pod` belongs to a group of `Pods` scheduled together. This enables the scheduler\nto apply group-level policies such as gang scheduling rather than treating each `Pod` independently.",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 12
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "When the [`GenericWorkload`](/docs/reference/command-line-tools-reference/feature-gates/#GenericWorkload)\nfeature gate is enabled,\nyou can set the `spec.schedulingGroup` field in your `Pod` manifest. This field establishes a link to a specific `PodGroup` object in the same namespace by name.",
+        "heading_path": [
+          "Specifying a scheduling group"
+        ],
+        "start_line": 18,
+        "end_line": 20
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: worker-0\n  namespace: some-ns\nspec:\n  schedulingGroup:\n    podGroupName: training-worker-0\n  containers:\n  - name: ml-worker\n    image: training:v1\n",
+        "heading_path": [
+          "Specifying a scheduling group"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 22,
+        "end_line": 34
+      },
+      {
+        "type": "paragraph",
+        "text": "The `schedulingGroup` field is immutable. Once set, a `Pod` cannot be moved to a\ndifferent `PodGroup`.",
+        "heading_path": [
+          "Specifying a scheduling group"
+        ],
+        "start_line": 36,
+        "end_line": 37
+      },
+      {
+        "type": "paragraph",
+        "text": "When you set `spec.schedulingGroup`, the scheduler looks up the referenced\n[PodGroup](/docs/concepts/workloads/podgroup-api/) and applies the\n[scheduling policy](/docs/concepts/workloads/workload-api/policies/) defined in it:",
+        "heading_path": [
+          "Behavior"
+        ],
+        "start_line": 41,
+        "end_line": 43
+      },
+      {
+        "type": "list_item",
+        "text": "If the `PodGroup` uses the `basic` policy, each `Pod` is scheduled independently using\nstandard Kubernetes behavior. The grouping is used as group-level label.",
+        "heading_path": [
+          "Behavior"
+        ],
+        "start_line": 45,
+        "end_line": 46
+      },
+      {
+        "type": "list_item",
+        "text": "If the `PodGroup` uses the `gang` policy, the `Pod` enters an \"all-or-nothing\" scheduling\nlifecycle. The scheduler tries to place at least `minCount` `Pods` in the group\nsimultaneously; none of them bind to nodes unless the minimum is met.",
+        "heading_path": [
+          "Behavior"
+        ],
+        "start_line": 47,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "If a `Pod` references a `PodGroup` that does not yet exist, the `Pod` remains pending.\nThe scheduler automatically reconsiders the `Pod` once the `PodGroup` is created.",
+        "heading_path": [
+          "Missing PodGroup reference"
+        ],
+        "start_line": 53,
+        "end_line": 54
+      },
+      {
+        "type": "paragraph",
+        "text": "This applies regardless of whether the eventual policy is `basic` or `gang`,\nbecause the scheduler requires the `PodGroup` to determine the policy.",
+        "heading_path": [
+          "Missing PodGroup reference"
+        ],
+        "start_line": 56,
+        "end_line": 57
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about the [PodGroup API](/docs/concepts/workloads/podgroup-api/) and its lifecycle.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 61,
+        "end_line": 61
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [PodGroup scheduling policies](/docs/concepts/workloads/workload-api/policies/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 62,
+        "end_line": 62
+      },
+      {
+        "type": "list_item",
+        "text": "Understand the [gang scheduling](/docs/concepts/scheduling-eviction/gang-scheduling/) algorithm.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 63,
+        "end_line": 63
+      }
+    ]
+  }
+}

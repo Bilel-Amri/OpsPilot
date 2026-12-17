@@ -1,0 +1,477 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-scheduling-eviction-workload-aware-preemption",
+  "topic": "workload-aware-preemption",
+  "domain_ids": [
+    "scheduling-and-resources"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/scheduling-eviction/workload-aware-preemption.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/scheduling-eviction/workload-aware-preemption.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/scheduling-eviction/workload-aware-preemption.md",
+  "git_blob_sha": "c380be0c275008d8705bc610f9ec1d114e6df859",
+  "size_bytes": 6682,
+  "retrieved_at_utc": "2026-11-20T21:57:34+00:00",
+  "sha256": "52c0c2d7895560e8abe4b3ecfd2386ee066f69424558ac973affa20e4ec9a7b0",
+  "front_matter": {
+    "title": "Workload-Aware Preemption",
+    "content_type": "concept",
+    "weight": 80
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Workload-Aware Preemption",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "How it works",
+        "raw_text": "How it works",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "level": 3,
+        "text": "Reprieval algorithm",
+        "raw_text": "Reprieval algorithm",
+        "heading_path": [
+          "How it works",
+          "Reprieval algorithm"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "level": 3,
+        "text": "Preemption for CompositePodGroups",
+        "raw_text": "Preemption for CompositePodGroups",
+        "heading_path": [
+          "How it works",
+          "Preemption for CompositePodGroups"
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 122,
+        "end_line": 122
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"GenericWorkload\">}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"GenericWorkload\">}}"
+          }
+        ],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIn v1.36, the workload-aware preemption logic was gated by\n`WorkloadAwarePreemption` feature gate. This feature gate was merged into\n`GenericWorkload` feature gate in v1.37.\n{{< /note >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 11,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "Workload-aware preemption introduces a preemption mechanism specifically designed for PodGroups.\nWhen a PodGroup cannot be scheduled, the scheduler utilizes a preemption logic that tries to\nmake scheduling of this PodGroup possible. This approach is used exclusively during PodGroup scheduling\nand replaces the default preemption mechanism for pods from a given PodGroup.",
+        "heading_path": [],
+        "start_line": 18,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "When this feature is enabled, the scheduler treats the PodGroup as a single preemptor unit,\nrather than evaluating individual pods from a PodGroup in isolation. To make room for the pending pods in the group,\nit searches for victims across the entire cluster,\nand knows how to treat and preempt other PodGroups as victims according to their disruption modes.",
+        "heading_path": [],
+        "start_line": 23,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "This feature is coupled with [Gang Scheduling](/docs/concepts/scheduling-eviction/gang-scheduling/)\nand depends on the [Workload API](/docs/concepts/workloads/workload-api/).\nEnsure the [`scheduling.k8s.io/v1beta1`]{{< glossary_tooltip text=\"API group\" term_id=\"api-group\" >}} is enabled in the cluster.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"API group\" term_id=\"api-group\" >}}"
+          }
+        ],
+        "start_line": 28,
+        "end_line": 30
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "The workload-aware preemption process follows the same principles\nas [default preemption](/docs/concepts/scheduling-eviction/pod-priority-preemption/#preemption)\nwith a few differences:",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 36,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "Cluster-wide domain: Instead of evaluating preemption node by node,\nthe scheduler evaluates the entire cluster as a single domain.\nIt selects a set of victims across multiple nodes that can be removed\nto make enough room for the preemptor PodGroup to be scheduled.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 40,
+        "end_line": 43
+      },
+      {
+        "type": "list_item",
+        "text": "Victim importance hierarchy: The scheduler decides which preemption units\n(individual pods or PodGroups) are more critical and should be spared from preemption\nusing a strict hierarchy:",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 45,
+        "end_line": 47
+      },
+      {
+        "type": "list_item",
+        "text": "Priority: Higher priority units are always more important.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 48,
+        "end_line": 48
+      },
+      {
+        "type": "list_item",
+        "text": "Workload type: PodGroups are considered more important than individual Pods of the same priority.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "type": "list_item",
+        "text": "Group size (PodGroups): If both units are PodGroups,\nthe one with more members (larger size) is considered more important.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 50,
+        "end_line": 51
+      },
+      {
+        "type": "list_item",
+        "text": "Start time: Units that started earlier are more important.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 52,
+        "end_line": 52
+      },
+      {
+        "type": "list_item",
+        "text": "Pod group priority and disruption: The scheduler considers the specific\n[priority and disruption mode](/docs/concepts/workloads/workload-api/disruption-and-priority/) of a PodGroup\nto evaluate if and how its pods can be preempted during preemption events.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 54,
+        "end_line": 56
+      },
+      {
+        "type": "list_item",
+        "text": "Performance and optimality considerations: For the performance reasons,\nthe workload-aware preemption first simulates removal all potential victims and \nruns the scheduling once. It then tries to reprieve as many victims as possible\nfor selected placement. This trade off means that there may exists an alternative placement\ncausing less preemptions, but it is not selected by the scheduler due to performance reasons.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 58,
+        "end_line": 62
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nWhen scheduling a single Pod, the default pod preemption applies.\nIn v1.36, when the scheduler performs a default preemption for a single Pod\nand it attempts to preempt a Pod belonging to a PodGroup, it does **not**\nrespect the `priority` or `disruptionMode` fields of that PodGroup. \nThis limitation no longer applies in v1.37.\n{{< /note >}}",
+        "heading_path": [
+          "How it works"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 64,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "When running workload-aware preemption, the scheduler runs the simulation where it removes potential preemption victims\nand runs the pod group scheduling algorithm. It then tries to reprieve as many victims as possible for returned placement.\nTo do that, the scheduler reuses the CycleStates from pod group scheduling. For each of the potential victims,\nsorted by their importance, the scheduler:",
+        "heading_path": [
+          "How it works",
+          "Reprieval algorithm"
+        ],
+        "start_line": 74,
+        "end_line": 77
+      },
+      {
+        "type": "list_item",
+        "text": "Adds victim pods back to their nodes and CycleStates of preemptor pods.",
+        "heading_path": [
+          "How it works",
+          "Reprieval algorithm"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "type": "list_item",
+        "text": "For each pod in the PodGroup (in the same order as in scheduling algorithm):",
+        "heading_path": [
+          "How it works",
+          "Reprieval algorithm"
+        ],
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "type": "list_item",
+        "text": "Runs Filter plugins for the pod on its proposed node",
+        "heading_path": [
+          "How it works",
+          "Reprieval algorithm"
+        ],
+        "start_line": 80,
+        "end_line": 80
+      },
+      {
+        "type": "list_item",
+        "text": "Adds the pod to its proposed node",
+        "heading_path": [
+          "How it works",
+          "Reprieval algorithm"
+        ],
+        "start_line": 81,
+        "end_line": 81
+      },
+      {
+        "type": "list_item",
+        "text": "Runs Reserve plugins for the pod on its proposed node",
+        "heading_path": [
+          "How it works",
+          "Reprieval algorithm"
+        ],
+        "start_line": 82,
+        "end_line": 82
+      },
+      {
+        "type": "paragraph",
+        "text": "If for each pod, the Filtering passes, the victim pods are kept on their nodes.",
+        "heading_path": [
+          "How it works",
+          "Reprieval algorithm"
+        ],
+        "start_line": 84,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "If filtering fails for at least one pod, victim pods are removed from CycleStates and node.",
+        "heading_path": [
+          "How it works",
+          "Reprieval algorithm"
+        ],
+        "start_line": 86,
+        "end_line": 86
+      },
+      {
+        "type": "paragraph",
+        "text": "In both cases the scheduler preemptor pods are removed from their nodes and their Unreserve is called,\nso the next reprieval attempt can validate scheduling of PodGroup. The scheduler then proceeds with\nanother potential victim until all victims are processed.",
+        "heading_path": [
+          "How it works",
+          "Reprieval algorithm"
+        ],
+        "start_line": 88,
+        "end_line": 90
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"CompositePodGroup\" >}}",
+        "heading_path": [
+          "How it works",
+          "Preemption for CompositePodGroups"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"CompositePodGroup\" >}}"
+          }
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "type": "paragraph",
+        "text": "When the [`CompositePodGroup`](/docs/reference/command-line-tools-reference/feature-gates/#CompositePodGroup)\nfeature gate and the `scheduling.k8s.io/v1alpha3` {{< glossary_tooltip text=\"API group\" term_id=\"api-group\" >}}\nare enabled, workload-aware preemption provides support for `CompositePodGroups` as well.",
+        "heading_path": [
+          "How it works",
+          "Preemption for CompositePodGroups"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"API group\" term_id=\"api-group\" >}}"
+          }
+        ],
+        "start_line": 96,
+        "end_line": 98
+      },
+      {
+        "type": "paragraph",
+        "text": "The underlying preemption mechanism is the same as for `PodGroups` - if the scheduler needs to free\nup capacity to place the root `CompositePodGroup`, it evaluates preemption for the entire group\nhierarchy, rather than for individual pods.",
+        "heading_path": [
+          "How it works",
+          "Preemption for CompositePodGroups"
+        ],
+        "start_line": 100,
+        "end_line": 102
+      },
+      {
+        "type": "paragraph",
+        "text": "`CompositePodGroups` can be selected as preemption victims as well. The victim selection process is\nadjusted to take `CompositePodGroups` into account in the following way:",
+        "heading_path": [
+          "How it works",
+          "Preemption for CompositePodGroups"
+        ],
+        "start_line": 104,
+        "end_line": 105
+      },
+      {
+        "type": "list_item",
+        "text": "Victim importance hierarchy:",
+        "heading_path": [
+          "How it works",
+          "Preemption for CompositePodGroups"
+        ],
+        "start_line": 107,
+        "end_line": 107
+      },
+      {
+        "type": "list_item",
+        "text": "`CompositePodGroups` are considered more important than standalone `PodGroups` of the same\npriority.",
+        "heading_path": [
+          "How it works",
+          "Preemption for CompositePodGroups"
+        ],
+        "start_line": 108,
+        "end_line": 109
+      },
+      {
+        "type": "list_item",
+        "text": "For two `CompositePodGroups` of the same priority, the one with more members (larger size) is\nconsidered more important.",
+        "heading_path": [
+          "How it works",
+          "Preemption for CompositePodGroups"
+        ],
+        "start_line": 110,
+        "end_line": 111
+      },
+      {
+        "type": "list_item",
+        "text": "Disruption mode: Similar to `PodGroups`, `CompositePodGroups` specify\n[disruption mode](/docs/concepts/workloads/workload-api/disruption-and-priority/) that determines\nhow its child groups should be treated during preemption.",
+        "heading_path": [
+          "How it works",
+          "Preemption for CompositePodGroups"
+        ],
+        "start_line": 113,
+        "end_line": 115
+      },
+      {
+        "type": "paragraph",
+        "text": "Besides workload-aware preemption, `CompositePodGroups` can be selected as preemption victims by\ndefault Pod preemption during Pod scheduling cycle, alongside `PodGroups` and Pods. Default Pod\npreemption shares the victim importance hierarchy logic with the workload-aware preemption and\nrespects the `disruptionMode` field of `CompositePodGroups`.",
+        "heading_path": [
+          "How it works",
+          "Preemption for CompositePodGroups"
+        ],
+        "start_line": 117,
+        "end_line": 120
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [PodGroup Priority and Disruption](/docs/concepts/workloads/workload-api/disruption-and-priority/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about the [Workload API](/docs/concepts/workloads/workload-api/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 125,
+        "end_line": 125
+      },
+      {
+        "type": "list_item",
+        "text": "Read more about [Gang scheduling](/docs/concepts/scheduling-eviction/gang-scheduling/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 126,
+        "end_line": 126
+      }
+    ]
+  }
+}

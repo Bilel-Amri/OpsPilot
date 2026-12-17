@@ -1,0 +1,311 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-storage-storage-capacity",
+  "topic": "storage-capacity",
+  "domain_ids": [
+    "storage"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/storage/storage-capacity.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/storage/storage-capacity.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/storage/storage-capacity.md",
+  "git_blob_sha": "e5c0667b2d88e432ef15bf1eda5ab275665ddd94",
+  "size_bytes": 4750,
+  "retrieved_at_utc": "2026-11-20T21:54:57+00:00",
+  "sha256": "f6ce6a3839014416b72e5c5c43098357b98ae378dbd02ddaed5f09f713fe0e82",
+  "front_matter": {
+    "reviewers": [
+      "jsafrane",
+      "saad-ali",
+      "msau42",
+      "xing-yang",
+      "pohly"
+    ],
+    "title": "Storage Capacity",
+    "content_type": "concept",
+    "weight": 80
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 11
+  },
+  "title": "Storage Capacity",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "level": 2,
+        "text": "API",
+        "raw_text": "API",
+        "heading_path": [
+          "API"
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "level": 2,
+        "text": "Scheduling",
+        "raw_text": "Scheduling",
+        "heading_path": [
+          "Scheduling"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "level": 2,
+        "text": "Rescheduling",
+        "raw_text": "Rescheduling",
+        "heading_path": [
+          "Rescheduling"
+        ],
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "level": 2,
+        "text": "Limitations",
+        "raw_text": "Limitations",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 91,
+        "end_line": 91
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 106,
+        "end_line": 106
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "Storage capacity is limited and may vary depending on the node on\nwhich a pod runs: network-attached storage might not be accessible by\nall nodes, or storage is local to a node to begin with.",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 17
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.24\" state=\"stable\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.24\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "This page describes how Kubernetes keeps track of storage capacity and\nhow the scheduler uses that information to [schedule Pods](/docs/concepts/scheduling-eviction/) onto nodes\nthat have access to enough storage capacity for the remaining missing\nvolumes. Without storage capacity tracking, the scheduler may choose a\nnode that doesn't have enough capacity to provision a volume and\nmultiple scheduling retries will be needed.",
+        "heading_path": [],
+        "start_line": 21,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes v{{< skew currentVersion >}} includes cluster-level API support for\nstorage capacity tracking. To use this you must also be using a CSI driver that\nsupports capacity tracking. Consult the documentation for the CSI drivers that\nyou use to find out whether this support is available and, if so, how to use\nit. If you are not running Kubernetes v{{< skew currentVersion >}}, check the\ndocumentation for that version of Kubernetes.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          },
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 30,
+        "end_line": 35
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "paragraph",
+        "text": "There are two API extensions for this feature:",
+        "heading_path": [
+          "API"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "list_item",
+        "text": "[CSIStorageCapacity](/docs/reference/kubernetes-api/config-and-storage-resources/csi-storage-capacity-v1/) objects:\nthese get produced by a CSI driver in the namespace\nwhere the driver is installed. Each object contains capacity\ninformation for one storage class and defines which nodes have\naccess to that storage.",
+        "heading_path": [
+          "API"
+        ],
+        "start_line": 42,
+        "end_line": 46
+      },
+      {
+        "type": "list_item",
+        "text": "[The `CSIDriverSpec.StorageCapacity` field](/docs/reference/kubernetes-api/config-and-storage-resources/csi-driver-v1/#CSIDriverSpec):\nwhen set to `true`, the Kubernetes scheduler will consider storage\ncapacity for volumes that use the CSI driver.",
+        "heading_path": [
+          "API"
+        ],
+        "start_line": 47,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "Storage capacity information is used by the Kubernetes scheduler if:",
+        "heading_path": [
+          "Scheduling"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "type": "list_item",
+        "text": "a Pod uses a volume that has not been created yet,",
+        "heading_path": [
+          "Scheduling"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "type": "list_item",
+        "text": "that volume uses a {{< glossary_tooltip text=\"StorageClass\" term_id=\"storage-class\" >}} which references a CSI driver and\nuses `WaitForFirstConsumer` [volume binding\nmode](/docs/concepts/storage/storage-classes/#volume-binding-mode),\nand",
+        "heading_path": [
+          "Scheduling"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"StorageClass\" term_id=\"storage-class\" >}}"
+          }
+        ],
+        "start_line": 55,
+        "end_line": 58
+      },
+      {
+        "type": "list_item",
+        "text": "the `CSIDriver` object for the driver has `StorageCapacity` set to\ntrue.",
+        "heading_path": [
+          "Scheduling"
+        ],
+        "start_line": 59,
+        "end_line": 60
+      },
+      {
+        "type": "paragraph",
+        "text": "In that case, the scheduler only considers nodes for the Pod which\nhave enough storage available to them. This check is very\nsimplistic and only compares the size of the volume against the\ncapacity listed in `CSIStorageCapacity` objects with a topology that\nincludes the node.",
+        "heading_path": [
+          "Scheduling"
+        ],
+        "start_line": 62,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "For volumes with `Immediate` volume binding mode, the storage driver\ndecides where to create the volume, independently of Pods that will\nuse the volume. The scheduler then schedules Pods onto nodes where the\nvolume is available after the volume has been created.",
+        "heading_path": [
+          "Scheduling"
+        ],
+        "start_line": 68,
+        "end_line": 71
+      },
+      {
+        "type": "paragraph",
+        "text": "For [CSI ephemeral volumes](/docs/concepts/storage/ephemeral-volumes/#csi-ephemeral-volumes),\nscheduling always happens without considering storage capacity. This\nis based on the assumption that this volume type is only used by\nspecial CSI drivers which are local to a node and do not need\nsignificant resources there.",
+        "heading_path": [
+          "Scheduling"
+        ],
+        "start_line": 73,
+        "end_line": 77
+      },
+      {
+        "type": "paragraph",
+        "text": "When a node has been selected for a Pod with `WaitForFirstConsumer`\nvolumes, that decision is still tentative. The next step is that the\nCSI storage driver gets asked to create the volume with a hint that the\nvolume is supposed to be available on the selected node.",
+        "heading_path": [
+          "Rescheduling"
+        ],
+        "start_line": 81,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "Because Kubernetes might have chosen a node based on out-dated\ncapacity information, it is possible that the volume cannot really be\ncreated. The node selection is then reset and the Kubernetes scheduler\ntries again to find a node for the Pod.",
+        "heading_path": [
+          "Rescheduling"
+        ],
+        "start_line": 86,
+        "end_line": 89
+      },
+      {
+        "type": "paragraph",
+        "text": "Storage capacity tracking increases the chance that scheduling works\non the first try, but cannot guarantee this because the scheduler has\nto decide based on potentially out-dated information. Usually, the\nsame retry mechanism as for scheduling without any storage capacity\ninformation handles scheduling failures.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 93,
+        "end_line": 97
+      },
+      {
+        "type": "paragraph",
+        "text": "One situation where scheduling can fail permanently is when a Pod uses\nmultiple volumes: one volume might have been created already in a\ntopology segment which then does not have enough capacity left for\nanother volume. Manual intervention is necessary to recover from this,\nfor example by increasing capacity or deleting the volume that was\nalready created.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 99,
+        "end_line": 104
+      },
+      {
+        "type": "list_item",
+        "text": "For more information on the design, see the\n[Storage Capacity Constraints for Pod Scheduling KEP](https://github.com/kubernetes/enhancements/blob/master/keps/sig-storage/1472-storage-capacity-tracking/README.md).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 108,
+        "end_line": 109
+      }
+    ]
+  }
+}

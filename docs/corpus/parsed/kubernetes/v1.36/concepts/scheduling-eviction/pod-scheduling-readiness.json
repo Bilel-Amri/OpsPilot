@@ -1,0 +1,407 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-scheduling-eviction-pod-scheduling-readiness",
+  "topic": "pod-scheduling-readiness",
+  "domain_ids": [
+    "scheduling-and-resources"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/scheduling-eviction/pod-scheduling-readiness.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/scheduling-eviction/pod-scheduling-readiness.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/scheduling-eviction/pod-scheduling-readiness.md",
+  "git_blob_sha": "9b6f98066b2a3062368088eaf7c0ee72c1e10cd4",
+  "size_bytes": 5084,
+  "retrieved_at_utc": "2026-11-20T21:54:39+00:00",
+  "sha256": "6708ce688d841785ee3cff4354f52d8780eebd4b7f0b46119e5561872db4b7ed",
+  "front_matter": {
+    "title": "Pod Scheduling Readiness",
+    "content_type": "concept",
+    "weight": 40
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Pod Scheduling Readiness",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Configuring Pod schedulingGates",
+        "raw_text": "Configuring Pod schedulingGates",
+        "heading_path": [
+          "Configuring Pod schedulingGates"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "level": 2,
+        "text": "Usage example",
+        "raw_text": "Usage example",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "level": 2,
+        "text": "Observability",
+        "raw_text": "Observability",
+        "heading_path": [
+          "Observability"
+        ],
+        "start_line": 86,
+        "end_line": 86
+      },
+      {
+        "level": 2,
+        "text": "Mutable Pod scheduling directives",
+        "raw_text": "Mutable Pod scheduling directives",
+        "heading_path": [
+          "Mutable Pod scheduling directives"
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 116,
+        "end_line": 116
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.30\" state=\"stable\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.30\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "Pods were considered ready for scheduling once created. Kubernetes scheduler\ndoes its due diligence to find nodes to place all pending Pods. However, in a\nreal-world case, some Pods may stay in a \"miss-essential-resources\" state for a long period.\nThese Pods actually churn the scheduler (and downstream integrators like Cluster AutoScaler)\nin an unnecessary manner.",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "By specifying/removing a Pod's `.spec.schedulingGates`, you can control when a Pod is ready\nto be considered for scheduling.",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 18
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "paragraph",
+        "text": "The `schedulingGates` field contains a list of strings, and each string literal is perceived as a\ncriteria that Pod should be satisfied before considered schedulable. This field can be initialized\nonly when a Pod is created (either by the client, or mutated during admission). After creation,\neach schedulingGate can be removed in arbitrary order, but addition of a new scheduling gate is disallowed.",
+        "heading_path": [
+          "Configuring Pod schedulingGates"
+        ],
+        "start_line": 24,
+        "end_line": 27
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< figure src=\"/docs/images/podSchedulingGates.svg\" alt=\"pod-scheduling-gates-diagram\" caption=\"Figure. Pod SchedulingGates\" class=\"diagram-large\" link=\"https://mermaid.live/edit#pako:eNplkktTwyAUhf8KgzuHWpukaYszutGlK3caFxQuCVMCGSDVTKf_XfKyPlhxz4HDB9wT5lYAptgHFuBRsdKxenFMClMYFIdfUdRYgbiD6ItJTEbR8wpEq5UpUfnDTf-5cbPoJjcbXdcaE61RVJIiqJvQ_Y30D-OCt-t3tFjcR5wZayiVnIGmkv4NiEfX9jijKTmmRH5jf0sRugOP0HyHUc1m6KGMFP27cM28fwSJDluPpNKaXqVJzmFNfHD2APRKSjnNFx9KhIpmzSfhVls3eHdTRrwG8QnxKfEZUUNeYTDBNbiaKRF_5dSfX-BQQQ0FpnEqQLJWhwIX5hyXsjbYl85wTINrgeC2EZd_xFQy7b_VJ6GCdd-itkxALE84dE3fAqXyIUZya6Qqe711OspVCI2ny2Vv35QqVO3-htt66ZWomAvVcZcv8yTfsiSFfJOydZoKvl_ttjLJVlJsblcJw-czwQ0zr9ZeqGDgeR77b2jD8xdtjtDn\" >}}",
+        "heading_path": [
+          "Configuring Pod schedulingGates"
+        ],
+        "shortcodes": [
+          {
+            "name": "figure",
+            "syntax": "angle",
+            "raw": "{{< figure src=\"/docs/images/podSchedulingGates.svg\" alt=\"pod-scheduling-gates-diagram\" caption=\"Figure. Pod SchedulingGates\" class=\"diagram-large\" link=\"https://mermaid.live/edit#pako:eNplkktTwyAUhf8KgzuHWpukaYszutGlK3caFxQuCVMCGSDVTKf_XfKyPlhxz4HDB9wT5lYAptgHFuBRsdKxenFMClMYFIdfUdRYgbiD6ItJTEbR8wpEq5UpUfnDTf-5cbPoJjcbXdcaE61RVJIiqJvQ_Y30D-OCt-t3tFjcR5wZayiVnIGmkv4NiEfX9jijKTmmRH5jf0sRugOP0HyHUc1m6KGMFP27cM28fwSJDluPpNKaXqVJzmFNfHD2APRKSjnNFx9KhIpmzSfhVls3eHdTRrwG8QnxKfEZUUNeYTDBNbiaKRF_5dSfX-BQQQ0FpnEqQLJWhwIX5hyXsjbYl85wTINrgeC2EZd_xFQy7b_VJ6GCdd-itkxALE84dE3fAqXyIUZya6Qqe711OspVCI2ny2Vv35QqVO3-htt66ZWomAvVcZcv8yTfsiSFfJOydZoKvl_ttjLJVlJsblcJw-czwQ0zr9ZeqGDgeR77b2jD8xdtjtDn\" >}}"
+          }
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "paragraph",
+        "text": "To mark a Pod not-ready for scheduling, you can create it with one or more scheduling gates like this:",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/pod-with-scheduling-gates.yaml\" %}}",
+        "heading_path": [
+          "Usage example"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/pod-with-scheduling-gates.yaml\" %}}"
+          }
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "paragraph",
+        "text": "After the Pod's creation, you can check its state using:",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod test-pod\n",
+        "heading_path": [
+          "Usage example"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 38,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "The output reveals it's in `SchedulingGated` state:",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "code_block",
+        "text": "NAME       READY   STATUS            RESTARTS   AGE\ntest-pod   0/1     SchedulingGated   0          7s\n",
+        "heading_path": [
+          "Usage example"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 44,
+        "end_line": 47
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also check its `schedulingGates` field by running:",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod test-pod -o jsonpath='{.spec.schedulingGates}'\n",
+        "heading_path": [
+          "Usage example"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 51,
+        "end_line": 53
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is:",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "code_block",
+        "text": "[{\"name\":\"example.com/foo\"},{\"name\":\"example.com/bar\"}]\n",
+        "heading_path": [
+          "Usage example"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 57,
+        "end_line": 59
+      },
+      {
+        "type": "paragraph",
+        "text": "To inform scheduler this Pod is ready for scheduling, you can remove its `schedulingGates` entirely\nby reapplying a modified manifest:",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 61,
+        "end_line": 62
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/pod-without-scheduling-gates.yaml\" %}}",
+        "heading_path": [
+          "Usage example"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/pod-without-scheduling-gates.yaml\" %}}"
+          }
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "You can check if the `schedulingGates` is cleared by running:",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod test-pod -o jsonpath='{.spec.schedulingGates}'\n",
+        "heading_path": [
+          "Usage example"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 68,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is expected to be empty. And you can check its latest status by running:",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod test-pod -o wide\n",
+        "heading_path": [
+          "Usage example"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 74,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "Given the test-pod doesn't request any CPU/memory resources, it's expected that this Pod's state get\ntransited from previous `SchedulingGated` to `Running`:",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 78,
+        "end_line": 79
+      },
+      {
+        "type": "code_block",
+        "text": "NAME       READY   STATUS    RESTARTS   AGE   IP         NODE\ntest-pod   1/1     Running   0          15s   10.0.0.4   node-2\n",
+        "heading_path": [
+          "Usage example"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 81,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "The metric `scheduler_pending_pods` comes with a new label `\"gated\"` to distinguish whether a Pod\nhas been tried scheduling but claimed as unschedulable, or explicitly marked as not ready for\nscheduling. You can use `scheduler_pending_pods{queue=\"gated\"}` to check the metric result.",
+        "heading_path": [
+          "Observability"
+        ],
+        "start_line": 88,
+        "end_line": 90
+      },
+      {
+        "type": "paragraph",
+        "text": "You can mutate scheduling directives of Pods while they have scheduling gates, with certain constraints.\nAt a high level, you can only tighten the scheduling directives of a Pod. In other words, the updated\ndirectives would cause the Pods to only be able to be scheduled on a subset of the nodes that it would\npreviously match. More concretely, the rules for updating a Pod's scheduling directives are as follows:",
+        "heading_path": [
+          "Mutable Pod scheduling directives"
+        ],
+        "start_line": 94,
+        "end_line": 97
+      },
+      {
+        "type": "list_item",
+        "text": "For `.spec.nodeSelector`, only additions are allowed. If absent, it will be allowed to be set.",
+        "heading_path": [
+          "Mutable Pod scheduling directives"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "type": "list_item",
+        "text": "For `spec.affinity.nodeAffinity`, if nil, then setting anything is allowed.",
+        "heading_path": [
+          "Mutable Pod scheduling directives"
+        ],
+        "start_line": 101,
+        "end_line": 101
+      },
+      {
+        "type": "list_item",
+        "text": "If `NodeSelectorTerms` was empty, it will be allowed to be set.\nIf not empty, then only additions of `NodeSelectorRequirements` to `matchExpressions`\nor `fieldExpressions` are allowed, and no changes to existing `matchExpressions`\nand `fieldExpressions` will be allowed. This is because the terms in\n`.requiredDuringSchedulingIgnoredDuringExecution.NodeSelectorTerms`, are ORed\nwhile the expressions in `nodeSelectorTerms[].matchExpressions` and\n`nodeSelectorTerms[].fieldExpressions` are ANDed.",
+        "heading_path": [
+          "Mutable Pod scheduling directives"
+        ],
+        "start_line": 103,
+        "end_line": 109
+      },
+      {
+        "type": "list_item",
+        "text": "For `.preferredDuringSchedulingIgnoredDuringExecution`, all updates are allowed.\nThis is because preferred terms are not authoritative, and so policy controllers\ndon't validate those terms.",
+        "heading_path": [
+          "Mutable Pod scheduling directives"
+        ],
+        "start_line": 111,
+        "end_line": 113
+      },
+      {
+        "type": "list_item",
+        "text": "Read the [PodSchedulingReadiness KEP](https://github.com/kubernetes/enhancements/blob/master/keps/sig-scheduling/3521-pod-scheduling-readiness) for more details",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      }
+    ]
+  }
+}

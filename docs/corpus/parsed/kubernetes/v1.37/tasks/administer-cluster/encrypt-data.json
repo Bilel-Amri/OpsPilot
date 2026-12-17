@@ -1,0 +1,2120 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-administer-cluster-encrypt-data",
+  "topic": "encrypt-data",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/administer-cluster/encrypt-data.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/administer-cluster/encrypt-data.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/administer-cluster/encrypt-data.md",
+  "git_blob_sha": "54027bb22e2bda23906424c35c926774b2703254",
+  "size_bytes": 30336,
+  "retrieved_at_utc": "2026-11-20T21:58:29+00:00",
+  "sha256": "aa9b1441b32a270db67ab41969c34fbf345f4c6ef898e7bb104afa9cea66fbbc",
+  "front_matter": {
+    "title": "Encrypting Confidential Data at Rest",
+    "reviewers": [
+      "aramase",
+      "enj"
+    ],
+    "content_type": "task",
+    "weight": 210
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 8
+  },
+  "title": "Encrypting Confidential Data at Rest",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "level": 2,
+        "text": "Determine whether encryption at rest is already enabled",
+        "raw_text": "Determine whether encryption at rest is already enabled {#determining-whether-encryption-at-rest-is-already-enabled}",
+        "heading_path": [
+          "Determine whether encryption at rest is already enabled"
+        ],
+        "anchor_id": "determining-whether-encryption-at-rest-is-already-enabled",
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "level": 2,
+        "text": "Understanding the encryption at rest configuration",
+        "raw_text": "Understanding the encryption at rest configuration",
+        "heading_path": [
+          "Understanding the encryption at rest configuration"
+        ],
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "level": 2,
+        "text": "{{< highlight yaml \"linenos=false,hl_lines=2-5\" >}}",
+        "raw_text": "{{< highlight yaml \"linenos=false,hl_lines=2-5\" >}}",
+        "heading_path": [
+          "{{< highlight yaml \"linenos=false,hl_lines=2-5\" >}}"
+        ],
+        "start_line": 80,
+        "end_line": 81
+      },
+      {
+        "level": 1,
+        "text": "",
+        "raw_text": "",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 82,
+        "end_line": 82
+      },
+      {
+        "level": 1,
+        "text": "CAUTION: this is an example configuration.",
+        "raw_text": "CAUTION: this is an example configuration.",
+        "heading_path": [
+          "CAUTION: this is an example configuration."
+        ],
+        "start_line": 83,
+        "end_line": 83
+      },
+      {
+        "level": 1,
+        "text": "Do not use this for your own cluster!",
+        "raw_text": "Do not use this for your own cluster!",
+        "heading_path": [
+          "Do not use this for your own cluster!"
+        ],
+        "start_line": 84,
+        "end_line": 84
+      },
+      {
+        "level": 1,
+        "text": "",
+        "raw_text": "",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 85,
+        "end_line": 85
+      },
+      {
+        "level": 1,
+        "text": "This configuration does not provide data confidentiality. The first",
+        "raw_text": "This configuration does not provide data confidentiality. The first",
+        "heading_path": [
+          "This configuration does not provide data confidentiality. The first"
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "level": 1,
+        "text": "configured provider is specifying the \"identity\" mechanism, which",
+        "raw_text": "configured provider is specifying the \"identity\" mechanism, which",
+        "heading_path": [
+          "configured provider is specifying the \"identity\" mechanism, which"
+        ],
+        "start_line": 95,
+        "end_line": 95
+      },
+      {
+        "level": 1,
+        "text": "stores resources as plain text.",
+        "raw_text": "stores resources as plain text.",
+        "heading_path": [
+          "stores resources as plain text."
+        ],
+        "start_line": 96,
+        "end_line": 96
+      },
+      {
+        "level": 1,
+        "text": "",
+        "raw_text": "",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 97,
+        "end_line": 97
+      },
+      {
+        "level": 3,
+        "text": "Available providers",
+        "raw_text": "Available providers {#providers}",
+        "heading_path": [
+          "",
+          "Available providers"
+        ],
+        "anchor_id": "providers",
+        "start_line": 203,
+        "end_line": 203
+      },
+      {
+        "level": 3,
+        "text": "Key storage",
+        "raw_text": "Key storage",
+        "heading_path": [
+          "",
+          "Key storage"
+        ],
+        "start_line": 313,
+        "end_line": 313
+      },
+      {
+        "level": 4,
+        "text": "Local key storage",
+        "raw_text": "Local key storage",
+        "heading_path": [
+          "",
+          "Key storage",
+          "Local key storage"
+        ],
+        "start_line": 315,
+        "end_line": 315
+      },
+      {
+        "level": 4,
+        "text": "Managed (KMS) key storage",
+        "raw_text": "Managed (KMS) key storage {#kms-key-storage}",
+        "heading_path": [
+          "",
+          "Key storage",
+          "Managed (KMS) key storage"
+        ],
+        "anchor_id": "kms-key-storage",
+        "start_line": 322,
+        "end_line": 322
+      },
+      {
+        "level": 3,
+        "text": "Protection for encryption keys",
+        "raw_text": "Protection for encryption keys",
+        "heading_path": [
+          "",
+          "Protection for encryption keys"
+        ],
+        "start_line": 337,
+        "end_line": 337
+      },
+      {
+        "level": 2,
+        "text": "Encrypt your data",
+        "raw_text": "Encrypt your data {#encrypting-your-data}",
+        "heading_path": [
+          "",
+          "Encrypt your data"
+        ],
+        "anchor_id": "encrypting-your-data",
+        "start_line": 347,
+        "end_line": 347
+      },
+      {
+        "level": 3,
+        "text": "Generate the encryption key",
+        "raw_text": "Generate the encryption key {#generate-key-no-kms}",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Generate the encryption key"
+        ],
+        "anchor_id": "generate-key-no-kms",
+        "start_line": 349,
+        "end_line": 349
+      },
+      {
+        "level": 3,
+        "text": "Replicate the encryption key",
+        "raw_text": "Replicate the encryption key",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Replicate the encryption key"
+        ],
+        "start_line": 406,
+        "end_line": 406
+      },
+      {
+        "level": 3,
+        "text": "Write an encryption configuration file",
+        "raw_text": "Write an encryption configuration file",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Write an encryption configuration file"
+        ],
+        "start_line": 415,
+        "end_line": 415
+      },
+      {
+        "level": 3,
+        "text": "Use the new encryption configuration file",
+        "raw_text": "Use the new encryption configuration file",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Use the new encryption configuration file"
+        ],
+        "start_line": 448,
+        "end_line": 448
+      },
+      {
+        "level": 3,
+        "text": "Reconfigure other control plane hosts",
+        "raw_text": "Reconfigure other control plane hosts {#api-server-config-update-more}",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Reconfigure other control plane hosts"
+        ],
+        "anchor_id": "api-server-config-update-more",
+        "start_line": 503,
+        "end_line": 503
+      },
+      {
+        "level": 3,
+        "text": "Verify that newly written data is encrypted",
+        "raw_text": "Verify that newly written data is encrypted {#verifying-that-data-is-encrypted}",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Verify that newly written data is encrypted"
+        ],
+        "anchor_id": "verifying-that-data-is-encrypted",
+        "start_line": 523,
+        "end_line": 523
+      },
+      {
+        "level": 3,
+        "text": "Ensure all relevant data are encrypted",
+        "raw_text": "Ensure all relevant data are encrypted {#ensure-all-secrets-are-encrypted}",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Ensure all relevant data are encrypted"
+        ],
+        "anchor_id": "ensure-all-secrets-are-encrypted",
+        "start_line": 590,
+        "end_line": 590
+      },
+      {
+        "level": 2,
+        "text": "Prevent plain text retrieval",
+        "raw_text": "Prevent plain text retrieval {#cleanup-all-secrets-encrypted}",
+        "heading_path": [
+          "",
+          "Prevent plain text retrieval"
+        ],
+        "anchor_id": "cleanup-all-secrets-encrypted",
+        "start_line": 617,
+        "end_line": 617
+      },
+      {
+        "level": 2,
+        "text": "{{< highlight yaml \"linenos=false,hl_lines=12\" >}}",
+        "raw_text": "{{< highlight yaml \"linenos=false,hl_lines=12\" >}}",
+        "heading_path": [
+          "",
+          "{{< highlight yaml \"linenos=false,hl_lines=12\" >}}"
+        ],
+        "start_line": 636,
+        "end_line": 637
+      },
+      {
+        "level": 2,
+        "text": "Rotate a decryption key",
+        "raw_text": "Rotate a decryption key {#rotating-a-decryption-key}",
+        "heading_path": [
+          "",
+          "Rotate a decryption key"
+        ],
+        "anchor_id": "rotating-a-decryption-key",
+        "start_line": 654,
+        "end_line": 654
+      },
+      {
+        "level": 2,
+        "text": "Decrypt all data",
+        "raw_text": "Decrypt all data {#decrypting-all-data}",
+        "heading_path": [
+          "",
+          "Decrypt all data"
+        ],
+        "anchor_id": "decrypting-all-data",
+        "start_line": 675,
+        "end_line": 675
+      },
+      {
+        "level": 2,
+        "text": "Configure automatic reloading",
+        "raw_text": "Configure automatic reloading",
+        "heading_path": [
+          "",
+          "Configure automatic reloading"
+        ],
+        "start_line": 711,
+        "end_line": 711
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "",
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 729,
+        "end_line": 729
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "All of the APIs in Kubernetes that let you write persistent API resource data support\nat-rest encryption. For example, you can enable at-rest encryption for\n{{< glossary_tooltip text=\"Secrets\" term_id=\"secret\" >}}.\nThis at-rest encryption is additional to any system-level encryption for the\netcd cluster or for the filesystem(s) on hosts where you are running the\nkube-apiserver.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Secrets\" term_id=\"secret\" >}}"
+          }
+        ],
+        "start_line": 12,
+        "end_line": 17
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to enable and configure encryption of API data at rest.",
+        "heading_path": [],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nThis task covers encryption for resource data stored using the\n{{< glossary_tooltip text=\"Kubernetes API\" term_id=\"kubernetes-api\" >}}. For example, you can\nencrypt Secret objects, including the key-value data they contain.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Kubernetes API\" term_id=\"kubernetes-api\" >}}"
+          }
+        ],
+        "start_line": 21,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "If you want to encrypt data in filesystems that are mounted into containers, you instead need\nto either:",
+        "heading_path": [],
+        "start_line": 26,
+        "end_line": 27
+      },
+      {
+        "type": "list_item",
+        "text": "use a storage integration that provides encrypted\n{{< glossary_tooltip text=\"volumes\" term_id=\"volume\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"volumes\" term_id=\"volume\" >}}"
+          }
+        ],
+        "start_line": 29,
+        "end_line": 30
+      },
+      {
+        "type": "list_item",
+        "text": "encrypt the data within your own application\n{{< /note >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 31,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "This task assumes that you are running the Kubernetes API server as a\n{{< glossary_tooltip text=\"static pod\" term_id=\"static-pod\" >}} on each control\nplane node.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"static pod\" term_id=\"static-pod\" >}}"
+          }
+        ],
+        "start_line": 38,
+        "end_line": 40
+      },
+      {
+        "type": "list_item",
+        "text": "Your cluster's control plane **must** use etcd v3.x (major version 3, any minor version).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "To encrypt a custom resource, your cluster must be running Kubernetes v1.26 or newer.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "list_item",
+        "text": "To use a wildcard to match resources, your cluster must be running Kubernetes v1.27 or newer.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 48,
+        "end_line": 48
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, the API server stores plain-text representations of resources into etcd, with\nno at-rest encryption.",
+        "heading_path": [
+          "Determine whether encryption at rest is already enabled"
+        ],
+        "start_line": 55,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "The `kube-apiserver` process accepts an argument `--encryption-provider-config`\nthat specifies a path to a configuration file. The contents of that file, if you specify one,\ncontrol how Kubernetes API data is encrypted in etcd.\nIf you are running the kube-apiserver without the `--encryption-provider-config` command line\nargument, you do not have encryption at rest enabled. If you are running the kube-apiserver\nwith the `--encryption-provider-config` command line argument, and the file that it references\nspecifies the `identity` provider as the first encryption provider in the list, then you\ndo not have at-rest encryption enabled\n(**the default `identity` provider does not provide any confidentiality protection.**)",
+        "heading_path": [
+          "Determine whether encryption at rest is already enabled"
+        ],
+        "start_line": 58,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are running the kube-apiserver\nwith the `--encryption-provider-config` command line argument, and the file that it references\nspecifies a provider other than `identity` as the first encryption provider in the list, then\nyou already have at-rest encryption enabled. However, that check does not tell you whether\na previous migration to encrypted storage has succeeded. If you are not sure, see\n[ensure all relevant data are encrypted](#ensure-all-secrets-are-encrypted).",
+        "heading_path": [
+          "Determine whether encryption at rest is already enabled"
+        ],
+        "start_line": 68,
+        "end_line": 73
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- note to localizers: the highlight is to make the initial comment obvious -->\n",
+        "heading_path": [
+          "Understanding the encryption at rest configuration"
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- you can use as many lines as makes sense for your target localization    -->\n",
+        "heading_path": [
+          "Understanding the encryption at rest configuration"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "type": "paragraph",
+        "text": "apiVersion: apiserver.config.k8s.io/v1\nkind: EncryptionConfiguration\nresources:",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 86,
+        "end_line": 88
+      },
+      {
+        "type": "list_item",
+        "text": "resources:",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 89,
+        "end_line": 89
+      },
+      {
+        "type": "list_item",
+        "text": "secrets",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "type": "list_item",
+        "text": "configmaps",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 91,
+        "end_line": 91
+      },
+      {
+        "type": "list_item",
+        "text": "pandas.awesome.bears.example # a custom resource API\nproviders:",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 92,
+        "end_line": 93
+      },
+      {
+        "type": "list_item",
+        "text": "identity: {} # plain text, in other words NO encryption",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 98,
+        "end_line": 98
+      },
+      {
+        "type": "list_item",
+        "text": "aesgcm:\n  keys:\n    - name: key1\n      secret: c2VjcmV0IGlzIHNlY3VyZQ==\n    - name: key2\n      secret: dGhpcyBpcyBwYXNzd29yZA==",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 99,
+        "end_line": 104
+      },
+      {
+        "type": "list_item",
+        "text": "aescbc:\n  keys:\n    - name: key1\n      secret: c2VjcmV0IGlzIHNlY3VyZQ==\n    - name: key2\n      secret: dGhpcyBpcyBwYXNzd29yZA==",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 105,
+        "end_line": 110
+      },
+      {
+        "type": "list_item",
+        "text": "secretbox:\n  keys:\n    - name: key1\n      secret: YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXoxMjM0NTY=",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 111,
+        "end_line": 114
+      },
+      {
+        "type": "list_item",
+        "text": "resources:",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "type": "list_item",
+        "text": "events\nproviders:",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 116,
+        "end_line": 117
+      },
+      {
+        "type": "list_item",
+        "text": "identity: {} # do not encrypt Events even though *.* is specified below",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 118,
+        "end_line": 118
+      },
+      {
+        "type": "list_item",
+        "text": "resources:",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 119,
+        "end_line": 119
+      },
+      {
+        "type": "list_item",
+        "text": "'*.apps' # wildcard match requires Kubernetes 1.27 or later\nproviders:",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 120,
+        "end_line": 121
+      },
+      {
+        "type": "list_item",
+        "text": "aescbc:\n  keys:",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 122,
+        "end_line": 123
+      },
+      {
+        "type": "list_item",
+        "text": "name: key2\nsecret: c2VjcmV0IGlzIHNlY3VyZSwgb3IgaXMgaXQ/Cg==",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 124,
+        "end_line": 125
+      },
+      {
+        "type": "list_item",
+        "text": "resources:",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 126,
+        "end_line": 126
+      },
+      {
+        "type": "list_item",
+        "text": "'*.*' # wildcard match requires Kubernetes 1.27 or later\nproviders:",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 127,
+        "end_line": 128
+      },
+      {
+        "type": "list_item",
+        "text": "aescbc:\n  keys:",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 129,
+        "end_line": 130
+      },
+      {
+        "type": "list_item",
+        "text": "name: key3\nsecret: c2VjcmV0IGlzIHNlY3VyZSwgSSB0aGluaw==\n{{< /highlight  >}}",
+        "heading_path": [
+          ""
+        ],
+        "shortcodes": [
+          {
+            "name": "/highlight",
+            "syntax": "angle",
+            "raw": "{{< /highlight  >}}"
+          }
+        ],
+        "start_line": 131,
+        "end_line": 133
+      },
+      {
+        "type": "paragraph",
+        "text": "Each `resources` array item is a separate config and contains a complete configuration. The\n`resources.resources` field is an array of Kubernetes resource names (`resource` or `resource.group`)\nthat should be encrypted like Secrets, ConfigMaps, or other resources.",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 135,
+        "end_line": 137
+      },
+      {
+        "type": "paragraph",
+        "text": "If custom resources are added to `EncryptionConfiguration` and the cluster version is 1.26 or newer,\nany newly created custom resources mentioned in the `EncryptionConfiguration` will be encrypted.\nAny custom resources that existed in etcd prior to that version and configuration will be unencrypted\nuntil they are next written to storage. This is the same behavior as built-in resources.\nSee the [Ensure all secrets are encrypted](#ensure-all-secrets-are-encrypted) section.",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 139,
+        "end_line": 143
+      },
+      {
+        "type": "paragraph",
+        "text": "The `providers` array is an ordered list of the possible encryption providers to use for the APIs that you listed.\nEach provider supports multiple keys - the keys are tried in order for decryption, and if the provider\nis the first provider, the first key is used for encryption.",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 145,
+        "end_line": 147
+      },
+      {
+        "type": "paragraph",
+        "text": "Only one provider type may be specified per entry (`identity` or `aescbc` may be provided,\nbut not both in the same item).\nThe first provider in the list is used to encrypt resources written into the storage. When reading\nresources from storage, each provider that matches the stored data attempts in order to decrypt the\ndata. If no provider can read the stored data due to a mismatch in format or secret key, an error\nis returned which prevents clients from accessing that resource.",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 149,
+        "end_line": 154
+      },
+      {
+        "type": "paragraph",
+        "text": "`EncryptionConfiguration` supports the use of wildcards to specify the resources that should be encrypted.\nUse '`*.<group>`' to encrypt all resources within a group (for eg '`*.apps`' in above example) or '`*.*`'\nto encrypt all resources. '`*.`' can be used to encrypt all resource in the core group. '`*.*`' will\nencrypt all resources, even custom resources that are added after API server start.",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 156,
+        "end_line": 159
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}} Use of wildcards that overlap within the same resource list or across multiple entries are not allowed\nsince part of the configuration would be ineffective. The `resources` list's processing order and precedence\nare determined by the order it's listed in the configuration. {{< /note >}}",
+        "heading_path": [
+          ""
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 161,
+        "end_line": 163
+      },
+      {
+        "type": "paragraph",
+        "text": "If you have a wildcard covering resources and want to opt out of at-rest encryption for a particular kind\nof resource, you achieve that by adding a separate `resources` array item with the name of the resource that\nyou want to exempt, followed by a `providers` array item where you specify the `identity` provider. You add\nthis item to the list so that it appears earlier than the configuration where you do specify encryption\n(a provider that is not `identity`).",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 165,
+        "end_line": 169
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, if '`*.*`' is enabled and you want to opt out of encryption for Events and ConfigMaps, add a\nnew **earlier** item to the `resources`, followed by the providers array item with `identity` as the\nprovider. The more specific entry must come before the wildcard entry.",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 171,
+        "end_line": 173
+      },
+      {
+        "type": "paragraph",
+        "text": "The new item would look similar to:",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 175,
+        "end_line": 175
+      },
+      {
+        "type": "code_block",
+        "text": "  ...\n  - resources:\n      - configmaps. # specifically from the core API group,\n                    # because of trailing \".\"\n      - events\n    providers:\n      - identity: {}\n  # and then other entries in resources\n",
+        "heading_path": [
+          ""
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 177,
+        "end_line": 186
+      },
+      {
+        "type": "paragraph",
+        "text": "Ensure that the exemption is listed _before_ the wildcard '`*.*`' item in the resources array\nto give it precedence.",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 188,
+        "end_line": 189
+      },
+      {
+        "type": "paragraph",
+        "text": "For more detailed information about the `EncryptionConfiguration` struct, please refer to the\n[encryption configuration API](/docs/reference/config-api/apiserver-config.v1/).",
+        "heading_path": [
+          ""
+        ],
+        "start_line": 191,
+        "end_line": 192
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< caution >}}\nIf any resource is not readable via the encryption configuration (because keys were changed),\nand you cannot restore a working configuration, your only recourse is to delete that entry from\nthe underlying etcd directly.",
+        "heading_path": [
+          ""
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          }
+        ],
+        "start_line": 194,
+        "end_line": 197
+      },
+      {
+        "type": "paragraph",
+        "text": "Any calls to the Kubernetes API that attempt to read that resource will fail until it is deleted\nor a valid decryption key is provided.\n{{< /caution >}}",
+        "heading_path": [
+          ""
+        ],
+        "shortcodes": [
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 199,
+        "end_line": 201
+      },
+      {
+        "type": "paragraph",
+        "text": "Before you configure encryption-at-rest for data in your cluster's Kubernetes API, you\nneed to select which provider(s) you will use.",
+        "heading_path": [
+          "",
+          "Available providers"
+        ],
+        "start_line": 205,
+        "end_line": 206
+      },
+      {
+        "type": "paragraph",
+        "text": "The following table describes each available provider.",
+        "heading_path": [
+          "",
+          "Available providers"
+        ],
+        "start_line": 208,
+        "end_line": 208
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- localization note: if it makes sense to adapt this table to work for your localization,\n     please do that. Each sentence in the English original should have a direct equivalent in the adapted\n     layout, although this may not always be possible -->\n",
+        "heading_path": [
+          "",
+          "Available providers"
+        ],
+        "start_line": 210,
+        "end_line": 212
+      },
+      {
+        "type": "html_block",
+        "text": "<table class=\"complex-layout\">\n<caption style=\"display: none;\">Providers for Kubernetes encryption at rest</caption>\n<thead>\n  <tr>\n  <th>Name</th>\n  <th>Encryption</th>\n  <th>Strength</th>\n  <th>Speed</th>\n  <th>Key length</th>\n  </tr>\n</thead>\n<tbody id=\"encryption-providers-identity\">\n  <!-- list identity first, even when the remaining rows are sorted alphabetically -->\n  <tr>\n  <th rowspan=\"2\" scope=\"row\"><tt>identity</tt></th>\n  <td><strong>None</strong></td>\n  <td>N/A</td>\n  <td>N/A</td>\n  <td>N/A</td>\n  </tr>\n  <tr>\n  <td colspan=\"4\">Resources written as-is without encryption. When set as the first provider, the resource will be decrypted as new values are written. Existing encrypted resources are <strong>not</strong> automatically overwritten with the plaintext data.\n   The <tt>identity</tt> provider is the default if you do not specify otherwise.</td>\n  </tr>\n</tbody>\n<tbody id=\"encryption-providers-that-encrypt\">\n  <tr>\n  <th rowspan=\"2\" scope=\"row\"><tt>aescbc</tt></th>\n  <td>AES-CBC with <a href=\"https://datatracker.ietf.org/doc/html/rfc2315\">PKCS#7</a> padding</td>\n  <td>Weak</td>\n  <td>Fast</td>\n  <td>16, 24, or 32-byte</td>\n  </tr>\n  <tr>\n  <td colspan=\"4\">Not recommended due to CBC's vulnerability to padding oracle attacks. Key material accessible from control plane host.</td>\n  </tr>\n  <tr>\n  <th rowspan=\"2\" scope=\"row\"><tt>aesgcm</tt></th>\n  <td>AES-GCM with random nonce</td>\n  <td>Must be rotated every 200,000 writes</td>\n  <td>Fastest</td>\n  <td>16, 24, or 32-byte</td>\n  </tr>\n  <tr>\n  <td colspan=\"4\">Not recommended for use except when an automated key rotation scheme is implemented. Key material accessible from control plane host.</td>\n  </tr>\n  <tr>\n  <th rowspan=\"2\" scope=\"row\"><tt>kms</tt> v1 <em>(deprecated since Kubernetes v1.28)</em></th>\n  <td>Uses envelope encryption scheme with DEK per resource.</td>\n  <td>Strongest</td>\n  <td>Slow (<em>compared to <tt>kms</tt> version 2</em>)</td>\n  <td>32-bytes</td>\n  </tr>\n  <tr>\n  <td colspan=\"4\">\n    Data is encrypted by data encryption keys (DEKs) using AES-GCM;\n    DEKs are encrypted by key encryption keys (KEKs) according to\n    configuration in Key Management Service (KMS).\n    Simple key rotation, with a new DEK generated for each encryption, and\n    KEK rotation controlled by the user.\n    <br />\n    Read how to <a href=\"/docs/tasks/administer-cluster/kms-provider#configuring-the-kms-provider-kms-v1\">configure the KMS V1 provider</a>.\n    </td>\n  </tr>\n  <tr>\n  <th rowspan=\"2\" scope=\"row\"><tt>kms</tt> v2 </th>\n  <td>Uses envelope encryption scheme with DEK per API server.</td>\n  <td>Strongest</td>\n  <td>Fast</td>\n  <td>32-bytes</td>\n  </tr>\n  <tr>\n  <td colspan=\"4\">\n    Data is encrypted by data encryption keys (DEKs) using AES-GCM; DEKs\n    are encrypted by key encryption keys (KEKs) according to configuration\n    in Key Management Service (KMS).\n    Kubernetes generates a new DEK per encryption from a secret seed.\n    The seed is rotated whenever the KEK is rotated.<br/>\n    A good choice if using a third party tool for key management.\n    Available as stable from Kubernetes v1.29.\n    <br />\n    Read how to <a href=\"/docs/tasks/administer-cluster/kms-provider#configuring-the-kms-provider-kms-v2\">configure the KMS V2 provider</a>.\n    </td>\n  </tr>\n  <tr>\n  <th rowspan=\"2\" scope=\"row\"><tt>secretbox</tt></th>\n  <td>XSalsa20 and Poly1305</td>\n  <td>Strong</td>\n  <td>Faster</td>\n  <td>32-byte</td>\n  </tr>\n  <tr>\n  <td colspan=\"4\">Uses relatively new encryption technologies that may not be considered acceptable in environments that require high levels of review. Key material accessible from control plane host.</td>\n  </tr>\n</tbody>\n</table>\n",
+        "heading_path": [
+          "",
+          "Available providers"
+        ],
+        "start_line": 213,
+        "end_line": 308
+      },
+      {
+        "type": "paragraph",
+        "text": "The `identity` provider is the default if you do not specify otherwise. **The `identity` provider does not\nencrypt stored data and provides _no_ additional confidentiality protection.**",
+        "heading_path": [
+          "",
+          "Available providers"
+        ],
+        "start_line": 310,
+        "end_line": 311
+      },
+      {
+        "type": "paragraph",
+        "text": "Encrypting secret data with a locally managed key protects against an etcd compromise, but it fails to\nprotect against a host compromise. Since the encryption keys are stored on the host in the\nEncryptionConfiguration YAML file, a skilled attacker can access that file and extract the encryption\nkeys.",
+        "heading_path": [
+          "",
+          "Key storage",
+          "Local key storage"
+        ],
+        "start_line": 317,
+        "end_line": 320
+      },
+      {
+        "type": "paragraph",
+        "text": "The KMS provider uses _envelope encryption_: Kubernetes encrypts resources using a data key, and then\nencrypts that data key using the managed encryption service. Kubernetes generates a unique data key for\neach resource. The API server stores an encrypted version of the data key in etcd alongside the ciphertext;\nwhen reading the resource, the API server calls the managed encryption service and provides both the\nciphertext and the (encrypted) data key.\nWithin the managed encryption service, the provider use a _key encryption key_ to decipher the data key,\ndeciphers the data key, and finally recovers the plain text. Communication between the control plane\nand the KMS requires in-transit protection, such as TLS.",
+        "heading_path": [
+          "",
+          "Key storage",
+          "Managed (KMS) key storage"
+        ],
+        "start_line": 324,
+        "end_line": 331
+      },
+      {
+        "type": "paragraph",
+        "text": "Using envelope encryption creates dependence on the key encryption key, which is not stored in Kubernetes.\nIn the KMS case, an attacker who intends to get unauthorised access to the plaintext\nvalues would need to compromise etcd **and** the third-party KMS provider.",
+        "heading_path": [
+          "",
+          "Key storage",
+          "Managed (KMS) key storage"
+        ],
+        "start_line": 333,
+        "end_line": 335
+      },
+      {
+        "type": "paragraph",
+        "text": "You should take appropriate measures to protect the confidential information that allows decryption,\nwhether that is a local encryption key, or an authentication token that allows the API server to\ncall KMS.",
+        "heading_path": [
+          "",
+          "Protection for encryption keys"
+        ],
+        "start_line": 339,
+        "end_line": 341
+      },
+      {
+        "type": "paragraph",
+        "text": "Even when you rely on a provider to manage the use and lifecycle of the main encryption key (or keys), you are still responsible\nfor making sure that access controls and other security measures for the managed encryption service are\nappropriate for your security needs.",
+        "heading_path": [
+          "",
+          "Protection for encryption keys"
+        ],
+        "start_line": 343,
+        "end_line": 345
+      },
+      {
+        "type": "paragraph",
+        "text": "The following steps assume that you are not using KMS, and therefore the steps also\nassume that you need to generate an encryption key. If you already have an encryption key,\nskip to [Write an encryption configuration file](#write-an-encryption-configuration-file).",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Generate the encryption key"
+        ],
+        "start_line": 351,
+        "end_line": 353
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< caution >}}\nStoring the raw encryption key in the EncryptionConfig only moderately improves your security posture,\ncompared to no encryption.",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Generate the encryption key"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          }
+        ],
+        "start_line": 355,
+        "end_line": 357
+      },
+      {
+        "type": "paragraph",
+        "text": "For additional secrecy, consider using the `kms` provider as this relies on keys held outside your\nKubernetes cluster. Implementations of `kms` can work with hardware security modules or with\nencryption services managed by your cloud provider.",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Generate the encryption key"
+        ],
+        "start_line": 359,
+        "end_line": 361
+      },
+      {
+        "type": "paragraph",
+        "text": "To learn about setting\nup encryption at rest using KMS, see\n[Using a KMS provider for data encryption](/docs/tasks/administer-cluster/kms-provider/).\nThe KMS provider plugin that you use may also come with additional specific documentation.\n{{< /caution >}}",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Generate the encryption key"
+        ],
+        "shortcodes": [
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 363,
+        "end_line": 367
+      },
+      {
+        "type": "paragraph",
+        "text": "Start by generating a new encryption key, and then encode it using base64:",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Generate the encryption key"
+        ],
+        "start_line": 369,
+        "end_line": 369
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< tabs name=\"generate_encryption_key\" >}}\n{{% tab name=\"Linux\" %}}\nGenerate a 32-byte random key and base64 encode it. You can use this command:",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Generate the encryption key"
+        ],
+        "shortcodes": [
+          {
+            "name": "tabs",
+            "syntax": "angle",
+            "raw": "{{< tabs name=\"generate_encryption_key\" >}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Linux\" %}}"
+          }
+        ],
+        "start_line": 371,
+        "end_line": 373
+      },
+      {
+        "type": "code_block",
+        "text": "head -c 32 /dev/urandom | base64\n",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Generate the encryption key"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 374,
+        "end_line": 376
+      },
+      {
+        "type": "paragraph",
+        "text": "You can use `/dev/hwrng` instead of `/dev/urandom` if you want to\nuse your PC's built-in hardware entropy source. Not all Linux\ndevices provide a hardware random generator.\n{{% /tab %}}\n{{% tab name=\"macOS\" %}}",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Generate the encryption key"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"macOS\" %}}"
+          }
+        ],
+        "start_line": 378,
+        "end_line": 382
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- localization note: this is similar to the Linux tab and the wording\nshould match wherever the English text does -->\n",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Generate the encryption key"
+        ],
+        "start_line": 383,
+        "end_line": 384
+      },
+      {
+        "type": "paragraph",
+        "text": "Generate a 32-byte random key and base64 encode it. You can use this command:",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Generate the encryption key"
+        ],
+        "start_line": 385,
+        "end_line": 385
+      },
+      {
+        "type": "code_block",
+        "text": "head -c 32 /dev/urandom | base64\n",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Generate the encryption key"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 386,
+        "end_line": 388
+      },
+      {
+        "type": "paragraph",
+        "text": "{{% /tab %}}\n{{% tab name=\"Windows\" %}}\nGenerate a 32-byte random key and base64 encode it. You can use this command:",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Generate the encryption key"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Windows\" %}}"
+          }
+        ],
+        "start_line": 389,
+        "end_line": 391
+      },
+      {
+        "type": "code_block",
+        "text": "# Do not run this in a session where you have set a random number\n# generator seed.\n[Convert]::ToBase64String((1..32|%{[byte](Get-Random -Max 256)}))\n",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Generate the encryption key"
+        ],
+        "info": "powershell",
+        "language": "powershell",
+        "start_line": 392,
+        "end_line": 396
+      },
+      {
+        "type": "paragraph",
+        "text": "{{% /tab %}}\n{{< /tabs >}}",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Generate the encryption key"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          },
+          {
+            "name": "/tabs",
+            "syntax": "angle",
+            "raw": "{{< /tabs >}}"
+          }
+        ],
+        "start_line": 397,
+        "end_line": 398
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nKeep the encryption key confidential, including while you generate it and\nideally even after you are no longer actively using it.\n{{< /note >}}",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Generate the encryption key"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 401,
+        "end_line": 404
+      },
+      {
+        "type": "paragraph",
+        "text": "Using a secure mechanism for file transfer, make a copy of that encryption key\navailable to every other control plane host.",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Replicate the encryption key"
+        ],
+        "start_line": 408,
+        "end_line": 409
+      },
+      {
+        "type": "paragraph",
+        "text": "At a minimum, use encryption in transit - for example, secure shell (SSH). For more\nsecurity, use asymmetric encryption between hosts, or change the approach you are using\nso that you're relying on KMS encryption.",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Replicate the encryption key"
+        ],
+        "start_line": 411,
+        "end_line": 413
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< caution >}}\nThe encryption configuration file may contain keys that can decrypt content in etcd.\nIf the configuration file contains any key material, you must properly\nrestrict permissions on all your control plane hosts so only the user\nwho runs the kube-apiserver can read this configuration.\n{{< /caution >}}",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Write an encryption configuration file"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          },
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 417,
+        "end_line": 422
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a new encryption configuration file. The contents should be similar to:",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Write an encryption configuration file"
+        ],
+        "start_line": 424,
+        "end_line": 424
+      },
+      {
+        "type": "code_block",
+        "text": "---\napiVersion: apiserver.config.k8s.io/v1\nkind: EncryptionConfiguration\nresources:\n  - resources:\n      - secrets\n      - configmaps\n      - pandas.awesome.bears.example\n    providers:\n      - aescbc:\n          keys:\n            - name: key1\n              # See the following text for more details about the secret value\n              secret: <BASE 64 ENCODED SECRET>\n      - identity: {} # this fallback allows reading unencrypted secrets;\n                     # for example, during initial migration\n",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Write an encryption configuration file"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 426,
+        "end_line": 443
+      },
+      {
+        "type": "paragraph",
+        "text": "To create a new encryption key (that does not use KMS), see\n[Generate the encryption key](#generate-key-no-kms).",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Write an encryption configuration file"
+        ],
+        "start_line": 445,
+        "end_line": 446
+      },
+      {
+        "type": "paragraph",
+        "text": "You will need to mount the new encryption config file to the `kube-apiserver` static pod. Here is an example on how to do that:",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Use the new encryption configuration file"
+        ],
+        "start_line": 450,
+        "end_line": 450
+      },
+      {
+        "type": "list_item",
+        "text": "Save the new encryption config file to `/etc/kubernetes/enc/enc.yaml` on the control-plane node.",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Use the new encryption configuration file"
+        ],
+        "start_line": 452,
+        "end_line": 452
+      },
+      {
+        "type": "list_item",
+        "text": "Edit the manifest for the `kube-apiserver` static pod: `/etc/kubernetes/manifests/kube-apiserver.yaml` so that it is similar to:",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Use the new encryption configuration file"
+        ],
+        "start_line": 453,
+        "end_line": 453
+      },
+      {
+        "type": "code_block",
+        "text": "---\n#\n# This is a fragment of a manifest for a static Pod.\n# Check whether this is correct for your cluster and for your API server.\n#\napiVersion: v1\nkind: Pod\nmetadata:\n  annotations:\n    kubeadm.kubernetes.io/kube-apiserver.advertise-address.endpoint: 10.20.30.40:443\n  creationTimestamp: null\n  labels:\n    app.kubernetes.io/component: kube-apiserver\n    tier: control-plane\n  name: kube-apiserver\n  namespace: kube-system\nspec:\n  containers:\n  - command:\n    - kube-apiserver\n    ...\n    - --encryption-provider-config=/etc/kubernetes/enc/enc.yaml  # add this line\n    volumeMounts:\n    ...\n    - name: enc                           # add this line\n      mountPath: /etc/kubernetes/enc      # add this line\n      readOnly: true                      # add this line\n    ...\n  volumes:\n  ...\n  - name: enc                             # add this line\n    hostPath:                             # add this line\n      path: /etc/kubernetes/enc           # add this line\n      type: DirectoryOrCreate             # add this line\n  ...\n",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Use the new encryption configuration file"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 455,
+        "end_line": 491
+      },
+      {
+        "type": "list_item",
+        "text": "Restart your API server.",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Use the new encryption configuration file"
+        ],
+        "start_line": 493,
+        "end_line": 493
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< caution >}}\nYour config file contains keys that can decrypt the contents in etcd, so you must properly restrict\npermissions on your control-plane nodes so only the user who runs the `kube-apiserver` can read it.\n{{< /caution >}}",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Use the new encryption configuration file"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          },
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 495,
+        "end_line": 498
+      },
+      {
+        "type": "paragraph",
+        "text": "You now have encryption in place for **one** control plane host. A typical\nKubernetes cluster has multiple control plane hosts, so there is more to do.",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Use the new encryption configuration file"
+        ],
+        "start_line": 500,
+        "end_line": 501
+      },
+      {
+        "type": "paragraph",
+        "text": "If you have multiple API servers in your cluster, you should deploy the\nchanges in turn to each API server.",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Reconfigure other control plane hosts"
+        ],
+        "start_line": 505,
+        "end_line": 506
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< caution >}}\nFor cluster configurations with two or more control plane nodes, the encryption configuration\nshould be identical across each control plane node.",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Reconfigure other control plane hosts"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          }
+        ],
+        "start_line": 508,
+        "end_line": 510
+      },
+      {
+        "type": "paragraph",
+        "text": "If there is a difference in the encryption provider configuration between control plane\nnodes, this difference may mean that the kube-apiserver can't decrypt data.\n{{< /caution >}}",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Reconfigure other control plane hosts"
+        ],
+        "shortcodes": [
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 512,
+        "end_line": 514
+      },
+      {
+        "type": "paragraph",
+        "text": "When you are planning to update the encryption configuration of your cluster, plan this\nso that the API servers in your control plane can always decrypt the stored data\n(even part way through rolling out the change).",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Reconfigure other control plane hosts"
+        ],
+        "start_line": 516,
+        "end_line": 518
+      },
+      {
+        "type": "paragraph",
+        "text": "Make sure that you use the **same** encryption configuration on each\ncontrol plane host.",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Reconfigure other control plane hosts"
+        ],
+        "start_line": 520,
+        "end_line": 521
+      },
+      {
+        "type": "paragraph",
+        "text": "Data is encrypted when written to etcd. After restarting your `kube-apiserver`, any newly\ncreated or updated Secret (or other resource kinds configured in `EncryptionConfiguration`)\nshould be encrypted when stored.",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Verify that newly written data is encrypted"
+        ],
+        "start_line": 525,
+        "end_line": 527
+      },
+      {
+        "type": "paragraph",
+        "text": "To check this, you can use the `etcdctl` command line\nprogram to retrieve the contents of your secret data.",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Verify that newly written data is encrypted"
+        ],
+        "start_line": 529,
+        "end_line": 530
+      },
+      {
+        "type": "paragraph",
+        "text": "This example shows how to check this for encrypting the Secret API.",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Verify that newly written data is encrypted"
+        ],
+        "start_line": 532,
+        "end_line": 532
+      },
+      {
+        "type": "list_item",
+        "text": "Create a new Secret called `secret1` in the `default` namespace:",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Verify that newly written data is encrypted"
+        ],
+        "start_line": 534,
+        "end_line": 534
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create secret generic secret1 -n default --from-literal=mykey=mydata\n",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Verify that newly written data is encrypted"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 536,
+        "end_line": 538
+      },
+      {
+        "type": "list_item",
+        "text": "Using the `etcdctl` command line tool, read that Secret out of etcd:",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Verify that newly written data is encrypted"
+        ],
+        "start_line": 540,
+        "end_line": 540
+      },
+      {
+        "type": "code_block",
+        "text": "ETCDCTL_API=3 etcdctl get /registry/secrets/default/secret1 [...] | hexdump -C\n",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Verify that newly written data is encrypted"
+        ],
+        "info": "",
+        "start_line": 542,
+        "end_line": 544
+      },
+      {
+        "type": "list_item",
+        "text": "where `[...]` must be the additional arguments for connecting to the etcd server.",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Verify that newly written data is encrypted"
+        ],
+        "start_line": 546,
+        "end_line": 546
+      },
+      {
+        "type": "list_item",
+        "text": "For example:",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Verify that newly written data is encrypted"
+        ],
+        "start_line": 548,
+        "end_line": 548
+      },
+      {
+        "type": "code_block",
+        "text": "ETCDCTL_API=3 etcdctl \\\n   --cacert=/etc/kubernetes/pki/etcd/ca.crt   \\\n   --cert=/etc/kubernetes/pki/etcd/server.crt \\\n   --key=/etc/kubernetes/pki/etcd/server.key  \\\n   get /registry/secrets/default/secret1 | hexdump -C\n",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Verify that newly written data is encrypted"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 550,
+        "end_line": 556
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to this (abbreviated):",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Verify that newly written data is encrypted"
+        ],
+        "start_line": 558,
+        "end_line": 558
+      },
+      {
+        "type": "code_block",
+        "text": "00000000  2f 72 65 67 69 73 74 72  79 2f 73 65 63 72 65 74  |/registry/secret|\n00000010  73 2f 64 65 66 61 75 6c  74 2f 73 65 63 72 65 74  |s/default/secret|\n00000020  31 0a 6b 38 73 3a 65 6e  63 3a 61 65 73 63 62 63  |1.k8s:enc:aescbc|\n00000030  3a 76 31 3a 6b 65 79 31  3a c7 6c e7 d3 09 bc 06  |:v1:key1:.l.....|\n00000040  25 51 91 e4 e0 6c e5 b1  4d 7a 8b 3d b9 c2 7c 6e  |%Q...l..Mz.=..|n|\n00000050  b4 79 df 05 28 ae 0d 8e  5f 35 13 2c c0 18 99 3e  |.y..(..._5.,...>|\n[...]\n00000110  23 3a 0d fc 28 ca 48 2d  6b 2d 46 cc 72 0b 70 4c  |#:..(.H-k-F.r.pL|\n00000120  a5 fc 35 43 12 4e 60 ef  bf 6f fe cf df 0b ad 1f  |..5C.N`..o......|\n00000130  82 c4 88 53 02 da 3e 66  ff 0a                    |...S..>f..|\n0000013a\n",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Verify that newly written data is encrypted"
+        ],
+        "info": "hexdump",
+        "language": "hexdump",
+        "start_line": 560,
+        "end_line": 572
+      },
+      {
+        "type": "list_item",
+        "text": "Verify the stored Secret is prefixed with `k8s:enc:aescbc:v1:` which indicates\nthe `aescbc` provider has encrypted the resulting data. Confirm that the key name shown in `etcd`\nmatches the key name specified in the `EncryptionConfiguration` mentioned above. In this example,\nyou can see that the encryption key named `key1` is used in `etcd` and in `EncryptionConfiguration`.",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Verify that newly written data is encrypted"
+        ],
+        "start_line": 574,
+        "end_line": 577
+      },
+      {
+        "type": "list_item",
+        "text": "Verify the Secret is correctly decrypted when retrieved via the API:",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Verify that newly written data is encrypted"
+        ],
+        "start_line": 579,
+        "end_line": 579
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get secret secret1 -n default -o yaml\n",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Verify that newly written data is encrypted"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 581,
+        "end_line": 583
+      },
+      {
+        "type": "list_item",
+        "text": "The output should contain `mykey: bXlkYXRh`, with contents of `mydata` encoded using base64;\nread\n[decoding a Secret](/docs/tasks/configmap-secret/managing-secret-using-kubectl/#decoding-secret)\nto learn how to completely decode the Secret.",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Verify that newly written data is encrypted"
+        ],
+        "start_line": 585,
+        "end_line": 588
+      },
+      {
+        "type": "paragraph",
+        "text": "It's often not enough to make sure that new objects get encrypted: you also want that\nencryption to apply to the objects that are already stored.",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Ensure all relevant data are encrypted"
+        ],
+        "start_line": 592,
+        "end_line": 593
+      },
+      {
+        "type": "paragraph",
+        "text": "For this example, you have configured your cluster so that Secrets are encrypted on write.\nPerforming a replace operation for each Secret will encrypt that content at rest,\nwhere the objects are unchanged.",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Ensure all relevant data are encrypted"
+        ],
+        "start_line": 595,
+        "end_line": 597
+      },
+      {
+        "type": "paragraph",
+        "text": "You can make this change across all Secrets in your cluster:",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Ensure all relevant data are encrypted"
+        ],
+        "start_line": 599,
+        "end_line": 599
+      },
+      {
+        "type": "code_block",
+        "text": "# Run this as an administrator that can read and write all Secrets\nkubectl get secrets --all-namespaces -o json | kubectl replace -f -\n",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Ensure all relevant data are encrypted"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 601,
+        "end_line": 604
+      },
+      {
+        "type": "paragraph",
+        "text": "The command above reads all Secrets and then updates them with the same data, in order to\napply server side encryption.",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Ensure all relevant data are encrypted"
+        ],
+        "start_line": 606,
+        "end_line": 607
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nIf an error occurs due to a conflicting write, retry the command.\nIt is safe to run that command more than once.",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Ensure all relevant data are encrypted"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 609,
+        "end_line": 611
+      },
+      {
+        "type": "paragraph",
+        "text": "For larger clusters, you may wish to subdivide the Secrets by namespace,\nor script an update.\n{{< /note >}}",
+        "heading_path": [
+          "",
+          "Encrypt your data",
+          "Ensure all relevant data are encrypted"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 613,
+        "end_line": 615
+      },
+      {
+        "type": "paragraph",
+        "text": "If you want to make sure that the only access to a particular API kind is done using\nencryption, you can remove the API server's ability to read that API's backing data\nas plaintext.",
+        "heading_path": [
+          "",
+          "Prevent plain text retrieval"
+        ],
+        "start_line": 619,
+        "end_line": 621
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< warning >}}\nMaking this change prevents the API server from retrieving resources that are marked\nas encrypted at rest, but are actually stored in the clear.",
+        "heading_path": [
+          "",
+          "Prevent plain text retrieval"
+        ],
+        "shortcodes": [
+          {
+            "name": "warning",
+            "syntax": "angle",
+            "raw": "{{< warning >}}"
+          }
+        ],
+        "start_line": 623,
+        "end_line": 625
+      },
+      {
+        "type": "paragraph",
+        "text": "When you have configured encryption at rest for an API (for example: the API kind\n`Secret`, representing `secrets` resources in the core API group), you **must** ensure\nthat all those resources in this cluster really are encrypted at rest. Check this before\nyou carry on with the next steps.\n{{< /warning >}}",
+        "heading_path": [
+          "",
+          "Prevent plain text retrieval"
+        ],
+        "shortcodes": [
+          {
+            "name": "/warning",
+            "syntax": "angle",
+            "raw": "{{< /warning >}}"
+          }
+        ],
+        "start_line": 627,
+        "end_line": 631
+      },
+      {
+        "type": "paragraph",
+        "text": "Once all Secrets in your cluster are encrypted, you can remove the `identity`\npart of the encryption configuration. For example:",
+        "heading_path": [
+          "",
+          "Prevent plain text retrieval"
+        ],
+        "start_line": 633,
+        "end_line": 634
+      },
+      {
+        "type": "paragraph",
+        "text": "apiVersion: apiserver.config.k8s.io/v1\nkind: EncryptionConfiguration\nresources:",
+        "heading_path": [
+          "",
+          "{{< highlight yaml \"linenos=false,hl_lines=12\" >}}"
+        ],
+        "start_line": 638,
+        "end_line": 640
+      },
+      {
+        "type": "list_item",
+        "text": "resources:",
+        "heading_path": [
+          "",
+          "{{< highlight yaml \"linenos=false,hl_lines=12\" >}}"
+        ],
+        "start_line": 641,
+        "end_line": 641
+      },
+      {
+        "type": "list_item",
+        "text": "secrets\nproviders:",
+        "heading_path": [
+          "",
+          "{{< highlight yaml \"linenos=false,hl_lines=12\" >}}"
+        ],
+        "start_line": 642,
+        "end_line": 643
+      },
+      {
+        "type": "list_item",
+        "text": "aescbc:\n  keys:\n    - name: key1\n      secret: <BASE 64 ENCODED SECRET>",
+        "heading_path": [
+          "",
+          "{{< highlight yaml \"linenos=false,hl_lines=12\" >}}"
+        ],
+        "start_line": 644,
+        "end_line": 647
+      },
+      {
+        "type": "list_item",
+        "text": "identity: {} # REMOVE THIS LINE\n{{< /highlight >}}",
+        "heading_path": [
+          "",
+          "{{< highlight yaml \"linenos=false,hl_lines=12\" >}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "/highlight",
+            "syntax": "angle",
+            "raw": "{{< /highlight >}}"
+          }
+        ],
+        "start_line": 648,
+        "end_line": 649
+      },
+      {
+        "type": "paragraph",
+        "text": "…and then restart each API server in turn. This change prevents the API server\nfrom accessing a plain-text Secret, even by accident.",
+        "heading_path": [
+          "",
+          "{{< highlight yaml \"linenos=false,hl_lines=12\" >}}"
+        ],
+        "start_line": 651,
+        "end_line": 652
+      },
+      {
+        "type": "paragraph",
+        "text": "Changing an encryption key for Kubernetes without incurring downtime requires a multi-step operation,\nespecially in the presence of a highly-available deployment where multiple `kube-apiserver` processes\nare running.",
+        "heading_path": [
+          "",
+          "Rotate a decryption key"
+        ],
+        "start_line": 656,
+        "end_line": 658
+      },
+      {
+        "type": "list_item",
+        "text": "Generate a new key and add it as the second key entry for the current provider on all\ncontrol plane nodes.",
+        "heading_path": [
+          "",
+          "Rotate a decryption key"
+        ],
+        "start_line": 660,
+        "end_line": 661
+      },
+      {
+        "type": "list_item",
+        "text": "Restart **all** `kube-apiserver` processes, to ensure each server can decrypt\nany data that are encrypted with the new key.",
+        "heading_path": [
+          "",
+          "Rotate a decryption key"
+        ],
+        "start_line": 662,
+        "end_line": 663
+      },
+      {
+        "type": "list_item",
+        "text": "Make a secure backup of the new encryption key. If you lose all copies of this key you would\nneed to delete all the resources were encrypted under the lost key, and workloads may not\noperate as expected during the time that at-rest encryption is broken.",
+        "heading_path": [
+          "",
+          "Rotate a decryption key"
+        ],
+        "start_line": 664,
+        "end_line": 666
+      },
+      {
+        "type": "list_item",
+        "text": "Make the new key the first entry in the `keys` array so that it is used for encryption-at-rest\nfor new writes",
+        "heading_path": [
+          "",
+          "Rotate a decryption key"
+        ],
+        "start_line": 667,
+        "end_line": 668
+      },
+      {
+        "type": "list_item",
+        "text": "Restart all `kube-apiserver` processes to ensure each control plane host now encrypts using the new key",
+        "heading_path": [
+          "",
+          "Rotate a decryption key"
+        ],
+        "start_line": 669,
+        "end_line": 669
+      },
+      {
+        "type": "list_item",
+        "text": "As a privileged user, run `kubectl get secrets --all-namespaces -o json | kubectl replace -f -`\nto encrypt all existing Secrets with the new key",
+        "heading_path": [
+          "",
+          "Rotate a decryption key"
+        ],
+        "start_line": 670,
+        "end_line": 671
+      },
+      {
+        "type": "list_item",
+        "text": "After you have updated all existing Secrets to use the new key and have made a secure backup of the\nnew key, remove the old decryption key from the configuration.",
+        "heading_path": [
+          "",
+          "Rotate a decryption key"
+        ],
+        "start_line": 672,
+        "end_line": 673
+      },
+      {
+        "type": "paragraph",
+        "text": "This example shows how to stop encrypting the Secret API at rest. If you are encrypting\nother API kinds, adjust the steps to match.",
+        "heading_path": [
+          "",
+          "Decrypt all data"
+        ],
+        "start_line": 677,
+        "end_line": 678
+      },
+      {
+        "type": "paragraph",
+        "text": "To disable encryption at rest, place the `identity` provider as the first\nentry in your encryption configuration file:",
+        "heading_path": [
+          "",
+          "Decrypt all data"
+        ],
+        "start_line": 680,
+        "end_line": 681
+      },
+      {
+        "type": "code_block",
+        "text": "---\napiVersion: apiserver.config.k8s.io/v1\nkind: EncryptionConfiguration\nresources:\n  - resources:\n      - secrets\n      # list any other resources here that you previously were\n      # encrypting at rest\n    providers:\n      - identity: {} # add this line\n      - aescbc:\n          keys:\n            - name: key1\n              secret: <BASE 64 ENCODED SECRET> # keep this in place\n                                               # make sure it comes after \"identity\"\n",
+        "heading_path": [
+          "",
+          "Decrypt all data"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 683,
+        "end_line": 699
+      },
+      {
+        "type": "paragraph",
+        "text": "Then run the following command to force decryption of all Secrets:",
+        "heading_path": [
+          "",
+          "Decrypt all data"
+        ],
+        "start_line": 701,
+        "end_line": 701
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get secrets --all-namespaces -o json | kubectl replace -f -\n",
+        "heading_path": [
+          "",
+          "Decrypt all data"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 703,
+        "end_line": 705
+      },
+      {
+        "type": "paragraph",
+        "text": "Once you have replaced all existing encrypted resources with backing data that\ndon't use encryption, you can remove the encryption settings from the\n`kube-apiserver`.",
+        "heading_path": [
+          "",
+          "Decrypt all data"
+        ],
+        "start_line": 707,
+        "end_line": 709
+      },
+      {
+        "type": "paragraph",
+        "text": "You can configure automatic reloading of encryption provider configuration.\nThat setting determines whether the\n{{< glossary_tooltip text=\"API server\" term_id=\"kube-apiserver\" >}} should\nload the file you specify for `--encryption-provider-config` only once at\nstartup, or automatically whenever you change that file. Enabling this option\nallows you to change the keys for encryption at rest without restarting the\nAPI server.",
+        "heading_path": [
+          "",
+          "Configure automatic reloading"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"API server\" term_id=\"kube-apiserver\" >}}"
+          }
+        ],
+        "start_line": 713,
+        "end_line": 719
+      },
+      {
+        "type": "paragraph",
+        "text": "To allow automatic reloading, configure the API server to run with:\n`--encryption-provider-config-automatic-reload=true`.\nWhen enabled, file changes are polled every minute to observe the modifications.\nThe `apiserver_encryption_config_controller_automatic_reload_last_timestamp_seconds`\nmetric identifies when the new config becomes effective. This allows\nencryption keys to be rotated without restarting the API server.",
+        "heading_path": [
+          "",
+          "Configure automatic reloading"
+        ],
+        "start_line": 721,
+        "end_line": 726
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [decrypting data that are already stored at rest](/docs/tasks/administer-cluster/decrypt-data/)",
+        "heading_path": [
+          "",
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 731,
+        "end_line": 731
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about the [EncryptionConfiguration configuration API (v1)](/docs/reference/config-api/apiserver-config.v1/).",
+        "heading_path": [
+          "",
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 732,
+        "end_line": 732
+      }
+    ]
+  }
+}

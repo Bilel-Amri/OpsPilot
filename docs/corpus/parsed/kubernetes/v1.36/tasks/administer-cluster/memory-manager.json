@@ -1,0 +1,1008 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-administer-cluster-memory-manager",
+  "topic": "memory-manager",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/administer-cluster/memory-manager.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/administer-cluster/memory-manager.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/administer-cluster/memory-manager.md",
+  "git_blob_sha": "48471c70e5bf0f5d5a24f0d70b35d30e3924a90f",
+  "size_bytes": 13416,
+  "retrieved_at_utc": "2026-11-20T21:55:47+00:00",
+  "sha256": "38b7fed77bec76f872db96953739724ba5395552c715c4806bbd1fe274ce14d5",
+  "front_matter": {
+    "title": "Control Memory Management Policies on a Node",
+    "reviewers": [
+      "klueska",
+      "derekwaynecarr"
+    ],
+    "content_type": "task",
+    "min-kubernetes-server-version": "v1.32",
+    "weight": 145,
+    "math": true
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 10
+  },
+  "title": "Control Memory Management Policies on a Node",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "level": 3,
+        "text": "Resource alignment prerequisites",
+        "raw_text": "Resource alignment prerequisites",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Resource alignment prerequisites"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "level": 3,
+        "text": "Windows support",
+        "raw_text": "Windows support",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Windows support"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "level": 2,
+        "text": "How does the Memory Manager operate?",
+        "raw_text": "How does the Memory Manager operate?",
+        "heading_path": [
+          "How does the Memory Manager operate?"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "level": 2,
+        "text": "Memory Manager configuration",
+        "raw_text": "Memory Manager configuration",
+        "heading_path": [
+          "Memory Manager configuration"
+        ],
+        "start_line": 85,
+        "end_line": 85
+      },
+      {
+        "level": 3,
+        "text": "Policies",
+        "raw_text": "Policies",
+        "heading_path": [
+          "Memory Manager configuration",
+          "Policies"
+        ],
+        "start_line": 93,
+        "end_line": 93
+      },
+      {
+        "level": 4,
+        "text": "None policy",
+        "raw_text": "None policy {#policy-none}",
+        "heading_path": [
+          "Memory Manager configuration",
+          "Policies",
+          "None policy"
+        ],
+        "anchor_id": "policy-none",
+        "start_line": 102,
+        "end_line": 102
+      },
+      {
+        "level": 4,
+        "text": "Static policy",
+        "raw_text": "Static policy {#policy-static}",
+        "heading_path": [
+          "Memory Manager configuration",
+          "Policies",
+          "Static policy"
+        ],
+        "anchor_id": "policy-static",
+        "start_line": 110,
+        "end_line": 110
+      },
+      {
+        "level": 4,
+        "text": "BestEffort policy",
+        "raw_text": "BestEffort policy {#policy-best-effort}",
+        "heading_path": [
+          "Memory Manager configuration",
+          "Policies",
+          "BestEffort policy"
+        ],
+        "anchor_id": "policy-best-effort",
+        "start_line": 126,
+        "end_line": 126
+      },
+      {
+        "level": 2,
+        "text": "Reserved memory configuration",
+        "raw_text": "Reserved memory configuration {#reserved-memory-flag}",
+        "heading_path": [
+          "Reserved memory configuration"
+        ],
+        "anchor_id": "reserved-memory-flag",
+        "start_line": 142,
+        "end_line": 142
+      },
+      {
+        "level": 3,
+        "text": "Memory manager reserved memory syntax",
+        "raw_text": "Memory manager reserved memory syntax {#reserved-memory-syntax}",
+        "heading_path": [
+          "Reserved memory configuration",
+          "Memory manager reserved memory syntax"
+        ],
+        "anchor_id": "reserved-memory-syntax",
+        "start_line": 175,
+        "end_line": 175
+      },
+      {
+        "level": 3,
+        "text": "Constraints on NUMA memory reservation",
+        "raw_text": "Constraints on NUMA memory reservation",
+        "heading_path": [
+          "Reserved memory configuration",
+          "Constraints on NUMA memory reservation"
+        ],
+        "start_line": 202,
+        "end_line": 202
+      },
+      {
+        "level": 3,
+        "text": "Configurations to avoid",
+        "raw_text": "Configurations to avoid {#reserved-memory-configurations-to-avoid}",
+        "heading_path": [
+          "Reserved memory configuration",
+          "Configurations to avoid"
+        ],
+        "anchor_id": "reserved-memory-configurations-to-avoid",
+        "start_line": 258,
+        "end_line": 258
+      },
+      {
+        "level": 2,
+        "text": "Placing a Pod in the Guaranteed QoS class",
+        "raw_text": "Placing a Pod in the Guaranteed QoS class",
+        "heading_path": [
+          "Placing a Pod in the Guaranteed QoS class"
+        ],
+        "start_line": 268,
+        "end_line": 268
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 316,
+        "end_line": 316
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"MemoryManager\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"MemoryManager\" >}}"
+          }
+        ],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "The Kubernetes *Memory Manager* enables the feature of guaranteed memory (and hugepages)\nallocation for pods in the `Guaranteed` {{< glossary_tooltip text=\"QoS class\" term_id=\"qos-class\" >}}.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"QoS class\" term_id=\"qos-class\" >}}"
+          }
+        ],
+        "start_line": 16,
+        "end_line": 17
+      },
+      {
+        "type": "paragraph",
+        "text": "The Memory Manager employs a hint generation protocol to yield the most suitable NUMA affinity for a pod.\nThe Memory Manager feeds the central manager (*Topology Manager*) with these affinity hints.\nBased on both the hints and Topology Manager policy, the pod is rejected or admitted to the node.",
+        "heading_path": [],
+        "start_line": 19,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "Moreover, the Memory Manager ensures that the memory which a pod requests\nis allocated from a minimum number of NUMA nodes.",
+        "heading_path": [],
+        "start_line": 23,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "For background about memory resources for Pods, read\n[Assign Memory Resources to Containers and Pods](/docs/tasks/configure-pod-container/assign-memory-resource/).",
+        "heading_path": [],
+        "start_line": 26,
+        "end_line": 27
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< version-check >}} If you are running an older version of Kubernetes, check the documentation\nfor the version of Kubernetes you are running.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 33,
+        "end_line": 34
+      },
+      {
+        "type": "paragraph",
+        "text": "To align memory resources with other requested resources in a Pod spec:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Resource alignment prerequisites"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "the CPU Manager should be enabled and proper CPU Manager policy should be configured on a Node.\nSee [control CPU Management Policies](/docs/tasks/administer-cluster/cpu-management-policies/);",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Resource alignment prerequisites"
+        ],
+        "start_line": 40,
+        "end_line": 41
+      },
+      {
+        "type": "list_item",
+        "text": "the Topology Manager should be enabled and proper Topology Manager policy should be configured on a Node.\nSee [control Topology Management Policies](/docs/tasks/administer-cluster/topology-manager/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Resource alignment prerequisites"
+        ],
+        "start_line": 42,
+        "end_line": 43
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"WindowsCPUAndMemoryAffinity\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Windows support"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"WindowsCPUAndMemoryAffinity\" >}}"
+          }
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "type": "paragraph",
+        "text": "Windows support can be enabled via the `WindowsCPUAndMemoryAffinity` feature gate\nand it requires support in the container runtime.  \nOnly the [None](#policy-none) and [BestEffort](#policy-best-effort) policies are supported on Windows.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Windows support"
+        ],
+        "start_line": 49,
+        "end_line": 51
+      },
+      {
+        "type": "paragraph",
+        "text": "For Linux nodes, the Memory Manager offers the guaranteed memory (and hugepages) allocation\nfor Pods in Guaranteed QoS class.\nTo immediately put the Memory Manager into operation follow the guidelines in the section\n[Memory Manager configuration](#memory-manager-configuration), and subsequently,\nprepare and deploy a `Guaranteed` Pod as illustrated in the section\n[Placing a Pod in the Guaranteed QoS class](#placing-a-pod-in-the-guaranteed-qos-class).",
+        "heading_path": [
+          "How does the Memory Manager operate?"
+        ],
+        "start_line": 55,
+        "end_line": 60
+      },
+      {
+        "type": "paragraph",
+        "text": "The Memory Manager is a hint provider, and it provides topology hints for\nthe Topology Manager which then aligns the requested resources according to these topology hints.\nOn Linux, it also enforces `cgroups` (specifically, `cpuset.mems`) for Pods.\nThe complete flow diagram concerning pod admission and deployment process is illustrated\nbelow:",
+        "heading_path": [
+          "How does the Memory Manager operate?"
+        ],
+        "start_line": 62,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "![Memory Manager in the pod admission and deployment process](/images/docs/memory-manager-diagram.svg)",
+        "heading_path": [
+          "How does the Memory Manager operate?"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "type": "paragraph",
+        "text": "During this process, the Memory Manager updates its internal counters stored in\n[Node Map and Memory Maps][2] to manage guaranteed memory allocation.",
+        "heading_path": [
+          "How does the Memory Manager operate?"
+        ],
+        "start_line": 70,
+        "end_line": 71
+      },
+      {
+        "type": "paragraph",
+        "text": "The memory manager activates during kubelet startup if a node administrator configures\n`reservedMemory` for the kubelet (section [Reserved memory configuration](#reserved-memory-flag)).\nIn this case, the kubelet updates its node map to reflect this reservation.",
+        "heading_path": [
+          "How does the Memory Manager operate?"
+        ],
+        "start_line": 73,
+        "end_line": 75
+      },
+      {
+        "type": "paragraph",
+        "text": "When the `Static` policy is configured, you **must** configure reserved memory for the node\n(for example, with the `reservedMemory` configuration field in the kubelet configuration).",
+        "heading_path": [
+          "How does the Memory Manager operate?"
+        ],
+        "start_line": 77,
+        "end_line": 78
+      },
+      {
+        "type": "paragraph",
+        "text": "An important topic in the context of Memory Manager operation is the management of NUMA groups.\nEach time pod's memory request is in excess of single NUMA node capacity, the Memory Manager\nattempts to create a group that comprises several NUMA nodes and that features extended memory\ncapacity.",
+        "heading_path": [
+          "How does the Memory Manager operate?"
+        ],
+        "start_line": 80,
+        "end_line": 83
+      },
+      {
+        "type": "paragraph",
+        "text": "Other Managers should already be configured (see [resource alignment prerequisites](#resource-alignment-prerequisites).\nSet the `memoryManagerPolicy` configuration field within the [kubelet configuration]({{< relref \"/docs/reference/config-api/kubelet-config.v1beta1\" >}}), to the name of your chosen [policy](#policies).",
+        "heading_path": [
+          "Memory Manager configuration"
+        ],
+        "shortcodes": [
+          {
+            "name": "relref",
+            "syntax": "angle",
+            "raw": "{{< relref \"/docs/reference/config-api/kubelet-config.v1beta1\" >}}"
+          }
+        ],
+        "start_line": 87,
+        "end_line": 88
+      },
+      {
+        "type": "paragraph",
+        "text": "Optionally, some amount of memory can be reserved for system or kubelet processes to increase\nnode stability (section [Reserved memory configuration](#reserved-memory-flag)).",
+        "heading_path": [
+          "Memory Manager configuration"
+        ],
+        "start_line": 90,
+        "end_line": 91
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes' memory manager provides three policies. You can select a policy via the `memoryManagerPolicy` configuration field\nin the kubelet configuration; the values available in Kubernetes {{< skew currentVersion >}} are:",
+        "heading_path": [
+          "Memory Manager configuration",
+          "Policies"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 95,
+        "end_line": 96
+      },
+      {
+        "type": "list_item",
+        "text": "[`None`](#policy-none) (default)",
+        "heading_path": [
+          "Memory Manager configuration",
+          "Policies"
+        ],
+        "start_line": 98,
+        "end_line": 98
+      },
+      {
+        "type": "list_item",
+        "text": "[`Static`](#policy-static) (Linux only)",
+        "heading_path": [
+          "Memory Manager configuration",
+          "Policies"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "type": "list_item",
+        "text": "[`BestEffort`](#policy-best-effort) (Windows only)",
+        "heading_path": [
+          "Memory Manager configuration",
+          "Policies"
+        ],
+        "start_line": 100,
+        "end_line": 100
+      },
+      {
+        "type": "paragraph",
+        "text": "This is the default policy and does not affect the memory allocation in any way.\nIt acts the same as if the Memory Manager is not present at all.",
+        "heading_path": [
+          "Memory Manager configuration",
+          "Policies",
+          "None policy"
+        ],
+        "start_line": 104,
+        "end_line": 105
+      },
+      {
+        "type": "paragraph",
+        "text": "The `None` policy returns default topology hint. This special hint denotes that Hint Provider\n(Memory Manager in this case) has no preference for NUMA affinity with any resource.",
+        "heading_path": [
+          "Memory Manager configuration",
+          "Policies",
+          "None policy"
+        ],
+        "start_line": 107,
+        "end_line": 108
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"MemoryManager\" >}}",
+        "heading_path": [
+          "Memory Manager configuration",
+          "Policies",
+          "Static policy"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"MemoryManager\" >}}"
+          }
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "type": "paragraph",
+        "text": "**This policy is only supported on Linux.**",
+        "heading_path": [
+          "Memory Manager configuration",
+          "Policies",
+          "Static policy"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "type": "paragraph",
+        "text": "In the case of the `Guaranteed` pod, the `Static` Memory Manager policy returns topology hints\nrelating to the set of NUMA nodes where the memory can be guaranteed,\nand reserves the memory through updating the internal [NodeMap][2] object.",
+        "heading_path": [
+          "Memory Manager configuration",
+          "Policies",
+          "Static policy"
+        ],
+        "start_line": 116,
+        "end_line": 118
+      },
+      {
+        "type": "paragraph",
+        "text": "In the case of the `BestEffort` or `Burstable` pod, the `Static` Memory Manager policy sends back\nthe default topology hint as there is no request for the guaranteed memory,\nand does not reserve the memory in the internal [NodeMap][2] object.",
+        "heading_path": [
+          "Memory Manager configuration",
+          "Policies",
+          "Static policy"
+        ],
+        "start_line": 120,
+        "end_line": 122
+      },
+      {
+        "type": "paragraph",
+        "text": "This policy is only supported on Linux.",
+        "heading_path": [
+          "Memory Manager configuration",
+          "Policies",
+          "Static policy"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"WindowsCPUAndMemoryAffinity\" >}}",
+        "heading_path": [
+          "Memory Manager configuration",
+          "Policies",
+          "BestEffort policy"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"WindowsCPUAndMemoryAffinity\" >}}"
+          }
+        ],
+        "start_line": 128,
+        "end_line": 128
+      },
+      {
+        "type": "paragraph",
+        "text": "**This policy is only supported on Windows.**",
+        "heading_path": [
+          "Memory Manager configuration",
+          "Policies",
+          "BestEffort policy"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "type": "paragraph",
+        "text": "On Windows, NUMA node assignment works differently than Linux.\nThere is no mechanism to ensure that Memory access only comes from a specific NUMA node.\nInstead the Windows operating system scheduler selects the most optimal NUMA node based on the CPU(s) assignments.\nIt is possible that Windows might use other NUMA nodes if the Windows scheduler deems them optimal.",
+        "heading_path": [
+          "Memory Manager configuration",
+          "Policies",
+          "BestEffort policy"
+        ],
+        "start_line": 132,
+        "end_line": 135
+      },
+      {
+        "type": "paragraph",
+        "text": "The policy does track the amount of memory available and requested through the internal _node map_.\nThe memory manager makes a best effort at ensuring that enough memory is available on a NUMA node before making\na resource assignment.  \nThis means that in most cases memory assignment should function as specified.",
+        "heading_path": [
+          "Memory Manager configuration",
+          "Policies",
+          "BestEffort policy"
+        ],
+        "start_line": 137,
+        "end_line": 140
+      },
+      {
+        "type": "paragraph",
+        "text": "As an administrator, you can configure the total amount of reserved memory\nfor a node. This pre-configured value is subsequently utilized to calculate\nthe real amount of [node allocatable](/docs/tasks/administer-cluster/reserve-compute-resources/#node-allocatable) memory available to pods.",
+        "heading_path": [
+          "Reserved memory configuration"
+        ],
+        "start_line": 144,
+        "end_line": 146
+      },
+      {
+        "type": "paragraph",
+        "text": "The Kubernetes scheduler incorporates allocatable memory information to optimise pod\n[scheduling](/docs/concepts/scheduling-eviction/).\n. The _node allocatable_ mechanism is commonly used by node administrators to reserve K8s node\nsystem resources for the kubelet or operating system processes to help assure node stability.",
+        "heading_path": [
+          "Reserved memory configuration"
+        ],
+        "start_line": 148,
+        "end_line": 151
+      },
+      {
+        "type": "paragraph",
+        "text": "The relevant kubelet settings include `kubeReserved`, `systemReserved` and `reservedMemory`.\nThe `reservedMemory` setting allows you to split the total reserved memory and assign it\nacross many NUMA nodes.",
+        "heading_path": [
+          "Reserved memory configuration"
+        ],
+        "start_line": 153,
+        "end_line": 155
+      },
+      {
+        "type": "paragraph",
+        "text": "You specify a comma-separated list of memory reservations, of different\nmemory types, per NUMA node.\nYou can also specify reservations that span multiple NUMA nodes, using a semicolon as separator.",
+        "heading_path": [
+          "Reserved memory configuration"
+        ],
+        "start_line": 157,
+        "end_line": 159
+      },
+      {
+        "type": "paragraph",
+        "text": "The Memory Manager will not use this reserved memory for running container workloads.",
+        "heading_path": [
+          "Reserved memory configuration"
+        ],
+        "start_line": 161,
+        "end_line": 161
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, if you have a NUMA node \"NUMA0\" with 10GiB of memory available, and\nyou configure `reservedMemory`  to reserve `1Gi` (of memory) for NUMA0,\nthe Memory Manager assumes that only 9GiB is available for pods.",
+        "heading_path": [
+          "Reserved memory configuration"
+        ],
+        "start_line": 163,
+        "end_line": 165
+      },
+      {
+        "type": "paragraph",
+        "text": "You can omit this parameter, however, you should be aware that the quantity of reserved memory\nfrom all NUMA nodes should be equal to the quantity of _node allocatable_ memory.",
+        "heading_path": [
+          "Reserved memory configuration"
+        ],
+        "start_line": 167,
+        "end_line": 168
+      },
+      {
+        "type": "paragraph",
+        "text": "If at least one node allocatable parameter is non-zero, you will need to specify\n`reservedMemory` for at least one NUMA node.\nIn fact, the `evictionHard` threshold value is equal to `100Mi` by default, so\nif you use the `Static` policy, specifying `reservedMemory` is obligatory.",
+        "heading_path": [
+          "Reserved memory configuration"
+        ],
+        "start_line": 170,
+        "end_line": 173
+      },
+      {
+        "type": "paragraph",
+        "text": "Here are some examples of how to set the `reservedMemory` configuration for the kubelet.",
+        "heading_path": [
+          "Reserved memory configuration",
+          "Memory manager reserved memory syntax"
+        ],
+        "start_line": 177,
+        "end_line": 177
+      },
+      {
+        "type": "code_block",
+        "text": "  # Example 1\n  reservedMemory:\n  - numaNode: 0 # NUMA node index\n    limits:\n      memory: \"1Gi\" # byte quantity\n  - numaNode: 1\n    limits:\n      memory: \"2Gi\" # byte quantity\n",
+        "heading_path": [
+          "Reserved memory configuration",
+          "Memory manager reserved memory syntax"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 179,
+        "end_line": 188
+      },
+      {
+        "type": "code_block",
+        "text": "  # Example 2\n  reservedMemory:\n  - numaNode: 0\n    limits:\n      \"memory\": \"512Gi\"\n  - numaNode: 1\n    limits:\n      \"memory\": \"512Gi\"\n      \"hugepages-1Gi\": \"2Gi\" # only relevant on Linux\n",
+        "heading_path": [
+          "Reserved memory configuration",
+          "Memory manager reserved memory syntax"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 190,
+        "end_line": 200
+      },
+      {
+        "type": "paragraph",
+        "text": "When you specify values for `reservedMemory`, this must be compatible with the `kubeReserved`\nand `systemReserved` values that are in effect, along with any `memory.available` setting\nyou make as part of `evictionHard`.",
+        "heading_path": [
+          "Reserved memory configuration",
+          "Constraints on NUMA memory reservation"
+        ],
+        "start_line": 204,
+        "end_line": 206
+      },
+      {
+        "type": "code_block",
+        "text": "\\begin{equation*}\n\\sum_{ \\textnormal{i} = 0}^{ \\textnormal{node count}} { \\textit{reservedMemory} [ \\textnormal{i} ]} = \\textit{kubeReserved} + \\textit{systemReserved} + \\textit{evictionHard} \\, \\boxed{\\textnormal{memory.available}}\n\\end{equation*}\\\\\\\n\\text{where i is an index of a NUMA node}\n",
+        "heading_path": [
+          "Reserved memory configuration",
+          "Constraints on NUMA memory reservation"
+        ],
+        "info": "math",
+        "language": "math",
+        "start_line": 208,
+        "end_line": 213
+      },
+      {
+        "type": "paragraph",
+        "text": "If you do not follow the formula above, the Memory Manager will show an error on startup.",
+        "heading_path": [
+          "Reserved memory configuration",
+          "Constraints on NUMA memory reservation"
+        ],
+        "start_line": 215,
+        "end_line": 215
+      },
+      {
+        "type": "paragraph",
+        "text": "In other words, the example 1 (above) illustrates that for the conventional memory (`type=memory`),\nKubernetes reserves 3GiB in total; that is:",
+        "heading_path": [
+          "Reserved memory configuration",
+          "Constraints on NUMA memory reservation"
+        ],
+        "start_line": 217,
+        "end_line": 218
+      },
+      {
+        "type": "code_block",
+        "text": "\\begin{equation*}\n\\sum_{ \\textnormal{i} = 0}^{ \\textnormal{node count}} \\textit{reservedMemory}_{ [ \\textnormal{i} ] }  =  \\underbrace{\\textit{reservedMemory} [ 0 ] + \\textit{reservedMemory} [ 1 ] }_{\\textnormal{type=memory}}\n            = 1 \\textnormal{GiB} + 2 \\textnormal{GiB}\n            = 3 \\textnormal{GiB}\n\\end{equation*}\\\\\\\n\\text{where i is an index of a NUMA node}\n",
+        "heading_path": [
+          "Reserved memory configuration",
+          "Constraints on NUMA memory reservation"
+        ],
+        "info": "math",
+        "language": "math",
+        "start_line": 220,
+        "end_line": 227
+      },
+      {
+        "type": "paragraph",
+        "text": "Some examples of kubelet configuration settings relevant to the node allocatable configuration:",
+        "heading_path": [
+          "Reserved memory configuration",
+          "Constraints on NUMA memory reservation"
+        ],
+        "start_line": 229,
+        "end_line": 229
+      },
+      {
+        "type": "code_block",
+        "text": "  kubeReserved: { cpu: \"500m\", memory: \"50Mi\" } # half a CPU, 50MiB of memory\n  systemReserved: { cpu: \"500m\", memory: \"256Mi\" } # half a CPU, 256MiB of memory\n",
+        "heading_path": [
+          "Reserved memory configuration",
+          "Constraints on NUMA memory reservation"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 231,
+        "end_line": 234
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nThe default hard eviction threshold is 100MiB, and **not** zero.\nRemember to increase the quantity of memory that you reserve by setting `reservedMemory`\nby that hard eviction threshold. Otherwise, the kubelet will not start Memory Manager and\ndisplay an error.",
+        "heading_path": [
+          "Reserved memory configuration",
+          "Constraints on NUMA memory reservation"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 236,
+        "end_line": 240
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is an example of a correct configuration that uses `reservedMemory`:",
+        "heading_path": [
+          "Reserved memory configuration",
+          "Constraints on NUMA memory reservation"
+        ],
+        "start_line": 242,
+        "end_line": 242
+      },
+      {
+        "type": "code_block",
+        "text": "  # this snippet relies on the default value of evictionHard\n  memoryManagerPolicy: Static\n  kubeReserved: { cpu: \"4\", memory: \"4Gi\" }\n  systemReserved: { cpu: \"1\", memory: \"1Gi\" }\n  reservedMemory:\n  - numaNode: 0\n    limits:\n      memory: \"3Gi\"\n  - numaNode: 1\n    limits:\n      memory: \"2148Mi\" # 3GiB minus 100MiB\n",
+        "heading_path": [
+          "Reserved memory configuration",
+          "Constraints on NUMA memory reservation"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 243,
+        "end_line": 255
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /note >}}",
+        "heading_path": [
+          "Reserved memory configuration",
+          "Constraints on NUMA memory reservation"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 256,
+        "end_line": 256
+      },
+      {
+        "type": "paragraph",
+        "text": "Avoid the following configurations:",
+        "heading_path": [
+          "Reserved memory configuration",
+          "Configurations to avoid"
+        ],
+        "start_line": 260,
+        "end_line": 260
+      },
+      {
+        "type": "list_item",
+        "text": "duplicates: the same NUMA node or memory type, but with a different value;",
+        "heading_path": [
+          "Reserved memory configuration",
+          "Configurations to avoid"
+        ],
+        "start_line": 262,
+        "end_line": 262
+      },
+      {
+        "type": "list_item",
+        "text": "setting a zero limit for any of memory types;",
+        "heading_path": [
+          "Reserved memory configuration",
+          "Configurations to avoid"
+        ],
+        "start_line": 263,
+        "end_line": 263
+      },
+      {
+        "type": "list_item",
+        "text": "NUMA node IDs that do not exist in the machine hardware;",
+        "heading_path": [
+          "Reserved memory configuration",
+          "Configurations to avoid"
+        ],
+        "start_line": 264,
+        "end_line": 264
+      },
+      {
+        "type": "list_item",
+        "text": "memory type names different than `memory` or `hugepages-<size>`\n(hugepages of particular `<size>` should also exist).",
+        "heading_path": [
+          "Reserved memory configuration",
+          "Configurations to avoid"
+        ],
+        "start_line": 265,
+        "end_line": 266
+      },
+      {
+        "type": "paragraph",
+        "text": "If the selected policy is anything other than `None`, the Memory Manager identifies pods\nthat are in the `Guaranteed` QoS class.\nThe Memory Manager provides specific topology hints to the Topology Manager for each `Guaranteed` pod.\nFor pods in a QoS class other than `Guaranteed`, the Memory Manager provides default topology hints\nto the Topology Manager.",
+        "heading_path": [
+          "Placing a Pod in the Guaranteed QoS class"
+        ],
+        "start_line": 270,
+        "end_line": 274
+      },
+      {
+        "type": "paragraph",
+        "text": "The following excerpts from pod manifests assign a pod to the `Guaranteed` QoS class.",
+        "heading_path": [
+          "Placing a Pod in the Guaranteed QoS class"
+        ],
+        "start_line": 276,
+        "end_line": 276
+      },
+      {
+        "type": "paragraph",
+        "text": "A Pod with integer CPU(s) runs in the `Guaranteed` QoS class, when `requests` are equal to `limits`:",
+        "heading_path": [
+          "Placing a Pod in the Guaranteed QoS class"
+        ],
+        "start_line": 278,
+        "end_line": 278
+      },
+      {
+        "type": "code_block",
+        "text": "spec:\n  containers:\n  - name: nginx\n    image: nginx\n    resources:\n      limits:\n        memory: \"200Mi\"\n        cpu: \"2\"\n        example.com/device: \"1\"\n      requests:\n        memory: \"200Mi\"\n        cpu: \"2\"\n        example.com/device: \"1\"\n",
+        "heading_path": [
+          "Placing a Pod in the Guaranteed QoS class"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 280,
+        "end_line": 294
+      },
+      {
+        "type": "paragraph",
+        "text": "Also, a pod sharing CPU(s) runs in the `Guaranteed` QoS class, when `requests` are equal to `limits`.",
+        "heading_path": [
+          "Placing a Pod in the Guaranteed QoS class"
+        ],
+        "start_line": 296,
+        "end_line": 296
+      },
+      {
+        "type": "code_block",
+        "text": "spec:\n  containers:\n  - name: nginx\n    image: nginx\n    resources:\n      limits:\n        memory: \"200Mi\"\n        cpu: \"300m\"\n        example.com/device: \"1\"\n      requests:\n        memory: \"200Mi\"\n        cpu: \"300m\"\n        example.com/device: \"1\"\n",
+        "heading_path": [
+          "Placing a Pod in the Guaranteed QoS class"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 298,
+        "end_line": 312
+      },
+      {
+        "type": "paragraph",
+        "text": "Notice that both CPU and memory requests must be specified for a Pod to lend it to Guaranteed QoS class.",
+        "heading_path": [
+          "Placing a Pod in the Guaranteed QoS class"
+        ],
+        "start_line": 314,
+        "end_line": 314
+      },
+      {
+        "type": "list_item",
+        "text": "Read [Troubleshooting Topology Management](/docs/tasks/debug/debug-cluster/topology/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 318,
+        "end_line": 318
+      },
+      {
+        "type": "list_item",
+        "text": "Read the [KEP](https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/1769-memory-manager) (Kubernetes enhancement proposal) for memory manager",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 319,
+        "end_line": 319
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [Pod-level resource managers](/docs/concepts/workloads/resource-managers/#pod-level-resource-managers).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 320,
+        "end_line": 320
+      }
+    ]
+  }
+}

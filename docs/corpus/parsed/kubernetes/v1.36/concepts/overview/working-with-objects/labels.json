@@ -1,0 +1,1119 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-overview-working-with-objects-labels",
+  "topic": "labels",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/overview/working-with-objects/labels.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/overview/working-with-objects/labels.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/overview/working-with-objects/labels.md",
+  "git_blob_sha": "7b4c9166fa4a1cbf9c7bf51855eecd20c6a86756",
+  "size_bytes": 15513,
+  "retrieved_at_utc": "2026-11-20T21:54:30+00:00",
+  "sha256": "f1761665a0c702f80c256489e2778bfcb3055246a12c874fd86211183be838d4",
+  "front_matter": {
+    "reviewers": [
+      "mikedanese"
+    ],
+    "title": "Labels and Selectors",
+    "content_type": "concept",
+    "weight": 40
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 7
+  },
+  "title": "Labels and Selectors",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Motivation",
+        "raw_text": "Motivation",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "level": 2,
+        "text": "Syntax and character set",
+        "raw_text": "Syntax and character set",
+        "heading_path": [
+          "Syntax and character set"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "level": 2,
+        "text": "Label selectors",
+        "raw_text": "Label selectors",
+        "heading_path": [
+          "Label selectors"
+        ],
+        "start_line": 102,
+        "end_line": 102
+      },
+      {
+        "level": 3,
+        "text": "_Equality-based_ requirement",
+        "raw_text": "_Equality-based_ requirement",
+        "heading_path": [
+          "Label selectors",
+          "_Equality-based_ requirement"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "level": 3,
+        "text": "_Set-based_ requirement",
+        "raw_text": "_Set-based_ requirement",
+        "heading_path": [
+          "Label selectors",
+          "_Set-based_ requirement"
+        ],
+        "start_line": 168,
+        "end_line": 168
+      },
+      {
+        "level": 2,
+        "text": "API",
+        "raw_text": "API",
+        "heading_path": [
+          "API"
+        ],
+        "start_line": 200,
+        "end_line": 200
+      },
+      {
+        "level": 3,
+        "text": "LIST and WATCH filtering",
+        "raw_text": "LIST and WATCH filtering",
+        "heading_path": [
+          "API",
+          "LIST and WATCH filtering"
+        ],
+        "start_line": 202,
+        "end_line": 202
+      },
+      {
+        "level": 3,
+        "text": "Set references in API objects",
+        "raw_text": "Set references in API objects",
+        "heading_path": [
+          "API",
+          "Set references in API objects"
+        ],
+        "start_line": 240,
+        "end_line": 240
+      },
+      {
+        "level": 4,
+        "text": "Service and ReplicationController",
+        "raw_text": "Service and ReplicationController",
+        "heading_path": [
+          "API",
+          "Set references in API objects",
+          "Service and ReplicationController"
+        ],
+        "start_line": 247,
+        "end_line": 247
+      },
+      {
+        "level": 4,
+        "text": "Resources that support set-based requirements",
+        "raw_text": "Resources that support set-based requirements",
+        "heading_path": [
+          "API",
+          "Set references in API objects",
+          "Resources that support set-based requirements"
+        ],
+        "start_line": 272,
+        "end_line": 272
+      },
+      {
+        "level": 4,
+        "text": "Selecting sets of nodes",
+        "raw_text": "Selecting sets of nodes",
+        "heading_path": [
+          "API",
+          "Set references in API objects",
+          "Selecting sets of nodes"
+        ],
+        "start_line": 297,
+        "end_line": 297
+      },
+      {
+        "level": 2,
+        "text": "Using labels effectively",
+        "raw_text": "Using labels effectively",
+        "heading_path": [
+          "Using labels effectively"
+        ],
+        "start_line": 303,
+        "end_line": 303
+      },
+      {
+        "level": 2,
+        "text": "Updating labels",
+        "raw_text": "Updating labels",
+        "heading_path": [
+          "Updating labels"
+        ],
+        "start_line": 376,
+        "end_line": 376
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 411,
+        "end_line": 411
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "_Labels_ are key/value pairs that are attached to\n{{< glossary_tooltip text=\"objects\" term_id=\"object\" >}} such as Pods.\nLabels are intended to be used to specify identifying attributes of objects\nthat are meaningful and relevant to users, but do not directly imply semantics\nto the core system. Labels can be used to organize and to select subsets of\nobjects. Labels can be attached to objects at creation time and subsequently\nadded and modified at any time. Each object can have a set of key/value labels\ndefined. Each Key must be unique for a given object.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"objects\" term_id=\"object\" >}}"
+          }
+        ],
+        "start_line": 11,
+        "end_line": 18
+      },
+      {
+        "type": "code_block",
+        "text": "\"metadata\": {\n  \"labels\": {\n    \"key1\" : \"value1\",\n    \"key2\" : \"value2\"\n  }\n}\n",
+        "heading_path": [],
+        "info": "json",
+        "language": "json",
+        "start_line": 20,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "Labels allow for efficient queries and watches and are ideal for use in UIs\nand CLIs. Non-identifying information should be recorded using\n[annotations](/docs/concepts/overview/working-with-objects/annotations/).",
+        "heading_path": [],
+        "start_line": 29,
+        "end_line": 31
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "paragraph",
+        "text": "Labels enable users to map their own organizational structures onto system objects\nin a loosely coupled fashion, without requiring clients to store these mappings.",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 37,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "Service deployments and batch processing pipelines are often multi-dimensional entities\n(e.g., multiple partitions or deployments, multiple release tracks, multiple tiers,\nmultiple micro-services per tier). Management often requires cross-cutting operations,\nwhich breaks encapsulation of strictly hierarchical representations, especially rigid\nhierarchies determined by the infrastructure rather than by users.",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 40,
+        "end_line": 44
+      },
+      {
+        "type": "paragraph",
+        "text": "Example labels:",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "type": "list_item",
+        "text": "`\"release\" : \"stable\"`, `\"release\" : \"canary\"`",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 48,
+        "end_line": 48
+      },
+      {
+        "type": "list_item",
+        "text": "`\"environment\" : \"dev\"`, `\"environment\" : \"qa\"`, `\"environment\" : \"production\"`",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "type": "list_item",
+        "text": "`\"tier\" : \"frontend\"`, `\"tier\" : \"backend\"`, `\"tier\" : \"cache\"`",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "type": "list_item",
+        "text": "`\"partition\" : \"customerA\"`, `\"partition\" : \"customerB\"`",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "type": "list_item",
+        "text": "`\"track\" : \"daily\"`, `\"track\" : \"weekly\"`",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 52,
+        "end_line": 52
+      },
+      {
+        "type": "paragraph",
+        "text": "These are examples of\n[commonly used labels](/docs/concepts/overview/working-with-objects/common-labels/);\nyou are free to develop your own conventions.\nKeep in mind that label Key must be unique for a given object.",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 54,
+        "end_line": 57
+      },
+      {
+        "type": "paragraph",
+        "text": "_Labels_ are key/value pairs. Valid label keys have two segments: an optional\nprefix and name, separated by a slash (`/`). The name segment is required and\nmust be 63 characters or less, beginning and ending with an alphanumeric\ncharacter (`[a-z0-9A-Z]`) with dashes (`-`), underscores (`_`), dots (`.`),\nand alphanumerics between. The prefix is optional. If specified, the prefix\nmust be a DNS subdomain: a series of DNS labels separated by dots (`.`),\nnot longer than 253 characters in total, followed by a slash (`/`).",
+        "heading_path": [
+          "Syntax and character set"
+        ],
+        "start_line": 61,
+        "end_line": 67
+      },
+      {
+        "type": "paragraph",
+        "text": "If the prefix is omitted, the label Key is presumed to be private to the user.\nAutomated system components (e.g. `kube-scheduler`, `kube-controller-manager`,\n`kube-apiserver`, `kubectl`, or other third-party automation) which add labels\nto end-user objects must specify a prefix.",
+        "heading_path": [
+          "Syntax and character set"
+        ],
+        "start_line": 69,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "The `kubernetes.io/` and `k8s.io/` prefixes are\n[reserved](/docs/reference/labels-annotations-taints/) for Kubernetes core components.",
+        "heading_path": [
+          "Syntax and character set"
+        ],
+        "start_line": 74,
+        "end_line": 75
+      },
+      {
+        "type": "paragraph",
+        "text": "Valid label value:",
+        "heading_path": [
+          "Syntax and character set"
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "type": "list_item",
+        "text": "must be 63 characters or less (can be empty),",
+        "heading_path": [
+          "Syntax and character set"
+        ],
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "type": "list_item",
+        "text": "unless empty, must begin and end with an alphanumeric character (`[a-z0-9A-Z]`),",
+        "heading_path": [
+          "Syntax and character set"
+        ],
+        "start_line": 80,
+        "end_line": 80
+      },
+      {
+        "type": "list_item",
+        "text": "could contain dashes (`-`), underscores (`_`), dots (`.`), and alphanumerics between.",
+        "heading_path": [
+          "Syntax and character set"
+        ],
+        "start_line": 81,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, here's a manifest for a Pod that has two labels\n`environment: production` and `app: nginx`:",
+        "heading_path": [
+          "Syntax and character set"
+        ],
+        "start_line": 83,
+        "end_line": 84
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: label-demo\n  labels:\n    environment: production\n    app: nginx\nspec:\n  containers:\n  - name: nginx\n    image: nginx:1.14.2\n    ports:\n    - containerPort: 80\n",
+        "heading_path": [
+          "Syntax and character set"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 86,
+        "end_line": 100
+      },
+      {
+        "type": "paragraph",
+        "text": "Unlike [names and UIDs](/docs/concepts/overview/working-with-objects/names/), labels\ndo not provide uniqueness. In general, we expect many objects to carry the same label(s).",
+        "heading_path": [
+          "Label selectors"
+        ],
+        "start_line": 104,
+        "end_line": 105
+      },
+      {
+        "type": "paragraph",
+        "text": "Via a _label selector_, the client/user can identify a set of objects.\nThe label selector is the core grouping primitive in Kubernetes.",
+        "heading_path": [
+          "Label selectors"
+        ],
+        "start_line": 107,
+        "end_line": 108
+      },
+      {
+        "type": "paragraph",
+        "text": "The API currently supports two types of selectors: _equality-based_ and _set-based_.\nA label selector can be made of multiple _requirements_ which are comma-separated.\nIn the case of multiple requirements, all must be satisfied so the comma separator\nacts as a logical _AND_ (`&&`) operator.",
+        "heading_path": [
+          "Label selectors"
+        ],
+        "start_line": 110,
+        "end_line": 113
+      },
+      {
+        "type": "paragraph",
+        "text": "The semantics of empty or non-specified selectors are dependent on the context,\nand API types that use selectors should document the validity and meaning of\nthem.",
+        "heading_path": [
+          "Label selectors"
+        ],
+        "start_line": 115,
+        "end_line": 117
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nFor some API types, such as ReplicaSets, the label selectors of two instances must\nnot overlap within a namespace, or the controller can see that as conflicting\ninstructions and fail to determine how many replicas should be present.\n{{< /note >}}",
+        "heading_path": [
+          "Label selectors"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 119,
+        "end_line": 123
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< caution >}}\nFor both equality-based and set-based conditions there is no logical _OR_ (`||`) operator.\nEnsure your filter statements are structured accordingly.\n{{< /caution >}}",
+        "heading_path": [
+          "Label selectors"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          },
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 125,
+        "end_line": 128
+      },
+      {
+        "type": "paragraph",
+        "text": "_Equality-_ or _inequality-based_ requirements allow filtering by label keys and values.\nMatching objects must satisfy all of the specified label constraints, though they may\nhave additional labels as well. Three kinds of operators are admitted `=`,`==`,`!=`.\nThe first two represent _equality_ (and are synonyms), while the latter represents _inequality_.\nFor example:",
+        "heading_path": [
+          "Label selectors",
+          "_Equality-based_ requirement"
+        ],
+        "start_line": 132,
+        "end_line": 136
+      },
+      {
+        "type": "code_block",
+        "text": "environment = production\ntier != frontend\n",
+        "heading_path": [
+          "Label selectors",
+          "_Equality-based_ requirement"
+        ],
+        "info": "",
+        "start_line": 138,
+        "end_line": 141
+      },
+      {
+        "type": "paragraph",
+        "text": "The former selects all resources with key equal to `environment` and value equal to `production`.\nThe latter selects all resources with key equal to `tier` and value distinct from `frontend`,\nand all resources with no labels with the `tier` key. One could filter for resources in `production`\nexcluding `frontend` using the comma operator: `environment=production,tier!=frontend`",
+        "heading_path": [
+          "Label selectors",
+          "_Equality-based_ requirement"
+        ],
+        "start_line": 143,
+        "end_line": 146
+      },
+      {
+        "type": "paragraph",
+        "text": "One usage scenario for equality-based label requirement is for Pods to specify\nnode selection criteria. For example, the sample Pod below selects nodes where\nthe `accelerator` label exists and is set to `nvidia-tesla-p100`.",
+        "heading_path": [
+          "Label selectors",
+          "_Equality-based_ requirement"
+        ],
+        "start_line": 148,
+        "end_line": 150
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: cuda-test\nspec:\n  containers:\n    - name: cuda-test\n      image: \"registry.k8s.io/cuda-vector-add:v0.1\"\n      resources:\n        limits:\n          nvidia.com/gpu: 1\n  nodeSelector:\n    accelerator: nvidia-tesla-p100\n",
+        "heading_path": [
+          "Label selectors",
+          "_Equality-based_ requirement"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 152,
+        "end_line": 166
+      },
+      {
+        "type": "paragraph",
+        "text": "_Set-based_ label requirements allow filtering keys according to a set of values.\nThree kinds of operators are supported: `in`,`notin` and `exists` (only the key identifier).\nFor example:",
+        "heading_path": [
+          "Label selectors",
+          "_Set-based_ requirement"
+        ],
+        "start_line": 170,
+        "end_line": 172
+      },
+      {
+        "type": "code_block",
+        "text": "environment in (production, qa)\ntier notin (frontend, backend)\npartition\n!partition\n",
+        "heading_path": [
+          "Label selectors",
+          "_Set-based_ requirement"
+        ],
+        "info": "",
+        "start_line": 174,
+        "end_line": 179
+      },
+      {
+        "type": "list_item",
+        "text": "The first example selects all resources with key equal to `environment` and value\nequal to `production` or `qa`.",
+        "heading_path": [
+          "Label selectors",
+          "_Set-based_ requirement"
+        ],
+        "start_line": 181,
+        "end_line": 182
+      },
+      {
+        "type": "list_item",
+        "text": "The second example selects all resources with key equal to `tier` and values other\nthan `frontend` and `backend`, and all resources with no labels with the `tier` key.",
+        "heading_path": [
+          "Label selectors",
+          "_Set-based_ requirement"
+        ],
+        "start_line": 183,
+        "end_line": 184
+      },
+      {
+        "type": "list_item",
+        "text": "The third example selects all resources including a label with key `partition`;\nno values are checked.",
+        "heading_path": [
+          "Label selectors",
+          "_Set-based_ requirement"
+        ],
+        "start_line": 185,
+        "end_line": 186
+      },
+      {
+        "type": "list_item",
+        "text": "The fourth example selects all resources without a label with key `partition`;\nno values are checked.",
+        "heading_path": [
+          "Label selectors",
+          "_Set-based_ requirement"
+        ],
+        "start_line": 187,
+        "end_line": 188
+      },
+      {
+        "type": "paragraph",
+        "text": "Similarly the comma separator acts as an _AND_ operator. So filtering resources\nwith a `partition` key (no matter the value) and with `environment` different\nthan `qa` can be achieved using `partition,environment notin (qa)`.\nThe _set-based_ label selector is a general form of equality since\n`environment=production` is equivalent to `environment in (production)`;\nsimilarly for `!=` and `notin`.",
+        "heading_path": [
+          "Label selectors",
+          "_Set-based_ requirement"
+        ],
+        "start_line": 190,
+        "end_line": 195
+      },
+      {
+        "type": "paragraph",
+        "text": "_Set-based_ requirements can be mixed with _equality-based_ requirements.\nFor example: `partition in (customerA, customerB),environment!=qa`.",
+        "heading_path": [
+          "Label selectors",
+          "_Set-based_ requirement"
+        ],
+        "start_line": 197,
+        "end_line": 198
+      },
+      {
+        "type": "paragraph",
+        "text": "For **list** and **watch** operations, you can specify label selectors to filter the sets of objects\nreturned; you specify the filter using a query parameter.\n(To learn in detail about watches in Kubernetes, read\n[efficient detection of changes](/docs/reference/using-api/api-concepts/#efficient-detection-of-changes)).\nBoth requirements are permitted\n(presented here as they would appear in a URL query string):",
+        "heading_path": [
+          "API",
+          "LIST and WATCH filtering"
+        ],
+        "start_line": 204,
+        "end_line": 209
+      },
+      {
+        "type": "list_item",
+        "text": "_equality-based_ requirements: `?labelSelector=environment%3Dproduction,tier%3Dfrontend`",
+        "heading_path": [
+          "API",
+          "LIST and WATCH filtering"
+        ],
+        "start_line": 211,
+        "end_line": 211
+      },
+      {
+        "type": "list_item",
+        "text": "_set-based_ requirements: `?labelSelector=environment+in+%28production%2Cqa%29%2Ctier+in+%28frontend%29`",
+        "heading_path": [
+          "API",
+          "LIST and WATCH filtering"
+        ],
+        "start_line": 212,
+        "end_line": 212
+      },
+      {
+        "type": "paragraph",
+        "text": "Both label selector styles can be used to list or watch resources via a REST client.\nFor example, targeting `apiserver` with `kubectl` and using _equality-based_ one may write:",
+        "heading_path": [
+          "API",
+          "LIST and WATCH filtering"
+        ],
+        "start_line": 214,
+        "end_line": 215
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l environment=production,tier=frontend\n",
+        "heading_path": [
+          "API",
+          "LIST and WATCH filtering"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 217,
+        "end_line": 219
+      },
+      {
+        "type": "paragraph",
+        "text": "or using _set-based_ requirements:",
+        "heading_path": [
+          "API",
+          "LIST and WATCH filtering"
+        ],
+        "start_line": 221,
+        "end_line": 221
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l 'environment in (production),tier in (frontend)'\n",
+        "heading_path": [
+          "API",
+          "LIST and WATCH filtering"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 223,
+        "end_line": 225
+      },
+      {
+        "type": "paragraph",
+        "text": "As already mentioned _set-based_ requirements are more expressive.\nFor instance, they can implement the _OR_ operator on values:",
+        "heading_path": [
+          "API",
+          "LIST and WATCH filtering"
+        ],
+        "start_line": 227,
+        "end_line": 228
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l 'environment in (production, qa)'\n",
+        "heading_path": [
+          "API",
+          "LIST and WATCH filtering"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 230,
+        "end_line": 232
+      },
+      {
+        "type": "paragraph",
+        "text": "or restricting negative matching via _notin_ operator:",
+        "heading_path": [
+          "API",
+          "LIST and WATCH filtering"
+        ],
+        "start_line": 234,
+        "end_line": 234
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l 'environment,environment notin (frontend)'\n",
+        "heading_path": [
+          "API",
+          "LIST and WATCH filtering"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 236,
+        "end_line": 238
+      },
+      {
+        "type": "paragraph",
+        "text": "Some Kubernetes objects, such as [`services`](/docs/concepts/services-networking/service/)\nand [`replicationcontrollers`](/docs/concepts/workloads/controllers/replicationcontroller/),\nalso use label selectors to specify sets of other resources, such as\n[pods](/docs/concepts/workloads/pods/).",
+        "heading_path": [
+          "API",
+          "Set references in API objects"
+        ],
+        "start_line": 242,
+        "end_line": 245
+      },
+      {
+        "type": "paragraph",
+        "text": "The set of pods that a `service` targets is defined with a label selector.\nSimilarly, the population of pods that a `replicationcontroller` should\nmanage is also defined with a label selector.",
+        "heading_path": [
+          "API",
+          "Set references in API objects",
+          "Service and ReplicationController"
+        ],
+        "start_line": 249,
+        "end_line": 251
+      },
+      {
+        "type": "paragraph",
+        "text": "Label selectors for both objects are defined in `json` or `yaml` files using maps,\nand only _equality-based_ requirement selectors are supported:",
+        "heading_path": [
+          "API",
+          "Set references in API objects",
+          "Service and ReplicationController"
+        ],
+        "start_line": 253,
+        "end_line": 254
+      },
+      {
+        "type": "code_block",
+        "text": "\"selector\": {\n    \"component\" : \"redis\",\n}\n",
+        "heading_path": [
+          "API",
+          "Set references in API objects",
+          "Service and ReplicationController"
+        ],
+        "info": "json",
+        "language": "json",
+        "start_line": 256,
+        "end_line": 260
+      },
+      {
+        "type": "paragraph",
+        "text": "or",
+        "heading_path": [
+          "API",
+          "Set references in API objects",
+          "Service and ReplicationController"
+        ],
+        "start_line": 262,
+        "end_line": 262
+      },
+      {
+        "type": "code_block",
+        "text": "selector:\n  component: redis\n",
+        "heading_path": [
+          "API",
+          "Set references in API objects",
+          "Service and ReplicationController"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 264,
+        "end_line": 267
+      },
+      {
+        "type": "paragraph",
+        "text": "This selector (respectively in `json` or `yaml` format) is equivalent to\n`component=redis` or `component in (redis)`.",
+        "heading_path": [
+          "API",
+          "Set references in API objects",
+          "Service and ReplicationController"
+        ],
+        "start_line": 269,
+        "end_line": 270
+      },
+      {
+        "type": "paragraph",
+        "text": "Newer resources, such as [`Job`](/docs/concepts/workloads/controllers/job/),\n[`Deployment`](/docs/concepts/workloads/controllers/deployment/),\n[`ReplicaSet`](/docs/concepts/workloads/controllers/replicaset/), and\n[`DaemonSet`](/docs/concepts/workloads/controllers/daemonset/),\nsupport _set-based_ requirements as well.",
+        "heading_path": [
+          "API",
+          "Set references in API objects",
+          "Resources that support set-based requirements"
+        ],
+        "start_line": 274,
+        "end_line": 278
+      },
+      {
+        "type": "code_block",
+        "text": "selector:\n  matchLabels:\n    component: redis\n  matchExpressions:\n    - { key: tier, operator: In, values: [cache] }\n    - { key: environment, operator: NotIn, values: [dev] }\n",
+        "heading_path": [
+          "API",
+          "Set references in API objects",
+          "Resources that support set-based requirements"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 280,
+        "end_line": 287
+      },
+      {
+        "type": "paragraph",
+        "text": "`matchLabels` is a map of `{key,value}` pairs. A single `{key,value}` in the\n`matchLabels` map is equivalent to an element of `matchExpressions`, whose `key`\nfield is \"key\", the `operator` is \"In\", and the `values` array contains only \"value\".\n`matchExpressions` is a list of pod selector requirements. Valid operators include\nIn, NotIn, Exists, and DoesNotExist. The values set must be non-empty in the case of\nIn and NotIn. All of the requirements, from both `matchLabels` and `matchExpressions`\nare ANDed together -- they must all be satisfied in order to match.",
+        "heading_path": [
+          "API",
+          "Set references in API objects",
+          "Resources that support set-based requirements"
+        ],
+        "start_line": 289,
+        "end_line": 295
+      },
+      {
+        "type": "paragraph",
+        "text": "One use case for selecting over labels is to constrain the set of nodes onto which\na pod can schedule. See the documentation on\n[node selection](/docs/concepts/scheduling-eviction/assign-pod-node/) for more information.",
+        "heading_path": [
+          "API",
+          "Set references in API objects",
+          "Selecting sets of nodes"
+        ],
+        "start_line": 299,
+        "end_line": 301
+      },
+      {
+        "type": "paragraph",
+        "text": "You can apply a single label to any resources, but this is not always the\nbest practice. There are many scenarios where multiple labels should be used to\ndistinguish resource sets from one another.",
+        "heading_path": [
+          "Using labels effectively"
+        ],
+        "start_line": 305,
+        "end_line": 307
+      },
+      {
+        "type": "paragraph",
+        "text": "For instance, different applications would use different values for the `app` label, but a\nmulti-tier application, such as the [guestbook example](https://github.com/kubernetes/examples/tree/master/web/guestbook/),\nwould additionally need to distinguish each tier.",
+        "heading_path": [
+          "Using labels effectively"
+        ],
+        "start_line": 309,
+        "end_line": 311
+      },
+      {
+        "type": "paragraph",
+        "text": "In the following examples, the `app` label is included for convenience in manual queries\nand simple CLI usage. The `app.kubernetes.io/name` label follows the recommended Kubernetes\nlabeling conventions and is better suited for tooling and automation.",
+        "heading_path": [
+          "Using labels effectively"
+        ],
+        "start_line": 313,
+        "end_line": 315
+      },
+      {
+        "type": "paragraph",
+        "text": "The frontend could carry the following labels:",
+        "heading_path": [
+          "Using labels effectively"
+        ],
+        "start_line": 317,
+        "end_line": 317
+      },
+      {
+        "type": "code_block",
+        "text": "labels:\n  app: guestbook\n  app.kubernetes.io/name: guestbook\n  tier: frontend\n",
+        "heading_path": [
+          "Using labels effectively"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 319,
+        "end_line": 324
+      },
+      {
+        "type": "paragraph",
+        "text": "while the Redis master and replica would have different `tier` labels, and perhaps even an\nadditional `role` label:",
+        "heading_path": [
+          "Using labels effectively"
+        ],
+        "start_line": 326,
+        "end_line": 327
+      },
+      {
+        "type": "code_block",
+        "text": "labels:\n  app: guestbook\n  app.kubernetes.io/name: guestbook\n  tier: backend\n  role: master\n",
+        "heading_path": [
+          "Using labels effectively"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 329,
+        "end_line": 335
+      },
+      {
+        "type": "paragraph",
+        "text": "and",
+        "heading_path": [
+          "Using labels effectively"
+        ],
+        "start_line": 337,
+        "end_line": 337
+      },
+      {
+        "type": "code_block",
+        "text": "labels:\n  app: guestbook\n  app.kubernetes.io/name: guestbook\n  tier: backend\n  role: replica\n",
+        "heading_path": [
+          "Using labels effectively"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 339,
+        "end_line": 345
+      },
+      {
+        "type": "paragraph",
+        "text": "The labels allow for slicing and dicing the resources along any dimension specified by a label:",
+        "heading_path": [
+          "Using labels effectively"
+        ],
+        "start_line": 347,
+        "end_line": 347
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f examples/guestbook/all-in-one/guestbook-all-in-one.yaml\nkubectl get pods -Lapp -Ltier -Lrole\n",
+        "heading_path": [
+          "Using labels effectively"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 349,
+        "end_line": 352
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                           READY  STATUS    RESTARTS   AGE   APP         TIER       ROLE\nguestbook-fe-4nlpb             1/1    Running   0          1m    guestbook   frontend   <none>\nguestbook-fe-ght6d             1/1    Running   0          1m    guestbook   frontend   <none>\nguestbook-fe-jpy62             1/1    Running   0          1m    guestbook   frontend   <none>\nguestbook-redis-master-5pg3b   1/1    Running   0          1m    guestbook   backend    master\nguestbook-redis-replica-2q2yf  1/1    Running   0          1m    guestbook   backend    replica\nguestbook-redis-replica-qgazl  1/1    Running   0          1m    guestbook   backend    replica\nmy-nginx-divi2                 1/1    Running   0          29m   nginx       <none>     <none>\nmy-nginx-o0ef1                 1/1    Running   0          29m   nginx       <none>     <none>\n",
+        "heading_path": [
+          "Using labels effectively"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 354,
+        "end_line": 364
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -lapp=guestbook,role=replica\n",
+        "heading_path": [
+          "Using labels effectively"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 366,
+        "end_line": 368
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                           READY  STATUS   RESTARTS  AGE\nguestbook-redis-replica-2q2yf  1/1    Running  0         3m\nguestbook-redis-replica-qgazl  1/1    Running  0         3m\n",
+        "heading_path": [
+          "Using labels effectively"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 370,
+        "end_line": 374
+      },
+      {
+        "type": "paragraph",
+        "text": "Sometimes you may want to relabel existing pods and other resources before creating\nnew resources. This can be done with `kubectl label`.\nFor example, if you want to label all your NGINX Pods as frontend tier, run:",
+        "heading_path": [
+          "Updating labels"
+        ],
+        "start_line": 378,
+        "end_line": 380
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl label pods -l app=nginx tier=fe\n",
+        "heading_path": [
+          "Updating labels"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 382,
+        "end_line": 384
+      },
+      {
+        "type": "code_block",
+        "text": "pod/my-nginx-2035384211-j5fhi labeled\npod/my-nginx-2035384211-u2c7e labeled\npod/my-nginx-2035384211-u3t6x labeled\n",
+        "heading_path": [
+          "Updating labels"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 386,
+        "end_line": 390
+      },
+      {
+        "type": "paragraph",
+        "text": "This first filters all pods with the label \"app=nginx\", and then labels them with the \"tier=fe\".\nTo see the pods you labeled, run:",
+        "heading_path": [
+          "Updating labels"
+        ],
+        "start_line": 392,
+        "end_line": 393
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l app=nginx -L tier\n",
+        "heading_path": [
+          "Updating labels"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 395,
+        "end_line": 397
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                        READY     STATUS    RESTARTS   AGE       TIER\nmy-nginx-2035384211-j5fhi   1/1       Running   0          23m       fe\nmy-nginx-2035384211-u2c7e   1/1       Running   0          23m       fe\nmy-nginx-2035384211-u3t6x   1/1       Running   0          23m       fe\n",
+        "heading_path": [
+          "Updating labels"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 399,
+        "end_line": 404
+      },
+      {
+        "type": "paragraph",
+        "text": "This outputs all \"app=nginx\" pods, with an additional label column of pods' tier\n(specified with `-L` or `--label-columns`).",
+        "heading_path": [
+          "Updating labels"
+        ],
+        "start_line": 406,
+        "end_line": 407
+      },
+      {
+        "type": "paragraph",
+        "text": "For more information, please see [kubectl label](/docs/reference/generated/kubectl/kubectl-commands/#label).",
+        "heading_path": [
+          "Updating labels"
+        ],
+        "start_line": 409,
+        "end_line": 409
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how to [add a label to a node](/docs/tasks/configure-pod-container/assign-pods-nodes/#add-a-label-to-a-node)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 413,
+        "end_line": 413
+      },
+      {
+        "type": "list_item",
+        "text": "Find [Well-known labels, Annotations and Taints](/docs/reference/labels-annotations-taints/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 414,
+        "end_line": 414
+      },
+      {
+        "type": "list_item",
+        "text": "See [Recommended labels](/docs/concepts/overview/working-with-objects/common-labels/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 415,
+        "end_line": 415
+      },
+      {
+        "type": "list_item",
+        "text": "[Enforce Pod Security Standards with Namespace Labels](/docs/tasks/configure-pod-container/enforce-standards-namespace-labels/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 416,
+        "end_line": 416
+      },
+      {
+        "type": "list_item",
+        "text": "Read a blog on [Writing a Controller for Pod Labels](/blog/2021/06/21/writing-a-controller-for-pod-labels/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 417,
+        "end_line": 417
+      }
+    ]
+  }
+}

@@ -1,0 +1,405 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-containers-container-lifecycle-hooks",
+  "topic": "container-lifecycle-hooks",
+  "domain_ids": [
+    "workloads-and-containers"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/containers/container-lifecycle-hooks.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/containers/container-lifecycle-hooks.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/containers/container-lifecycle-hooks.md",
+  "git_blob_sha": "eea49c868c079e80d9501235e164859b139d4244",
+  "size_bytes": 7844,
+  "retrieved_at_utc": "2026-11-20T21:57:14+00:00",
+  "sha256": "c1c64cffc3086ce3ba19ab3178b8faaa01fcd8a09673e367db3458385b6b6e6a",
+  "front_matter": {
+    "reviewers": [
+      "mikedanese",
+      "thockin"
+    ],
+    "title": "Container Lifecycle Hooks",
+    "content_type": "concept",
+    "weight": 40
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 8
+  },
+  "title": "Container Lifecycle Hooks",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Overview",
+        "raw_text": "Overview",
+        "heading_path": [
+          "Overview"
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "level": 2,
+        "text": "Container hooks",
+        "raw_text": "Container hooks",
+        "heading_path": [
+          "Container hooks"
+        ],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "level": 3,
+        "text": "Hook handler implementations",
+        "raw_text": "Hook handler implementations",
+        "heading_path": [
+          "Container hooks",
+          "Hook handler implementations"
+        ],
+        "start_line": 63,
+        "end_line": 63
+      },
+      {
+        "level": 3,
+        "text": "Hook handler execution",
+        "raw_text": "Hook handler execution",
+        "heading_path": [
+          "Container hooks",
+          "Hook handler execution"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "level": 3,
+        "text": "Hook delivery guarantees",
+        "raw_text": "Hook delivery guarantees",
+        "heading_path": [
+          "Container hooks",
+          "Hook delivery guarantees"
+        ],
+        "start_line": 105,
+        "end_line": 105
+      },
+      {
+        "level": 3,
+        "text": "Debugging Hook handlers",
+        "raw_text": "Debugging Hook handlers",
+        "heading_path": [
+          "Container hooks",
+          "Debugging Hook handlers"
+        ],
+        "start_line": 119,
+        "end_line": 119
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 147,
+        "end_line": 147
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "This page describes how kubelet managed Containers can use the Container lifecycle hook framework\nto run code triggered by events during their management lifecycle.",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 13
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "Analogous to many programming language frameworks that have component lifecycle hooks, such as Angular,\nKubernetes provides Containers with lifecycle hooks.\nThe hooks enable Containers to be aware of events in their management lifecycle\nand run code implemented in a handler when the corresponding lifecycle hook is executed.",
+        "heading_path": [
+          "Overview"
+        ],
+        "start_line": 19,
+        "end_line": 22
+      },
+      {
+        "type": "paragraph",
+        "text": "There are two hooks that are exposed to Containers:",
+        "heading_path": [
+          "Container hooks"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "`PostStart`",
+        "heading_path": [
+          "Container hooks"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "paragraph",
+        "text": "This hook is executed immediately after a container is created.\nIt runs **concurrently** with the container's `ENTRYPOINT` (main process),\nmeaning the hook may run before, during, or after the main process starts.",
+        "heading_path": [
+          "Container hooks"
+        ],
+        "start_line": 30,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "No parameters are passed to the handler.",
+        "heading_path": [
+          "Container hooks"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nWhile the hook runs concurrently with the container process,\nit can delay container status updates;\nthe container may not transition to `Running` until the hook completes.\n{{< /note >}}",
+        "heading_path": [
+          "Container hooks"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 36,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "`PreStop`",
+        "heading_path": [
+          "Container hooks"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "paragraph",
+        "text": "This hook is called immediately before a container is terminated due to an API request or management\nevent such as a liveness/startup probe failure, preemption, resource contention and others. A call\nto the `PreStop` hook fails if the container is already in a terminated or completed state and the\nhook must complete before the TERM signal to stop the container can be sent. The Pod's termination\ngrace period countdown begins before the `PreStop` hook is executed, so regardless of the outcome of\nthe handler, the container will eventually terminate within the Pod's termination grace period. No\nparameters are passed to the handler.",
+        "heading_path": [
+          "Container hooks"
+        ],
+        "start_line": 44,
+        "end_line": 50
+      },
+      {
+        "type": "paragraph",
+        "text": "A more detailed description of the termination behavior can be found in\n[Termination of Pods](/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination).",
+        "heading_path": [
+          "Container hooks"
+        ],
+        "start_line": 52,
+        "end_line": 53
+      },
+      {
+        "type": "paragraph",
+        "text": "`StopSignal`",
+        "heading_path": [
+          "Container hooks"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "The StopSignal lifecycle can be used to define a stop signal which would be sent to the container when it is\nstopped. If you set this, it overrides any `STOPSIGNAL` instruction defined within the container image.",
+        "heading_path": [
+          "Container hooks"
+        ],
+        "start_line": 57,
+        "end_line": 58
+      },
+      {
+        "type": "paragraph",
+        "text": "A more detailed description of termination behaviour with custom stop signals can be found in\n[Stop Signals](/docs/concepts/workloads/pods/pod-lifecycle/#pod-termination-stop-signals).",
+        "heading_path": [
+          "Container hooks"
+        ],
+        "start_line": 60,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "Containers can access a hook by implementing and registering a handler for that hook.\nThere are three types of hook handlers that can be implemented for Containers:",
+        "heading_path": [
+          "Container hooks",
+          "Hook handler implementations"
+        ],
+        "start_line": 65,
+        "end_line": 66
+      },
+      {
+        "type": "list_item",
+        "text": "Exec - Executes a specific command, such as `pre-stop.sh`, inside the cgroups and namespaces of the Container.\nResources consumed by the command are counted against the Container.",
+        "heading_path": [
+          "Container hooks",
+          "Hook handler implementations"
+        ],
+        "start_line": 68,
+        "end_line": 69
+      },
+      {
+        "type": "list_item",
+        "text": "HTTP - Executes an HTTP request against a specific endpoint on the Container.",
+        "heading_path": [
+          "Container hooks",
+          "Hook handler implementations"
+        ],
+        "start_line": 70,
+        "end_line": 70
+      },
+      {
+        "type": "list_item",
+        "text": "Sleep - Pauses the container for a specified duration.",
+        "heading_path": [
+          "Container hooks",
+          "Hook handler implementations"
+        ],
+        "start_line": 71,
+        "end_line": 71
+      },
+      {
+        "type": "paragraph",
+        "text": "When a Container lifecycle management hook is called,\nthe Kubernetes management system executes the handler according to the hook action,\n`httpGet`, `tcpSocket` ([deprecated](/docs/reference/generated/kubernetes-api/v1.35/#lifecyclehandler-v1-core))\nand `sleep` are executed by the kubelet process, and `exec` is executed in the container.",
+        "heading_path": [
+          "Container hooks",
+          "Hook handler execution"
+        ],
+        "start_line": 75,
+        "end_line": 78
+      },
+      {
+        "type": "paragraph",
+        "text": "The `PostStart` hook handler call is initiated when a container is created,\nmeaning the container ENTRYPOINT and the `PostStart` hook are triggered simultaneously. \n(This means it generally doesn't make sense to use an HTTP hook for `PostStart`, since\nthere is no guarantee that the container's process will have fully started up when the\nhook runs.)\nIf the `PostStart` hook takes too long to execute or if it hangs,\nit can prevent the container from transitioning to a `running` state.",
+        "heading_path": [
+          "Container hooks",
+          "Hook handler execution"
+        ],
+        "start_line": 80,
+        "end_line": 86
+      },
+      {
+        "type": "paragraph",
+        "text": "`PreStop` hooks are not executed asynchronously from the signal to stop the Container; the hook must\ncomplete its execution before the TERM signal can be sent. If a `PreStop` hook hangs during\nexecution, the Pod's phase will be `Terminating` and remain there until the Pod is killed after its\n`terminationGracePeriodSeconds` expires. This grace period applies to the total time it takes for\nboth the `PreStop` hook to execute and for the Container to stop normally. If, for example,\n`terminationGracePeriodSeconds` is 60, and the hook takes 55 seconds to complete, and the Container\ntakes 10 seconds to stop normally after receiving the signal, then the Container will be killed\nbefore it can stop normally, since `terminationGracePeriodSeconds` is less than the total time\n(55+10) it takes for these two things to happen.",
+        "heading_path": [
+          "Container hooks",
+          "Hook handler execution"
+        ],
+        "start_line": 88,
+        "end_line": 96
+      },
+      {
+        "type": "paragraph",
+        "text": "If either a `PostStart` or `PreStop` hook fails,\nit kills the Container.",
+        "heading_path": [
+          "Container hooks",
+          "Hook handler execution"
+        ],
+        "start_line": 98,
+        "end_line": 99
+      },
+      {
+        "type": "paragraph",
+        "text": "Users should make their hook handlers as lightweight as possible.\nThere are cases, however, when long running commands make sense,\nsuch as when saving state prior to stopping a Container.",
+        "heading_path": [
+          "Container hooks",
+          "Hook handler execution"
+        ],
+        "start_line": 101,
+        "end_line": 103
+      },
+      {
+        "type": "paragraph",
+        "text": "Hook delivery is intended to be *at least once*,\nwhich means that a hook may be called multiple times for any given event,\nsuch as for `PostStart` or `PreStop`.\nIt is up to the hook implementation to handle this correctly.",
+        "heading_path": [
+          "Container hooks",
+          "Hook delivery guarantees"
+        ],
+        "start_line": 107,
+        "end_line": 110
+      },
+      {
+        "type": "paragraph",
+        "text": "Generally, only single deliveries are made.\nIf, for example, an HTTP hook receiver is down and is unable to take traffic,\nthere is no attempt to resend.\nIn some rare cases, however, double delivery may occur.\nFor instance, if a kubelet restarts in the middle of sending a hook,\nthe hook might be resent after the kubelet comes back up.",
+        "heading_path": [
+          "Container hooks",
+          "Hook delivery guarantees"
+        ],
+        "start_line": 112,
+        "end_line": 117
+      },
+      {
+        "type": "paragraph",
+        "text": "The logs for a Hook handler are not exposed in Pod events.\nIf a handler fails for some reason, it broadcasts an event.\nFor `PostStart`, this is the `FailedPostStartHook` event,\nand for `PreStop`, this is the `FailedPreStopHook` event.\nTo generate a failed `FailedPostStartHook` event yourself, modify the\n[lifecycle-events.yaml](https://k8s.io/examples/pods/lifecycle-events.yaml)\nfile to change the postStart command to \"badcommand\" and apply it.\nHere is some example output of the resulting events you see from running `kubectl describe pod lifecycle-demo`:",
+        "heading_path": [
+          "Container hooks",
+          "Debugging Hook handlers"
+        ],
+        "start_line": 121,
+        "end_line": 128
+      },
+      {
+        "type": "code_block",
+        "text": "Events:\n  Type     Reason               Age              From               Message\n  ----     ------               ----             ----               -------\n  Normal   Scheduled            7s               default-scheduler  Successfully assigned default/lifecycle-demo to ip-XXX-XXX-XX-XX.us-east-2...\n  Normal   Pulled               6s               kubelet            Successfully pulled image \"nginx\" in 229.604315ms\n  Normal   Pulling              4s (x2 over 6s)  kubelet            Pulling image \"nginx\"\n  Normal   Created              4s (x2 over 5s)  kubelet            Created container lifecycle-demo-container\n  Normal   Started              4s (x2 over 5s)  kubelet            Started container lifecycle-demo-container\n  Warning  FailedPostStartHook  4s (x2 over 5s)  kubelet            Exec lifecycle hook ([badcommand]) for Container \"lifecycle-demo-container\" in Pod \"lifecycle-demo_default(30229739-9651-4e5a-9a32-a8f1688862db)\" failed - error: command 'badcommand' exited with 126: , message: \"OCI runtime exec failed: exec failed: container_linux.go:380: starting container process caused: exec: \\\"badcommand\\\": executable file not found in $PATH: unknown\\r\\n\"\n  Normal   Killing              4s (x2 over 5s)  kubelet            FailedPostStartHook\n  Normal   Pulled               4s               kubelet            Successfully pulled image \"nginx\" in 215.66395ms\n  Warning  BackOff              2s (x2 over 3s)  kubelet            Back-off restarting failed container\n",
+        "heading_path": [
+          "Container hooks",
+          "Debugging Hook handlers"
+        ],
+        "info": "",
+        "start_line": 130,
+        "end_line": 143
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about the [Container environment](/docs/concepts/containers/container-environment/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 150,
+        "end_line": 150
+      },
+      {
+        "type": "list_item",
+        "text": "Get hands-on experience\n[attaching handlers to Container lifecycle events](/docs/tasks/configure-pod-container/attach-handler-lifecycle-event/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 151,
+        "end_line": 152
+      }
+    ]
+  }
+}

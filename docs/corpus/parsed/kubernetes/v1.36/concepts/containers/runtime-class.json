@@ -1,0 +1,601 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-containers-runtime-class",
+  "topic": "runtime-class",
+  "domain_ids": [
+    "workloads-and-containers"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/containers/runtime-class.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/containers/runtime-class.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/containers/runtime-class.md",
+  "git_blob_sha": "03ad1ef5c1020fb5ba01ac6446e6f00256ead513",
+  "size_bytes": 7291,
+  "retrieved_at_utc": "2026-11-20T21:54:23+00:00",
+  "sha256": "36ea79f8996443e8507d7cfd2bfe75dc2bec788cb3619e2a8ee8e299095cfc6d",
+  "front_matter": {
+    "reviewers": [
+      "tallclair",
+      "dchen1107"
+    ],
+    "title": "Runtime Class",
+    "content_type": "concept",
+    "weight": 30,
+    "hide_summary": true
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Runtime Class",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Motivation",
+        "raw_text": "Motivation",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "level": 2,
+        "text": "Setup",
+        "raw_text": "Setup",
+        "heading_path": [
+          "Setup"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "level": 3,
+        "text": "1. Configure the CRI implementation on nodes",
+        "raw_text": "1. Configure the CRI implementation on nodes",
+        "heading_path": [
+          "Setup",
+          "1. Configure the CRI implementation on nodes"
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "level": 3,
+        "text": "2. Create the corresponding RuntimeClass resources",
+        "raw_text": "2. Create the corresponding RuntimeClass resources",
+        "heading_path": [
+          "Setup",
+          "2. Create the corresponding RuntimeClass resources"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "level": 2,
+        "text": "Usage",
+        "raw_text": "Usage",
+        "heading_path": [
+          "Usage"
+        ],
+        "start_line": 83,
+        "end_line": 83
+      },
+      {
+        "level": 3,
+        "text": "CRI Configuration",
+        "raw_text": "CRI Configuration",
+        "heading_path": [
+          "Usage",
+          "CRI Configuration"
+        ],
+        "start_line": 107,
+        "end_line": 107
+      },
+      {
+        "level": 4,
+        "text": "{{< glossary_tooltip term_id=\"containerd\" >}}",
+        "raw_text": "{{< glossary_tooltip term_id=\"containerd\" >}}",
+        "heading_path": [
+          "Usage",
+          "CRI Configuration",
+          "{{< glossary_tooltip term_id=\"containerd\" >}}"
+        ],
+        "start_line": 111,
+        "end_line": 111
+      },
+      {
+        "level": 4,
+        "text": "{{< glossary_tooltip term_id=\"cri-o\" >}}",
+        "raw_text": "{{< glossary_tooltip term_id=\"cri-o\" >}}",
+        "heading_path": [
+          "Usage",
+          "CRI Configuration",
+          "{{< glossary_tooltip term_id=\"cri-o\" >}}"
+        ],
+        "start_line": 123,
+        "end_line": 123
+      },
+      {
+        "level": 2,
+        "text": "Scheduling",
+        "raw_text": "Scheduling",
+        "heading_path": [
+          "Scheduling"
+        ],
+        "start_line": 136,
+        "end_line": 136
+      },
+      {
+        "level": 3,
+        "text": "Pod Overhead",
+        "raw_text": "Pod Overhead",
+        "heading_path": [
+          "Scheduling",
+          "Pod Overhead"
+        ],
+        "start_line": 158,
+        "end_line": 158
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 169,
+        "end_line": 169
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.20\" state=\"stable\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.20\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "This page describes the RuntimeClass resource and runtime selection mechanism.",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "RuntimeClass is a feature for selecting the container runtime configuration. The container runtime\nconfiguration is used to run a Pod's containers.",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 18
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "paragraph",
+        "text": "You can set a different RuntimeClass between different Pods to provide a balance of\nperformance versus security. For example, if part of your workload deserves a high\nlevel of information security assurance, you might choose to schedule those Pods so\nthat they run in a container runtime that uses hardware virtualization. You'd then\nbenefit from the extra isolation of the alternative runtime, at the expense of some\nadditional overhead.",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 24,
+        "end_line": 29
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also use RuntimeClass to run different Pods with the same container runtime\nbut with different settings.",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 31,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "Configure the CRI implementation on nodes (runtime dependent)",
+        "heading_path": [
+          "Setup"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "Create the corresponding RuntimeClass resources",
+        "heading_path": [
+          "Setup"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "paragraph",
+        "text": "The configurations available through RuntimeClass are Container Runtime Interface (CRI)\nimplementation dependent. See the corresponding documentation ([below](#cri-configuration)) for your\nCRI implementation for how to configure.",
+        "heading_path": [
+          "Setup",
+          "1. Configure the CRI implementation on nodes"
+        ],
+        "start_line": 41,
+        "end_line": 43
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nRuntimeClass assumes a homogeneous node configuration across the cluster by default (which means\nthat all nodes are configured the same way with respect to container runtimes). To support\nheterogeneous node configurations, see [Scheduling](#scheduling) below.\n{{< /note >}}",
+        "heading_path": [
+          "Setup",
+          "1. Configure the CRI implementation on nodes"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 45,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "The configurations have a corresponding `handler` name, referenced by the RuntimeClass. The\nhandler must be a valid [DNS label name](/docs/concepts/overview/working-with-objects/names/#dns-label-names).",
+        "heading_path": [
+          "Setup",
+          "1. Configure the CRI implementation on nodes"
+        ],
+        "start_line": 51,
+        "end_line": 52
+      },
+      {
+        "type": "paragraph",
+        "text": "The configurations setup in step 1 should each have an associated `handler` name, which identifies\nthe configuration. For each handler, create a corresponding RuntimeClass object.",
+        "heading_path": [
+          "Setup",
+          "2. Create the corresponding RuntimeClass resources"
+        ],
+        "start_line": 56,
+        "end_line": 57
+      },
+      {
+        "type": "paragraph",
+        "text": "The RuntimeClass resource currently only has 2 significant fields: the RuntimeClass name\n(`metadata.name`) and the handler (`handler`). The object definition looks like this:",
+        "heading_path": [
+          "Setup",
+          "2. Create the corresponding RuntimeClass resources"
+        ],
+        "start_line": 59,
+        "end_line": 60
+      },
+      {
+        "type": "code_block",
+        "text": "# RuntimeClass is defined in the node.k8s.io API group\napiVersion: node.k8s.io/v1\nkind: RuntimeClass\nmetadata:\n  # The name the RuntimeClass will be referenced by.\n  # RuntimeClass is a non-namespaced resource.\n  name: myclass \n# The name of the corresponding CRI configuration\nhandler: myconfiguration \n",
+        "heading_path": [
+          "Setup",
+          "2. Create the corresponding RuntimeClass resources"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 62,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "The name of a RuntimeClass object must be a valid\n[DNS subdomain name](/docs/concepts/overview/working-with-objects/names#dns-subdomain-names).",
+        "heading_path": [
+          "Setup",
+          "2. Create the corresponding RuntimeClass resources"
+        ],
+        "start_line": 74,
+        "end_line": 75
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIt is recommended that RuntimeClass write operations (create/update/patch/delete) be\nrestricted to the cluster administrator. This is typically the default. See\n[Authorization Overview](/docs/reference/access-authn-authz/authorization/) for more details.\n{{< /note >}}",
+        "heading_path": [
+          "Setup",
+          "2. Create the corresponding RuntimeClass resources"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 77,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "Once RuntimeClasses are configured for the cluster, you can specify a\n`runtimeClassName` in the Pod spec to use it. For example:",
+        "heading_path": [
+          "Usage"
+        ],
+        "start_line": 85,
+        "end_line": 86
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: mypod\nspec:\n  runtimeClassName: myclass\n  # ...\n",
+        "heading_path": [
+          "Usage"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 88,
+        "end_line": 96
+      },
+      {
+        "type": "paragraph",
+        "text": "This will instruct the kubelet to use the named RuntimeClass to run this pod. If the named\nRuntimeClass does not exist, or the CRI cannot run the corresponding handler, the pod will enter the\n`Failed` terminal [phase](/docs/concepts/workloads/pods/pod-lifecycle/#pod-phase). Look for a\ncorresponding [event](/docs/tasks/debug/debug-application/debug-running-pod/) for an\nerror message.",
+        "heading_path": [
+          "Usage"
+        ],
+        "start_line": 98,
+        "end_line": 102
+      },
+      {
+        "type": "paragraph",
+        "text": "If no `runtimeClassName` is specified, the default RuntimeHandler will be used, which is equivalent\nto the behavior when the RuntimeClass feature is disabled.",
+        "heading_path": [
+          "Usage"
+        ],
+        "start_line": 104,
+        "end_line": 105
+      },
+      {
+        "type": "paragraph",
+        "text": "For more details on setting up CRI runtimes, see [CRI installation](/docs/setup/production-environment/container-runtimes/).",
+        "heading_path": [
+          "Usage",
+          "CRI Configuration"
+        ],
+        "start_line": 109,
+        "end_line": 109
+      },
+      {
+        "type": "paragraph",
+        "text": "Runtime handlers are configured through containerd's configuration at\n`/etc/containerd/config.toml`. Valid handlers are configured under the runtimes section:",
+        "heading_path": [
+          "Usage",
+          "CRI Configuration",
+          "{{< glossary_tooltip term_id=\"containerd\" >}}"
+        ],
+        "start_line": 113,
+        "end_line": 114
+      },
+      {
+        "type": "code_block",
+        "text": "[plugins.\"io.containerd.grpc.v1.cri\".containerd.runtimes.${HANDLER_NAME}]\n",
+        "heading_path": [
+          "Usage",
+          "CRI Configuration",
+          "{{< glossary_tooltip term_id=\"containerd\" >}}"
+        ],
+        "info": "",
+        "start_line": 116,
+        "end_line": 118
+      },
+      {
+        "type": "paragraph",
+        "text": "See containerd's [config documentation](https://github.com/containerd/containerd/blob/main/docs/cri/config.md)\nfor more details:",
+        "heading_path": [
+          "Usage",
+          "CRI Configuration",
+          "{{< glossary_tooltip term_id=\"containerd\" >}}"
+        ],
+        "start_line": 120,
+        "end_line": 121
+      },
+      {
+        "type": "paragraph",
+        "text": "Runtime handlers are configured through CRI-O's configuration at `/etc/crio/crio.conf`. Valid\nhandlers are configured under the\n[crio.runtime table](https://github.com/cri-o/cri-o/blob/master/docs/crio.conf.5.md#crioruntime-table):",
+        "heading_path": [
+          "Usage",
+          "CRI Configuration",
+          "{{< glossary_tooltip term_id=\"cri-o\" >}}"
+        ],
+        "start_line": 125,
+        "end_line": 127
+      },
+      {
+        "type": "code_block",
+        "text": "[crio.runtime.runtimes.${HANDLER_NAME}]\n  runtime_path = \"${PATH_TO_BINARY}\"\n",
+        "heading_path": [
+          "Usage",
+          "CRI Configuration",
+          "{{< glossary_tooltip term_id=\"cri-o\" >}}"
+        ],
+        "info": "",
+        "start_line": 129,
+        "end_line": 132
+      },
+      {
+        "type": "paragraph",
+        "text": "See CRI-O's [config documentation](https://github.com/cri-o/cri-o/blob/master/docs/crio.conf.5.md) for more details.",
+        "heading_path": [
+          "Usage",
+          "CRI Configuration",
+          "{{< glossary_tooltip term_id=\"cri-o\" >}}"
+        ],
+        "start_line": 134,
+        "end_line": 134
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.16\" state=\"beta\" >}}",
+        "heading_path": [
+          "Scheduling"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.16\" state=\"beta\" >}}"
+          }
+        ],
+        "start_line": 138,
+        "end_line": 138
+      },
+      {
+        "type": "paragraph",
+        "text": "By specifying the `scheduling` field for a RuntimeClass, you can set constraints to\nensure that Pods running with this RuntimeClass are scheduled to nodes that support it.\nIf `scheduling` is not set, this RuntimeClass is assumed to be supported by all nodes.",
+        "heading_path": [
+          "Scheduling"
+        ],
+        "start_line": 140,
+        "end_line": 142
+      },
+      {
+        "type": "paragraph",
+        "text": "To ensure pods land on nodes supporting a specific RuntimeClass, that set of nodes should have a\ncommon label which is then selected by the `runtimeclass.scheduling.nodeSelector` field. The\nRuntimeClass's nodeSelector is merged with the pod's nodeSelector in admission, effectively taking\nthe intersection of the set of nodes selected by each. If there is a conflict, the pod will be\nrejected.",
+        "heading_path": [
+          "Scheduling"
+        ],
+        "start_line": 144,
+        "end_line": 148
+      },
+      {
+        "type": "paragraph",
+        "text": "If the supported nodes are tainted to prevent other RuntimeClass pods from running on the node, you\ncan add `tolerations` to the RuntimeClass. As with the `nodeSelector`, the tolerations are merged\nwith the pod's tolerations in admission, effectively taking the union of the set of nodes tolerated\nby each.",
+        "heading_path": [
+          "Scheduling"
+        ],
+        "start_line": 150,
+        "end_line": 153
+      },
+      {
+        "type": "paragraph",
+        "text": "To learn more about configuring the node selector and tolerations, see\n[Assigning Pods to Nodes](/docs/concepts/scheduling-eviction/assign-pod-node/).",
+        "heading_path": [
+          "Scheduling"
+        ],
+        "start_line": 155,
+        "end_line": 156
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.24\" state=\"stable\" >}}",
+        "heading_path": [
+          "Scheduling",
+          "Pod Overhead"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.24\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 160,
+        "end_line": 160
+      },
+      {
+        "type": "paragraph",
+        "text": "You can specify _overhead_ resources that are associated with running a Pod. Declaring overhead allows\nthe cluster (including the scheduler) to account for it when making decisions about Pods and resources.",
+        "heading_path": [
+          "Scheduling",
+          "Pod Overhead"
+        ],
+        "start_line": 162,
+        "end_line": 163
+      },
+      {
+        "type": "paragraph",
+        "text": "Pod overhead is defined in RuntimeClass through the `overhead` field. Through the use of this field,\nyou can specify the overhead of running pods utilizing this RuntimeClass and ensure these overheads\nare accounted for in Kubernetes.",
+        "heading_path": [
+          "Scheduling",
+          "Pod Overhead"
+        ],
+        "start_line": 165,
+        "end_line": 167
+      },
+      {
+        "type": "list_item",
+        "text": "[RuntimeClass Design](https://github.com/kubernetes/enhancements/blob/master/keps/sig-node/585-runtime-class/README.md)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 171,
+        "end_line": 171
+      },
+      {
+        "type": "list_item",
+        "text": "[RuntimeClass Scheduling Design](https://github.com/kubernetes/enhancements/blob/master/keps/sig-node/585-runtime-class/README.md#runtimeclass-scheduling)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 172,
+        "end_line": 172
+      },
+      {
+        "type": "list_item",
+        "text": "{{< api-reference page=\"cluster-resources/runtime-class-v1\" text=\"RuntimeClass API reference\" >}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "api-reference",
+            "syntax": "angle",
+            "raw": "{{< api-reference page=\"cluster-resources/runtime-class-v1\" text=\"RuntimeClass API reference\" >}}"
+          }
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "list_item",
+        "text": "Read about the [Pod Overhead](/docs/concepts/scheduling-eviction/pod-overhead/) concept",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 174,
+        "end_line": 174
+      },
+      {
+        "type": "list_item",
+        "text": "[PodOverhead Feature Design](https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/688-pod-overhead)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 175,
+        "end_line": 175
+      }
+    ]
+  }
+}

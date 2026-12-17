@@ -1,0 +1,1250 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-scheduling-eviction-taint-and-toleration",
+  "topic": "taint-and-toleration",
+  "domain_ids": [
+    "scheduling-and-resources"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/scheduling-eviction/taint-and-toleration.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/scheduling-eviction/taint-and-toleration.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/scheduling-eviction/taint-and-toleration.md",
+  "git_blob_sha": "2819bcf9f0645c9d9486575115e23834be04b2d2",
+  "size_bytes": 18854,
+  "retrieved_at_utc": "2026-11-20T21:57:32+00:00",
+  "sha256": "ca66753e66c25635eae0f770c3c3db50be1b62b854122abb494ae5171abd7d9c",
+  "front_matter": {
+    "reviewers": [
+      "davidopp",
+      "kevin-wangzefeng",
+      "bsalamat"
+    ],
+    "title": "Taints and Tolerations",
+    "content_type": "concept",
+    "weight": 50
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Taints and Tolerations",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Concepts",
+        "raw_text": "Concepts",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "level": 2,
+        "text": "Numeric comparison operators",
+        "raw_text": "Numeric comparison operators {#numeric-comparison-operators}",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "anchor_id": "numeric-comparison-operators",
+        "start_line": 178,
+        "end_line": 178
+      },
+      {
+        "level": 2,
+        "text": "Example Use Cases",
+        "raw_text": "Example Use Cases",
+        "heading_path": [
+          "Example Use Cases"
+        ],
+        "start_line": 245,
+        "end_line": 245
+      },
+      {
+        "level": 2,
+        "text": "Taint based Evictions",
+        "raw_text": "Taint based Evictions",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "start_line": 287,
+        "end_line": 287
+      },
+      {
+        "level": 2,
+        "text": "Taint Nodes by Condition",
+        "raw_text": "Taint Nodes by Condition",
+        "heading_path": [
+          "Taint Nodes by Condition"
+        ],
+        "start_line": 366,
+        "end_line": 366
+      },
+      {
+        "level": 2,
+        "text": "Device taints and tolerations",
+        "raw_text": "Device taints and tolerations",
+        "heading_path": [
+          "Device taints and tolerations"
+        ],
+        "start_line": 399,
+        "end_line": 399
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 407,
+        "end_line": 407
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "[_Node affinity_](/docs/concepts/scheduling-eviction/assign-pod-node/#affinity-and-anti-affinity)\nis a property of {{< glossary_tooltip text=\"Pods\" term_id=\"pod\" >}} that *attracts* them to\na set of {{< glossary_tooltip text=\"nodes\" term_id=\"node\" >}} (either as a preference or a\nhard requirement). _Taints_ are the opposite -- they allow a node to repel a set of pods.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Pods\" term_id=\"pod\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"nodes\" term_id=\"node\" >}}"
+          }
+        ],
+        "start_line": 13,
+        "end_line": 16
+      },
+      {
+        "type": "paragraph",
+        "text": "_Tolerations_ are applied to pods. Tolerations allow the scheduler to schedule pods with matching\ntaints. Tolerations allow scheduling but don't guarantee scheduling: the scheduler also\n[evaluates other parameters](/docs/concepts/scheduling-eviction/pod-priority-preemption/)\nas part of its function.",
+        "heading_path": [],
+        "start_line": 18,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "Taints and tolerations work together to ensure that pods are not scheduled\nonto inappropriate nodes. One or more taints are applied to a node; this\nmarks that the node should not accept any pods that do not tolerate the taints.",
+        "heading_path": [],
+        "start_line": 23,
+        "end_line": 25
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "You add a taint to a node using [kubectl taint](/docs/reference/generated/kubectl/kubectl-commands#taint).\nFor example,",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 31,
+        "end_line": 32
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl taint nodes node1 key1=value1:NoSchedule\n",
+        "heading_path": [
+          "Concepts"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 34,
+        "end_line": 36
+      },
+      {
+        "type": "paragraph",
+        "text": "places a taint on node `node1`. The taint has key `key1`, value `value1`, and taint effect `NoSchedule`.\nThis means that no pod will be able to schedule onto `node1` unless it has a matching toleration.",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 38,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "To remove the taint added by the command above, you can run:",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl taint nodes node1 key1=value1:NoSchedule-\n",
+        "heading_path": [
+          "Concepts"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 43,
+        "end_line": 45
+      },
+      {
+        "type": "paragraph",
+        "text": "You specify a toleration for a pod in the PodSpec. Both of the following tolerations \"match\" the\ntaint created by the `kubectl taint` line above, and thus a pod with either toleration would be able\nto schedule onto `node1`:",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 47,
+        "end_line": 49
+      },
+      {
+        "type": "code_block",
+        "text": "tolerations:\n- key: \"key1\"\n  operator: \"Equal\"\n  value: \"value1\"\n  effect: \"NoSchedule\"\n",
+        "heading_path": [
+          "Concepts"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 51,
+        "end_line": 57
+      },
+      {
+        "type": "code_block",
+        "text": "tolerations:\n- key: \"key1\"\n  operator: \"Exists\"\n  effect: \"NoSchedule\"\n",
+        "heading_path": [
+          "Concepts"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 59,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "The default Kubernetes scheduler takes taints and tolerations into account when\nselecting a node to run a particular Pod. However, if you manually specify the\n`.spec.nodeName` for a Pod, that action bypasses the scheduler; the Pod is then\nbound onto the node where you assigned it, even if there are `NoSchedule`\ntaints on that node that you selected.\nIf this happens and the node also has a `NoExecute` taint set, the kubelet will\neject the Pod unless there is an appropriate tolerance set.",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 66,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's an example of a pod that has some tolerations defined:",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 74,
+        "end_line": 74
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/pod-with-toleration.yaml\" %}}",
+        "heading_path": [
+          "Concepts"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/pod-with-toleration.yaml\" %}}"
+          }
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "The default value for `operator` is `Equal`.",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "type": "paragraph",
+        "text": "A toleration \"matches\" a taint if the keys are the same and the effects are the same, and:",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 80,
+        "end_line": 80
+      },
+      {
+        "type": "list_item",
+        "text": "the `operator` is `Exists` (in which case no `value` should be specified), or",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 82,
+        "end_line": 82
+      },
+      {
+        "type": "list_item",
+        "text": "the `operator` is `Equal` and the values should be equal.",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 83,
+        "end_line": 83
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}",
+        "heading_path": [
+          "Concepts"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 85,
+        "end_line": 85
+      },
+      {
+        "type": "paragraph",
+        "text": "There are two special cases:",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 87,
+        "end_line": 87
+      },
+      {
+        "type": "paragraph",
+        "text": "If the `key` is empty, then the `operator` must be `Exists`, which matches all keys and values.\nNote that the `effect` still needs to be matched at the same time.",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 89,
+        "end_line": 90
+      },
+      {
+        "type": "paragraph",
+        "text": "An empty `effect` matches all effects with key `key1`.",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /note >}}",
+        "heading_path": [
+          "Concepts"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "type": "paragraph",
+        "text": "The above example used the `effect` of `NoSchedule`. Alternatively, you can use the `effect` of `PreferNoSchedule`.",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 96,
+        "end_line": 96
+      },
+      {
+        "type": "paragraph",
+        "text": "The allowed values for the `effect` field are:",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 98,
+        "end_line": 98
+      },
+      {
+        "type": "paragraph",
+        "text": "`NoExecute`\n: This affects pods that are already running on the node as follows:",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 100,
+        "end_line": 101
+      },
+      {
+        "type": "list_item",
+        "text": "Pods that do not tolerate the taint are evicted immediately",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 103,
+        "end_line": 103
+      },
+      {
+        "type": "list_item",
+        "text": "Pods that tolerate the taint without specifying `tolerationSeconds` in\ntheir toleration specification remain bound forever",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 104,
+        "end_line": 105
+      },
+      {
+        "type": "list_item",
+        "text": "Pods that tolerate the taint with a specified `tolerationSeconds` remain\nbound for the specified amount of time. After that time elapses, the node\nlifecycle controller evicts the Pods from the node.",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 106,
+        "end_line": 108
+      },
+      {
+        "type": "paragraph",
+        "text": "`NoSchedule`\n: No new Pods will be scheduled on the tainted node unless they have a matching\n  toleration. Pods currently running on the node are **not** evicted.",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 110,
+        "end_line": 112
+      },
+      {
+        "type": "paragraph",
+        "text": "`PreferNoSchedule`\n: `PreferNoSchedule` is a \"preference\" or \"soft\" version of `NoSchedule`.\n  The control plane will *try* to avoid placing a Pod that does not tolerate\n  the taint on the node, but it is not guaranteed.",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 114,
+        "end_line": 117
+      },
+      {
+        "type": "paragraph",
+        "text": "You can put multiple taints on the same node and multiple tolerations on the same pod.\nThe way Kubernetes processes multiple taints and tolerations is like a filter: start\nwith all of a node's taints, then ignore the ones for which the pod has a matching toleration; the\nremaining un-ignored taints have the indicated effects on the pod. In particular,",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 119,
+        "end_line": 122
+      },
+      {
+        "type": "list_item",
+        "text": "if there is at least one un-ignored taint with effect `NoSchedule` then Kubernetes will not schedule\nthe pod onto that node",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 124,
+        "end_line": 125
+      },
+      {
+        "type": "list_item",
+        "text": "if there is no un-ignored taint with effect `NoSchedule` but there is at least one un-ignored taint with\neffect `PreferNoSchedule` then Kubernetes will *try* to not schedule the pod onto the node",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 126,
+        "end_line": 127
+      },
+      {
+        "type": "list_item",
+        "text": "if there is at least one un-ignored taint with effect `NoExecute` then the pod will be evicted from\nthe node (if it is already running on the node), and will not be\nscheduled onto the node (if it is not yet running on the node).",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 128,
+        "end_line": 130
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, imagine you taint a node like this",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl taint nodes node1 key1=value1:NoSchedule\nkubectl taint nodes node1 key1=value1:NoExecute\nkubectl taint nodes node1 key2=value2:NoSchedule\n",
+        "heading_path": [
+          "Concepts"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 134,
+        "end_line": 138
+      },
+      {
+        "type": "paragraph",
+        "text": "And a pod has two tolerations:",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 140,
+        "end_line": 140
+      },
+      {
+        "type": "code_block",
+        "text": "tolerations:\n- key: \"key1\"\n  operator: \"Equal\"\n  value: \"value1\"\n  effect: \"NoSchedule\"\n- key: \"key1\"\n  operator: \"Equal\"\n  value: \"value1\"\n  effect: \"NoExecute\"\n",
+        "heading_path": [
+          "Concepts"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 142,
+        "end_line": 152
+      },
+      {
+        "type": "paragraph",
+        "text": "In this case, the pod will not be able to schedule onto the node, because there is no\ntoleration matching the third taint. But it will be able to continue running if it is\nalready running on the node when the taint is added, because the third taint is the only\none of the three that is not tolerated by the pod.",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 154,
+        "end_line": 157
+      },
+      {
+        "type": "paragraph",
+        "text": "Normally, if a taint with effect `NoExecute` is added to a node, then any pods that do\nnot tolerate the taint will be evicted immediately, and pods that do tolerate the\ntaint will never be evicted. However, a toleration with `NoExecute` effect can specify\nan optional `tolerationSeconds` field that dictates how long the pod will stay bound\nto the node after the taint is added. For example,",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 159,
+        "end_line": 163
+      },
+      {
+        "type": "code_block",
+        "text": "tolerations:\n- key: \"key1\"\n  operator: \"Equal\"\n  value: \"value1\"\n  effect: \"NoExecute\"\n  tolerationSeconds: 3600\n",
+        "heading_path": [
+          "Concepts"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 165,
+        "end_line": 172
+      },
+      {
+        "type": "paragraph",
+        "text": "means that if this pod is running and a matching taint is added to the node, then\nthe pod will stay bound to the node for 3600 seconds, and then be evicted. If the\ntaint is removed before that time, the pod will not be evicted.",
+        "heading_path": [
+          "Concepts"
+        ],
+        "start_line": 174,
+        "end_line": 176
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"TaintTolerationComparisonOperators\" >}}",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"TaintTolerationComparisonOperators\" >}}"
+          }
+        ],
+        "start_line": 180,
+        "end_line": 180
+      },
+      {
+        "type": "paragraph",
+        "text": "In addition to `Equal` and `Exists`, you can use numeric comparison operators\n(`Gt` and `Lt`) to match taints with integer values. This is useful for threshold-based\nscheduling, such as matching nodes by reliability level or SLA tier.",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "start_line": 182,
+        "end_line": 184
+      },
+      {
+        "type": "list_item",
+        "text": "`Gt` matches when the taint value is greater than the toleration value.",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "start_line": 186,
+        "end_line": 186
+      },
+      {
+        "type": "list_item",
+        "text": "`Lt` matches when the taint value is less than the toleration value.",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "start_line": 187,
+        "end_line": 187
+      },
+      {
+        "type": "paragraph",
+        "text": "For numeric operators, both the toleration and taint values must be valid integers.\nIf either value cannot be parsed as an integer, the toleration does not match.",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "start_line": 189,
+        "end_line": 190
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nWhen you create a Pod that uses `Gt` or `Lt` tolerations operators, the API server validates that\nthe toleration values are valid integers. Taint values on nodes are not validated at node\nregistration time. If a node has a non-numeric taint value (for example,\n`servicelevel.organization.example/agreed-service-level=high:NoSchedule`),\npods with numeric comparison operators will not match that taint and cannot schedule on that node.\n{{< /note >}}",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 192,
+        "end_line": 198
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, if nodes are tainted with a value representing a service level agreement (SLA):",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "start_line": 200,
+        "end_line": 200
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl taint nodes node1 servicelevel.organization.example/agreed-service-level=950:NoSchedule\n",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 202,
+        "end_line": 204
+      },
+      {
+        "type": "paragraph",
+        "text": "A pod can tolerate nodes with SLA greater than 900:",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "start_line": 206,
+        "end_line": 206
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/pod-with-numeric-toleration.yaml\" %}}",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/pod-with-numeric-toleration.yaml\" %}}"
+          }
+        ],
+        "start_line": 208,
+        "end_line": 208
+      },
+      {
+        "type": "paragraph",
+        "text": "This toleration matches the taint on `node1` because `950 > 900` (the taint value  \nis greater than the toleration value for the `Gt` operator).  \nSimilarly, you can use the `Lt` operator to match taints where the taint value is  \nless than the toleration value:",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "start_line": 210,
+        "end_line": 213
+      },
+      {
+        "type": "code_block",
+        "text": "tolerations:\n- key: \"servicelevel.organization.example/agreed-service-level\"\n  operator: \"Lt\"\n  value: \"1000\"\n  effect: \"NoSchedule\"\n",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 215,
+        "end_line": 221
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nWhen using numeric comparison operators:",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 223,
+        "end_line": 224
+      },
+      {
+        "type": "list_item",
+        "text": "Both the toleration and taint values must be valid signed 64-bit integers\n(zero leading numbers (e.g., \"0550\") are not allowed).",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "start_line": 226,
+        "end_line": 227
+      },
+      {
+        "type": "list_item",
+        "text": "If a value cannot be parsed as an integer, the toleration does not match.",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "start_line": 228,
+        "end_line": 228
+      },
+      {
+        "type": "list_item",
+        "text": "Numeric operators work with all taint effects: `NoSchedule`, `PreferNoSchedule`, and `NoExecute`.",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "start_line": 229,
+        "end_line": 229
+      },
+      {
+        "type": "list_item",
+        "text": "For `PreferNoSchedule` with numeric operators: if a pod's toleration doesn't satisfy the numeric comparison\n(e.g., taint value < toleration value when using `Gt`), the scheduler gives the node a lower priority\nbut may still schedule there if no better options exist.\n{{< /note >}}",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 230,
+        "end_line": 233
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< warning >}}",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "shortcodes": [
+          {
+            "name": "warning",
+            "syntax": "angle",
+            "raw": "{{< warning >}}"
+          }
+        ],
+        "start_line": 235,
+        "end_line": 235
+      },
+      {
+        "type": "paragraph",
+        "text": "Before disabling the `TaintTolerationComparisonOperators` feature gate:",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "start_line": 237,
+        "end_line": 237
+      },
+      {
+        "type": "list_item",
+        "text": "You should identify all workloads using the `Gt` or `Lt` operators to avoid controller hot-loops.",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "start_line": 239,
+        "end_line": 239
+      },
+      {
+        "type": "list_item",
+        "text": "Update all workload controller templates to use `Equal` or `Exists` operators instead",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "start_line": 240,
+        "end_line": 240
+      },
+      {
+        "type": "list_item",
+        "text": "Delete any pending pods that use `Gt` or `Lt` operators",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "start_line": 241,
+        "end_line": 241
+      },
+      {
+        "type": "list_item",
+        "text": "Monitor the `apiserver_request_total` metric for spikes in validation errors\n{{< /warning >}}",
+        "heading_path": [
+          "Numeric comparison operators"
+        ],
+        "shortcodes": [
+          {
+            "name": "/warning",
+            "syntax": "angle",
+            "raw": "{{< /warning >}}"
+          }
+        ],
+        "start_line": 242,
+        "end_line": 243
+      },
+      {
+        "type": "paragraph",
+        "text": "Taints and tolerations are a flexible way to steer pods *away* from nodes or evict\npods that shouldn't be running. A few of the use cases are",
+        "heading_path": [
+          "Example Use Cases"
+        ],
+        "start_line": 247,
+        "end_line": 248
+      },
+      {
+        "type": "list_item",
+        "text": "**Dedicated Nodes**: If you want to dedicate a set of nodes for exclusive use by\na particular set of users, you can add a taint to those nodes (say,\n`kubectl taint nodes nodename dedicated=groupName:NoSchedule`) and then add a corresponding\ntoleration to their pods (this would be done most easily by writing a custom\n[admission controller](/docs/reference/access-authn-authz/admission-controllers/)).\nThe pods with the tolerations will then be allowed to use the tainted (dedicated) nodes as\nwell as any other nodes in the cluster. If you want to dedicate the nodes to them *and*\nensure they *only* use the dedicated nodes, then you should additionally add a label similar\nto the taint to the same set of nodes (e.g. `dedicated=groupName`), and the admission\ncontroller should additionally add a node affinity to require that the pods can only schedule\nonto nodes labeled with `dedicated=groupName`.",
+        "heading_path": [
+          "Example Use Cases"
+        ],
+        "start_line": 250,
+        "end_line": 260
+      },
+      {
+        "type": "list_item",
+        "text": "**Nodes with Special Hardware**: In a cluster where a small subset of nodes have specialized\nhardware (for example GPUs), it is desirable to keep pods that don't need the specialized\nhardware off of those nodes, thus leaving room for later-arriving pods that do need the\nspecialized hardware. This can be done by tainting the nodes that have the specialized\nhardware (e.g. `kubectl taint nodes nodename special=true:NoSchedule` or\n`kubectl taint nodes nodename special=true:PreferNoSchedule`) and adding a corresponding\ntoleration to pods that use the special hardware. As in the dedicated nodes use case,\nit is probably easiest to apply the tolerations using a custom\n[admission controller](/docs/reference/access-authn-authz/admission-controllers/).\nFor example, it is recommended to use [Extended\nResources](/docs/concepts/configuration/manage-resources-containers/#extended-resources)\nto represent the special hardware, taint your special hardware nodes with the\nextended resource name and run the\n[ExtendedResourceToleration](/docs/reference/access-authn-authz/admission-controllers/#extendedresourcetoleration)\nadmission controller. Now, because the nodes are tainted, no pods without the\ntoleration will schedule on them. But when you submit a pod that requests the\nextended resource, the `ExtendedResourceToleration` admission controller will\nautomatically add the correct toleration to the pod and that pod will schedule\non the special hardware nodes. This will make sure that these special hardware\nnodes are dedicated for pods requesting such hardware and you don't have to\nmanually add tolerations to your pods.",
+        "heading_path": [
+          "Example Use Cases"
+        ],
+        "start_line": 262,
+        "end_line": 282
+      },
+      {
+        "type": "list_item",
+        "text": "**Taint based Evictions**: A per-pod-configurable eviction behavior\nwhen there are node problems, which is described in the next section.",
+        "heading_path": [
+          "Example Use Cases"
+        ],
+        "start_line": 284,
+        "end_line": 285
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.18\" state=\"stable\" >}}",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.18\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 289,
+        "end_line": 289
+      },
+      {
+        "type": "paragraph",
+        "text": "The node controller automatically taints a Node when certain conditions\nare true. The following taints are built in:",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "start_line": 291,
+        "end_line": 292
+      },
+      {
+        "type": "list_item",
+        "text": "`node.kubernetes.io/not-ready`: Node is not ready. This corresponds to\nthe NodeCondition `Ready` being \"`False`\".",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "start_line": 294,
+        "end_line": 295
+      },
+      {
+        "type": "list_item",
+        "text": "`node.kubernetes.io/unreachable`: Node is unreachable from the node\ncontroller. This corresponds to the NodeCondition `Ready` being \"`Unknown`\".",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "start_line": 296,
+        "end_line": 297
+      },
+      {
+        "type": "list_item",
+        "text": "`node.kubernetes.io/memory-pressure`: Node has memory pressure.",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "start_line": 298,
+        "end_line": 298
+      },
+      {
+        "type": "list_item",
+        "text": "`node.kubernetes.io/disk-pressure`: Node has disk pressure.",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "start_line": 299,
+        "end_line": 299
+      },
+      {
+        "type": "list_item",
+        "text": "`node.kubernetes.io/pid-pressure`: Node has PID pressure.",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "start_line": 300,
+        "end_line": 300
+      },
+      {
+        "type": "list_item",
+        "text": "`node.kubernetes.io/network-unavailable`: Node's network is unavailable.",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "start_line": 301,
+        "end_line": 301
+      },
+      {
+        "type": "list_item",
+        "text": "`node.kubernetes.io/unschedulable`: Node is unschedulable.",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "start_line": 302,
+        "end_line": 302
+      },
+      {
+        "type": "list_item",
+        "text": "`node.cloudprovider.kubernetes.io/uninitialized`: When the kubelet is started\n with an \"external\" cloud provider, this taint is set on a node to mark it\n as unusable. After a controller from the cloud-controller-manager initializes\n this node, the kubelet removes this taint.",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "start_line": 303,
+        "end_line": 306
+      },
+      {
+        "type": "paragraph",
+        "text": "In case a node is to be drained, the node controller or the kubelet adds relevant taints\nwith `NoExecute` effect. This effect is added by default for the\n`node.kubernetes.io/not-ready` and `node.kubernetes.io/unreachable` taints.\nIf the fault condition returns to normal, the kubelet or node\ncontroller can remove the relevant taint(s).",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "start_line": 308,
+        "end_line": 312
+      },
+      {
+        "type": "paragraph",
+        "text": "In some cases when the node is unreachable, the API server is unable to communicate\nwith the kubelet on the node. The decision to delete the pods cannot be communicated to\nthe kubelet until communication with the API server is re-established. In the meantime,\nthe pods that are scheduled for deletion may continue to run on the partitioned node.",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "start_line": 314,
+        "end_line": 317
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe control plane limits the rate of adding new taints to nodes. This rate limiting\nmanages the number of evictions that are triggered when many nodes become unreachable at\nonce (for example: if there is a network disruption).\n{{< /note >}}",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 319,
+        "end_line": 323
+      },
+      {
+        "type": "paragraph",
+        "text": "You can specify `tolerationSeconds` for a Pod to define how long that Pod stays bound\nto a failing or unresponsive Node.",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "start_line": 325,
+        "end_line": 326
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, you might want to keep an application with a lot of local state\nbound to node for a long time in the event of network partition, hoping\nthat the partition will recover and thus the pod eviction can be avoided.\nThe toleration you set for that Pod might look like:",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "start_line": 328,
+        "end_line": 331
+      },
+      {
+        "type": "code_block",
+        "text": "tolerations:\n- key: \"node.kubernetes.io/unreachable\"\n  operator: \"Exists\"\n  effect: \"NoExecute\"\n  tolerationSeconds: 6000\n",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 333,
+        "end_line": 339
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nKubernetes automatically adds a toleration for\n`node.kubernetes.io/not-ready` and `node.kubernetes.io/unreachable`\nwith `tolerationSeconds=300`,\nunless you, or a controller, set those tolerations explicitly.",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 341,
+        "end_line": 345
+      },
+      {
+        "type": "paragraph",
+        "text": "These automatically-added tolerations mean that Pods remain bound to\nNodes for 5 minutes after one of these problems is detected.\n{{< /note >}}",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 347,
+        "end_line": 349
+      },
+      {
+        "type": "paragraph",
+        "text": "[DaemonSet](/docs/concepts/workloads/controllers/daemonset/) pods are created with\n`NoExecute` tolerations for the following taints with no `tolerationSeconds`:",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "start_line": 351,
+        "end_line": 352
+      },
+      {
+        "type": "list_item",
+        "text": "`node.kubernetes.io/unreachable`",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "start_line": 354,
+        "end_line": 354
+      },
+      {
+        "type": "list_item",
+        "text": "`node.kubernetes.io/not-ready`",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "start_line": 355,
+        "end_line": 355
+      },
+      {
+        "type": "paragraph",
+        "text": "This ensures that DaemonSet pods are never evicted due to these problems.",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "start_line": 357,
+        "end_line": 357
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe node controller was responsible for adding taints to nodes and evicting pods. But after 1.29,\nthe taint-based eviction implementation has been moved out of node controller into a separate,\nand independent component called taint-eviction-controller. Users can optionally disable taint-based\neviction by setting `--controllers=-taint-eviction-controller` in kube-controller-manager.\n{{< /note >}}",
+        "heading_path": [
+          "Taint based Evictions"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 359,
+        "end_line": 364
+      },
+      {
+        "type": "paragraph",
+        "text": "The control plane, using the node {{<glossary_tooltip text=\"controller\" term_id=\"controller\">}},\nautomatically creates taints with a `NoSchedule` effect for\n[node conditions](/docs/concepts/scheduling-eviction/node-pressure-eviction/#node-conditions).",
+        "heading_path": [
+          "Taint Nodes by Condition"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"controller\" term_id=\"controller\">}}"
+          }
+        ],
+        "start_line": 368,
+        "end_line": 370
+      },
+      {
+        "type": "paragraph",
+        "text": "The scheduler checks taints, not node conditions, when it makes scheduling\ndecisions. This ensures that node conditions don't directly affect scheduling.\nFor example, if the `DiskPressure` node condition is active, the control plane\nadds the `node.kubernetes.io/disk-pressure` taint and does not schedule new pods\nonto the affected node. If the `MemoryPressure` node condition is active, the\ncontrol plane adds the `node.kubernetes.io/memory-pressure` taint.",
+        "heading_path": [
+          "Taint Nodes by Condition"
+        ],
+        "start_line": 372,
+        "end_line": 377
+      },
+      {
+        "type": "paragraph",
+        "text": "You can ignore node conditions for newly created pods by adding the corresponding\nPod tolerations. The control plane also adds the `node.kubernetes.io/memory-pressure`\ntoleration on pods that have a {{< glossary_tooltip text=\"QoS class\" term_id=\"qos-class\" >}}\nother than `BestEffort`. This is because Kubernetes treats pods in the `Guaranteed`\nor `Burstable` QoS classes (even pods with no memory request set) as if they are\nable to cope with memory pressure, while new `BestEffort` pods are not scheduled\nonto the affected node.",
+        "heading_path": [
+          "Taint Nodes by Condition"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"QoS class\" term_id=\"qos-class\" >}}"
+          }
+        ],
+        "start_line": 379,
+        "end_line": 385
+      },
+      {
+        "type": "paragraph",
+        "text": "The DaemonSet controller automatically adds the following `NoSchedule`\ntolerations to all daemons, to prevent DaemonSets from breaking.",
+        "heading_path": [
+          "Taint Nodes by Condition"
+        ],
+        "start_line": 387,
+        "end_line": 388
+      },
+      {
+        "type": "list_item",
+        "text": "`node.kubernetes.io/memory-pressure`",
+        "heading_path": [
+          "Taint Nodes by Condition"
+        ],
+        "start_line": 390,
+        "end_line": 390
+      },
+      {
+        "type": "list_item",
+        "text": "`node.kubernetes.io/disk-pressure`",
+        "heading_path": [
+          "Taint Nodes by Condition"
+        ],
+        "start_line": 391,
+        "end_line": 391
+      },
+      {
+        "type": "list_item",
+        "text": "`node.kubernetes.io/pid-pressure` (1.14 or later)",
+        "heading_path": [
+          "Taint Nodes by Condition"
+        ],
+        "start_line": 392,
+        "end_line": 392
+      },
+      {
+        "type": "list_item",
+        "text": "`node.kubernetes.io/unschedulable` (1.10 or later)",
+        "heading_path": [
+          "Taint Nodes by Condition"
+        ],
+        "start_line": 393,
+        "end_line": 393
+      },
+      {
+        "type": "list_item",
+        "text": "`node.kubernetes.io/network-unavailable` (*host network only*)",
+        "heading_path": [
+          "Taint Nodes by Condition"
+        ],
+        "start_line": 394,
+        "end_line": 394
+      },
+      {
+        "type": "paragraph",
+        "text": "Adding these tolerations ensures backward compatibility. You can also add\narbitrary tolerations to DaemonSets.",
+        "heading_path": [
+          "Taint Nodes by Condition"
+        ],
+        "start_line": 396,
+        "end_line": 397
+      },
+      {
+        "type": "paragraph",
+        "text": "Instead of tainting entire nodes, administrators can also [taint individual devices](/docs/concepts/scheduling-eviction/dynamic-resource-allocation#device-taints-and-tolerations)\nwhen the cluster uses [dynamic resource allocation](/docs/concepts/scheduling-eviction/dynamic-resource-allocation)\nto manage special hardware. The advantage is that tainting can be targeted towards exactly the hardware that\nis faulty or needs maintenance. Tolerations are also supported and can be specified when requesting\ndevices. Like taints they apply to all pods which share the same allocated device.",
+        "heading_path": [
+          "Device taints and tolerations"
+        ],
+        "start_line": 401,
+        "end_line": 405
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [Node-pressure Eviction](/docs/concepts/scheduling-eviction/node-pressure-eviction/)\nand how you can configure it",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 409,
+        "end_line": 410
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [Pod Priority](/docs/concepts/scheduling-eviction/pod-priority-preemption/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 411,
+        "end_line": 411
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [device taints and tolerations](/docs/concepts/scheduling-eviction/dynamic-resource-allocation#device-taints-and-tolerations)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 412,
+        "end_line": 412
+      }
+    ]
+  }
+}

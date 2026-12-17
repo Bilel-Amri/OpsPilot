@@ -1,0 +1,1026 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-cluster-administration-system-metrics",
+  "topic": "system-metrics",
+  "domain_ids": [
+    "monitoring-and-debugging",
+    "nodes-and-cluster"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/cluster-administration/system-metrics.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/cluster-administration/system-metrics.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/cluster-administration/system-metrics.md",
+  "git_blob_sha": "3a6f5f3e0210532781dba4a9d84088c27d4b469e",
+  "size_bytes": 15110,
+  "retrieved_at_utc": "2026-11-20T21:57:11+00:00",
+  "sha256": "02e40ab503f8effb3ba78033cf8fa193a65dde0faa97e718b99878df13938492",
+  "front_matter": {
+    "title": "Metrics For Kubernetes System Components",
+    "reviewers": [
+      "brancz",
+      "logicalhan",
+      "RainbowMango"
+    ],
+    "content_type": "concept",
+    "weight": 70
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Metrics For Kubernetes System Components",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Metrics in Kubernetes",
+        "raw_text": "Metrics in Kubernetes",
+        "heading_path": [
+          "Metrics in Kubernetes"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "level": 2,
+        "text": "Metric lifecycle",
+        "raw_text": "Metric lifecycle",
+        "heading_path": [
+          "Metric lifecycle"
+        ],
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "level": 2,
+        "text": "Show hidden metrics",
+        "raw_text": "Show hidden metrics",
+        "heading_path": [
+          "Show hidden metrics"
+        ],
+        "start_line": 102,
+        "end_line": 102
+      },
+      {
+        "level": 2,
+        "text": "Component metrics",
+        "raw_text": "Component metrics",
+        "heading_path": [
+          "Component metrics"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "level": 3,
+        "text": "kube-controller-manager metrics",
+        "raw_text": "kube-controller-manager metrics",
+        "heading_path": [
+          "Component metrics",
+          "kube-controller-manager metrics"
+        ],
+        "start_line": 122,
+        "end_line": 122
+      },
+      {
+        "level": 3,
+        "text": "kube-scheduler metrics",
+        "raw_text": "kube-scheduler metrics",
+        "heading_path": [
+          "Component metrics",
+          "kube-scheduler metrics"
+        ],
+        "start_line": 145,
+        "end_line": 145
+      },
+      {
+        "level": 3,
+        "text": "kubelet Pressure Stall Information (PSI) metrics",
+        "raw_text": "kubelet Pressure Stall Information (PSI) metrics",
+        "heading_path": [
+          "Component metrics",
+          "kubelet Pressure Stall Information (PSI) metrics"
+        ],
+        "start_line": 178,
+        "end_line": 178
+      },
+      {
+        "level": 4,
+        "text": "Requirements",
+        "raw_text": "Requirements",
+        "heading_path": [
+          "Component metrics",
+          "kubelet Pressure Stall Information (PSI) metrics",
+          "Requirements"
+        ],
+        "start_line": 267,
+        "end_line": 267
+      },
+      {
+        "level": 2,
+        "text": "Disabling metrics",
+        "raw_text": "Disabling metrics",
+        "heading_path": [
+          "Disabling metrics"
+        ],
+        "start_line": 274,
+        "end_line": 274
+      },
+      {
+        "level": 2,
+        "text": "Metric cardinality enforcement",
+        "raw_text": "Metric cardinality enforcement",
+        "heading_path": [
+          "Metric cardinality enforcement"
+        ],
+        "start_line": 280,
+        "end_line": 280
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 315,
+        "end_line": 315
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "System component metrics can give a better look into what is happening inside them. Metrics are\nparticularly useful for building dashboards and alerts.",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes components emit metrics in [Prometheus format](https://prometheus.io/docs/instrumenting/exposition_formats/).\nThis format is structured plain text, designed so that people and machines can both read it.",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 17
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "In most cases metrics are available on `/metrics` endpoint of the HTTP server. For components that\ndon't expose endpoint by default, it can be enabled using `--bind-address` flag.",
+        "heading_path": [
+          "Metrics in Kubernetes"
+        ],
+        "start_line": 23,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "Examples of those components:",
+        "heading_path": [
+          "Metrics in Kubernetes"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "list_item",
+        "text": "{{< glossary_tooltip term_id=\"kube-controller-manager\" text=\"kube-controller-manager\" >}}",
+        "heading_path": [
+          "Metrics in Kubernetes"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"kube-controller-manager\" text=\"kube-controller-manager\" >}}"
+          }
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "{{< glossary_tooltip term_id=\"kube-proxy\" text=\"kube-proxy\" >}}",
+        "heading_path": [
+          "Metrics in Kubernetes"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"kube-proxy\" text=\"kube-proxy\" >}}"
+          }
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "{{< glossary_tooltip term_id=\"kube-apiserver\" text=\"kube-apiserver\" >}}",
+        "heading_path": [
+          "Metrics in Kubernetes"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"kube-apiserver\" text=\"kube-apiserver\" >}}"
+          }
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "list_item",
+        "text": "{{< glossary_tooltip term_id=\"kube-scheduler\" text=\"kube-scheduler\" >}}",
+        "heading_path": [
+          "Metrics in Kubernetes"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"kube-scheduler\" text=\"kube-scheduler\" >}}"
+          }
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "list_item",
+        "text": "{{< glossary_tooltip term_id=\"kubelet\" text=\"kubelet\" >}}",
+        "heading_path": [
+          "Metrics in Kubernetes"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"kubelet\" text=\"kubelet\" >}}"
+          }
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "In a production environment you may want to configure [Prometheus Server](https://prometheus.io/)\nor some other metrics scraper to periodically gather these metrics and make them available in some\nkind of time series database.",
+        "heading_path": [
+          "Metrics in Kubernetes"
+        ],
+        "start_line": 34,
+        "end_line": 36
+      },
+      {
+        "type": "paragraph",
+        "text": "Note that {{< glossary_tooltip term_id=\"kubelet\" text=\"kubelet\" >}} also exposes metrics in\n`/metrics/cadvisor`, `/metrics/resource` and `/metrics/probes` endpoints. Those metrics do not\nhave the same lifecycle.",
+        "heading_path": [
+          "Metrics in Kubernetes"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"kubelet\" text=\"kubelet\" >}}"
+          }
+        ],
+        "start_line": 38,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "If your cluster uses {{< glossary_tooltip term_id=\"rbac\" text=\"RBAC\" >}}, reading metrics requires\nauthorization via a user, group or ServiceAccount with a ClusterRole that allows accessing\n`/metrics`. For example:",
+        "heading_path": [
+          "Metrics in Kubernetes"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"rbac\" text=\"RBAC\" >}}"
+          }
+        ],
+        "start_line": 42,
+        "end_line": 44
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRole\nmetadata:\n  name: prometheus\nrules:\n  - nonResourceURLs:\n      - \"/metrics\"\n    verbs:\n      - get\n",
+        "heading_path": [
+          "Metrics in Kubernetes"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 46,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "Alpha metric → Beta metric → Stable metric →  Deprecated metric →  Hidden metric → Deleted metric",
+        "heading_path": [
+          "Metric lifecycle"
+        ],
+        "start_line": 60,
+        "end_line": 60
+      },
+      {
+        "type": "paragraph",
+        "text": "Alpha metrics have no stability guarantees. These metrics can be modified or deleted at any time.",
+        "heading_path": [
+          "Metric lifecycle"
+        ],
+        "start_line": 62,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "Beta metrics observe a looser API contract than its stable counterparts. No labels can be removed from beta metrics during their lifetime, however, labels can be added while the metric is in the beta stage.",
+        "heading_path": [
+          "Metric lifecycle"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "Stable metrics are guaranteed to not change. This means:",
+        "heading_path": [
+          "Metric lifecycle"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "list_item",
+        "text": "A stable metric without a deprecated signature will not be deleted or renamed",
+        "heading_path": [
+          "Metric lifecycle"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "type": "list_item",
+        "text": "A stable metric's type will not be modified",
+        "heading_path": [
+          "Metric lifecycle"
+        ],
+        "start_line": 69,
+        "end_line": 69
+      },
+      {
+        "type": "paragraph",
+        "text": "Deprecated metrics are slated for deletion, but are still available for use.\nThese metrics include an annotation about the version in which they became deprecated.",
+        "heading_path": [
+          "Metric lifecycle"
+        ],
+        "start_line": 71,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "For example:",
+        "heading_path": [
+          "Metric lifecycle"
+        ],
+        "start_line": 74,
+        "end_line": 74
+      },
+      {
+        "type": "list_item",
+        "text": "Before deprecation",
+        "heading_path": [
+          "Metric lifecycle"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "type": "code_block",
+        "text": "# HELP some_counter this counts things\n# TYPE some_counter counter\nsome_counter 0\n",
+        "heading_path": [
+          "Metric lifecycle"
+        ],
+        "info": "",
+        "start_line": 78,
+        "end_line": 82
+      },
+      {
+        "type": "list_item",
+        "text": "After deprecation",
+        "heading_path": [
+          "Metric lifecycle"
+        ],
+        "start_line": 84,
+        "end_line": 84
+      },
+      {
+        "type": "code_block",
+        "text": "# HELP some_counter (Deprecated since 1.15.0) this counts things\n# TYPE some_counter counter\nsome_counter 0\n",
+        "heading_path": [
+          "Metric lifecycle"
+        ],
+        "info": "",
+        "start_line": 86,
+        "end_line": 90
+      },
+      {
+        "type": "paragraph",
+        "text": "Hidden metrics are no longer published for scraping, but are still available for use.\nA deprecated metric becomes a hidden metric after a period of time, based on its stability level:",
+        "heading_path": [
+          "Metric lifecycle"
+        ],
+        "start_line": 92,
+        "end_line": 93
+      },
+      {
+        "type": "list_item",
+        "text": "**STABLE** metrics become hidden after a minimum of 3 releases or 9 months, whichever is longer.",
+        "heading_path": [
+          "Metric lifecycle"
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "type": "list_item",
+        "text": "**BETA** metrics become hidden after a minimum of 1 release or 4 months, whichever is longer.",
+        "heading_path": [
+          "Metric lifecycle"
+        ],
+        "start_line": 95,
+        "end_line": 95
+      },
+      {
+        "type": "list_item",
+        "text": "**ALPHA** metrics can be hidden or removed in the same release in which they are deprecated.",
+        "heading_path": [
+          "Metric lifecycle"
+        ],
+        "start_line": 96,
+        "end_line": 96
+      },
+      {
+        "type": "paragraph",
+        "text": "To use a hidden metric, you must enable it. For more details, refer to the [Show hidden metrics](#show-hidden-metrics) section.",
+        "heading_path": [
+          "Metric lifecycle"
+        ],
+        "start_line": 98,
+        "end_line": 98
+      },
+      {
+        "type": "paragraph",
+        "text": "Deleted metrics are no longer published and cannot be used.",
+        "heading_path": [
+          "Metric lifecycle"
+        ],
+        "start_line": 100,
+        "end_line": 100
+      },
+      {
+        "type": "paragraph",
+        "text": "As described above, admins can enable hidden metrics through a command-line flag on a specific\nbinary. This intends to be used as an escape hatch for admins if they missed the migration of the\nmetrics deprecated in the last release.",
+        "heading_path": [
+          "Show hidden metrics"
+        ],
+        "start_line": 104,
+        "end_line": 106
+      },
+      {
+        "type": "paragraph",
+        "text": "The flag `show-hidden-metrics-for-version` takes a version for which you want to show metrics\ndeprecated in that release. The version is expressed as x.y, where x is the major version, y is\nthe minor version. The patch version is not needed even though a metrics can be deprecated in a\npatch release, the reason for that is the metrics deprecation policy runs against the minor release.",
+        "heading_path": [
+          "Show hidden metrics"
+        ],
+        "start_line": 108,
+        "end_line": 111
+      },
+      {
+        "type": "paragraph",
+        "text": "The flag can only take the previous minor version as its value. If you want to show all metrics hidden in the previous release, you can set the `show-hidden-metrics-for-version` flag to the previous version. Using a version that is too old is not allowed because it violates the metrics deprecation policy.",
+        "heading_path": [
+          "Show hidden metrics"
+        ],
+        "start_line": 113,
+        "end_line": 113
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, let's assume metric `A` is deprecated in `1.29`. The version in which metric `A` becomes hidden depends on its stability level:",
+        "heading_path": [
+          "Show hidden metrics"
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "type": "list_item",
+        "text": "If metric `A` is **ALPHA**, it could be hidden in `1.29`.",
+        "heading_path": [
+          "Show hidden metrics"
+        ],
+        "start_line": 116,
+        "end_line": 116
+      },
+      {
+        "type": "list_item",
+        "text": "If metric `A` is **BETA**, it will be hidden in `1.30` at the earliest. If you are upgrading to `1.30` and still need `A`, you must use the command-line flag `--show-hidden-metrics-for-version=1.29`.",
+        "heading_path": [
+          "Show hidden metrics"
+        ],
+        "start_line": 117,
+        "end_line": 117
+      },
+      {
+        "type": "list_item",
+        "text": "If metric `A` is **STABLE**, it will be hidden in `1.32` at the earliest. If you are upgrading to `1.32` and still need `A`, you must use the command-line flag `--show-hidden-metrics-for-version=1.31`.",
+        "heading_path": [
+          "Show hidden metrics"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      },
+      {
+        "type": "paragraph",
+        "text": "Controller manager metrics provide important insight into the performance and health of the\ncontroller manager. These metrics include common Go language runtime metrics such as go_routine\ncount and controller specific metrics such as etcd request latencies or Cloudprovider (AWS, GCE,\nOpenStack) API latencies that can be used to gauge the health of a cluster.",
+        "heading_path": [
+          "Component metrics",
+          "kube-controller-manager metrics"
+        ],
+        "start_line": 124,
+        "end_line": 127
+      },
+      {
+        "type": "paragraph",
+        "text": "Starting from Kubernetes 1.7, detailed Cloudprovider metrics are available for storage operations\nfor GCE, AWS, Vsphere and OpenStack.\nThese metrics can be used to monitor health of persistent volume operations.",
+        "heading_path": [
+          "Component metrics",
+          "kube-controller-manager metrics"
+        ],
+        "start_line": 129,
+        "end_line": 131
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, for GCE these metrics are called:",
+        "heading_path": [
+          "Component metrics",
+          "kube-controller-manager metrics"
+        ],
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "type": "code_block",
+        "text": "cloudprovider_gce_api_request_duration_seconds { request = \"instance_list\"}\ncloudprovider_gce_api_request_duration_seconds { request = \"disk_insert\"}\ncloudprovider_gce_api_request_duration_seconds { request = \"disk_delete\"}\ncloudprovider_gce_api_request_duration_seconds { request = \"attach_disk\"}\ncloudprovider_gce_api_request_duration_seconds { request = \"detach_disk\"}\ncloudprovider_gce_api_request_duration_seconds { request = \"list_disk\"}\n",
+        "heading_path": [
+          "Component metrics",
+          "kube-controller-manager metrics"
+        ],
+        "info": "",
+        "start_line": 135,
+        "end_line": 142
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.21\" state=\"beta\" >}}",
+        "heading_path": [
+          "Component metrics",
+          "kube-scheduler metrics"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.21\" state=\"beta\" >}}"
+          }
+        ],
+        "start_line": 147,
+        "end_line": 147
+      },
+      {
+        "type": "paragraph",
+        "text": "The scheduler exposes optional metrics that reports the requested resources and the desired limits\nof all running pods. These metrics can be used to build capacity planning dashboards, assess\ncurrent or historical scheduling limits, quickly identify workloads that cannot schedule due to\nlack of resources, and compare actual usage to the pod's request.",
+        "heading_path": [
+          "Component metrics",
+          "kube-scheduler metrics"
+        ],
+        "start_line": 149,
+        "end_line": 152
+      },
+      {
+        "type": "paragraph",
+        "text": "The kube-scheduler identifies the resource [requests and limits](/docs/concepts/configuration/manage-resources-containers/)\nconfigured for each Pod; when either a request or limit is non-zero, the kube-scheduler reports a\nmetrics timeseries. The time series is labelled by:",
+        "heading_path": [
+          "Component metrics",
+          "kube-scheduler metrics"
+        ],
+        "start_line": 154,
+        "end_line": 156
+      },
+      {
+        "type": "list_item",
+        "text": "namespace",
+        "heading_path": [
+          "Component metrics",
+          "kube-scheduler metrics"
+        ],
+        "start_line": 158,
+        "end_line": 158
+      },
+      {
+        "type": "list_item",
+        "text": "pod name",
+        "heading_path": [
+          "Component metrics",
+          "kube-scheduler metrics"
+        ],
+        "start_line": 159,
+        "end_line": 159
+      },
+      {
+        "type": "list_item",
+        "text": "the node where the pod is scheduled or an empty string if not yet scheduled",
+        "heading_path": [
+          "Component metrics",
+          "kube-scheduler metrics"
+        ],
+        "start_line": 160,
+        "end_line": 160
+      },
+      {
+        "type": "list_item",
+        "text": "priority",
+        "heading_path": [
+          "Component metrics",
+          "kube-scheduler metrics"
+        ],
+        "start_line": 161,
+        "end_line": 161
+      },
+      {
+        "type": "list_item",
+        "text": "the assigned scheduler for that pod",
+        "heading_path": [
+          "Component metrics",
+          "kube-scheduler metrics"
+        ],
+        "start_line": 162,
+        "end_line": 162
+      },
+      {
+        "type": "list_item",
+        "text": "the name of the resource (for example, `cpu`)",
+        "heading_path": [
+          "Component metrics",
+          "kube-scheduler metrics"
+        ],
+        "start_line": 163,
+        "end_line": 163
+      },
+      {
+        "type": "list_item",
+        "text": "the unit of the resource if known (for example, `cores`)",
+        "heading_path": [
+          "Component metrics",
+          "kube-scheduler metrics"
+        ],
+        "start_line": 164,
+        "end_line": 164
+      },
+      {
+        "type": "paragraph",
+        "text": "Once a pod reaches completion (has a `restartPolicy` of `Never` or `OnFailure` and is in the\n`Succeeded` or `Failed` pod phase, or has been deleted and all containers have a terminated state)\nthe series is no longer reported since the scheduler is now free to schedule other pods to run.\nThe two metrics are called `kube_pod_resource_request` and `kube_pod_resource_limit`.",
+        "heading_path": [
+          "Component metrics",
+          "kube-scheduler metrics"
+        ],
+        "start_line": 166,
+        "end_line": 169
+      },
+      {
+        "type": "paragraph",
+        "text": "The metrics are exposed at the HTTP endpoint `/metrics/resources`. They require\nauthorization for the `/metrics/resources` endpoint, usually granted by a\nClusterRole with the `get` verb for the `/metrics/resources` non-resource URL.",
+        "heading_path": [
+          "Component metrics",
+          "kube-scheduler metrics"
+        ],
+        "start_line": 171,
+        "end_line": 173
+      },
+      {
+        "type": "paragraph",
+        "text": "On Kubernetes 1.21 you must use the `--show-hidden-metrics-for-version=1.20`\nflag to expose these alpha stability metrics.",
+        "heading_path": [
+          "Component metrics",
+          "kube-scheduler metrics"
+        ],
+        "start_line": 175,
+        "end_line": 176
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"KubeletPSI\" >}}",
+        "heading_path": [
+          "Component metrics",
+          "kubelet Pressure Stall Information (PSI) metrics"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"KubeletPSI\" >}}"
+          }
+        ],
+        "start_line": 180,
+        "end_line": 180
+      },
+      {
+        "type": "paragraph",
+        "text": "When the kernel has PSI enabled (version 4.20 or later), the kubelet collects\n[Pressure Stall Information](https://docs.kernel.org/accounting/psi.html)\n(PSI) for CPU, memory and I/O usage.\nThe information is collected at node, pod and container level.",
+        "heading_path": [
+          "Component metrics",
+          "kubelet Pressure Stall Information (PSI) metrics"
+        ],
+        "start_line": 182,
+        "end_line": 185
+      },
+      {
+        "type": "paragraph",
+        "text": "*Prometheus Metrics*: Exposed at the `/metrics/cadvisor` endpoint as cumulative counters (totals) representing the total stall time in seconds. The metrics are exposed at this endpoint with the following names:",
+        "heading_path": [
+          "Component metrics",
+          "kubelet Pressure Stall Information (PSI) metrics"
+        ],
+        "start_line": 187,
+        "end_line": 187
+      },
+      {
+        "type": "code_block",
+        "text": "container_pressure_cpu_stalled_seconds_total\ncontainer_pressure_cpu_waiting_seconds_total\ncontainer_pressure_memory_stalled_seconds_total\ncontainer_pressure_memory_waiting_seconds_total\ncontainer_pressure_io_stalled_seconds_total\ncontainer_pressure_io_waiting_seconds_total\n",
+        "heading_path": [
+          "Component metrics",
+          "kubelet Pressure Stall Information (PSI) metrics"
+        ],
+        "info": "",
+        "start_line": 189,
+        "end_line": 196
+      },
+      {
+        "type": "paragraph",
+        "text": "*Summary API*: Exposed at the `/stats/summary` endpoint, providing both the cumulative `totals` and the moving averages (`avg10`, `avg60`, `avg300`) in a JSON format. These averages represent the percentage of time that tasks were stalled on a resource over the respective 10-second, 60-second, and 5-minute intervals.",
+        "heading_path": [
+          "Component metrics",
+          "kubelet Pressure Stall Information (PSI) metrics"
+        ],
+        "start_line": 197,
+        "end_line": 197
+      },
+      {
+        "type": "paragraph",
+        "text": "These metrics are also natively exported through the node's respective file in `/proc/pressure/` -- cpu, memory, and io in the following format:",
+        "heading_path": [
+          "Component metrics",
+          "kubelet Pressure Stall Information (PSI) metrics"
+        ],
+        "start_line": 199,
+        "end_line": 199
+      },
+      {
+        "type": "code_block",
+        "text": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+        "heading_path": [
+          "Component metrics",
+          "kubelet Pressure Stall Information (PSI) metrics"
+        ],
+        "info": "",
+        "start_line": 201,
+        "end_line": 204
+      },
+      {
+        "type": "paragraph",
+        "text": "How can these metrics be interpreted together? Take for example the following query from the Summary API:  \n`kubectl get --raw \"/api/v1/nodes/$(kubectl get nodes -o jsonpath='{.items[0].metadata.name}')/proxy/stats/summary\" | jq '.pods[].containers[] | select(.name==\"<CONTAINER_NAME>\") | {name, cpu: .cpu.psi, memory: .memory.psi, io: .io.psi}'`. \nThis returns the information in a json format as such.",
+        "heading_path": [
+          "Component metrics",
+          "kubelet Pressure Stall Information (PSI) metrics"
+        ],
+        "start_line": 206,
+        "end_line": 208
+      },
+      {
+        "type": "code_block",
+        "text": "{\n  \"name\": \"<CONTAINER_NAME>\",\n  \"cpu\": {\n    \"full\": {\n      \"total\": 0,\n      \"avg10\": 0,\n      \"avg60\": 0,\n      \"avg300\": 0\n    },\n    \"some\": {\n      \"total\": 35232438,\n      \"avg10\": 0.74,\n      \"avg60\": 0.52,\n      \"avg300\": 0.21,\n    },  \n  },\n  \"memory\": {\n    \"full\": {\n      \"total\": 539105,\n      \"avg10\": 0,\n      \"avg60\": 0,\n      \"avg300\": 0\n    },\n    \"some\": {\n      \"total\": 658164,\n      \"avg10\": 0.01,\n      \"avg60\": 0.01,\n      \"avg300\": 0.00,\n    },\n    }\n  },\n  \"io\": {\n    \"full\": {\n      \"total\": 33190987,\n      \"avg10\": 0.31,\n      \"avg60\": 0.22,\n      \"avg300\": 0.05,\n    },\n    \"some\": {\n      \"total\": 40809937,\n      \"avg10\": 0.52,\n      \"avg60\": 0.45,\n      \"avg300\": 0.12,\n    }\n  }\n}\n",
+        "heading_path": [
+          "Component metrics",
+          "kubelet Pressure Stall Information (PSI) metrics"
+        ],
+        "info": "",
+        "start_line": 210,
+        "end_line": 257
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is a simple spike scenario. The cpu.some `avg10` value of `0.74` indicates that in the last 10 seconds, at least one task in this container was stalled on the CPU for 0.74% of the time (0.0074 seconds or 74 milliseconds). Because `avg10` (0.74) is significantly higher than `avg300` (0.21) on the same resource, this suggests a recent surge in resource contention rather than a sustained long-term bottleneck. If monitored continuously and the `avg300` metrics increase as well, we can diagnose a more serious, lasting issue!",
+        "heading_path": [
+          "Component metrics",
+          "kubelet Pressure Stall Information (PSI) metrics"
+        ],
+        "start_line": 259,
+        "end_line": 259
+      },
+      {
+        "type": "paragraph",
+        "text": "Additionally, notice how in this example `cpu.some` shows pressure, while `cpu.full` remains at 0.00. This tells us that while some processes were delayed waiting for CPU time, the container as a whole was still making progress. A non-zero full value would indicate that all non-idle tasks were stalled simultaneously, a much bigger problem.\nAlthough not as human-readable, the `total` value of 35232438 represents the cumulative stall time in microseconds, that allow latency spike detection that otherwise may not show in the averages. They are also useful for monitoring systems, like Prometheus, to calculate precise rates of increase over specific time windows.\nAs a final note, when observing high I/O Pressure alongside low Memory Pressure, it can indicate that the application is waiting on disk throughput rather than failing due to a lack of available RAM. The node is not over-committed on memory, and a different diagnosis for disk consumption can be investigated.",
+        "heading_path": [
+          "Component metrics",
+          "kubelet Pressure Stall Information (PSI) metrics"
+        ],
+        "start_line": 261,
+        "end_line": 263
+      },
+      {
+        "type": "paragraph",
+        "text": "PSI metrics unlock a more robust way to monitor realitime resource contention at all levels for every cgroup, opening up the opportunity to dynamically handle workloads across the system. You can read more about the PSI metrics in [Understand PSI Metrics](/docs/reference/instrumentation/understand-psi-metrics/).",
+        "heading_path": [
+          "Component metrics",
+          "kubelet Pressure Stall Information (PSI) metrics"
+        ],
+        "start_line": 265,
+        "end_line": 265
+      },
+      {
+        "type": "paragraph",
+        "text": "Pressure Stall Information requires:",
+        "heading_path": [
+          "Component metrics",
+          "kubelet Pressure Stall Information (PSI) metrics",
+          "Requirements"
+        ],
+        "start_line": 269,
+        "end_line": 269
+      },
+      {
+        "type": "list_item",
+        "text": "[Linux kernel versions 4.20 or later](/docs/reference/node/kernel-version-requirements#requirements-psi).",
+        "heading_path": [
+          "Component metrics",
+          "kubelet Pressure Stall Information (PSI) metrics",
+          "Requirements"
+        ],
+        "start_line": 271,
+        "end_line": 271
+      },
+      {
+        "type": "list_item",
+        "text": "[cgroup v2](/docs/concepts/architecture/cgroups)",
+        "heading_path": [
+          "Component metrics",
+          "kubelet Pressure Stall Information (PSI) metrics",
+          "Requirements"
+        ],
+        "start_line": 272,
+        "end_line": 272
+      },
+      {
+        "type": "paragraph",
+        "text": "You can explicitly turn off metrics via command line flag `--disabled-metrics`. This may be\ndesired if, for example, a metric is causing a performance problem. The input is a list of\ndisabled metrics (i.e. `--disabled-metrics=metric1,metric2`).",
+        "heading_path": [
+          "Disabling metrics"
+        ],
+        "start_line": 276,
+        "end_line": 278
+      },
+      {
+        "type": "paragraph",
+        "text": "Metrics with unbounded dimensions could cause memory issues in the components they instrument. To\nlimit resource use, you can use the `--allow-metric-labels` command line option to dynamically\nconfigure an allow-list of label values for a metric.",
+        "heading_path": [
+          "Metric cardinality enforcement"
+        ],
+        "start_line": 282,
+        "end_line": 284
+      },
+      {
+        "type": "paragraph",
+        "text": "In alpha stage, the flag can only take in a series of mappings as metric label allow-list.\nEach mapping is of the format `<metric_name>,<label_name>=<allowed_labels>` where \n`<allowed_labels>` is a comma-separated list of acceptable label names.",
+        "heading_path": [
+          "Metric cardinality enforcement"
+        ],
+        "start_line": 286,
+        "end_line": 288
+      },
+      {
+        "type": "paragraph",
+        "text": "The overall format looks like:",
+        "heading_path": [
+          "Metric cardinality enforcement"
+        ],
+        "start_line": 290,
+        "end_line": 290
+      },
+      {
+        "type": "code_block",
+        "text": "--allow-metric-labels <metric_name>,<label_name>='<allow_value1>, <allow_value2>...', <metric_name2>,<label_name>='<allow_value1>, <allow_value2>...', ...\n",
+        "heading_path": [
+          "Metric cardinality enforcement"
+        ],
+        "info": "",
+        "start_line": 292,
+        "end_line": 294
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is an example:",
+        "heading_path": [
+          "Metric cardinality enforcement"
+        ],
+        "start_line": 296,
+        "end_line": 296
+      },
+      {
+        "type": "code_block",
+        "text": "--allow-metric-labels number_count_metric,odd_number='1,3,5', number_count_metric,even_number='2,4,6', date_gauge_metric,weekend='Saturday,Sunday'\n",
+        "heading_path": [
+          "Metric cardinality enforcement"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 298,
+        "end_line": 300
+      },
+      {
+        "type": "paragraph",
+        "text": "In addition to specifying this from the CLI, this can also be done within a configuration file. You\ncan specify the path to that configuration file using the `--allow-metric-labels-manifest` command\nline argument to a component. Here's an example of the contents of that configuration file:",
+        "heading_path": [
+          "Metric cardinality enforcement"
+        ],
+        "start_line": 302,
+        "end_line": 304
+      },
+      {
+        "type": "code_block",
+        "text": "\"metric1,label2\": \"v1,v2,v3\"\n\"metric2,label1\": \"v1,v2,v3\"\n",
+        "heading_path": [
+          "Metric cardinality enforcement"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 306,
+        "end_line": 309
+      },
+      {
+        "type": "paragraph",
+        "text": "Additionally, the `cardinality_enforcement_unexpected_categorizations_total` meta-metric records the\ncount of unexpected categorizations during cardinality enforcement, that is, whenever a label value\nis encountered that is not allowed with respect to the allow-list constraints.",
+        "heading_path": [
+          "Metric cardinality enforcement"
+        ],
+        "start_line": 311,
+        "end_line": 313
+      },
+      {
+        "type": "list_item",
+        "text": "Read about the [Prometheus text format](https://github.com/prometheus/docs/blob/main/docs/instrumenting/exposition_formats.md#text-based-format)\nfor metrics",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 317,
+        "end_line": 318
+      },
+      {
+        "type": "list_item",
+        "text": "See the list of [stable Kubernetes metrics](https://github.com/kubernetes/kubernetes/blob/master/test/instrumentation/testdata/stable-metrics-list.yaml)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 319,
+        "end_line": 319
+      },
+      {
+        "type": "list_item",
+        "text": "Read about the [Kubernetes deprecation policy](/docs/reference/using-api/deprecation-policy/#deprecating-a-feature-or-behavior)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 320,
+        "end_line": 320
+      }
+    ]
+  }
+}

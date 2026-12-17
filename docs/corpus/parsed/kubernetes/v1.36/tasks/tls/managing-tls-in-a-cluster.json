@@ -1,0 +1,941 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-tls-managing-tls-in-a-cluster",
+  "topic": "managing-tls-in-a-cluster",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/tls/managing-tls-in-a-cluster.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/tls/managing-tls-in-a-cluster.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/tls/managing-tls-in-a-cluster.md",
+  "git_blob_sha": "57a1cf510388dd594981f26fa4e2f110a2775f73",
+  "size_bytes": 12698,
+  "retrieved_at_utc": "2026-11-20T21:56:41+00:00",
+  "sha256": "f11a4001c4023c274ac797232273b23d08feff0252cf7ef4ea9b56385fde2bd3",
+  "front_matter": {
+    "title": "Manage TLS Certificates in a Cluster",
+    "content_type": "task",
+    "reviewers": [
+      "mikedanese",
+      "beacham",
+      "liggit"
+    ]
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 8
+  },
+  "title": "Manage TLS Certificates in a Cluster",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "level": 2,
+        "text": "Trusting TLS in a cluster",
+        "raw_text": "Trusting TLS in a cluster",
+        "heading_path": [
+          "Trusting TLS in a cluster"
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "level": 2,
+        "text": "Requesting a certificate",
+        "raw_text": "Requesting a certificate",
+        "heading_path": [
+          "Requesting a certificate"
+        ],
+        "start_line": 65,
+        "end_line": 65
+      },
+      {
+        "level": 2,
+        "text": "Create a certificate signing request",
+        "raw_text": "Create a certificate signing request",
+        "heading_path": [
+          "Create a certificate signing request"
+        ],
+        "start_line": 74,
+        "end_line": 74
+      },
+      {
+        "level": 2,
+        "text": "Create a CertificateSigningRequest object to send to the Kubernetes API",
+        "raw_text": "Create a CertificateSigningRequest object to send to the Kubernetes API",
+        "heading_path": [
+          "Create a CertificateSigningRequest object to send to the Kubernetes API"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "level": 2,
+        "text": "Get the CertificateSigningRequest approved",
+        "raw_text": "Get the CertificateSigningRequest approved {#get-the-certificate-signing-request-approved}",
+        "heading_path": [
+          "Get the CertificateSigningRequest approved"
+        ],
+        "anchor_id": "get-the-certificate-signing-request-approved",
+        "start_line": 169,
+        "end_line": 169
+      },
+      {
+        "level": 2,
+        "text": "Sign the CertificateSigningRequest",
+        "raw_text": "Sign the CertificateSigningRequest {#sign-the-certificate-signing-request}",
+        "heading_path": [
+          "Sign the CertificateSigningRequest"
+        ],
+        "anchor_id": "sign-the-certificate-signing-request",
+        "start_line": 198,
+        "end_line": 198
+      },
+      {
+        "level": 3,
+        "text": "Create a Certificate Authority",
+        "raw_text": "Create a Certificate Authority",
+        "heading_path": [
+          "Sign the CertificateSigningRequest",
+          "Create a Certificate Authority"
+        ],
+        "start_line": 206,
+        "end_line": 206
+      },
+      {
+        "level": 3,
+        "text": "Issue a certificate",
+        "raw_text": "Issue a certificate",
+        "heading_path": [
+          "Sign the CertificateSigningRequest",
+          "Issue a certificate"
+        ],
+        "start_line": 237,
+        "end_line": 237
+      },
+      {
+        "level": 3,
+        "text": "Upload the signed certificate",
+        "raw_text": "Upload the signed certificate",
+        "heading_path": [
+          "Sign the CertificateSigningRequest",
+          "Upload the signed certificate"
+        ],
+        "start_line": 259,
+        "end_line": 259
+      },
+      {
+        "level": 2,
+        "text": "Download the certificate and use it",
+        "raw_text": "Download the certificate and use it",
+        "heading_path": [
+          "Download the certificate and use it"
+        ],
+        "start_line": 288,
+        "end_line": 288
+      },
+      {
+        "level": 2,
+        "text": "Approving CertificateSigningRequests",
+        "raw_text": "Approving CertificateSigningRequests {#approving-certificate-signing-requests}",
+        "heading_path": [
+          "Approving CertificateSigningRequests"
+        ],
+        "anchor_id": "approving-certificate-signing-requests",
+        "start_line": 322,
+        "end_line": 322
+      },
+      {
+        "level": 2,
+        "text": "Configuring your cluster to provide signing",
+        "raw_text": "Configuring your cluster to provide signing",
+        "heading_path": [
+          "Configuring your cluster to provide signing"
+        ],
+        "start_line": 358,
+        "end_line": 358
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes provides a `certificates.k8s.io` API, which lets you provision TLS\ncertificates signed by a Certificate Authority (CA) that you control. These CA\nand certificates can be used by your workloads to establish trust.",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "`certificates.k8s.io` API uses a protocol that is similar to the [ACME\ndraft](https://github.com/ietf-wg-acme/acme/).",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 17
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nCertificates created using the `certificates.k8s.io` API are signed by a\n[dedicated CA](#configuring-your-cluster-to-provide-signing). It is possible to configure your cluster to use the cluster root\nCA for this purpose, but you should never rely on this. Do not assume that\nthese certificates will validate against the cluster root CA.\n{{< /note >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 19,
+        "end_line": 24
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "You need the `cfssl` tool. You can download `cfssl` from\n[https://github.com/cloudflare/cfssl/releases](https://github.com/cloudflare/cfssl/releases).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 34,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "Some steps in this page use the `jq` tool. If you don't have `jq`, you can\ninstall it via your operating system's software sources, or fetch it from\n[https://jqlang.github.io/jq/](https://jqlang.github.io/jq/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 37,
+        "end_line": 39
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "paragraph",
+        "text": "Trusting the [custom CA](#configuring-your-cluster-to-provide-signing) from an application running as a pod usually requires\nsome extra application configuration. You will need to add the CA certificate\nbundle to the list of CA certificates that the TLS client or server trusts. For\nexample, you would do this with a golang TLS config by parsing the certificate\nchain and adding the parsed certificates to the `RootCAs` field in the\n[`tls.Config`](https://pkg.go.dev/crypto/tls#Config) struct.",
+        "heading_path": [
+          "Trusting TLS in a cluster"
+        ],
+        "start_line": 45,
+        "end_line": 50
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nEven though the custom CA certificate may be included in the filesystem (in the\nConfigMap `kube-root-ca.crt`),\nyou should not use that certificate authority for any purpose other than to verify internal\nKubernetes endpoints. An example of an internal Kubernetes endpoint is the\nService named `kubernetes` in the default namespace.",
+        "heading_path": [
+          "Trusting TLS in a cluster"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 52,
+        "end_line": 57
+      },
+      {
+        "type": "paragraph",
+        "text": "If you want to use a custom certificate authority for your workloads, you should generate\nthat CA separately, and distribute its CA certificate using a \n[ConfigMap](/docs/tasks/configure-pod-container/configure-pod-configmap) that your pods \nhave access to read.\n{{< /note >}}",
+        "heading_path": [
+          "Trusting TLS in a cluster"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 59,
+        "end_line": 63
+      },
+      {
+        "type": "paragraph",
+        "text": "The following section demonstrates how to create a TLS certificate for a\nKubernetes service accessed through DNS.",
+        "heading_path": [
+          "Requesting a certificate"
+        ],
+        "start_line": 67,
+        "end_line": 68
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThis tutorial uses CFSSL: Cloudflare's PKI and TLS toolkit [click here](https://blog.cloudflare.com/introducing-cfssl/) to know more.\n{{< /note >}}",
+        "heading_path": [
+          "Requesting a certificate"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 70,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "Generate a private key and certificate signing request (or CSR) by running\nthe following command:",
+        "heading_path": [
+          "Create a certificate signing request"
+        ],
+        "start_line": 76,
+        "end_line": 77
+      },
+      {
+        "type": "code_block",
+        "text": "cat <<EOF | cfssl genkey - | cfssljson -bare server\n{\n  \"hosts\": [\n    \"my-svc.my-namespace.svc.cluster.local\",\n    \"my-pod.my-namespace.pod.cluster.local\",\n    \"192.0.2.24\",\n    \"10.0.34.2\"\n  ],\n  \"CN\": \"my-pod.my-namespace.pod.cluster.local\",\n  \"key\": {\n    \"algo\": \"ecdsa\",\n    \"size\": 256\n  }\n}\nEOF\n",
+        "heading_path": [
+          "Create a certificate signing request"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 79,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "Where `192.0.2.24` is the service's cluster IP,\n`my-svc.my-namespace.svc.cluster.local` is the service's DNS name,\n`10.0.34.2` is the pod's IP and `my-pod.my-namespace.pod.cluster.local`\nis the pod's DNS name. You should see the output similar to:",
+        "heading_path": [
+          "Create a certificate signing request"
+        ],
+        "start_line": 97,
+        "end_line": 100
+      },
+      {
+        "type": "code_block",
+        "text": "2022/02/01 11:45:32 [INFO] generate received request\n2022/02/01 11:45:32 [INFO] received CSR\n2022/02/01 11:45:32 [INFO] generating key: ecdsa-256\n2022/02/01 11:45:32 [INFO] encoded CSR\n",
+        "heading_path": [
+          "Create a certificate signing request"
+        ],
+        "info": "",
+        "start_line": 102,
+        "end_line": 107
+      },
+      {
+        "type": "paragraph",
+        "text": "This command generates two files; it generates `server.csr` containing the PEM\nencoded [PKCS#10](https://tools.ietf.org/html/rfc2986) certification request,\nand `server-key.pem` containing the PEM encoded key to the certificate that\nis still to be created.",
+        "heading_path": [
+          "Create a certificate signing request"
+        ],
+        "start_line": 109,
+        "end_line": 112
+      },
+      {
+        "type": "paragraph",
+        "text": "Generate a CSR manifest (in YAML), and send it to the API server. You can do that by\nrunning the following command:",
+        "heading_path": [
+          "Create a CertificateSigningRequest object to send to the Kubernetes API"
+        ],
+        "start_line": 116,
+        "end_line": 117
+      },
+      {
+        "type": "code_block",
+        "text": "cat <<EOF | kubectl apply -f -\napiVersion: certificates.k8s.io/v1\nkind: CertificateSigningRequest\nmetadata:\n  name: my-svc.my-namespace\nspec:\n  request: $(cat server.csr | base64 | tr -d '\\n')\n  signerName: example.com/serving\n  usages:\n  - digital signature\n  - key encipherment\n  - server auth\nEOF\n",
+        "heading_path": [
+          "Create a CertificateSigningRequest object to send to the Kubernetes API"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 119,
+        "end_line": 133
+      },
+      {
+        "type": "paragraph",
+        "text": "Notice that the `server.csr` file created in step 1 is base64 encoded\nand stashed in the `.spec.request` field. You are also requesting a\ncertificate with the \"digital signature\", \"key encipherment\", and \"server\nauth\" key usages, signed by an example `example.com/serving` signer.\nA specific `signerName` must be requested.\nView documentation for [supported signer names](/docs/reference/access-authn-authz/certificate-signing-requests/#signers)\nfor more information.",
+        "heading_path": [
+          "Create a CertificateSigningRequest object to send to the Kubernetes API"
+        ],
+        "start_line": 135,
+        "end_line": 141
+      },
+      {
+        "type": "paragraph",
+        "text": "The CSR should now be visible from the API in a Pending state. You can see\nit by running:",
+        "heading_path": [
+          "Create a CertificateSigningRequest object to send to the Kubernetes API"
+        ],
+        "start_line": 143,
+        "end_line": 144
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe csr my-svc.my-namespace\n",
+        "heading_path": [
+          "Create a CertificateSigningRequest object to send to the Kubernetes API"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 146,
+        "end_line": 148
+      },
+      {
+        "type": "code_block",
+        "text": "Name:                   my-svc.my-namespace\nLabels:                 <none>\nAnnotations:            <none>\nCreationTimestamp:      Tue, 01 Feb 2022 11:49:15 -0500\nRequesting User:        yourname@example.com\nSigner:                 example.com/serving\nStatus:                 Pending\nSubject:\n        Common Name:    my-pod.my-namespace.pod.cluster.local\n        Serial Number:\nSubject Alternative Names:\n        DNS Names:      my-pod.my-namespace.pod.cluster.local\n                        my-svc.my-namespace.svc.cluster.local\n        IP Addresses:   192.0.2.24\n                        10.0.34.2\nEvents: <none>\n",
+        "heading_path": [
+          "Create a CertificateSigningRequest object to send to the Kubernetes API"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 150,
+        "end_line": 167
+      },
+      {
+        "type": "paragraph",
+        "text": "Approving the [certificate signing request](/docs/reference/access-authn-authz/certificate-signing-requests/)\nis either done by an automated approval process or on a one off basis by a cluster\nadministrator. If you're authorized to approve a certificate request, you can do that\nmanually using `kubectl`; for example:",
+        "heading_path": [
+          "Get the CertificateSigningRequest approved"
+        ],
+        "start_line": 171,
+        "end_line": 174
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl certificate approve my-svc.my-namespace\n",
+        "heading_path": [
+          "Get the CertificateSigningRequest approved"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 176,
+        "end_line": 178
+      },
+      {
+        "type": "code_block",
+        "text": "certificatesigningrequest.certificates.k8s.io/my-svc.my-namespace approved\n",
+        "heading_path": [
+          "Get the CertificateSigningRequest approved"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 180,
+        "end_line": 182
+      },
+      {
+        "type": "paragraph",
+        "text": "You should now see the following:",
+        "heading_path": [
+          "Get the CertificateSigningRequest approved"
+        ],
+        "start_line": 184,
+        "end_line": 184
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get csr\n",
+        "heading_path": [
+          "Get the CertificateSigningRequest approved"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 186,
+        "end_line": 188
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                  AGE   SIGNERNAME            REQUESTOR              REQUESTEDDURATION   CONDITION\nmy-svc.my-namespace   10m   example.com/serving   yourname@example.com   <none>              Approved\n",
+        "heading_path": [
+          "Get the CertificateSigningRequest approved"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 190,
+        "end_line": 193
+      },
+      {
+        "type": "paragraph",
+        "text": "This means the certificate request has been approved and is waiting for the\nrequested signer to sign it.",
+        "heading_path": [
+          "Get the CertificateSigningRequest approved"
+        ],
+        "start_line": 195,
+        "end_line": 196
+      },
+      {
+        "type": "paragraph",
+        "text": "Next, you'll play the part of a certificate signer, issue the certificate, and upload it to the API.",
+        "heading_path": [
+          "Sign the CertificateSigningRequest"
+        ],
+        "start_line": 200,
+        "end_line": 200
+      },
+      {
+        "type": "paragraph",
+        "text": "A signer would typically watch the CertificateSigningRequest API for objects with its `signerName`,\ncheck that they have been approved, sign certificates for those requests,\nand update the API object status with the issued certificate.",
+        "heading_path": [
+          "Sign the CertificateSigningRequest"
+        ],
+        "start_line": 202,
+        "end_line": 204
+      },
+      {
+        "type": "paragraph",
+        "text": "You need an authority to provide the digital signature on the new certificate.",
+        "heading_path": [
+          "Sign the CertificateSigningRequest",
+          "Create a Certificate Authority"
+        ],
+        "start_line": 208,
+        "end_line": 208
+      },
+      {
+        "type": "paragraph",
+        "text": "First, create a signing certificate by running the following:",
+        "heading_path": [
+          "Sign the CertificateSigningRequest",
+          "Create a Certificate Authority"
+        ],
+        "start_line": 210,
+        "end_line": 210
+      },
+      {
+        "type": "code_block",
+        "text": "cat <<EOF | cfssl gencert -initca - | cfssljson -bare ca\n{\n  \"CN\": \"My Example Signer\",\n  \"key\": {\n    \"algo\": \"rsa\",\n    \"size\": 2048\n  }\n}\nEOF\n",
+        "heading_path": [
+          "Sign the CertificateSigningRequest",
+          "Create a Certificate Authority"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 212,
+        "end_line": 222
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see output similar to:",
+        "heading_path": [
+          "Sign the CertificateSigningRequest",
+          "Create a Certificate Authority"
+        ],
+        "start_line": 224,
+        "end_line": 224
+      },
+      {
+        "type": "code_block",
+        "text": "2022/02/01 11:50:39 [INFO] generating a new CA key and certificate from CSR\n2022/02/01 11:50:39 [INFO] generate received request\n2022/02/01 11:50:39 [INFO] received CSR\n2022/02/01 11:50:39 [INFO] generating key: rsa-2048\n2022/02/01 11:50:39 [INFO] encoded CSR\n2022/02/01 11:50:39 [INFO] signed certificate with serial number 263983151013686720899716354349605500797834580472\n",
+        "heading_path": [
+          "Sign the CertificateSigningRequest",
+          "Create a Certificate Authority"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 226,
+        "end_line": 233
+      },
+      {
+        "type": "paragraph",
+        "text": "This produces a certificate authority key file (`ca-key.pem`) and certificate (`ca.pem`).",
+        "heading_path": [
+          "Sign the CertificateSigningRequest",
+          "Create a Certificate Authority"
+        ],
+        "start_line": 235,
+        "end_line": 235
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"tls/server-signing-config.json\" %}}",
+        "heading_path": [
+          "Sign the CertificateSigningRequest",
+          "Issue a certificate"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"tls/server-signing-config.json\" %}}"
+          }
+        ],
+        "start_line": 239,
+        "end_line": 239
+      },
+      {
+        "type": "paragraph",
+        "text": "Use a `server-signing-config.json` signing configuration and the certificate authority key file \nand certificate to sign the certificate request:",
+        "heading_path": [
+          "Sign the CertificateSigningRequest",
+          "Issue a certificate"
+        ],
+        "start_line": 241,
+        "end_line": 242
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get csr my-svc.my-namespace -o jsonpath='{.spec.request}' | \\\n  base64 --decode | \\\n  cfssl sign -ca ca.pem -ca-key ca-key.pem -config server-signing-config.json - | \\\n  cfssljson -bare ca-signed-server\n",
+        "heading_path": [
+          "Sign the CertificateSigningRequest",
+          "Issue a certificate"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 244,
+        "end_line": 249
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see the output similar to:",
+        "heading_path": [
+          "Sign the CertificateSigningRequest",
+          "Issue a certificate"
+        ],
+        "start_line": 251,
+        "end_line": 251
+      },
+      {
+        "type": "code_block",
+        "text": "2022/02/01 11:52:26 [INFO] signed certificate with serial number 576048928624926584381415936700914530534472870337\n",
+        "heading_path": [
+          "Sign the CertificateSigningRequest",
+          "Issue a certificate"
+        ],
+        "info": "",
+        "start_line": 253,
+        "end_line": 255
+      },
+      {
+        "type": "paragraph",
+        "text": "This produces a signed serving certificate file, `ca-signed-server.pem`.",
+        "heading_path": [
+          "Sign the CertificateSigningRequest",
+          "Issue a certificate"
+        ],
+        "start_line": 257,
+        "end_line": 257
+      },
+      {
+        "type": "paragraph",
+        "text": "Finally, populate the signed certificate in the API object's status:",
+        "heading_path": [
+          "Sign the CertificateSigningRequest",
+          "Upload the signed certificate"
+        ],
+        "start_line": 261,
+        "end_line": 261
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get csr my-svc.my-namespace -o json | \\\n  jq '.status.certificate = \"'$(base64 ca-signed-server.pem | tr -d '\\n')'\"' | \\\n  kubectl replace --raw /apis/certificates.k8s.io/v1/certificatesigningrequests/my-svc.my-namespace/status -f -\n",
+        "heading_path": [
+          "Sign the CertificateSigningRequest",
+          "Upload the signed certificate"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 263,
+        "end_line": 267
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThis uses the command line tool [`jq`](https://jqlang.github.io/jq/) to populate the base64-encoded\ncontent in the `.status.certificate` field.\nIf you do not have `jq`, you can also save the JSON output to a file, populate this field manually, and\nupload the resulting file.\n{{< /note >}}",
+        "heading_path": [
+          "Sign the CertificateSigningRequest",
+          "Upload the signed certificate"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 269,
+        "end_line": 274
+      },
+      {
+        "type": "paragraph",
+        "text": "Once the CSR is approved and the signed certificate is uploaded, run:",
+        "heading_path": [
+          "Sign the CertificateSigningRequest",
+          "Upload the signed certificate"
+        ],
+        "start_line": 276,
+        "end_line": 276
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get csr\n",
+        "heading_path": [
+          "Sign the CertificateSigningRequest",
+          "Upload the signed certificate"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 278,
+        "end_line": 280
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Sign the CertificateSigningRequest",
+          "Upload the signed certificate"
+        ],
+        "start_line": 282,
+        "end_line": 282
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                  AGE   SIGNERNAME            REQUESTOR              REQUESTEDDURATION   CONDITION\nmy-svc.my-namespace   20m   example.com/serving   yourname@example.com   <none>              Approved,Issued\n",
+        "heading_path": [
+          "Sign the CertificateSigningRequest",
+          "Upload the signed certificate"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 283,
+        "end_line": 286
+      },
+      {
+        "type": "paragraph",
+        "text": "Now, as the requesting user, you can download the issued certificate\nand save it to a `server.crt` file by running the following:",
+        "heading_path": [
+          "Download the certificate and use it"
+        ],
+        "start_line": 290,
+        "end_line": 291
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get csr my-svc.my-namespace -o jsonpath='{.status.certificate}' \\\n    | base64 --decode > server.crt\n",
+        "heading_path": [
+          "Download the certificate and use it"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 293,
+        "end_line": 296
+      },
+      {
+        "type": "paragraph",
+        "text": "Now you can populate `server.crt` and `server-key.pem` in a\n{{< glossary_tooltip text=\"Secret\" term_id=\"secret\" >}}\nthat you could later mount into a Pod (for example, to use with a webserver\nthat serves HTTPS).",
+        "heading_path": [
+          "Download the certificate and use it"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Secret\" term_id=\"secret\" >}}"
+          }
+        ],
+        "start_line": 298,
+        "end_line": 301
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create secret tls server --cert server.crt --key server-key.pem\n",
+        "heading_path": [
+          "Download the certificate and use it"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 303,
+        "end_line": 305
+      },
+      {
+        "type": "code_block",
+        "text": "secret/server created\n",
+        "heading_path": [
+          "Download the certificate and use it"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 307,
+        "end_line": 309
+      },
+      {
+        "type": "paragraph",
+        "text": "Finally, you can populate `ca.pem` into a {{< glossary_tooltip text=\"ConfigMap\" term_id=\"configmap\" >}}\nand use it as the trust root to verify the serving certificate:",
+        "heading_path": [
+          "Download the certificate and use it"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"ConfigMap\" term_id=\"configmap\" >}}"
+          }
+        ],
+        "start_line": 311,
+        "end_line": 312
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create configmap example-serving-ca --from-file ca.crt=ca.pem\n",
+        "heading_path": [
+          "Download the certificate and use it"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 314,
+        "end_line": 316
+      },
+      {
+        "type": "code_block",
+        "text": "configmap/example-serving-ca created\n",
+        "heading_path": [
+          "Download the certificate and use it"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 318,
+        "end_line": 320
+      },
+      {
+        "type": "paragraph",
+        "text": "A Kubernetes administrator (with appropriate permissions) can manually approve\n(or deny) CertificateSigningRequests by using the `kubectl certificate\napprove` and `kubectl certificate deny` commands. However if you intend\nto make heavy usage of this API, you might consider writing an automated\ncertificates controller.",
+        "heading_path": [
+          "Approving CertificateSigningRequests"
+        ],
+        "start_line": 324,
+        "end_line": 328
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< caution >}}\nThe ability to approve CSRs decides who trusts whom within your environment. The\nability to approve CSRs should not be granted broadly or lightly.",
+        "heading_path": [
+          "Approving CertificateSigningRequests"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          }
+        ],
+        "start_line": 330,
+        "end_line": 332
+      },
+      {
+        "type": "paragraph",
+        "text": "You should make sure that you confidently understand both the verification requirements\nthat fall on the approver **and** the repercussions of issuing a specific certificate\nbefore you grant the `approve` permission.\n{{< /caution >}}",
+        "heading_path": [
+          "Approving CertificateSigningRequests"
+        ],
+        "shortcodes": [
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 334,
+        "end_line": 337
+      },
+      {
+        "type": "paragraph",
+        "text": "Whether a machine or a human using kubectl as above, the role of the _approver_ is\nto verify that the CSR satisfies two requirements:",
+        "heading_path": [
+          "Approving CertificateSigningRequests"
+        ],
+        "start_line": 339,
+        "end_line": 340
+      },
+      {
+        "type": "list_item",
+        "text": "The subject of the CSR controls the private key used to sign the CSR. This\naddresses the threat of a third party masquerading as an authorized subject.\nIn the above example, this step would be to verify that the pod controls the\nprivate key used to generate the CSR.",
+        "heading_path": [
+          "Approving CertificateSigningRequests"
+        ],
+        "start_line": 342,
+        "end_line": 345
+      },
+      {
+        "type": "list_item",
+        "text": "The subject of the CSR is authorized to act in the requested context. This\naddresses the threat of an undesired subject joining the cluster. In the\nabove example, this step would be to verify that the pod is allowed to\nparticipate in the requested service.",
+        "heading_path": [
+          "Approving CertificateSigningRequests"
+        ],
+        "start_line": 346,
+        "end_line": 349
+      },
+      {
+        "type": "paragraph",
+        "text": "If and only if these two requirements are met, the approver should approve\nthe CSR and otherwise should deny the CSR.",
+        "heading_path": [
+          "Approving CertificateSigningRequests"
+        ],
+        "start_line": 351,
+        "end_line": 352
+      },
+      {
+        "type": "paragraph",
+        "text": "For more information on certificate approval and access control, read\nthe [Certificate Signing Requests](/docs/reference/access-authn-authz/certificate-signing-requests/)\nreference page.",
+        "heading_path": [
+          "Approving CertificateSigningRequests"
+        ],
+        "start_line": 354,
+        "end_line": 356
+      },
+      {
+        "type": "paragraph",
+        "text": "This page assumes that a signer is set up to serve the certificates API. The\nKubernetes controller manager provides a default implementation of a signer. To\nenable it, pass the `--cluster-signing-cert-file` and\n`--cluster-signing-key-file` parameters to the controller manager with paths to\nyour Certificate Authority's keypair.",
+        "heading_path": [
+          "Configuring your cluster to provide signing"
+        ],
+        "start_line": 360,
+        "end_line": 364
+      }
+    ]
+  }
+}

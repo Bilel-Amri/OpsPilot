@@ -1,0 +1,955 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-configuration-configmap",
+  "topic": "configmap",
+  "domain_ids": [
+    "configuration",
+    "scheduling-and-resources"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/configuration/configmap.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/configuration/configmap.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/configuration/configmap.md",
+  "git_blob_sha": "aa3e6ac3c18b995a2057bd1f8ca19eb6861606e7",
+  "size_bytes": 12932,
+  "retrieved_at_utc": "2026-11-20T21:54:19+00:00",
+  "sha256": "2e3860f6aeb7d86e6d2dd8f32493dbc1d52ce1c54606cb08455107b297a63a2a",
+  "front_matter": {
+    "title": "ConfigMaps",
+    "api_metadata": [
+      {
+        "apiVersion": "v1",
+        "kind": "ConfigMap"
+      }
+    ],
+    "content_type": "concept",
+    "weight": 20
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 8
+  },
+  "title": "ConfigMaps",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Motivation",
+        "raw_text": "Motivation",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "level": 2,
+        "text": "ConfigMap object",
+        "raw_text": "ConfigMap object",
+        "heading_path": [
+          "ConfigMap object"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "level": 2,
+        "text": "ConfigMaps and Pods",
+        "raw_text": "ConfigMaps and Pods",
+        "heading_path": [
+          "ConfigMaps and Pods"
+        ],
+        "start_line": 62,
+        "end_line": 62
+      },
+      {
+        "level": 2,
+        "text": "Using ConfigMaps",
+        "raw_text": "Using ConfigMaps",
+        "heading_path": [
+          "Using ConfigMaps"
+        ],
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "level": 3,
+        "text": "Using ConfigMaps as files from a Pod",
+        "raw_text": "Using ConfigMaps as files from a Pod",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using ConfigMaps as files from a Pod"
+        ],
+        "start_line": 148,
+        "end_line": 148
+      },
+      {
+        "level": 4,
+        "text": "Mounted ConfigMaps are updated automatically",
+        "raw_text": "Mounted ConfigMaps are updated automatically",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using ConfigMaps as files from a Pod",
+          "Mounted ConfigMaps are updated automatically"
+        ],
+        "start_line": 191,
+        "end_line": 191
+      },
+      {
+        "level": 3,
+        "text": "Using Configmaps as environment variables",
+        "raw_text": "Using Configmaps as environment variables",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using Configmaps as environment variables"
+        ],
+        "start_line": 212,
+        "end_line": 212
+      },
+      {
+        "level": 2,
+        "text": "Immutable ConfigMaps",
+        "raw_text": "Immutable ConfigMaps {#configmap-immutable}",
+        "heading_path": [
+          "Immutable ConfigMaps"
+        ],
+        "anchor_id": "configmap-immutable",
+        "start_line": 299,
+        "end_line": 299
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 330,
+        "end_line": 330
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< glossary_definition term_id=\"configmap\" prepend=\"A ConfigMap is\" length=\"all\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_definition",
+            "syntax": "angle",
+            "raw": "{{< glossary_definition term_id=\"configmap\" prepend=\"A ConfigMap is\" length=\"all\" >}}"
+          }
+        ],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< caution >}}\nConfigMap does not provide secrecy or encryption.\nIf the data you want to store are confidential, use a\n{{< glossary_tooltip text=\"Secret\" term_id=\"secret\" >}} rather than a ConfigMap,\nor use additional (third party) tools to keep your data private.\n{{< /caution >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Secret\" term_id=\"secret\" >}}"
+          },
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 14,
+        "end_line": 19
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "Use a ConfigMap for setting configuration data separately from application code.",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, imagine that you are developing an application that you can run on your\nown computer (for development) and in the cloud (to handle real traffic).\nYou write the code to look in an environment variable named `DATABASE_HOST`.\nLocally, you set that variable to `localhost`. In the cloud, you set it to\nrefer to a Kubernetes {{< glossary_tooltip text=\"Service\" term_id=\"service\" >}}\nthat exposes the database component to your cluster.\nThis lets you fetch a container image running in the cloud and\ndebug the exact same code locally if needed.",
+        "heading_path": [
+          "Motivation"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Service\" term_id=\"service\" >}}"
+          }
+        ],
+        "start_line": 26,
+        "end_line": 33
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nA ConfigMap is not designed to hold large chunks of data. The data stored in a\nConfigMap cannot exceed 1 MiB. If you need to store settings that are\nlarger than this limit, you may want to consider mounting a volume or use a\nseparate database or file service.\n{{< /note >}}",
+        "heading_path": [
+          "Motivation"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 35,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "A ConfigMap is an {{< glossary_tooltip text=\"API object\" term_id=\"object\" >}}\nthat lets you store configuration for other objects to use. Unlike most\nKubernetes objects that have a `spec`, a ConfigMap has `data` and `binaryData`\nfields. These fields accept key-value pairs as their values.  Both the `data`\nfield and the `binaryData` are optional. The `data` field is designed to\ncontain UTF-8 strings while the `binaryData` field is designed to\ncontain binary data as base64-encoded strings.",
+        "heading_path": [
+          "ConfigMap object"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"API object\" term_id=\"object\" >}}"
+          }
+        ],
+        "start_line": 44,
+        "end_line": 50
+      },
+      {
+        "type": "paragraph",
+        "text": "The name of a ConfigMap must be a valid\n[DNS subdomain name](/docs/concepts/overview/working-with-objects/names#dns-subdomain-names).",
+        "heading_path": [
+          "ConfigMap object"
+        ],
+        "start_line": 52,
+        "end_line": 53
+      },
+      {
+        "type": "paragraph",
+        "text": "Each key under the `data` or the `binaryData` field must consist of\nalphanumeric characters, `-`, `_` or `.`. The keys stored in `data` must not\noverlap with the keys in the `binaryData` field.",
+        "heading_path": [
+          "ConfigMap object"
+        ],
+        "start_line": 55,
+        "end_line": 57
+      },
+      {
+        "type": "paragraph",
+        "text": "Starting from v1.19, you can add an `immutable` field to a ConfigMap\ndefinition to create an [immutable ConfigMap](#configmap-immutable).",
+        "heading_path": [
+          "ConfigMap object"
+        ],
+        "start_line": 59,
+        "end_line": 60
+      },
+      {
+        "type": "paragraph",
+        "text": "You can write a Pod `spec` that refers to a ConfigMap and configures the container(s)\nin that Pod based on the data in the ConfigMap. The Pod and the ConfigMap must be in\nthe same {{< glossary_tooltip text=\"namespace\" term_id=\"namespace\" >}}.",
+        "heading_path": [
+          "ConfigMaps and Pods"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"namespace\" term_id=\"namespace\" >}}"
+          }
+        ],
+        "start_line": 64,
+        "end_line": 66
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe `spec` of a {{< glossary_tooltip text=\"static Pod\" term_id=\"static-pod\" >}} cannot refer to a ConfigMap\nor any other API objects.\n{{< /note >}}",
+        "heading_path": [
+          "ConfigMaps and Pods"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"static Pod\" term_id=\"static-pod\" >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 68,
+        "end_line": 71
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's an example ConfigMap that has some keys with single values,\nand other keys where the value looks like a fragment of a configuration\nformat.",
+        "heading_path": [
+          "ConfigMaps and Pods"
+        ],
+        "start_line": 73,
+        "end_line": 75
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: game-demo\ndata:\n  # property-like keys; each key maps to a simple value\n  player_initial_lives: \"3\"\n  ui_properties_file_name: \"user-interface.properties\"\n\n  # file-like keys\n  game.properties: |\n    enemy.types=aliens,monsters\n    player.maximum-lives=5\n  user-interface.properties: |\n    color.good=purple\n    color.bad=yellow\n    allow.textmode=true\n",
+        "heading_path": [
+          "ConfigMaps and Pods"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 77,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "There are four different ways that you can use a ConfigMap to configure\na container inside a Pod:",
+        "heading_path": [
+          "ConfigMaps and Pods"
+        ],
+        "start_line": 97,
+        "end_line": 98
+      },
+      {
+        "type": "list_item",
+        "text": "Inside a container command and args",
+        "heading_path": [
+          "ConfigMaps and Pods"
+        ],
+        "start_line": 100,
+        "end_line": 100
+      },
+      {
+        "type": "list_item",
+        "text": "Environment variables for a container",
+        "heading_path": [
+          "ConfigMaps and Pods"
+        ],
+        "start_line": 101,
+        "end_line": 101
+      },
+      {
+        "type": "list_item",
+        "text": "Add a file in read-only volume, for the application to read",
+        "heading_path": [
+          "ConfigMaps and Pods"
+        ],
+        "start_line": 102,
+        "end_line": 102
+      },
+      {
+        "type": "list_item",
+        "text": "Write code to run inside the Pod that uses the Kubernetes API to read a ConfigMap",
+        "heading_path": [
+          "ConfigMaps and Pods"
+        ],
+        "start_line": 103,
+        "end_line": 103
+      },
+      {
+        "type": "paragraph",
+        "text": "These different methods lend themselves to different ways of modeling\nthe data being consumed.\nFor the first three methods, the\n{{< glossary_tooltip text=\"kubelet\" term_id=\"kubelet\" >}} uses the data from\nthe ConfigMap when it launches container(s) for a Pod.",
+        "heading_path": [
+          "ConfigMaps and Pods"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"kubelet\" term_id=\"kubelet\" >}}"
+          }
+        ],
+        "start_line": 105,
+        "end_line": 109
+      },
+      {
+        "type": "paragraph",
+        "text": "The fourth method means you have to write code to read the ConfigMap and its data.\nHowever, because you're using the Kubernetes API directly, your application can\nsubscribe to get updates whenever the ConfigMap changes, and react\nwhen that happens. By accessing the Kubernetes API directly, this\ntechnique also lets you access a ConfigMap in a different namespace.",
+        "heading_path": [
+          "ConfigMaps and Pods"
+        ],
+        "start_line": 111,
+        "end_line": 115
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's an example Pod that uses values from `game-demo` to configure a Pod:",
+        "heading_path": [
+          "ConfigMaps and Pods"
+        ],
+        "start_line": 117,
+        "end_line": 117
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"configmap/configure-pod.yaml\" %}}",
+        "heading_path": [
+          "ConfigMaps and Pods"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"configmap/configure-pod.yaml\" %}}"
+          }
+        ],
+        "start_line": 119,
+        "end_line": 119
+      },
+      {
+        "type": "paragraph",
+        "text": "A ConfigMap doesn't differentiate between single line property values and\nmulti-line file-like values.\nWhat matters is how Pods and other objects consume those values.",
+        "heading_path": [
+          "ConfigMaps and Pods"
+        ],
+        "start_line": 121,
+        "end_line": 123
+      },
+      {
+        "type": "paragraph",
+        "text": "For this example, defining a volume and mounting it inside the `demo`\ncontainer as `/config` creates two files,\n`/config/game.properties` and `/config/user-interface.properties`,\neven though there are four keys in the ConfigMap. This is because the Pod\ndefinition specifies an `items` array in the `volumes` section.\nIf you omit the `items` array entirely, every key  in the ConfigMap becomes\na file with the same name as the key, and you get 4 files.",
+        "heading_path": [
+          "ConfigMaps and Pods"
+        ],
+        "start_line": 125,
+        "end_line": 131
+      },
+      {
+        "type": "paragraph",
+        "text": "ConfigMaps can be mounted as data volumes. ConfigMaps can also be used by other\nparts of the system, without being directly exposed to the Pod. For example,\nConfigMaps can hold data that other parts of the system should use for configuration.",
+        "heading_path": [
+          "Using ConfigMaps"
+        ],
+        "start_line": 135,
+        "end_line": 137
+      },
+      {
+        "type": "paragraph",
+        "text": "The most common way to use ConfigMaps is to configure settings for\ncontainers running in a Pod in the same namespace. You can also use a\nConfigMap separately.",
+        "heading_path": [
+          "Using ConfigMaps"
+        ],
+        "start_line": 139,
+        "end_line": 141
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, you\nmight encounter {{< glossary_tooltip text=\"addons\" term_id=\"addons\" >}}\nor {{< glossary_tooltip text=\"operators\" term_id=\"operator-pattern\" >}} that\nadjust their behavior based on a ConfigMap.",
+        "heading_path": [
+          "Using ConfigMaps"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"addons\" term_id=\"addons\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"operators\" term_id=\"operator-pattern\" >}}"
+          }
+        ],
+        "start_line": 143,
+        "end_line": 146
+      },
+      {
+        "type": "paragraph",
+        "text": "To consume a ConfigMap in a volume in a Pod:",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using ConfigMaps as files from a Pod"
+        ],
+        "start_line": 150,
+        "end_line": 150
+      },
+      {
+        "type": "list_item",
+        "text": "Create a ConfigMap or use an existing one. Multiple Pods can reference the\nsame ConfigMap.",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using ConfigMaps as files from a Pod"
+        ],
+        "start_line": 152,
+        "end_line": 153
+      },
+      {
+        "type": "list_item",
+        "text": "Modify your Pod definition to add a volume under `.spec.volumes[]`. Name\nthe volume anything, and have a `.spec.volumes[].configMap.name` field set\nto reference your ConfigMap object.",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using ConfigMaps as files from a Pod"
+        ],
+        "start_line": 154,
+        "end_line": 156
+      },
+      {
+        "type": "list_item",
+        "text": "Add a `.spec.containers[].volumeMounts[]` to each container that needs the\nConfigMap. Specify `.spec.containers[].volumeMounts[].readOnly = true` and\n`.spec.containers[].volumeMounts[].mountPath` to an unused directory name\nwhere you would like the ConfigMap to appear.",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using ConfigMaps as files from a Pod"
+        ],
+        "start_line": 157,
+        "end_line": 160
+      },
+      {
+        "type": "list_item",
+        "text": "Modify your image or command line so that the program looks for files in\nthat directory. Each key in the ConfigMap `data` map becomes the filename\nunder `mountPath`.",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using ConfigMaps as files from a Pod"
+        ],
+        "start_line": 161,
+        "end_line": 163
+      },
+      {
+        "type": "paragraph",
+        "text": "This is an example of a Pod that mounts a ConfigMap in a volume:",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using ConfigMaps as files from a Pod"
+        ],
+        "start_line": 165,
+        "end_line": 165
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: mypod\nspec:\n  containers:\n  - name: mypod\n    image: redis\n    volumeMounts:\n    - name: foo\n      mountPath: \"/etc/foo\"\n      readOnly: true\n  volumes:\n  - name: foo\n    configMap:\n      name: myconfigmap\n",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using ConfigMaps as files from a Pod"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 167,
+        "end_line": 184
+      },
+      {
+        "type": "paragraph",
+        "text": "Each ConfigMap you want to use needs to be referred to in `.spec.volumes`.",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using ConfigMaps as files from a Pod"
+        ],
+        "start_line": 186,
+        "end_line": 186
+      },
+      {
+        "type": "paragraph",
+        "text": "If there are multiple containers in the Pod, then each container needs its\nown `volumeMounts` block, but only one `.spec.volumes` is needed per ConfigMap.",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using ConfigMaps as files from a Pod"
+        ],
+        "start_line": 188,
+        "end_line": 189
+      },
+      {
+        "type": "paragraph",
+        "text": "When a ConfigMap currently consumed in a volume is updated, projected keys are eventually updated as well.\nThe kubelet checks whether the mounted ConfigMap is fresh on every periodic sync.\nHowever, the kubelet uses its local cache for getting the current value of the ConfigMap.\nThe type of the cache is configurable using the `configMapAndSecretChangeDetectionStrategy` field in\nthe [KubeletConfiguration struct](/docs/reference/config-api/kubelet-config.v1beta1/).\nA ConfigMap can be either propagated by watch (default), ttl-based, or by redirecting\nall requests directly to the API server.\nAs a result, the total delay from the moment when the ConfigMap is updated to the moment\nwhen new keys are projected to the Pod can be as long as the kubelet sync period + cache\npropagation delay, where the cache propagation delay depends on the chosen cache type\n(it equals to watch propagation delay, ttl of cache, or zero correspondingly).",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using ConfigMaps as files from a Pod",
+          "Mounted ConfigMaps are updated automatically"
+        ],
+        "start_line": 193,
+        "end_line": 203
+      },
+      {
+        "type": "paragraph",
+        "text": "ConfigMaps consumed as environment variables are not updated automatically and require a pod restart.",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using ConfigMaps as files from a Pod",
+          "Mounted ConfigMaps are updated automatically"
+        ],
+        "start_line": 205,
+        "end_line": 205
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nA container using a ConfigMap as a [subPath](/docs/concepts/storage/volumes#using-subpath) volume mount will not receive ConfigMap updates.\n{{< /note >}}",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using ConfigMaps as files from a Pod",
+          "Mounted ConfigMaps are updated automatically"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 207,
+        "end_line": 209
+      },
+      {
+        "type": "paragraph",
+        "text": "To use a Configmap in an {{< glossary_tooltip text=\"environment variable\" term_id=\"container-env-variables\" >}}\nin a Pod:",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using Configmaps as environment variables"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"environment variable\" term_id=\"container-env-variables\" >}}"
+          }
+        ],
+        "start_line": 214,
+        "end_line": 215
+      },
+      {
+        "type": "list_item",
+        "text": "For each container in your Pod specification, add an environment variable\nfor each Configmap key that you want to use to the\n`env[].valueFrom.configMapKeyRef` field.",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using Configmaps as environment variables"
+        ],
+        "start_line": 217,
+        "end_line": 219
+      },
+      {
+        "type": "list_item",
+        "text": "Modify your image and/or command line so that the program looks for values\nin the specified environment variables.",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using Configmaps as environment variables"
+        ],
+        "start_line": 220,
+        "end_line": 221
+      },
+      {
+        "type": "paragraph",
+        "text": "This is an example of defining a ConfigMap as a pod environment variable:",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using Configmaps as environment variables"
+        ],
+        "start_line": 223,
+        "end_line": 223
+      },
+      {
+        "type": "paragraph",
+        "text": "The following ConfigMap (myconfigmap.yaml) stores two properties: username and access_level:",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using Configmaps as environment variables"
+        ],
+        "start_line": 225,
+        "end_line": 225
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: myconfigmap\ndata:\n  username: k8s-admin\n  access_level: \"1\"\n",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using Configmaps as environment variables"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 227,
+        "end_line": 235
+      },
+      {
+        "type": "paragraph",
+        "text": "The following command will create the ConfigMap object:",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using Configmaps as environment variables"
+        ],
+        "start_line": 237,
+        "end_line": 237
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f myconfigmap.yaml\n",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using Configmaps as environment variables"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 239,
+        "end_line": 241
+      },
+      {
+        "type": "paragraph",
+        "text": "The following Pod consumes the content of the ConfigMap as environment variables:",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using Configmaps as environment variables"
+        ],
+        "start_line": 243,
+        "end_line": 243
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"configmap/env-configmap.yaml\" %}}",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using Configmaps as environment variables"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"configmap/env-configmap.yaml\" %}}"
+          }
+        ],
+        "start_line": 245,
+        "end_line": 245
+      },
+      {
+        "type": "paragraph",
+        "text": "The `envFrom` field instructs Kubernetes to create environment variables from the sources nested within it.\nThe inner `configMapRef` refers to a ConfigMap by its name and selects all its key-value pairs.\nAdd the Pod to your cluster, then retrieve its logs to see the output from the printenv command.\nThis should confirm that the two key-value pairs from the ConfigMap have been set as environment variables:",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using Configmaps as environment variables"
+        ],
+        "start_line": 247,
+        "end_line": 250
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f env-configmap.yaml\n",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using Configmaps as environment variables"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 252,
+        "end_line": 254
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl logs pod/env-configmap\n",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using Configmaps as environment variables"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 255,
+        "end_line": 257
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using Configmaps as environment variables"
+        ],
+        "start_line": 258,
+        "end_line": 258
+      },
+      {
+        "type": "code_block",
+        "text": "...\nusername: \"k8s-admin\"\naccess_level: \"1\"\n...\n",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using Configmaps as environment variables"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 259,
+        "end_line": 264
+      },
+      {
+        "type": "paragraph",
+        "text": "Sometimes a Pod won't require access to all the values in a ConfigMap.\nFor example, you could have another Pod which only uses the username value from the ConfigMap.\nFor this use case, you can use the `env.valueFrom` syntax instead, which lets you select individual keys in\na ConfigMap. The name of the environment variable can also be different from the key within the ConfigMap.\nFor example:",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using Configmaps as environment variables"
+        ],
+        "start_line": 266,
+        "end_line": 270
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: env-configmap\nspec:\n  containers:\n  - name: envars-test-container\n    image: nginx\n    env:\n    - name: CONFIGMAP_USERNAME\n      valueFrom:\n        configMapKeyRef:\n          name: myconfigmap\n          key: username\n",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using Configmaps as environment variables"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 272,
+        "end_line": 287
+      },
+      {
+        "type": "paragraph",
+        "text": "In the Pod created from this manifest, you will see that the environment variable\n`CONFIGMAP_USERNAME` is set to the value of the `username` value from the ConfigMap.\nOther keys from the ConfigMap data are not copied into the environment.",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using Configmaps as environment variables"
+        ],
+        "start_line": 289,
+        "end_line": 291
+      },
+      {
+        "type": "paragraph",
+        "text": "It's important to note that the range of characters allowed for environment\nvariable names in pods is [restricted](/docs/tasks/inject-data-application/define-environment-variable-container/#using-environment-variables-inside-of-your-config).\nIf any keys do not meet the rules, those keys are not made available to your container, though\nthe Pod is allowed to start.",
+        "heading_path": [
+          "Using ConfigMaps",
+          "Using Configmaps as environment variables"
+        ],
+        "start_line": 294,
+        "end_line": 297
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.21\" state=\"stable\" >}}",
+        "heading_path": [
+          "Immutable ConfigMaps"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.21\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 301,
+        "end_line": 301
+      },
+      {
+        "type": "paragraph",
+        "text": "The Kubernetes feature _Immutable Secrets and ConfigMaps_ provides an option to set\nindividual Secrets and ConfigMaps as immutable. For clusters that extensively use ConfigMaps\n(at least tens of thousands of unique ConfigMap to Pod mounts), preventing changes to their\ndata has the following advantages:",
+        "heading_path": [
+          "Immutable ConfigMaps"
+        ],
+        "start_line": 303,
+        "end_line": 306
+      },
+      {
+        "type": "list_item",
+        "text": "protects you from accidental (or unwanted) updates that could cause applications outages",
+        "heading_path": [
+          "Immutable ConfigMaps"
+        ],
+        "start_line": 308,
+        "end_line": 308
+      },
+      {
+        "type": "list_item",
+        "text": "improves performance of your cluster by significantly reducing load on kube-apiserver, by\nclosing watches for ConfigMaps marked as immutable.",
+        "heading_path": [
+          "Immutable ConfigMaps"
+        ],
+        "start_line": 309,
+        "end_line": 310
+      },
+      {
+        "type": "paragraph",
+        "text": "You can create an immutable ConfigMap by setting the `immutable` field to `true`.\nFor example:",
+        "heading_path": [
+          "Immutable ConfigMaps"
+        ],
+        "start_line": 312,
+        "end_line": 313
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  ...\ndata:\n  ...\nimmutable: true\n",
+        "heading_path": [
+          "Immutable ConfigMaps"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 315,
+        "end_line": 323
+      },
+      {
+        "type": "paragraph",
+        "text": "Once a ConfigMap is marked as immutable, it is _not_ possible to revert this change\nnor to mutate the contents of the `data` or the `binaryData` field. You can\nonly delete and recreate the ConfigMap. Because existing Pods maintain a mount point\nto the deleted ConfigMap, it is recommended to recreate these pods.",
+        "heading_path": [
+          "Immutable ConfigMaps"
+        ],
+        "start_line": 325,
+        "end_line": 328
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [Secrets](/docs/concepts/configuration/secret/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 332,
+        "end_line": 332
+      },
+      {
+        "type": "list_item",
+        "text": "Read [Configure a Pod to Use a ConfigMap](/docs/tasks/configure-pod-container/configure-pod-configmap/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 333,
+        "end_line": 333
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [changing a ConfigMap (or any other Kubernetes object)](/docs/tasks/manage-kubernetes-objects/update-api-object-kubectl-patch/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 334,
+        "end_line": 334
+      },
+      {
+        "type": "list_item",
+        "text": "Read [The Twelve-Factor App](https://12factor.net/) to understand the motivation for\nseparating code from configuration.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 335,
+        "end_line": 336
+      }
+    ]
+  }
+}

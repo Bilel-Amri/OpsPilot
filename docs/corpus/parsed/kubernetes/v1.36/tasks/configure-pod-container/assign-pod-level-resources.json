@@ -1,0 +1,891 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-configure-pod-container-assign-pod-level-resources",
+  "topic": "assign-pod-level-resources",
+  "domain_ids": [
+    "configuration"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/configure-pod-container/assign-pod-level-resources.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/configure-pod-container/assign-pod-level-resources.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/configure-pod-container/assign-pod-level-resources.md",
+  "git_blob_sha": "221b1085f3586b8d7f898bdd4507bce211eb0d6a",
+  "size_bytes": 10347,
+  "retrieved_at_utc": "2026-11-20T21:56:00+00:00",
+  "sha256": "a194d3fbf0b7580de9881047cb10bea670ed38ba292a41fcb4c14d5b658070bd",
+  "front_matter": {
+    "title": "Assign Pod-level CPU and memory resources",
+    "content_type": "task",
+    "weight": 30,
+    "min-kubernetes-server-version": 1.34
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 6
+  },
+  "title": "Assign Pod-level CPU and memory resources",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "level": 2,
+        "text": "Limitations",
+        "raw_text": "Limitations",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "level": 2,
+        "text": "Create a namespace",
+        "raw_text": "Create a namespace",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "level": 2,
+        "text": "Create a pod with memory requests and limits at pod-level",
+        "raw_text": "Create a pod with memory requests and limits at pod-level",
+        "heading_path": [
+          "Create a pod with memory requests and limits at pod-level"
+        ],
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "level": 2,
+        "text": "Create a pod with CPU requests and limits at pod-level",
+        "raw_text": "Create a pod with CPU requests and limits at pod-level",
+        "heading_path": [
+          "Create a pod with CPU requests and limits at pod-level"
+        ],
+        "start_line": 139,
+        "end_line": 139
+      },
+      {
+        "level": 2,
+        "text": "Create a pod with resource requests and limits at both pod-level and container-level",
+        "raw_text": "Create a pod with resource requests and limits at both pod-level and container-level",
+        "heading_path": [
+          "Create a pod with resource requests and limits at both pod-level and container-level"
+        ],
+        "start_line": 202,
+        "end_line": 202
+      },
+      {
+        "level": 2,
+        "text": "Clean up",
+        "raw_text": "Clean up",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 274,
+        "end_line": 274
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 282,
+        "end_line": 282
+      },
+      {
+        "level": 3,
+        "text": "For application developers",
+        "raw_text": "For application developers",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For application developers"
+        ],
+        "start_line": 285,
+        "end_line": 285
+      },
+      {
+        "level": 3,
+        "text": "For cluster administrators",
+        "raw_text": "For cluster administrators",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 291,
+        "end_line": 291
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"PodLevelResources\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"PodLevelResources\" >}}"
+          }
+        ],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to specify CPU and memory resources for a Pod at pod-level in\naddition to container-level resource specifications. A Kubernetes node allocates\nresources to a pod based on the pod's resource requests. These requests can be\ndefined at the pod level or individually for containers within the pod. When\nboth are present, the pod-level requests take precedence.",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 17
+      },
+      {
+        "type": "paragraph",
+        "text": "Similarly, a pod's resource usage is restricted by limits, which can also be set at\nthe pod-level or individually for containers within the pod. Again,\npod-level limits are prioritized when both are present. This allows for flexible\nresource management, enabling you to control resource allocation at both the pod and\ncontainer levels.",
+        "heading_path": [],
+        "start_line": 19,
+        "end_line": 23
+      },
+      {
+        "type": "paragraph",
+        "text": "In order to specify the resources at pod-level, it is required to enable\n`PodLevelResources` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/).",
+        "heading_path": [],
+        "start_line": 25,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "For Pod Level Resources:",
+        "heading_path": [],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "Priority: When both pod-level and container-level resources are specified,\npod-level resources take precedence.",
+        "heading_path": [],
+        "start_line": 29,
+        "end_line": 30
+      },
+      {
+        "type": "list_item",
+        "text": "QoS: Pod-level resources take precedence in influencing the QoS class of the pod.",
+        "heading_path": [],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "list_item",
+        "text": "OOM Score: The OOM score adjustment calculation considers both pod-level and\ncontainer-level resources.",
+        "heading_path": [],
+        "start_line": 32,
+        "end_line": 33
+      },
+      {
+        "type": "list_item",
+        "text": "Compatibility: Pod-level resources are designed to be compatible with existing\nfeatures.",
+        "heading_path": [],
+        "start_line": 34,
+        "end_line": 35
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "The `PodLevelResources` [feature\ngate](/docs/reference/command-line-tools-reference/feature-gates/) must be enabled\nfor your control plane and for all nodes in your cluster.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 42,
+        "end_line": 44
+      },
+      {
+        "type": "paragraph",
+        "text": "For Kubernetes {{< skew currentVersion >}}, pod-level resources have the\nfollowing limitations:",
+        "heading_path": [
+          "Limitations"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 48,
+        "end_line": 49
+      },
+      {
+        "type": "list_item",
+        "text": "**Resource Types:** Only CPU, memory and hugepages resources can be specified at pod-level.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "type": "list_item",
+        "text": "**Operating System:** Pod-level resources are not supported for Windows\npods.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 52,
+        "end_line": 53
+      },
+      {
+        "type": "list_item",
+        "text": "**Resource Managers:** The Topology Manager, Memory Manager and CPU Manager\nsupport pod-level resources when the `PodLevelResourceManagers` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/)\nis enabled. See [Pod-level resource managers](/docs/concepts/workloads/resource-managers/#pod-level-resource-managers)\nfor more details. Without this feature gate enabled, they do not align pods\nand containers based on pod-level resources.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 54,
+        "end_line": 58
+      },
+      {
+        "type": "list_item",
+        "text": "**In-Place Resize:** [In-place resize](/docs/tasks/configure-pod-container/resize-container-resources/)\nof pod-level resources requires the `InPlacePodLevelResourcesVerticalScaling` feature gate,\nwhich is alpha in Kubernetes {{< skew currentVersion >}}. For more details, see\n[Resize Pod CPU and Memory Resources](/docs/tasks/configure-pod-container/resize-pod-resources/).",
+        "heading_path": [
+          "Limitations"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 59,
+        "end_line": 62
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a namespace so that the resources you create in this exercise are\nisolated from the rest of your cluster.",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "start_line": 68,
+        "end_line": 69
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create namespace pod-resources-example\n",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 71,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "To specify memory requests for a Pod at pod-level, include the `resources.requests.memory`\nfield in the Pod spec manifest. To specify a memory limit, include `resources.limits.memory`.",
+        "heading_path": [
+          "Create a pod with memory requests and limits at pod-level"
+        ],
+        "start_line": 77,
+        "end_line": 78
+      },
+      {
+        "type": "paragraph",
+        "text": "In this exercise, you create a Pod that has one Container. The Pod has a\nmemory request of 100 MiB and a memory limit of 200 MiB. Here's the configuration\nfile for the Pod:",
+        "heading_path": [
+          "Create a pod with memory requests and limits at pod-level"
+        ],
+        "start_line": 80,
+        "end_line": 82
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/resource/pod-level-memory-request-limit.yaml\" %}}",
+        "heading_path": [
+          "Create a pod with memory requests and limits at pod-level"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/resource/pod-level-memory-request-limit.yaml\" %}}"
+          }
+        ],
+        "start_line": 84,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "The `args` section in the manifest provides arguments for the container when it starts.\nThe `\"--vm-bytes\", \"150M\"` arguments tell the Container to attempt to allocate 150 MiB of memory.",
+        "heading_path": [
+          "Create a pod with memory requests and limits at pod-level"
+        ],
+        "start_line": 86,
+        "end_line": 87
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "Create a pod with memory requests and limits at pod-level"
+        ],
+        "start_line": 89,
+        "end_line": 89
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/resource/pod-level-memory-request-limit.yaml --namespace=pod-resources-example\n",
+        "heading_path": [
+          "Create a pod with memory requests and limits at pod-level"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 91,
+        "end_line": 93
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the Pod is running:",
+        "heading_path": [
+          "Create a pod with memory requests and limits at pod-level"
+        ],
+        "start_line": 95,
+        "end_line": 95
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod memory-demo --namespace=pod-resources-example\n",
+        "heading_path": [
+          "Create a pod with memory requests and limits at pod-level"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 97,
+        "end_line": 99
+      },
+      {
+        "type": "paragraph",
+        "text": "View detailed information about the Pod:",
+        "heading_path": [
+          "Create a pod with memory requests and limits at pod-level"
+        ],
+        "start_line": 101,
+        "end_line": 101
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod memory-demo --output=yaml --namespace=pod-resources-example\n",
+        "heading_path": [
+          "Create a pod with memory requests and limits at pod-level"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 103,
+        "end_line": 105
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the Pod has a memory request of 100 MiB\nand a memory limit of 200 MiB.",
+        "heading_path": [
+          "Create a pod with memory requests and limits at pod-level"
+        ],
+        "start_line": 107,
+        "end_line": 108
+      },
+      {
+        "type": "code_block",
+        "text": "...\nspec:\n  containers:\n  ...\n  resources:\n    requests:\n      memory: 100Mi\n    limits:\n      memory: 200Mi\n...\n",
+        "heading_path": [
+          "Create a pod with memory requests and limits at pod-level"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 111,
+        "end_line": 122
+      },
+      {
+        "type": "paragraph",
+        "text": "Run `kubectl top` to fetch the metrics for the pod:",
+        "heading_path": [
+          "Create a pod with memory requests and limits at pod-level"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl top pod memory-demo --namespace=pod-resources-example\n",
+        "heading_path": [
+          "Create a pod with memory requests and limits at pod-level"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 126,
+        "end_line": 128
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the Pod is using about 162,900,000 bytes of memory, which\nis about 150 MiB. This is greater than the Pod's 100 MiB request, but within the\nPod's 200 MiB limit.",
+        "heading_path": [
+          "Create a pod with memory requests and limits at pod-level"
+        ],
+        "start_line": 130,
+        "end_line": 132
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                        CPU(cores)   MEMORY(bytes)\nmemory-demo                 <something>  162856960\n",
+        "heading_path": [
+          "Create a pod with memory requests and limits at pod-level"
+        ],
+        "info": "",
+        "start_line": 134,
+        "end_line": 137
+      },
+      {
+        "type": "paragraph",
+        "text": "To specify a CPU request for a Pod, include the `resources.requests.cpu` field\nin the Pod spec manifest. To specify a CPU limit, include `resources.limits.cpu`.",
+        "heading_path": [
+          "Create a pod with CPU requests and limits at pod-level"
+        ],
+        "start_line": 140,
+        "end_line": 141
+      },
+      {
+        "type": "paragraph",
+        "text": "In this exercise, you create a Pod that has one container. The Pod has a request\nof 0.5 CPU and a limit of 1 CPU. Here is the configuration file for the Pod:",
+        "heading_path": [
+          "Create a pod with CPU requests and limits at pod-level"
+        ],
+        "start_line": 143,
+        "end_line": 144
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/resource/pod-level-cpu-request-limit.yaml\" %}}",
+        "heading_path": [
+          "Create a pod with CPU requests and limits at pod-level"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/resource/pod-level-cpu-request-limit.yaml\" %}}"
+          }
+        ],
+        "start_line": 146,
+        "end_line": 146
+      },
+      {
+        "type": "paragraph",
+        "text": "The `args` section of the configuration file provides arguments for the container when it starts.\nThe `-cpus \"2\"` argument tells the Container to attempt to use 2 CPUs.",
+        "heading_path": [
+          "Create a pod with CPU requests and limits at pod-level"
+        ],
+        "start_line": 148,
+        "end_line": 149
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "Create a pod with CPU requests and limits at pod-level"
+        ],
+        "start_line": 151,
+        "end_line": 151
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/resource/pod-level-cpu-request-limit.yaml --namespace=pod-resources-example\n",
+        "heading_path": [
+          "Create a pod with CPU requests and limits at pod-level"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 153,
+        "end_line": 155
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the Pod is running:",
+        "heading_path": [
+          "Create a pod with CPU requests and limits at pod-level"
+        ],
+        "start_line": 157,
+        "end_line": 157
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod cpu-demo --namespace=pod-resources-example\n",
+        "heading_path": [
+          "Create a pod with CPU requests and limits at pod-level"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 159,
+        "end_line": 161
+      },
+      {
+        "type": "paragraph",
+        "text": "View detailed information about the Pod:",
+        "heading_path": [
+          "Create a pod with CPU requests and limits at pod-level"
+        ],
+        "start_line": 163,
+        "end_line": 163
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod cpu-demo --output=yaml --namespace=pod-resources-example\n",
+        "heading_path": [
+          "Create a pod with CPU requests and limits at pod-level"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 165,
+        "end_line": 167
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the Pod has a CPU request of 500 milliCPU\nand a CPU limit of 1 CPU.",
+        "heading_path": [
+          "Create a pod with CPU requests and limits at pod-level"
+        ],
+        "start_line": 169,
+        "end_line": 170
+      },
+      {
+        "type": "code_block",
+        "text": "spec:\n  containers:\n  ...\n  resources:\n    limits:\n      cpu: \"1\"\n    requests:\n      cpu: 500m\n",
+        "heading_path": [
+          "Create a pod with CPU requests and limits at pod-level"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 172,
+        "end_line": 181
+      },
+      {
+        "type": "paragraph",
+        "text": "Use `kubectl top` to fetch the metrics for the Pod:",
+        "heading_path": [
+          "Create a pod with CPU requests and limits at pod-level"
+        ],
+        "start_line": 183,
+        "end_line": 183
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl top pod cpu-demo --namespace=pod-resources-example\n",
+        "heading_path": [
+          "Create a pod with CPU requests and limits at pod-level"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 185,
+        "end_line": 187
+      },
+      {
+        "type": "paragraph",
+        "text": "This example output shows that the Pod is using 974 milliCPU, which is\nslightly less than the limit of 1 CPU specified in the Pod configuration.",
+        "heading_path": [
+          "Create a pod with CPU requests and limits at pod-level"
+        ],
+        "start_line": 189,
+        "end_line": 190
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                        CPU(cores)   MEMORY(bytes)\ncpu-demo                    974m         <something>\n",
+        "heading_path": [
+          "Create a pod with CPU requests and limits at pod-level"
+        ],
+        "info": "",
+        "start_line": 192,
+        "end_line": 195
+      },
+      {
+        "type": "paragraph",
+        "text": "Recall that by setting `-cpu \"2\"`, you configured the Container to attempt to use 2\nCPUs, but the Container is only being allowed to use about 1 CPU. The container's\nCPU use is being throttled, because the container is attempting to use more CPU\nresources than the Pod CPU limit.",
+        "heading_path": [
+          "Create a pod with CPU requests and limits at pod-level"
+        ],
+        "start_line": 197,
+        "end_line": 200
+      },
+      {
+        "type": "paragraph",
+        "text": "To assign CPU and memory resources to a Pod, you can specify them at both the pod\nlevel and the container level.  Include the `resources` field in the Pod spec to\ndefine resources for the entire Pod. Additionally, include the `resources` field\nwithin container's specification in the Pod's manifest to set container-specific\nresource requirements.",
+        "heading_path": [
+          "Create a pod with resource requests and limits at both pod-level and container-level"
+        ],
+        "start_line": 204,
+        "end_line": 208
+      },
+      {
+        "type": "paragraph",
+        "text": "In this exercise, you'll create a Pod with two containers to explore the interaction\nof pod-level and container-level resource specifications. The Pod itself will have\ndefined CPU requests and limits, while only one of the containers will have its own\nexplicit resource requests and limits. The other container will inherit the resource\nconstraints from the pod-level settings. Here's the configuration file for the Pod:",
+        "heading_path": [
+          "Create a pod with resource requests and limits at both pod-level and container-level"
+        ],
+        "start_line": 210,
+        "end_line": 214
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/resource/pod-level-resources.yaml\" %}}",
+        "heading_path": [
+          "Create a pod with resource requests and limits at both pod-level and container-level"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/resource/pod-level-resources.yaml\" %}}"
+          }
+        ],
+        "start_line": 216,
+        "end_line": 216
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "Create a pod with resource requests and limits at both pod-level and container-level"
+        ],
+        "start_line": 218,
+        "end_line": 218
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/resource/pod-level-resources.yaml --namespace=pod-resources-example\n",
+        "heading_path": [
+          "Create a pod with resource requests and limits at both pod-level and container-level"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 220,
+        "end_line": 222
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the Pod Container is running:",
+        "heading_path": [
+          "Create a pod with resource requests and limits at both pod-level and container-level"
+        ],
+        "start_line": 224,
+        "end_line": 224
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod pod-resources-demo --namespace=pod-resources-example\n",
+        "heading_path": [
+          "Create a pod with resource requests and limits at both pod-level and container-level"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 226,
+        "end_line": 228
+      },
+      {
+        "type": "paragraph",
+        "text": "View detailed information about the Pod:",
+        "heading_path": [
+          "Create a pod with resource requests and limits at both pod-level and container-level"
+        ],
+        "start_line": 230,
+        "end_line": 230
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod pod-resources-demo --output=yaml --namespace=pod-resources-example\n",
+        "heading_path": [
+          "Create a pod with resource requests and limits at both pod-level and container-level"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 232,
+        "end_line": 234
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that one container in the Pod has a memory request of 50 MiB and a\nCPU request of 0.5 cores, with a memory limit of 100 MiB and a CPU limit of 0.5\ncores. The Pod itself has a memory request of 100 MiB and a CPU request of\n1 core, and a memory limit of 200 MiB and a CPU limit of 1 core.",
+        "heading_path": [
+          "Create a pod with resource requests and limits at both pod-level and container-level"
+        ],
+        "start_line": 236,
+        "end_line": 239
+      },
+      {
+        "type": "code_block",
+        "text": "...\n  containers:\n  -\n    name: pod-resources-demo-ctr-1\n    resources:\n      limits:\n        cpu: 500m\n        memory: 100Mi\n      requests:\n        cpu: 500m\n        memory: 50Mi\n...\n  -\n    name: pod-resources-demo-ctr-2\n    resources: {}\n...\n  resources:\n    limits:\n      cpu: \"1\"\n      memory: 200Mi\n    requests:\n      cpu: \"1\"\n      memory: 100Mi\n...\n",
+        "heading_path": [
+          "Create a pod with resource requests and limits at both pod-level and container-level"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 241,
+        "end_line": 266
+      },
+      {
+        "type": "paragraph",
+        "text": "Since pod-level requests and limits are specified, the request guarantees for both\ncontainers in the pod will be equal 1 core or CPU and 100Mi of memory. Additionally,\nboth containers together won't be able to use more resources than specified in the\npod-level limits, ensuring they cannot exceed a combined total of 200 MiB of memory\nand 1 core of CPU.",
+        "heading_path": [
+          "Create a pod with resource requests and limits at both pod-level and container-level"
+        ],
+        "start_line": 268,
+        "end_line": 272
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete your namespace:",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 276,
+        "end_line": 276
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete namespace pod-resources-example\n",
+        "heading_path": [
+          "Clean up"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 278,
+        "end_line": 280
+      },
+      {
+        "type": "list_item",
+        "text": "[Assign Memory Resources to Containers and Pods](/docs/tasks/configure-pod-container/assign-memory-resource/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For application developers"
+        ],
+        "start_line": 287,
+        "end_line": 287
+      },
+      {
+        "type": "list_item",
+        "text": "[Assign CPU Resources to Containers and Pods](/docs/tasks/configure-pod-container/assign-cpu-resource/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For application developers"
+        ],
+        "start_line": 289,
+        "end_line": 289
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Default Memory Requests and Limits for a Namespace](/docs/tasks/administer-cluster/manage-resources/memory-default-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 293,
+        "end_line": 293
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Default CPU Requests and Limits for a Namespace](/docs/tasks/administer-cluster/manage-resources/cpu-default-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 295,
+        "end_line": 295
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Minimum and Maximum Memory Constraints for a Namespace](/docs/tasks/administer-cluster/manage-resources/memory-constraint-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 297,
+        "end_line": 297
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Minimum and Maximum CPU Constraints for a Namespace](/docs/tasks/administer-cluster/manage-resources/cpu-constraint-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 299,
+        "end_line": 299
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Memory and CPU Quotas for a Namespace](/docs/tasks/administer-cluster/manage-resources/quota-memory-cpu-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 301,
+        "end_line": 301
+      },
+      {
+        "type": "list_item",
+        "text": "[Pod-level resource managers](/docs/concepts/workloads/resource-managers/#pod-level-resource-managers)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 303,
+        "end_line": 303
+      }
+    ]
+  }
+}

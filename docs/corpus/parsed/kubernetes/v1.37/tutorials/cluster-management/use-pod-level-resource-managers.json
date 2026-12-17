@@ -1,0 +1,1024 @@
+{
+  "document_id": "kubernetes-v1.37-tutorials-cluster-management-use-pod-level-resource-managers",
+  "topic": "use-pod-level-resource-managers",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "supplementary-tutorials",
+  "priority": "supplementary",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tutorials/cluster-management/use-pod-level-resource-managers.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tutorials/cluster-management/use-pod-level-resource-managers.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tutorials/cluster-management/use-pod-level-resource-managers.md",
+  "git_blob_sha": "84388633bffb56976e2de4b845dd65b2ee80cd8e",
+  "size_bytes": 12031,
+  "retrieved_at_utc": "2026-11-20T21:59:38+00:00",
+  "sha256": "1996cd4bcf5f4ab6fd74f9373c80cf6f493f8b64cb9775effe5c4cfccdceb2bb",
+  "front_matter": {
+    "title": "Use Pod-Level Resources with kubelet Resource Managers",
+    "reviewers": [
+      "ffromani",
+      "ndixita"
+    ],
+    "content_type": "tutorial",
+    "weight": 40,
+    "min-kubernetes-server-version": "v1.36"
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Use Pod-Level Resources with kubelet Resource Managers",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"objectives\" %}}",
+        "raw_text": "{{% heading \"objectives\" %}}",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "level": 2,
+        "text": "Create a namespace",
+        "raw_text": "Create a namespace {#create-namespace}",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "anchor_id": "create-namespace",
+        "start_line": 62,
+        "end_line": 62
+      },
+      {
+        "level": 2,
+        "text": "Use pod scope with mixed allocation",
+        "raw_text": "Use pod scope with mixed allocation {#use-pod-scope-with-mixed-allocation}",
+        "heading_path": [
+          "Use pod scope with mixed allocation"
+        ],
+        "anchor_id": "use-pod-scope-with-mixed-allocation",
+        "start_line": 71,
+        "end_line": 71
+      },
+      {
+        "level": 3,
+        "text": "Step 1: Configure kubelet for pod scope",
+        "raw_text": "Step 1: Configure kubelet for pod scope",
+        "heading_path": [
+          "Use pod scope with mixed allocation",
+          "Step 1: Configure kubelet for pod scope"
+        ],
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "level": 3,
+        "text": "Step 2: Deploy a mixed-allocation pod",
+        "raw_text": "Step 2: Deploy a mixed-allocation pod",
+        "heading_path": [
+          "Use pod scope with mixed allocation",
+          "Step 2: Deploy a mixed-allocation pod"
+        ],
+        "start_line": 102,
+        "end_line": 102
+      },
+      {
+        "level": 3,
+        "text": "Step 3: Verify and inspect resource partitioning",
+        "raw_text": "Step 3: Verify and inspect resource partitioning",
+        "heading_path": [
+          "Use pod scope with mixed allocation",
+          "Step 3: Verify and inspect resource partitioning"
+        ],
+        "start_line": 121,
+        "end_line": 121
+      },
+      {
+        "level": 2,
+        "text": "Observe empty shared pool admission restrictions",
+        "raw_text": "Observe empty shared pool admission restrictions {#empty-shared-pool-restrictions}",
+        "heading_path": [
+          "Observe empty shared pool admission restrictions"
+        ],
+        "anchor_id": "empty-shared-pool-restrictions",
+        "start_line": 156,
+        "end_line": 156
+      },
+      {
+        "level": 3,
+        "text": "Step 4: Examine the invalid pod manifest",
+        "raw_text": "Step 4: Examine the invalid pod manifest",
+        "heading_path": [
+          "Observe empty shared pool admission restrictions",
+          "Step 4: Examine the invalid pod manifest"
+        ],
+        "start_line": 166,
+        "end_line": 166
+      },
+      {
+        "level": 3,
+        "text": "Step 5: Attempt deployment and observe rejection",
+        "raw_text": "Step 5: Attempt deployment and observe rejection",
+        "heading_path": [
+          "Observe empty shared pool admission restrictions",
+          "Step 5: Attempt deployment and observe rejection"
+        ],
+        "start_line": 175,
+        "end_line": 175
+      },
+      {
+        "level": 2,
+        "text": "Use container scope with mixed allocation",
+        "raw_text": "Use container scope with mixed allocation {#use-container-scope-with-mixed-allocation}",
+        "heading_path": [
+          "Use container scope with mixed allocation"
+        ],
+        "anchor_id": "use-container-scope-with-mixed-allocation",
+        "start_line": 213,
+        "end_line": 213
+      },
+      {
+        "level": 3,
+        "text": "Step 6: Configure kubelet for container scope",
+        "raw_text": "Step 6: Configure kubelet for container scope",
+        "heading_path": [
+          "Use container scope with mixed allocation",
+          "Step 6: Configure kubelet for container scope"
+        ],
+        "start_line": 220,
+        "end_line": 220
+      },
+      {
+        "level": 3,
+        "text": "Step 7: Deploy a container-scoped mixed workload",
+        "raw_text": "Step 7: Deploy a container-scoped mixed workload",
+        "heading_path": [
+          "Use container scope with mixed allocation",
+          "Step 7: Deploy a container-scoped mixed workload"
+        ],
+        "start_line": 238,
+        "end_line": 238
+      },
+      {
+        "level": 3,
+        "text": "Step 8: Verify the deployment",
+        "raw_text": "Step 8: Verify the deployment",
+        "heading_path": [
+          "Use container scope with mixed allocation",
+          "Step 8: Verify the deployment"
+        ],
+        "start_line": 256,
+        "end_line": 256
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"cleanup\" %}}",
+        "raw_text": "{{% heading \"cleanup\" %}}",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 289,
+        "end_line": 289
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 297,
+        "end_line": 297
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"PodLevelResourceManagers\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"PodLevelResourceManagers\" >}}"
+          }
+        ],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "This tutorial demonstrates how to configure the kubelet's resource managers\n(topology, CPU, and memory) to support pod-level resource specifications. You\ncan define *hybrid allocation models* where some containers receive exclusive,\nNUMA-aligned infrastructure resources while others share the remaining resources\nfrom a pod-level shared pool.",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "To learn more about the concepts behind this feature, read the\n[Pod-level resource managers](/docs/concepts/resource-management/pod-level-resource-managers/)\nconcept page.",
+        "heading_path": [],
+        "start_line": 21,
+        "end_line": 23
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- lessoncontent -->\n",
+        "heading_path": [],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "list_item",
+        "text": "Configure kubelet resource managers (CPU, memory, and topology) to support\npod-level resources.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 29,
+        "end_line": 30
+      },
+      {
+        "type": "list_item",
+        "text": "Deploy workloads using the `pod` Topology Manager scope to achieve\nsingle-NUMA alignment with mixed exclusive and shared containers.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 31,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "Inspect and verify how CPU and memory resources are partitioned between\nexclusive containers and the pod shared pool.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 33,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "Understand admission rejection rules when a pod-level shared pool would be\nempty.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 35,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "Deploy workloads using the `container` Topology Manager scope with mixed\ncontainer allocations.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 37,
+        "end_line": 38
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "paragraph",
+        "text": "To complete this tutorial, you need:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "list_item",
+        "text": "A Kubernetes cluster with **Linux worker nodes** (pod-level resource\nmanagers are not supported on Windows nodes).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 46,
+        "end_line": 47
+      },
+      {
+        "type": "list_item",
+        "text": "At least one worker node with **NUMA topology** (preferably multiple NUMA\nnodes to observe alignment).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 48,
+        "end_line": 49
+      },
+      {
+        "type": "list_item",
+        "text": "**Administrative access** (root or `sudo`) on the worker node(s) to modify\n[`kubelet` configuration](/docs/reference/config-api/kubelet-config.v1beta1/)\nand restart the `kubelet` service.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 50,
+        "end_line": 52
+      },
+      {
+        "type": "list_item",
+        "text": "`kubectl` access with permission to create namespaces and pods.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "type": "paragraph",
+        "text": "Ensure the following\n[feature gates](/docs/reference/command-line-tools-reference/feature-gates/) are\nenabled for your control plane and for the worker nodes:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 55,
+        "end_line": 57
+      },
+      {
+        "type": "list_item",
+        "text": "`PodLevelResources`",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "type": "list_item",
+        "text": "`PodLevelResourceManagers`",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 60,
+        "end_line": 60
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a namespace so that the resources created in this tutorial are isolated\nfrom the rest of your cluster:",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "start_line": 64,
+        "end_line": 65
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create namespace plrm-tutorial\n",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 67,
+        "end_line": 69
+      },
+      {
+        "type": "paragraph",
+        "text": "When the Topology Manager scope is set to `pod`, the `kubelet` performs a single\nNUMA alignment for the entire Pod based on `.spec.resources`. The resulting\nresource budget is then partitioned: containers requesting `Guaranteed`\nresources receive exclusive slices, while containers that do not receive an\nexclusive allocation share the remaining budget in a pod-level shared pool.",
+        "heading_path": [
+          "Use pod scope with mixed allocation"
+        ],
+        "start_line": 73,
+        "end_line": 77
+      },
+      {
+        "type": "paragraph",
+        "text": "To enable this behavior, configure the `kubelet` on the target worker node(s)\nwhere you want to run these workloads with the required policies. You can update\nyour [kubelet configuration](/docs/reference/config-api/kubelet-config.v1beta1/)\nfor those nodes as follows:",
+        "heading_path": [
+          "Use pod scope with mixed allocation",
+          "Step 1: Configure kubelet for pod scope"
+        ],
+        "start_line": 81,
+        "end_line": 84
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\ncpuManagerPolicy: \"static\"\nmemoryManagerPolicy: \"Static\"\ntopologyManagerScope: \"pod\"\ntopologyManagerPolicy: \"single-numa-node\"\n",
+        "heading_path": [
+          "Use pod scope with mixed allocation",
+          "Step 1: Configure kubelet for pod scope"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 86,
+        "end_line": 93
+      },
+      {
+        "type": "list_item",
+        "text": "For `topologyManagerPolicy`, the valid values are\n`single-numa-node`, `restricted`, or `best-effort`. You cannot specify\nany other value when using Pod-level resource management.",
+        "heading_path": [
+          "Use pod scope with mixed allocation",
+          "Step 1: Configure kubelet for pod scope"
+        ],
+        "start_line": 95,
+        "end_line": 97
+      },
+      {
+        "type": "paragraph",
+        "text": "Restart the kubelet to apply the configuration. For example, on Linux with\nsystemd: `systemctl restart kubelet.service`.",
+        "heading_path": [
+          "Use pod scope with mixed allocation",
+          "Step 1: Configure kubelet for pod scope"
+        ],
+        "start_line": 99,
+        "end_line": 100
+      },
+      {
+        "type": "paragraph",
+        "text": "Consider the following example Pod manifest. The Pod requests a total budget of\n4 CPUs at the pod level (`.spec.resources`). Inside the Pod:",
+        "heading_path": [
+          "Use pod scope with mixed allocation",
+          "Step 2: Deploy a mixed-allocation pod"
+        ],
+        "start_line": 104,
+        "end_line": 105
+      },
+      {
+        "type": "list_item",
+        "text": "the `main-app` container requests an exclusive allocation of 2 entire CPU\ncores (`requests` = `limits` = 2 CPU).",
+        "heading_path": [
+          "Use pod scope with mixed allocation",
+          "Step 2: Deploy a mixed-allocation pod"
+        ],
+        "start_line": 107,
+        "end_line": 108
+      },
+      {
+        "type": "list_item",
+        "text": "because `metrics-sidecar` and `logging-sidecar` do not specify\ncontainer-level requests, those two sidecar containers share the CPU cores\nthat remain from the pod-level shared pool: 2 CPU cores.",
+        "heading_path": [
+          "Use pod scope with mixed allocation",
+          "Step 2: Deploy a mixed-allocation pod"
+        ],
+        "start_line": 109,
+        "end_line": 111
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/resource/pod-level-resource-managers-pod-scope-mixed.yaml\" %}}",
+        "heading_path": [
+          "Use pod scope with mixed allocation",
+          "Step 2: Deploy a mixed-allocation pod"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/resource/pod-level-resource-managers-pod-scope-mixed.yaml\" %}}"
+          }
+        ],
+        "start_line": 113,
+        "end_line": 113
+      },
+      {
+        "type": "paragraph",
+        "text": "Apply the manifest to your cluster:",
+        "heading_path": [
+          "Use pod scope with mixed allocation",
+          "Step 2: Deploy a mixed-allocation pod"
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/resource/pod-level-resource-managers-pod-scope-mixed.yaml --namespace=plrm-tutorial\n",
+        "heading_path": [
+          "Use pod scope with mixed allocation",
+          "Step 2: Deploy a mixed-allocation pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 117,
+        "end_line": 119
+      },
+      {
+        "type": "list_item",
+        "text": "Check that the Pod is running successfully:",
+        "heading_path": [
+          "Use pod scope with mixed allocation",
+          "Step 3: Verify and inspect resource partitioning"
+        ],
+        "start_line": 123,
+        "end_line": 123
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod pod-scope-mixed --namespace=plrm-tutorial\n",
+        "heading_path": [
+          "Use pod scope with mixed allocation",
+          "Step 3: Verify and inspect resource partitioning"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 125,
+        "end_line": 127
+      },
+      {
+        "type": "list_item",
+        "text": "Understand what happened behind the scenes:",
+        "heading_path": [
+          "Use pod scope with mixed allocation",
+          "Step 3: Verify and inspect resource partitioning"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "type": "code_block",
+        "text": "flowchart TD\n    subgraph Pod[\"Pod-Level Budget: 4 CPUs, 4Gi Memory\"]\n        direction TB\n        C1[\"main-app<br/>(Exclusive: 2 CPUs, 2Gi Memory)\"]\n        subgraph Pool[\"Pod Shared Pool: 2 CPUs, 2Gi Memory\"]\n            C2[\"metrics-sidecar\"]\n            C3[\"logging-sidecar\"]\n        end\n    end\n",
+        "heading_path": [
+          "Use pod scope with mixed allocation",
+          "Step 3: Verify and inspect resource partitioning"
+        ],
+        "info": "mermaid",
+        "language": "mermaid",
+        "start_line": 131,
+        "end_line": 141
+      },
+      {
+        "type": "list_item",
+        "text": "Pod Alignment: The Topology Manager evaluated the 4 CPU pod request\n(`spec.resources`) and assigned the entire Pod to a single NUMA node.",
+        "heading_path": [
+          "Use pod scope with mixed allocation",
+          "Step 3: Verify and inspect resource partitioning"
+        ],
+        "start_line": 143,
+        "end_line": 144
+      },
+      {
+        "type": "list_item",
+        "text": "Exclusive Allocation: The CPU Manager allocated a dedicated 2 CPU slice\nto `main-app`. CPU CFS quota throttling is disabled for `main-app`,\ngiving it unthrottled access to those exclusive cores.",
+        "heading_path": [
+          "Use pod scope with mixed allocation",
+          "Step 3: Verify and inspect resource partitioning"
+        ],
+        "start_line": 145,
+        "end_line": 147
+      },
+      {
+        "type": "list_item",
+        "text": "Pod Shared Pool: The remaining 2 CPUs form a pod-level shared pool.\n`metrics-sidecar` and `logging-sidecar` specify no container-level\nresources (`resources: {}`), so they run within this pod-isolated shared\npool with CFS quota enforcement enabled. While shared between these two\nsidecars, the pool is isolated from external workloads on the node,\nproviding the sidecars with dedicated NUMA locality and protection from\nnode-level resource contention.",
+        "heading_path": [
+          "Use pod scope with mixed allocation",
+          "Step 3: Verify and inspect resource partitioning"
+        ],
+        "start_line": 148,
+        "end_line": 154
+      },
+      {
+        "type": "paragraph",
+        "text": "When using the `pod` scope, `kubelet` admission control rejects Pod\nspecifications that would result in an empty Pod shared pool when there are\ncontainers that require one.",
+        "heading_path": [
+          "Observe empty shared pool admission restrictions"
+        ],
+        "start_line": 158,
+        "end_line": 160
+      },
+      {
+        "type": "paragraph",
+        "text": "If the sum of exclusive resource requests from `Guaranteed` containers equals\nthe total pod-level budget, and at least one other container requires the shared\npool, the `kubelet` rejects the Pod.",
+        "heading_path": [
+          "Observe empty shared pool admission restrictions"
+        ],
+        "start_line": 162,
+        "end_line": 164
+      },
+      {
+        "type": "paragraph",
+        "text": "Consider the following manifest. The Pod requests a total budget of 4 CPUs.\n`container-a` requests an exclusive 1 CPU and `container-b` requests an\nexclusive 3 CPUs (totaling 4 CPUs). `container-c` does not request exclusive\nresources and requires a shared pool, but 0 CPUs remain:",
+        "heading_path": [
+          "Observe empty shared pool admission restrictions",
+          "Step 4: Examine the invalid pod manifest"
+        ],
+        "start_line": 168,
+        "end_line": 171
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/resource/pod-level-resource-managers-empty-shared-pool.yaml\" %}}",
+        "heading_path": [
+          "Observe empty shared pool admission restrictions",
+          "Step 4: Examine the invalid pod manifest"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/resource/pod-level-resource-managers-empty-shared-pool.yaml\" %}}"
+          }
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "list_item",
+        "text": "Apply the manifest:",
+        "heading_path": [
+          "Observe empty shared pool admission restrictions",
+          "Step 5: Attempt deployment and observe rejection"
+        ],
+        "start_line": 177,
+        "end_line": 177
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/resource/pod-level-resource-managers-empty-shared-pool.yaml --namespace=plrm-tutorial\n",
+        "heading_path": [
+          "Observe empty shared pool admission restrictions",
+          "Step 5: Attempt deployment and observe rejection"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 179,
+        "end_line": 181
+      },
+      {
+        "type": "list_item",
+        "text": "Inspect the Pod events to observe the admission error:",
+        "heading_path": [
+          "Observe empty shared pool admission restrictions",
+          "Step 5: Attempt deployment and observe rejection"
+        ],
+        "start_line": 183,
+        "end_line": 183
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe pod empty-shared-pool --namespace=plrm-tutorial\n",
+        "heading_path": [
+          "Observe empty shared pool admission restrictions",
+          "Step 5: Attempt deployment and observe rejection"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 185,
+        "end_line": 187
+      },
+      {
+        "type": "list_item",
+        "text": "Notice the event message explaining that the `kubelet` rejected the Pod\nbecause the pod-level shared pool would be empty for containers requiring\nshared resources:",
+        "heading_path": [
+          "Observe empty shared pool admission restrictions",
+          "Step 5: Attempt deployment and observe rejection"
+        ],
+        "start_line": 189,
+        "end_line": 191
+      },
+      {
+        "type": "code_block",
+        "text": "Status:           Failed\nReason:           TopologyAffinityError\nMessage:          Pod was rejected: Pod Scope pod with pod-level resources failed admission under pod-scope topology manager\n",
+        "heading_path": [
+          "Observe empty shared pool admission restrictions",
+          "Step 5: Attempt deployment and observe rejection"
+        ],
+        "info": "",
+        "start_line": 193,
+        "end_line": 197
+      },
+      {
+        "type": "code_block",
+        "text": "flowchart TD\n    subgraph Pod[\"Pod-Level Budget: 4 CPUs, 4Gi Memory\"]\n        direction TB\n        C1[\"container-a<br/>(Exclusive: 1 CPU, 1Gi Memory)\"]\n        C2[\"container-b<br/>(Exclusive: 3 CPUs, 3Gi Memory)\"]\n        subgraph Pool[\"Pod Shared Pool: 0 CPUs, 0Gi Memory\"]\n            C3[\"container-c<br/>(Requires shared pool)\"]\n        end\n    end\n    Pool --> Rejection[\"Admission Error: Pod Rejected!\"]\n    style Rejection fill:#ffcccc,stroke:#ff0000,stroke-width:2px\n",
+        "heading_path": [
+          "Observe empty shared pool admission restrictions",
+          "Step 5: Attempt deployment and observe rejection"
+        ],
+        "info": "mermaid",
+        "language": "mermaid",
+        "start_line": 199,
+        "end_line": 211
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also configure the Topology Manager scope to `container`. In this mode,\nthe `kubelet` evaluates each container individually for exclusive allocation,\nwhile the overall Pod budget in `.spec.resources` still enforces QoS and cgroup\nlimit boundaries.",
+        "heading_path": [
+          "Use container scope with mixed allocation"
+        ],
+        "start_line": 215,
+        "end_line": 218
+      },
+      {
+        "type": "paragraph",
+        "text": "Update your\n[kubelet configuration](/docs/reference/config-api/kubelet-config.v1beta1/) on\nthe target worker node(s) for the `container` scope:",
+        "heading_path": [
+          "Use container scope with mixed allocation",
+          "Step 6: Configure kubelet for container scope"
+        ],
+        "start_line": 222,
+        "end_line": 224
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\ncpuManagerPolicy: \"static\"\nmemoryManagerPolicy: \"Static\"\ntopologyManagerScope: \"container\"\ntopologyManagerPolicy: \"single-numa-node\"\n",
+        "heading_path": [
+          "Use container scope with mixed allocation",
+          "Step 6: Configure kubelet for container scope"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 226,
+        "end_line": 233
+      },
+      {
+        "type": "paragraph",
+        "text": "Restart the kubelet to apply the configuration. For example, on Linux with\nsystemd: `systemctl restart kubelet.service`.",
+        "heading_path": [
+          "Use container scope with mixed allocation",
+          "Step 6: Configure kubelet for container scope"
+        ],
+        "start_line": 235,
+        "end_line": 236
+      },
+      {
+        "type": "paragraph",
+        "text": "Consider the following example Pod manifest. The Pod has a total budget of 4\nCPUs:",
+        "heading_path": [
+          "Use container scope with mixed allocation",
+          "Step 7: Deploy a container-scoped mixed workload"
+        ],
+        "start_line": 240,
+        "end_line": 241
+      },
+      {
+        "type": "list_item",
+        "text": "`infrastructure-sidecar` requests an exclusive 2 CPU slice (`requests` =\n`limits` = 2 CPU).",
+        "heading_path": [
+          "Use container scope with mixed allocation",
+          "Step 7: Deploy a container-scoped mixed workload"
+        ],
+        "start_line": 243,
+        "end_line": 244
+      },
+      {
+        "type": "list_item",
+        "text": "`worker-1` and `worker-2` do not specify container-level requests and run in\nthe general, node-wide shared pool.",
+        "heading_path": [
+          "Use container scope with mixed allocation",
+          "Step 7: Deploy a container-scoped mixed workload"
+        ],
+        "start_line": 245,
+        "end_line": 246
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/resource/pod-level-resource-managers-container-scope-mixed.yaml\" %}}",
+        "heading_path": [
+          "Use container scope with mixed allocation",
+          "Step 7: Deploy a container-scoped mixed workload"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/resource/pod-level-resource-managers-container-scope-mixed.yaml\" %}}"
+          }
+        ],
+        "start_line": 248,
+        "end_line": 248
+      },
+      {
+        "type": "paragraph",
+        "text": "Apply the manifest:",
+        "heading_path": [
+          "Use container scope with mixed allocation",
+          "Step 7: Deploy a container-scoped mixed workload"
+        ],
+        "start_line": 250,
+        "end_line": 250
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/resource/pod-level-resource-managers-container-scope-mixed.yaml --namespace=plrm-tutorial\n",
+        "heading_path": [
+          "Use container scope with mixed allocation",
+          "Step 7: Deploy a container-scoped mixed workload"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 252,
+        "end_line": 254
+      },
+      {
+        "type": "list_item",
+        "text": "Check that the Pod is running:",
+        "heading_path": [
+          "Use container scope with mixed allocation",
+          "Step 8: Verify the deployment"
+        ],
+        "start_line": 258,
+        "end_line": 258
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod container-scope-mixed --namespace=plrm-tutorial\n",
+        "heading_path": [
+          "Use container scope with mixed allocation",
+          "Step 8: Verify the deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 260,
+        "end_line": 262
+      },
+      {
+        "type": "list_item",
+        "text": "Understand what happened behind the scenes:",
+        "heading_path": [
+          "Use container scope with mixed allocation",
+          "Step 8: Verify the deployment"
+        ],
+        "start_line": 264,
+        "end_line": 264
+      },
+      {
+        "type": "code_block",
+        "text": "flowchart TD\n    subgraph Pod[\"Pod-Level Budget: 4 CPUs, 4Gi Memory\"]\n        direction TB\n        C1[\"infrastructure-sidecar<br/>(Exclusive NUMA Slice: 2 CPUs, 2Gi Memory)\"]\n        subgraph NodePool[\"Node Shared Pool: Pod-level limit\"]\n            C3[\"worker-2\"]\n            C2[\"worker-1\"]\n        end\n    end\n",
+        "heading_path": [
+          "Use container scope with mixed allocation",
+          "Step 8: Verify the deployment"
+        ],
+        "info": "mermaid",
+        "language": "mermaid",
+        "start_line": 266,
+        "end_line": 276
+      },
+      {
+        "type": "list_item",
+        "text": "Container-Scoped Alignment: Under `container` scope, the `kubelet`\nevaluates containers individually. `infrastructure-sidecar` receives an\nexclusive, NUMA-aligned 2 CPU slice directly from the node's allocatable\npool.",
+        "heading_path": [
+          "Use container scope with mixed allocation",
+          "Step 8: Verify the deployment"
+        ],
+        "start_line": 278,
+        "end_line": 281
+      },
+      {
+        "type": "list_item",
+        "text": "Node Shared Pool: `worker-1` and `worker-2` specify no container-level\nresource requests (`resources: {}`), so under `container` scope they run\nin the node's general shared pool (rather than a pod-isolated pool).",
+        "heading_path": [
+          "Use container scope with mixed allocation",
+          "Step 8: Verify the deployment"
+        ],
+        "start_line": 282,
+        "end_line": 284
+      },
+      {
+        "type": "list_item",
+        "text": "Pod Limit Enforcement: The total CPU consumption across all containers\nremains capped at 4 CPUs by the pod-level limit\n(`spec.resources.limits`).",
+        "heading_path": [
+          "Use container scope with mixed allocation",
+          "Step 8: Verify the deployment"
+        ],
+        "start_line": 285,
+        "end_line": 287
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete the namespace and all sample Pods created during this tutorial:",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 291,
+        "end_line": 291
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete namespace plrm-tutorial\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 293,
+        "end_line": 295
+      },
+      {
+        "type": "list_item",
+        "text": "Read the concept documentation:",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 299,
+        "end_line": 299
+      },
+      {
+        "type": "list_item",
+        "text": "[Pod-level resource managers](/docs/concepts/resource-management/pod-level-resource-managers/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 300,
+        "end_line": 300
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how to configure node-level resource managers:",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 301,
+        "end_line": 301
+      },
+      {
+        "type": "list_item",
+        "text": "[Control Topology Management Policies on a Node](/docs/tasks/administer-cluster/topology-manager/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 302,
+        "end_line": 302
+      },
+      {
+        "type": "list_item",
+        "text": "[Control CPU Management Policies on the Node](/docs/tasks/administer-cluster/cpu-management-policies/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 303,
+        "end_line": 303
+      },
+      {
+        "type": "list_item",
+        "text": "[Utilizing the NUMA-aware Memory Manager](/docs/tasks/administer-cluster/memory-manager/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 304,
+        "end_line": 304
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how to assign resources:",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 305,
+        "end_line": 305
+      },
+      {
+        "type": "list_item",
+        "text": "[Assign Pod-level CPU and memory resources](/docs/tasks/configure-pod-container/assign-pod-level-resources/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 306,
+        "end_line": 306
+      },
+      {
+        "type": "list_item",
+        "text": "[Assign CPU Resources to Containers and Pods](/docs/tasks/configure-pod-container/assign-cpu-resource/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 307,
+        "end_line": 307
+      },
+      {
+        "type": "list_item",
+        "text": "[Assign Memory Resources to Containers and Pods](/docs/tasks/configure-pod-container/assign-memory-resource/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 308,
+        "end_line": 308
+      }
+    ]
+  }
+}

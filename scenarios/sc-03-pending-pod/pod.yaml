@@ -1,0 +1,37 @@
+# SC-03 Pending Pod — FailedScheduling (spec §4.3 optional extension).
+#
+# Human-triggered by scripts/run-scenario.ps1 -Scenario SC-03.
+#
+# The Pod requests 64 CPUs. The single-node Kind lab cannot satisfy that
+# request, so the scheduler emits a FailedScheduling Event and leaves the Pod
+# Pending with PodScheduled=False / reason=Unschedulable. This is a scheduling
+# incident, not a container failure: no container ever starts.
+#
+# Safety: this manifest does not mutate or drain the node. It creates one Pod
+# that stays Pending. It consumes no CPU because it never runs.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo-sc03-pending
+  namespace: opspilot-lab
+  labels:
+    app.kubernetes.io/name: opspilot-demo
+    app.kubernetes.io/part-of: opspilot
+    opspilot.io/scenario: SC-03
+spec:
+  restartPolicy: Never
+  containers:
+    - name: api
+      image: opspilot/demo-app:s1          # loaded with kind load; never pulled
+      imagePullPolicy: IfNotPresent
+      env:
+        - name: SCENARIO
+          value: healthy
+      resources:
+        requests:
+          # Deliberately unsatisfiable on the single-node lab. The scheduler
+          # records Insufficient cpu; the container does not start.
+          cpu: "64"
+          memory: "128Mi"
+        limits:
+          memory: "256Mi"

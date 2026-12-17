@@ -1,0 +1,504 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-debug-debug-cluster-troubleshoot-kubectl",
+  "topic": "troubleshoot-kubectl",
+  "domain_ids": [
+    "monitoring-and-debugging"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/debug/debug-cluster/troubleshoot-kubectl.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/debug/debug-cluster/troubleshoot-kubectl.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/debug/debug-cluster/troubleshoot-kubectl.md",
+  "git_blob_sha": "3acfc96102637af6d744798ad40a90c1df336090",
+  "size_bytes": 6076,
+  "retrieved_at_utc": "2026-11-20T21:59:10+00:00",
+  "sha256": "643437a9234c139c9ddeed5dec2af4d822c7510bb3b7ef346d27be0aa142b421",
+  "front_matter": {
+    "title": "Troubleshooting kubectl",
+    "content_type": "task",
+    "weight": 10
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Troubleshooting kubectl",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "level": 2,
+        "text": "Verify kubectl setup",
+        "raw_text": "Verify kubectl setup",
+        "heading_path": [
+          "Verify kubectl setup"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "level": 2,
+        "text": "Check kubeconfig",
+        "raw_text": "Check kubeconfig",
+        "heading_path": [
+          "Check kubeconfig"
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "level": 2,
+        "text": "Check VPN connectivity",
+        "raw_text": "Check VPN connectivity",
+        "heading_path": [
+          "Check VPN connectivity"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "level": 2,
+        "text": "Authentication and authorization",
+        "raw_text": "Authentication and authorization",
+        "heading_path": [
+          "Authentication and authorization"
+        ],
+        "start_line": 71,
+        "end_line": 71
+      },
+      {
+        "level": 2,
+        "text": "Verify contexts",
+        "raw_text": "Verify contexts",
+        "heading_path": [
+          "Verify contexts"
+        ],
+        "start_line": 82,
+        "end_line": 82
+      },
+      {
+        "level": 2,
+        "text": "API server and load balancer",
+        "raw_text": "API server and load balancer",
+        "heading_path": [
+          "API server and load balancer"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "level": 2,
+        "text": "TLS problems",
+        "raw_text": "TLS problems",
+        "heading_path": [
+          "TLS problems"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "level": 2,
+        "text": "Verify kubectl helpers",
+        "raw_text": "Verify kubectl helpers",
+        "heading_path": [
+          "Verify kubectl helpers"
+        ],
+        "start_line": 146,
+        "end_line": 146
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This documentation is about investigating and diagnosing\n{{<glossary_tooltip text=\"kubectl\" term_id=\"kubectl\">}} related issues.\nIf you encounter issues accessing `kubectl` or connecting to your cluster, this\ndocument outlines various common scenarios and potential solutions to help\nidentify and address the likely cause.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"kubectl\" term_id=\"kubectl\">}}"
+          }
+        ],
+        "start_line": 9,
+        "end_line": 13
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "list_item",
+        "text": "You need to have a Kubernetes cluster.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "list_item",
+        "text": "You also need to have `kubectl` installed - see [install tools](/docs/tasks/tools/#kubectl)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "paragraph",
+        "text": "Make sure you have installed and configured `kubectl` correctly on your local machine.\nCheck the `kubectl` version to ensure it is up-to-date and compatible with your cluster.",
+        "heading_path": [
+          "Verify kubectl setup"
+        ],
+        "start_line": 24,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "Check kubectl version:",
+        "heading_path": [
+          "Verify kubectl setup"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl version\n",
+        "heading_path": [
+          "Verify kubectl setup"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 29,
+        "end_line": 31
+      },
+      {
+        "type": "paragraph",
+        "text": "You'll see a similar output:",
+        "heading_path": [
+          "Verify kubectl setup"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "code_block",
+        "text": "Client Version: version.Info{Major:\"1\", Minor:\"27\", GitVersion:\"v1.27.4\",GitCommit:\"fa3d7990104d7c1f16943a67f11b154b71f6a132\", GitTreeState:\"clean\",BuildDate:\"2023-07-19T12:20:54Z\", GoVersion:\"go1.20.6\", Compiler:\"gc\", Platform:\"linux/amd64\"}\nKustomize Version: v5.0.1\nServer Version: version.Info{Major:\"1\", Minor:\"27\", GitVersion:\"v1.27.3\",GitCommit:\"25b4e43193bcda6c7328a6d147b1fb73a33f1598\", GitTreeState:\"clean\",BuildDate:\"2023-06-14T09:47:40Z\", GoVersion:\"go1.20.5\", Compiler:\"gc\", Platform:\"linux/amd64\"}\n\n",
+        "heading_path": [
+          "Verify kubectl setup"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 35,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "If you see `Unable to connect to the server: dial tcp <server-ip>:8443: i/o timeout`,\ninstead of `Server Version`, you need to troubleshoot kubectl connectivity with your cluster.",
+        "heading_path": [
+          "Verify kubectl setup"
+        ],
+        "start_line": 42,
+        "end_line": 43
+      },
+      {
+        "type": "paragraph",
+        "text": "Make sure you have installed the kubectl by following the\n[official documentation for installing kubectl](/docs/tasks/tools/#kubectl), and you have\nproperly configured the `$PATH` environment variable.",
+        "heading_path": [
+          "Verify kubectl setup"
+        ],
+        "start_line": 45,
+        "end_line": 47
+      },
+      {
+        "type": "paragraph",
+        "text": "The `kubectl` requires a `kubeconfig` file to connect to a Kubernetes cluster. The\n`kubeconfig` file is usually located under the `~/.kube/config` directory. Make sure\nthat you have a valid `kubeconfig` file. If you don't have a `kubeconfig` file, you can\nobtain it from your Kubernetes administrator, or you can copy it from your Kubernetes\ncontrol plane's `/etc/kubernetes/admin.conf` directory. If you have deployed your\nKubernetes cluster on a cloud platform and lost your `kubeconfig` file, you can\nre-generate it using your cloud provider's tools. Refer the cloud provider's\ndocumentation for re-generating a `kubeconfig` file.",
+        "heading_path": [
+          "Check kubeconfig"
+        ],
+        "start_line": 51,
+        "end_line": 58
+      },
+      {
+        "type": "paragraph",
+        "text": "Check if the `$KUBECONFIG` environment variable is configured correctly. You can set\n`$KUBECONFIG`environment variable or use the `--kubeconfig` parameter with the kubectl\nto specify the directory of a `kubeconfig` file.",
+        "heading_path": [
+          "Check kubeconfig"
+        ],
+        "start_line": 60,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are using a Virtual Private Network (VPN) to access your Kubernetes cluster,\nmake sure that your VPN connection is active and stable. Sometimes, VPN disconnections\ncan lead to connection issues with the cluster. Reconnect to the VPN and try accessing\nthe cluster again.",
+        "heading_path": [
+          "Check VPN connectivity"
+        ],
+        "start_line": 66,
+        "end_line": 69
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are using the token based authentication and the kubectl is returning an error\nregarding the authentication token or authentication server address, validate the\nKubernetes authentication token and the authentication server address are configured\nproperly.",
+        "heading_path": [
+          "Authentication and authorization"
+        ],
+        "start_line": 73,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "If kubectl is returning an error regarding the authorization, make sure that you are\nusing the valid user credentials. And you have the permission to access the resource\nthat you have requested.",
+        "heading_path": [
+          "Authentication and authorization"
+        ],
+        "start_line": 78,
+        "end_line": 80
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes supports [multiple clusters and contexts](/docs/tasks/access-application-cluster/configure-access-multiple-clusters/).\nEnsure that you are using the correct context to interact with your cluster.",
+        "heading_path": [
+          "Verify contexts"
+        ],
+        "start_line": 84,
+        "end_line": 85
+      },
+      {
+        "type": "paragraph",
+        "text": "List available contexts:",
+        "heading_path": [
+          "Verify contexts"
+        ],
+        "start_line": 87,
+        "end_line": 87
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl config get-contexts\n",
+        "heading_path": [
+          "Verify contexts"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 89,
+        "end_line": 91
+      },
+      {
+        "type": "paragraph",
+        "text": "Switch to the appropriate context:",
+        "heading_path": [
+          "Verify contexts"
+        ],
+        "start_line": 93,
+        "end_line": 93
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl config use-context <context-name>\n",
+        "heading_path": [
+          "Verify contexts"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 95,
+        "end_line": 97
+      },
+      {
+        "type": "paragraph",
+        "text": "The {{<glossary_tooltip text=\"kube-apiserver\" term_id=\"kube-apiserver\">}} server is the\ncentral component of a Kubernetes cluster. If the API server or the load balancer that\nruns in front of your API servers is not reachable or not responding, you won't be able\nto interact with the cluster.",
+        "heading_path": [
+          "API server and load balancer"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"kube-apiserver\" term_id=\"kube-apiserver\">}}"
+          }
+        ],
+        "start_line": 101,
+        "end_line": 104
+      },
+      {
+        "type": "paragraph",
+        "text": "Check the if the API server's host is reachable by using `ping` command. Check cluster's\nnetwork connectivity and firewall. If your are using a cloud provider for deploying\nthe cluster, check your cloud provider's health check status for the cluster's\nAPI server.",
+        "heading_path": [
+          "API server and load balancer"
+        ],
+        "start_line": 106,
+        "end_line": 109
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify the status of the load balancer (if used) to ensure it is healthy and forwarding\ntraffic to the API server.",
+        "heading_path": [
+          "API server and load balancer"
+        ],
+        "start_line": 111,
+        "end_line": 112
+      },
+      {
+        "type": "list_item",
+        "text": "Additional tools required - `base64` and `openssl` version 3.0 or above.",
+        "heading_path": [
+          "TLS problems"
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "type": "paragraph",
+        "text": "The Kubernetes API server only serves HTTPS requests by default. In that case TLS problems\nmay occur due to various reasons, such as certificate expiry or chain of trust validity.",
+        "heading_path": [
+          "TLS problems"
+        ],
+        "start_line": 117,
+        "end_line": 118
+      },
+      {
+        "type": "paragraph",
+        "text": "You can find the TLS certificate in the kubeconfig file, located in the `~/.kube/config`\ndirectory. The `certificate-authority` attribute contains the CA certificate and the\n`client-certificate` attribute contains the client certificate.",
+        "heading_path": [
+          "TLS problems"
+        ],
+        "start_line": 120,
+        "end_line": 122
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify the expiry of these certificates:",
+        "heading_path": [
+          "TLS problems"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl config view --flatten --output 'jsonpath={.clusters[0].cluster.certificate-authority-data}' | base64 -d | openssl x509 -noout -dates\n",
+        "heading_path": [
+          "TLS problems"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 126,
+        "end_line": 128
+      },
+      {
+        "type": "paragraph",
+        "text": "output:",
+        "heading_path": [
+          "TLS problems"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "type": "code_block",
+        "text": "notBefore=Feb 13 05:57:47 2024 GMT\nnotAfter=Feb 10 06:02:47 2034 GMT\n",
+        "heading_path": [
+          "TLS problems"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 131,
+        "end_line": 134
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl config view --flatten --output 'jsonpath={.users[0].user.client-certificate-data}'| base64 -d | openssl x509 -noout -dates\n",
+        "heading_path": [
+          "TLS problems"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 136,
+        "end_line": 138
+      },
+      {
+        "type": "paragraph",
+        "text": "output:",
+        "heading_path": [
+          "TLS problems"
+        ],
+        "start_line": 140,
+        "end_line": 140
+      },
+      {
+        "type": "code_block",
+        "text": "notBefore=Feb 13 05:57:47 2024 GMT\nnotAfter=Feb 12 06:02:50 2025 GMT\n",
+        "heading_path": [
+          "TLS problems"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 141,
+        "end_line": 144
+      },
+      {
+        "type": "paragraph",
+        "text": "Some kubectl authentication helpers provide easy access to Kubernetes clusters. If you\nhave used such helpers and are facing connectivity issues, ensure that the necessary\nconfigurations are still present.",
+        "heading_path": [
+          "Verify kubectl helpers"
+        ],
+        "start_line": 148,
+        "end_line": 150
+      },
+      {
+        "type": "paragraph",
+        "text": "Check kubectl configuration for authentication details:",
+        "heading_path": [
+          "Verify kubectl helpers"
+        ],
+        "start_line": 152,
+        "end_line": 152
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl config view\n",
+        "heading_path": [
+          "Verify kubectl helpers"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 154,
+        "end_line": 156
+      },
+      {
+        "type": "paragraph",
+        "text": "If you previously used a helper tool (for example, `kubectl-oidc-login`), ensure that it is still\ninstalled and configured correctly.",
+        "heading_path": [
+          "Verify kubectl helpers"
+        ],
+        "start_line": 158,
+        "end_line": 159
+      }
+    ]
+  }
+}

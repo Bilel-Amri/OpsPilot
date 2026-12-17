@@ -1,0 +1,936 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-administer-cluster-manage-resources-memory-constraint-namespace",
+  "topic": "memory-constraint-namespace",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/administer-cluster/manage-resources/memory-constraint-namespace.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/administer-cluster/manage-resources/memory-constraint-namespace.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/administer-cluster/manage-resources/memory-constraint-namespace.md",
+  "git_blob_sha": "b60e9d21c8b9f4c2e936e8ec6c93a67b1f3bd970",
+  "size_bytes": 9745,
+  "retrieved_at_utc": "2026-11-20T21:55:45+00:00",
+  "sha256": "86fc6b8d7b530dc62d13e3cc51027bb962ed409bf05ad3bbf579235c56caf266",
+  "front_matter": {
+    "title": "Configure Minimum and Maximum Memory Constraints for a Namespace",
+    "content_type": "task",
+    "weight": 30,
+    "description": "Define a range of valid memory resource limits for a namespace, so that every new Pod in that namespace falls within the range you configure."
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 8
+  },
+  "title": "Configure Minimum and Maximum Memory Constraints for a Namespace",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "level": 2,
+        "text": "Create a namespace",
+        "raw_text": "Create a namespace",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "level": 2,
+        "text": "Create a LimitRange and a Pod",
+        "raw_text": "Create a LimitRange and a Pod",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "level": 2,
+        "text": "Attempt to create a Pod that exceeds the maximum memory constraint",
+        "raw_text": "Attempt to create a Pod that exceeds the maximum memory constraint",
+        "heading_path": [
+          "Attempt to create a Pod that exceeds the maximum memory constraint"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "level": 2,
+        "text": "Attempt to create a Pod that does not meet the minimum memory request",
+        "raw_text": "Attempt to create a Pod that does not meet the minimum memory request",
+        "heading_path": [
+          "Attempt to create a Pod that does not meet the minimum memory request"
+        ],
+        "start_line": 151,
+        "end_line": 151
+      },
+      {
+        "level": 2,
+        "text": "Create a Pod that does not specify any memory request or limit",
+        "raw_text": "Create a Pod that does not specify any memory request or limit",
+        "heading_path": [
+          "Create a Pod that does not specify any memory request or limit"
+        ],
+        "start_line": 172,
+        "end_line": 172
+      },
+      {
+        "level": 2,
+        "text": "Enforcement of minimum and maximum memory constraints",
+        "raw_text": "Enforcement of minimum and maximum memory constraints",
+        "heading_path": [
+          "Enforcement of minimum and maximum memory constraints"
+        ],
+        "start_line": 227,
+        "end_line": 227
+      },
+      {
+        "level": 2,
+        "text": "Motivation for minimum and maximum memory constraints",
+        "raw_text": "Motivation for minimum and maximum memory constraints",
+        "heading_path": [
+          "Motivation for minimum and maximum memory constraints"
+        ],
+        "start_line": 240,
+        "end_line": 240
+      },
+      {
+        "level": 2,
+        "text": "Clean up",
+        "raw_text": "Clean up",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 253,
+        "end_line": 253
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 262,
+        "end_line": 262
+      },
+      {
+        "level": 3,
+        "text": "For cluster administrators",
+        "raw_text": "For cluster administrators",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 265,
+        "end_line": 265
+      },
+      {
+        "level": 3,
+        "text": "For app developers",
+        "raw_text": "For app developers",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For app developers"
+        ],
+        "start_line": 279,
+        "end_line": 279
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to set minimum and maximum values for memory used by containers\nrunning in a {{< glossary_tooltip text=\"namespace\" term_id=\"namespace\" >}}. \nYou specify minimum and maximum memory values in a\n[LimitRange](/docs/reference/kubernetes-api/policy-resources/limit-range-v1/)\nobject. If a Pod does not meet the constraints imposed by the LimitRange,\nit cannot be created in the namespace.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"namespace\" term_id=\"namespace\" >}}"
+          }
+        ],
+        "start_line": 13,
+        "end_line": 18
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "You must have access to create namespaces in your cluster.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "Each node in your cluster must have at least 1 GiB of memory available for Pods.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a namespace so that the resources you create in this exercise are\nisolated from the rest of your cluster.",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "start_line": 35,
+        "end_line": 36
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create namespace constraints-mem-example\n",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 38,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's an example manifest for a LimitRange:",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"admin/resource/memory-constraints.yaml\" %}}",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"admin/resource/memory-constraints.yaml\" %}}"
+          }
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the LimitRange:",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "start_line": 48,
+        "end_line": 48
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/admin/resource/memory-constraints.yaml --namespace=constraints-mem-example\n",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 50,
+        "end_line": 52
+      },
+      {
+        "type": "paragraph",
+        "text": "View detailed information about the LimitRange:",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get limitrange mem-min-max-demo-lr --namespace=constraints-mem-example --output=yaml\n",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 56,
+        "end_line": 58
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows the minimum and maximum memory constraints as expected. But\nnotice that even though you didn't specify default values in the configuration\nfile for the LimitRange, they were created automatically.",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "start_line": 60,
+        "end_line": 62
+      },
+      {
+        "type": "code_block",
+        "text": "  limits:\n  - default:\n      memory: 1Gi\n    defaultRequest:\n      memory: 1Gi\n    max:\n      memory: 1Gi\n    min:\n      memory: 500Mi\n    type: Container\n",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "info": "",
+        "start_line": 64,
+        "end_line": 75
+      },
+      {
+        "type": "paragraph",
+        "text": "Now whenever you define a Pod within the constraints-mem-example namespace, Kubernetes\nperforms these steps:",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "start_line": 77,
+        "end_line": 78
+      },
+      {
+        "type": "list_item",
+        "text": "If any container in that Pod does not specify its own memory request and limit, \nthe control plane assigns the default memory request and limit to that container.",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "start_line": 80,
+        "end_line": 81
+      },
+      {
+        "type": "list_item",
+        "text": "Verify that every container in that Pod requests at least 500 MiB of memory.",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "start_line": 83,
+        "end_line": 83
+      },
+      {
+        "type": "list_item",
+        "text": "Verify that every container in that Pod requests no more than 1024 MiB (1 GiB)\nof memory.",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "start_line": 85,
+        "end_line": 86
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's a manifest for a Pod that has one container. Within the Pod spec, the sole\ncontainer specifies a memory request of 600 MiB and a memory limit of 800 MiB. These satisfy the\nminimum and maximum memory constraints imposed by the LimitRange.",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "start_line": 88,
+        "end_line": 90
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"admin/resource/memory-constraints-pod.yaml\" %}}",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"admin/resource/memory-constraints-pod.yaml\" %}}"
+          }
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/admin/resource/memory-constraints-pod.yaml --namespace=constraints-mem-example\n",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 96,
+        "end_line": 98
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the Pod is running and that its container is healthy:",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "start_line": 100,
+        "end_line": 100
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod constraints-mem-demo --namespace=constraints-mem-example\n",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 102,
+        "end_line": 104
+      },
+      {
+        "type": "paragraph",
+        "text": "View detailed information about the Pod:",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "start_line": 106,
+        "end_line": 106
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod constraints-mem-demo --output=yaml --namespace=constraints-mem-example\n",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 108,
+        "end_line": 110
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the container within that Pod has a memory request of 600 MiB and\na memory limit of 800 MiB. These satisfy the constraints imposed by the LimitRange for\nthis namespace:",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "start_line": 112,
+        "end_line": 114
+      },
+      {
+        "type": "code_block",
+        "text": "resources:\n  limits:\n     memory: 800Mi\n  requests:\n    memory: 600Mi\n",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 116,
+        "end_line": 122
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete your Pod:",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pod constraints-mem-demo --namespace=constraints-mem-example\n",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 126,
+        "end_line": 128
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's a manifest for a Pod that has one container. The container specifies a\nmemory request of 800 MiB and a memory limit of 1.5 GiB.",
+        "heading_path": [
+          "Attempt to create a Pod that exceeds the maximum memory constraint"
+        ],
+        "start_line": 132,
+        "end_line": 133
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"admin/resource/memory-constraints-pod-2.yaml\" %}}",
+        "heading_path": [
+          "Attempt to create a Pod that exceeds the maximum memory constraint"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"admin/resource/memory-constraints-pod-2.yaml\" %}}"
+          }
+        ],
+        "start_line": 135,
+        "end_line": 135
+      },
+      {
+        "type": "paragraph",
+        "text": "Attempt to create the Pod:",
+        "heading_path": [
+          "Attempt to create a Pod that exceeds the maximum memory constraint"
+        ],
+        "start_line": 137,
+        "end_line": 137
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/admin/resource/memory-constraints-pod-2.yaml --namespace=constraints-mem-example\n",
+        "heading_path": [
+          "Attempt to create a Pod that exceeds the maximum memory constraint"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 139,
+        "end_line": 141
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the Pod does not get created, because it defines a container that\nrequests more memory than is allowed:",
+        "heading_path": [
+          "Attempt to create a Pod that exceeds the maximum memory constraint"
+        ],
+        "start_line": 143,
+        "end_line": 144
+      },
+      {
+        "type": "code_block",
+        "text": "Error from server (Forbidden): error when creating \"examples/admin/resource/memory-constraints-pod-2.yaml\":\npods \"constraints-mem-demo-2\" is forbidden: maximum memory usage per Container is 1Gi, but limit is 1536Mi.\n",
+        "heading_path": [
+          "Attempt to create a Pod that exceeds the maximum memory constraint"
+        ],
+        "info": "",
+        "start_line": 146,
+        "end_line": 149
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's a manifest for a Pod that has one container. That container specifies a\nmemory request of 100 MiB and a memory limit of 800 MiB.",
+        "heading_path": [
+          "Attempt to create a Pod that does not meet the minimum memory request"
+        ],
+        "start_line": 153,
+        "end_line": 154
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"admin/resource/memory-constraints-pod-3.yaml\" %}}",
+        "heading_path": [
+          "Attempt to create a Pod that does not meet the minimum memory request"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"admin/resource/memory-constraints-pod-3.yaml\" %}}"
+          }
+        ],
+        "start_line": 156,
+        "end_line": 156
+      },
+      {
+        "type": "paragraph",
+        "text": "Attempt to create the Pod:",
+        "heading_path": [
+          "Attempt to create a Pod that does not meet the minimum memory request"
+        ],
+        "start_line": 158,
+        "end_line": 158
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/admin/resource/memory-constraints-pod-3.yaml --namespace=constraints-mem-example\n",
+        "heading_path": [
+          "Attempt to create a Pod that does not meet the minimum memory request"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 160,
+        "end_line": 162
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the Pod does not get created, because it defines a container\nthat requests less memory than the enforced minimum:",
+        "heading_path": [
+          "Attempt to create a Pod that does not meet the minimum memory request"
+        ],
+        "start_line": 164,
+        "end_line": 165
+      },
+      {
+        "type": "code_block",
+        "text": "Error from server (Forbidden): error when creating \"examples/admin/resource/memory-constraints-pod-3.yaml\":\npods \"constraints-mem-demo-3\" is forbidden: minimum memory usage per Container is 500Mi, but request is 100Mi.\n",
+        "heading_path": [
+          "Attempt to create a Pod that does not meet the minimum memory request"
+        ],
+        "info": "",
+        "start_line": 167,
+        "end_line": 170
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's a manifest for a Pod that has one container. The container does not\nspecify a memory request, and it does not specify a memory limit.",
+        "heading_path": [
+          "Create a Pod that does not specify any memory request or limit"
+        ],
+        "start_line": 174,
+        "end_line": 175
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"admin/resource/memory-constraints-pod-4.yaml\" %}}",
+        "heading_path": [
+          "Create a Pod that does not specify any memory request or limit"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"admin/resource/memory-constraints-pod-4.yaml\" %}}"
+          }
+        ],
+        "start_line": 177,
+        "end_line": 177
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "Create a Pod that does not specify any memory request or limit"
+        ],
+        "start_line": 179,
+        "end_line": 179
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/admin/resource/memory-constraints-pod-4.yaml --namespace=constraints-mem-example\n",
+        "heading_path": [
+          "Create a Pod that does not specify any memory request or limit"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 181,
+        "end_line": 183
+      },
+      {
+        "type": "paragraph",
+        "text": "View detailed information about the Pod:",
+        "heading_path": [
+          "Create a Pod that does not specify any memory request or limit"
+        ],
+        "start_line": 185,
+        "end_line": 185
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod constraints-mem-demo-4 --namespace=constraints-mem-example --output=yaml\n",
+        "heading_path": [
+          "Create a Pod that does not specify any memory request or limit"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 187,
+        "end_line": 189
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the Pod's only container has a memory request of 1 GiB and a memory limit of 1 GiB.\nHow did that container get those values?",
+        "heading_path": [
+          "Create a Pod that does not specify any memory request or limit"
+        ],
+        "start_line": 191,
+        "end_line": 192
+      },
+      {
+        "type": "code_block",
+        "text": "resources:\n  limits:\n    memory: 1Gi\n  requests:\n    memory: 1Gi\n",
+        "heading_path": [
+          "Create a Pod that does not specify any memory request or limit"
+        ],
+        "info": "",
+        "start_line": 194,
+        "end_line": 200
+      },
+      {
+        "type": "paragraph",
+        "text": "Because your Pod did not define any memory request and limit for that container, the cluster\napplied a\n[default memory request and limit](/docs/tasks/administer-cluster/manage-resources/memory-default-namespace/)\nfrom the LimitRange.",
+        "heading_path": [
+          "Create a Pod that does not specify any memory request or limit"
+        ],
+        "start_line": 202,
+        "end_line": 205
+      },
+      {
+        "type": "paragraph",
+        "text": "This means that the definition of that Pod shows those values. You can check it using\n`kubectl describe`:",
+        "heading_path": [
+          "Create a Pod that does not specify any memory request or limit"
+        ],
+        "start_line": 207,
+        "end_line": 208
+      },
+      {
+        "type": "code_block",
+        "text": "# Look for the \"Requests:\" section of the output\nkubectl describe pod constraints-mem-demo-4 --namespace=constraints-mem-example\n",
+        "heading_path": [
+          "Create a Pod that does not specify any memory request or limit"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 210,
+        "end_line": 213
+      },
+      {
+        "type": "paragraph",
+        "text": "At this point, your Pod might be running or it might not be running. Recall that a prerequisite\nfor this task is that your Nodes have at least 1 GiB of memory. If each of your Nodes has only\n1 GiB of memory, then there is not enough allocatable memory on any Node to accommodate a memory\nrequest of 1 GiB. If you happen to be using Nodes with 2 GiB of memory, then you probably have\nenough space to accommodate the 1 GiB request.",
+        "heading_path": [
+          "Create a Pod that does not specify any memory request or limit"
+        ],
+        "start_line": 215,
+        "end_line": 219
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete your Pod:",
+        "heading_path": [
+          "Create a Pod that does not specify any memory request or limit"
+        ],
+        "start_line": 221,
+        "end_line": 221
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pod constraints-mem-demo-4 --namespace=constraints-mem-example\n",
+        "heading_path": [
+          "Create a Pod that does not specify any memory request or limit"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 223,
+        "end_line": 225
+      },
+      {
+        "type": "paragraph",
+        "text": "The maximum and minimum memory constraints imposed on a namespace by a LimitRange are enforced only\nwhen a Pod is created or updated. If you change the LimitRange, it does not affect\nPods that were created previously.",
+        "heading_path": [
+          "Enforcement of minimum and maximum memory constraints"
+        ],
+        "start_line": 229,
+        "end_line": 231
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nWhen using [in-place Pod resize](/docs/tasks/configure-pod-container/resize-container-resources/),\nthe memory constraints are also enforced. If a resize would cause the Pod's memory values\nto violate the LimitRange constraints (either exceeding the maximum or falling below the minimum),\nthe resize will be rejected and the Pod's resources remain at their previous values.\n{{< /note >}}",
+        "heading_path": [
+          "Enforcement of minimum and maximum memory constraints"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 233,
+        "end_line": 238
+      },
+      {
+        "type": "paragraph",
+        "text": "As a cluster administrator, you might want to impose restrictions on the amount of memory that Pods can use.\nFor example:",
+        "heading_path": [
+          "Motivation for minimum and maximum memory constraints"
+        ],
+        "start_line": 242,
+        "end_line": 243
+      },
+      {
+        "type": "list_item",
+        "text": "Each Node in a cluster has 2 GiB of memory. You do not want to accept any Pod that requests\nmore than 2 GiB of memory, because no Node in the cluster can support the request.",
+        "heading_path": [
+          "Motivation for minimum and maximum memory constraints"
+        ],
+        "start_line": 245,
+        "end_line": 246
+      },
+      {
+        "type": "list_item",
+        "text": "A cluster is shared by your production and development departments.\nYou want to allow production workloads to consume up to 8 GiB of memory, but\nyou want development workloads to be limited to 512 MiB. You create separate namespaces\nfor production and development, and you apply memory constraints to each namespace.",
+        "heading_path": [
+          "Motivation for minimum and maximum memory constraints"
+        ],
+        "start_line": 248,
+        "end_line": 251
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete your namespace:",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 255,
+        "end_line": 255
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete namespace constraints-mem-example\n",
+        "heading_path": [
+          "Clean up"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 257,
+        "end_line": 259
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Default Memory Requests and Limits for a Namespace](/docs/tasks/administer-cluster/manage-resources/memory-default-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 267,
+        "end_line": 267
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Default CPU Requests and Limits for a Namespace](/docs/tasks/administer-cluster/manage-resources/cpu-default-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 269,
+        "end_line": 269
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Minimum and Maximum CPU Constraints for a Namespace](/docs/tasks/administer-cluster/manage-resources/cpu-constraint-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 271,
+        "end_line": 271
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Memory and CPU Quotas for a Namespace](/docs/tasks/administer-cluster/manage-resources/quota-memory-cpu-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 273,
+        "end_line": 273
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure a Pod Quota for a Namespace](/docs/tasks/administer-cluster/manage-resources/quota-pod-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 275,
+        "end_line": 275
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Quotas for API Objects](/docs/tasks/administer-cluster/quota-api-object/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 277,
+        "end_line": 277
+      },
+      {
+        "type": "list_item",
+        "text": "[Assign Memory Resources to Containers and Pods](/docs/tasks/configure-pod-container/assign-memory-resource/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For app developers"
+        ],
+        "start_line": 281,
+        "end_line": 281
+      },
+      {
+        "type": "list_item",
+        "text": "[Assign CPU Resources to Containers and Pods](/docs/tasks/configure-pod-container/assign-cpu-resource/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For app developers"
+        ],
+        "start_line": 283,
+        "end_line": 283
+      },
+      {
+        "type": "list_item",
+        "text": "[Assign Pod-level CPU and memory resources](/docs/tasks/configure-pod-container/assign-pod-level-resources/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For app developers"
+        ],
+        "start_line": 285,
+        "end_line": 285
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Quality of Service for Pods](/docs/tasks/configure-pod-container/quality-service-pod/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For app developers"
+        ],
+        "start_line": 287,
+        "end_line": 287
+      }
+    ]
+  }
+}

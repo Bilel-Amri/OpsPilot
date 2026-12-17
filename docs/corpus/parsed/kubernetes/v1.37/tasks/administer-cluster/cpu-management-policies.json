@@ -1,0 +1,610 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-administer-cluster-cpu-management-policies",
+  "topic": "cpu-management-policies",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/administer-cluster/cpu-management-policies.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/administer-cluster/cpu-management-policies.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/administer-cluster/cpu-management-policies.md",
+  "git_blob_sha": "e6da6925e0ed8a9709a04d0e379b39e08acddba8",
+  "size_bytes": 9290,
+  "retrieved_at_utc": "2026-11-20T21:58:25+00:00",
+  "sha256": "747eb05fd900d646ab7ccfea1207a057092cc4bc722a09caabc327fac04db3eb",
+  "front_matter": {
+    "title": "Control CPU Management Policies on the Node",
+    "reviewers": [
+      "sjenning",
+      "ConnorDoyle",
+      "balajismaniam"
+    ],
+    "content_type": "task",
+    "min-kubernetes-server-version": "v1.26",
+    "weight": 140
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 11
+  },
+  "title": "Control CPU Management Policies on the Node",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "level": 2,
+        "text": "Configuring CPU management policies",
+        "raw_text": "Configuring CPU management policies",
+        "heading_path": [
+          "Configuring CPU management policies"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "level": 2,
+        "text": "Windows Support",
+        "raw_text": "Windows Support",
+        "heading_path": [
+          "Windows Support"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "level": 2,
+        "text": "Configuration",
+        "raw_text": "Configuration",
+        "heading_path": [
+          "Configuration"
+        ],
+        "start_line": 62,
+        "end_line": 62
+      },
+      {
+        "level": 2,
+        "text": "Changing the CPU Manager Policy",
+        "raw_text": "Changing the CPU Manager Policy",
+        "heading_path": [
+          "Changing the CPU Manager Policy"
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "level": 3,
+        "text": "`none` policy configuration",
+        "raw_text": "`none` policy configuration",
+        "heading_path": [
+          "Changing the CPU Manager Policy",
+          "`none` policy configuration"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      },
+      {
+        "level": 3,
+        "text": "`static` policy configuration",
+        "raw_text": "`static` policy configuration",
+        "heading_path": [
+          "Changing the CPU Manager Policy",
+          "`static` policy configuration"
+        ],
+        "start_line": 122,
+        "end_line": 122
+      },
+      {
+        "level": 3,
+        "text": "Static policy options",
+        "raw_text": "Static policy options {#cpu-policy-static--options}",
+        "heading_path": [
+          "Changing the CPU Manager Policy",
+          "Static policy options"
+        ],
+        "anchor_id": "cpu-policy-static--options",
+        "start_line": 145,
+        "end_line": 145
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 188,
+        "end_line": 188
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.26\" state=\"stable\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.26\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes keeps many aspects of how pods execute on nodes abstracted\nfrom the user. This is by design.  However, some workloads require\nstronger guarantees in terms of latency and/or performance in order to operate\nacceptably. The kubelet provides methods to enable more complex workload\nplacement policies while keeping the abstraction free from explicit placement\ndirectives.",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 22
+      },
+      {
+        "type": "paragraph",
+        "text": "For detailed information on resource management, please refer to the\n[Resource Management for Pods and Containers](/docs/concepts/configuration/manage-resources-containers)\ndocumentation.",
+        "heading_path": [],
+        "start_line": 24,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "For detailed information on how the kubelet implements resource management, please refer to the\n[Node ResourceManagers](/docs/concepts/policy/node-resource-managers) documentation.",
+        "heading_path": [],
+        "start_line": 28,
+        "end_line": 29
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are running an older version of Kubernetes, please look at the documentation for the version you are actually running.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, the kubelet uses [CFS quota](https://en.wikipedia.org/wiki/Completely_Fair_Scheduler)\nto enforce pod CPU limits.  When the node runs many CPU-bound pods,\nthe workload can move to different CPU cores depending on\nwhether the pod is throttled and which CPU cores are available at\nscheduling time. Many workloads are not sensitive to this migration and thus\nwork fine without any intervention.",
+        "heading_path": [
+          "Configuring CPU management policies"
+        ],
+        "start_line": 43,
+        "end_line": 48
+      },
+      {
+        "type": "paragraph",
+        "text": "However, in workloads where CPU cache affinity and scheduling latency\nsignificantly affect workload performance, the kubelet allows alternative CPU\nmanagement policies to determine some placement preferences on the node.",
+        "heading_path": [
+          "Configuring CPU management policies"
+        ],
+        "start_line": 50,
+        "end_line": 52
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"WindowsCPUAndMemoryAffinity\" >}}",
+        "heading_path": [
+          "Windows Support"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"WindowsCPUAndMemoryAffinity\" >}}"
+          }
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "CPU Manager support can be enabled on Windows by using the `WindowsCPUAndMemoryAffinity` feature gate\nand it requires support in the container runtime.\nOnce the feature gate is enabled, follow the steps below to configure the [CPU manager policy](#configuration).",
+        "heading_path": [
+          "Windows Support"
+        ],
+        "start_line": 58,
+        "end_line": 60
+      },
+      {
+        "type": "paragraph",
+        "text": "The CPU Manager policy is set with the `--cpu-manager-policy` kubelet\nflag or the `cpuManagerPolicy` field in [KubeletConfiguration](/docs/reference/config-api/kubelet-config.v1beta1/).\nThere are two supported policies:",
+        "heading_path": [
+          "Configuration"
+        ],
+        "start_line": 64,
+        "end_line": 66
+      },
+      {
+        "type": "list_item",
+        "text": "[`none`](#none-policy): the default policy.",
+        "heading_path": [
+          "Configuration"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "type": "list_item",
+        "text": "[`static`](#static-policy): allows pods with certain resource characteristics to be\ngranted increased CPU affinity and exclusivity on the node.",
+        "heading_path": [
+          "Configuration"
+        ],
+        "start_line": 69,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "The CPU manager periodically writes resource updates through the CRI in\norder to reconcile in-memory CPU assignments with cgroupfs. The reconcile\nfrequency is set through a new Kubelet configuration value\n`--cpu-manager-reconcile-period`. If not specified, it defaults to the same\nduration as `--node-status-update-frequency`.",
+        "heading_path": [
+          "Configuration"
+        ],
+        "start_line": 72,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "The behavior of the static policy can be fine-tuned using the `--cpu-manager-policy-options` flag.\nThe flag takes a comma-separated list of `key=value` policy options.\nIf you disable the `CPUManagerPolicyOptions`\n[feature gate](/docs/reference/command-line-tools-reference/feature-gates/)\nthen you cannot fine-tune CPU manager policies. In that case, the CPU manager\noperates only using its default settings.",
+        "heading_path": [
+          "Configuration"
+        ],
+        "start_line": 78,
+        "end_line": 83
+      },
+      {
+        "type": "paragraph",
+        "text": "In addition to the top-level `CPUManagerPolicyOptions` feature gate, the policy options are split\ninto two groups: alpha quality (hidden by default) and beta quality (visible by default).\nThe groups are guarded respectively by the `CPUManagerPolicyAlphaOptions`\nand `CPUManagerPolicyBetaOptions` feature gates. Diverging from the Kubernetes standard, these\nfeature gates guard groups of options, because it would have been too cumbersome to add a feature\ngate for each individual option.",
+        "heading_path": [
+          "Configuration"
+        ],
+        "start_line": 85,
+        "end_line": 90
+      },
+      {
+        "type": "paragraph",
+        "text": "Since the CPU manager policy can only be applied when kubelet spawns new pods, simply changing from\n\"none\" to \"static\" won't apply to existing pods. So in order to properly change the CPU manager\npolicy on a node, perform the following steps:",
+        "heading_path": [
+          "Changing the CPU Manager Policy"
+        ],
+        "start_line": 94,
+        "end_line": 96
+      },
+      {
+        "type": "list_item",
+        "text": "[Drain](/docs/tasks/administer-cluster/safely-drain-node) the node.",
+        "heading_path": [
+          "Changing the CPU Manager Policy"
+        ],
+        "start_line": 98,
+        "end_line": 98
+      },
+      {
+        "type": "list_item",
+        "text": "Stop kubelet.",
+        "heading_path": [
+          "Changing the CPU Manager Policy"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "type": "list_item",
+        "text": "Remove the old CPU manager state file. The path to this file is\n`/var/lib/kubelet/cpu_manager_state` by default. This clears the state maintained by the\nCPUManager so that the cpu-sets set up by the new policy won’t conflict with it.",
+        "heading_path": [
+          "Changing the CPU Manager Policy"
+        ],
+        "start_line": 100,
+        "end_line": 102
+      },
+      {
+        "type": "list_item",
+        "text": "Edit the kubelet configuration to change the CPU manager policy to the desired value.",
+        "heading_path": [
+          "Changing the CPU Manager Policy"
+        ],
+        "start_line": 103,
+        "end_line": 103
+      },
+      {
+        "type": "list_item",
+        "text": "Start kubelet.",
+        "heading_path": [
+          "Changing the CPU Manager Policy"
+        ],
+        "start_line": 104,
+        "end_line": 104
+      },
+      {
+        "type": "paragraph",
+        "text": "Repeat this process for every node that needs its CPU manager policy changed. Skipping this\nprocess will result in kubelet crashlooping with the following error:",
+        "heading_path": [
+          "Changing the CPU Manager Policy"
+        ],
+        "start_line": 106,
+        "end_line": 107
+      },
+      {
+        "type": "code_block",
+        "text": "could not restore state from checkpoint: configured policy \"static\" differs from state checkpoint policy \"none\", please drain this node and delete the CPU manager checkpoint file \"/var/lib/kubelet/cpu_manager_state\" before restarting Kubelet\n",
+        "heading_path": [
+          "Changing the CPU Manager Policy"
+        ],
+        "info": "",
+        "start_line": 109,
+        "end_line": 111
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nif the set of online CPUs changes on the node, the node must be drained and CPU manager manually reset by deleting the\nstate file `cpu_manager_state` in the kubelet root directory.\n{{< /note >}}",
+        "heading_path": [
+          "Changing the CPU Manager Policy"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 113,
+        "end_line": 116
+      },
+      {
+        "type": "paragraph",
+        "text": "This policy has no extra configuration items.",
+        "heading_path": [
+          "Changing the CPU Manager Policy",
+          "`none` policy configuration"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "paragraph",
+        "text": "This policy manages a shared pool of CPUs that initially contains all CPUs in the\nnode. The amount of exclusively allocatable CPUs is equal to the total\nnumber of CPUs in the node minus any CPU reservations by the kubelet `--kube-reserved` or\n`--system-reserved` options. From 1.17, the CPU reservation list can be specified\nexplicitly by kubelet `--reserved-cpus` option. The explicit CPU list specified by\n`--reserved-cpus` takes precedence over the CPU reservation specified by\n`--kube-reserved` and `--system-reserved`. CPUs reserved by these options are taken, in\ninteger quantity, from the initial shared pool in ascending order by physical\ncore ID.  This shared pool is the set of CPUs on which any containers in\n`BestEffort` and `Burstable` pods run. Containers in `Guaranteed` pods with fractional\nCPU `requests` also run on CPUs in the shared pool. Only containers that are\nboth part of a `Guaranteed` pod and have integer CPU `requests` are assigned\nexclusive CPUs.",
+        "heading_path": [
+          "Changing the CPU Manager Policy",
+          "`static` policy configuration"
+        ],
+        "start_line": 124,
+        "end_line": 136
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe kubelet requires a CPU reservation greater than zero be made\nusing either `--kube-reserved` and/or `--system-reserved` or `--reserved-cpus` when\nthe static policy is enabled. This is because zero CPU reservation would allow the shared\npool to become empty.\n{{< /note >}}",
+        "heading_path": [
+          "Changing the CPU Manager Policy",
+          "`static` policy configuration"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 138,
+        "end_line": 143
+      },
+      {
+        "type": "paragraph",
+        "text": "You can toggle groups of options on and off based upon their maturity level\nusing the following feature gates:",
+        "heading_path": [
+          "Changing the CPU Manager Policy",
+          "Static policy options"
+        ],
+        "start_line": 147,
+        "end_line": 148
+      },
+      {
+        "type": "list_item",
+        "text": "`CPUManagerPolicyBetaOptions` default enabled. Disable to hide beta-level options.",
+        "heading_path": [
+          "Changing the CPU Manager Policy",
+          "Static policy options"
+        ],
+        "start_line": 149,
+        "end_line": 149
+      },
+      {
+        "type": "list_item",
+        "text": "`CPUManagerPolicyAlphaOptions` default disabled. Enable to show alpha-level options.\nYou will still have to enable each option using the `CPUManagerPolicyOptions` kubelet option.",
+        "heading_path": [
+          "Changing the CPU Manager Policy",
+          "Static policy options"
+        ],
+        "start_line": 150,
+        "end_line": 151
+      },
+      {
+        "type": "paragraph",
+        "text": "The following policy options exist for the static `CPUManager` policy:",
+        "heading_path": [
+          "Changing the CPU Manager Policy",
+          "Static policy options"
+        ],
+        "start_line": 153,
+        "end_line": 153
+      },
+      {
+        "type": "list_item",
+        "text": "`full-pcpus-only` (GA, visible by default) (1.33 or higher)",
+        "heading_path": [
+          "Changing the CPU Manager Policy",
+          "Static policy options"
+        ],
+        "start_line": 154,
+        "end_line": 154
+      },
+      {
+        "type": "list_item",
+        "text": "`distribute-cpus-across-numa` (beta, visible by default) (1.33 or higher)",
+        "heading_path": [
+          "Changing the CPU Manager Policy",
+          "Static policy options"
+        ],
+        "start_line": 155,
+        "end_line": 155
+      },
+      {
+        "type": "list_item",
+        "text": "`align-by-socket` (alpha, hidden by default) (1.25 or higher)",
+        "heading_path": [
+          "Changing the CPU Manager Policy",
+          "Static policy options"
+        ],
+        "start_line": 156,
+        "end_line": 156
+      },
+      {
+        "type": "list_item",
+        "text": "`distribute-cpus-across-cores` (alpha, hidden by default) (1.31 or higher)",
+        "heading_path": [
+          "Changing the CPU Manager Policy",
+          "Static policy options"
+        ],
+        "start_line": 157,
+        "end_line": 157
+      },
+      {
+        "type": "list_item",
+        "text": "`strict-cpu-reservation` (GA, visible by default) (1.35 or higher)",
+        "heading_path": [
+          "Changing the CPU Manager Policy",
+          "Static policy options"
+        ],
+        "start_line": 158,
+        "end_line": 158
+      },
+      {
+        "type": "list_item",
+        "text": "`prefer-align-cpus-by-uncorecache` (GA, visible by default) (1.36 or higher)",
+        "heading_path": [
+          "Changing the CPU Manager Policy",
+          "Static policy options"
+        ],
+        "start_line": 159,
+        "end_line": 159
+      },
+      {
+        "type": "paragraph",
+        "text": "The `full-pcpus-only` option can be enabled by adding `full-pcpus-only=true` to\nthe CPUManager policy options.\nLikewise, the `distribute-cpus-across-numa` option can be enabled by adding\n`distribute-cpus-across-numa=true` to the CPUManager policy options.\nWhen both are set, they are \"additive\" in the sense that CPUs will be\ndistributed across NUMA nodes in chunks of full-pcpus rather than individual\ncores.\nThe `align-by-socket` policy option can be enabled by adding `align-by-socket=true`\nto the `CPUManager` policy options. It is also additive to the `full-pcpus-only`\nand `distribute-cpus-across-numa` policy options.",
+        "heading_path": [
+          "Changing the CPU Manager Policy",
+          "Static policy options"
+        ],
+        "start_line": 161,
+        "end_line": 170
+      },
+      {
+        "type": "paragraph",
+        "text": "The `distribute-cpus-across-cores` option can be enabled by adding\n`distribute-cpus-across-cores=true` to the `CPUManager` policy options.\nIt cannot be used with `full-pcpus-only` or `distribute-cpus-across-numa` policy\noptions together at this moment.",
+        "heading_path": [
+          "Changing the CPU Manager Policy",
+          "Static policy options"
+        ],
+        "start_line": 172,
+        "end_line": 175
+      },
+      {
+        "type": "paragraph",
+        "text": "The `strict-cpu-reservation` option can be enabled by adding `strict-cpu-reservation=true` to\nthe CPUManager policy options followed by removing the `/var/lib/kubelet/cpu_manager_state` file and restart kubelet.",
+        "heading_path": [
+          "Changing the CPU Manager Policy",
+          "Static policy options"
+        ],
+        "start_line": 177,
+        "end_line": 178
+      },
+      {
+        "type": "paragraph",
+        "text": "The `prefer-align-cpus-by-uncorecache` option can be enabled by adding the\n`prefer-align-cpus-by-uncorecache` to the `CPUManager` policy options. If \nincompatible options are used, the kubelet will fail to start with the error \nexplained in the logs.",
+        "heading_path": [
+          "Changing the CPU Manager Policy",
+          "Static policy options"
+        ],
+        "start_line": 180,
+        "end_line": 183
+      },
+      {
+        "type": "paragraph",
+        "text": "For mode detail about the behavior of the individual options you can configure, please refer to the\n[Node ResourceManagers](/docs/concepts/policy/node-resource-managers) documentation.",
+        "heading_path": [
+          "Changing the CPU Manager Policy",
+          "Static policy options"
+        ],
+        "start_line": 185,
+        "end_line": 186
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [Pod-level resource managers](/docs/concepts/resource-management/resource-managers/#pod-level-resource-managers).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 190,
+        "end_line": 190
+      }
+    ]
+  }
+}

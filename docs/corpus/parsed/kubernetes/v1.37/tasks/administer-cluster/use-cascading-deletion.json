@@ -1,0 +1,629 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-administer-cluster-use-cascading-deletion",
+  "topic": "use-cascading-deletion",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/administer-cluster/use-cascading-deletion.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/administer-cluster/use-cascading-deletion.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/administer-cluster/use-cascading-deletion.md",
+  "git_blob_sha": "5a5ad45ebf9447ec81c81c4a36422a4a3d06918e",
+  "size_bytes": 6146,
+  "retrieved_at_utc": "2026-11-20T21:58:47+00:00",
+  "sha256": "207e85f78c54c12e260338563340aa20d15a2f1dbecbd6325ddcb686c86b0952",
+  "front_matter": {
+    "title": "Use Cascading Deletion in a Cluster",
+    "content_type": "task",
+    "weight": 360
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Use Cascading Deletion in a Cluster",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "level": 2,
+        "text": "Check owner references on your pods",
+        "raw_text": "Check owner references on your pods",
+        "heading_path": [
+          "Check owner references on your pods"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "level": 2,
+        "text": "Use foreground cascading deletion",
+        "raw_text": "Use foreground cascading deletion {#use-foreground-cascading-deletion}",
+        "heading_path": [
+          "Use foreground cascading deletion"
+        ],
+        "anchor_id": "use-foreground-cascading-deletion",
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "level": 2,
+        "text": "Use background cascading deletion",
+        "raw_text": "Use background cascading deletion {#use-background-cascading-deletion}",
+        "heading_path": [
+          "Use background cascading deletion"
+        ],
+        "anchor_id": "use-background-cascading-deletion",
+        "start_line": 100,
+        "end_line": 100
+      },
+      {
+        "level": 2,
+        "text": "Delete owner objects and orphan dependents",
+        "raw_text": "Delete owner objects and orphan dependents {#set-orphan-deletion-policy}",
+        "heading_path": [
+          "Delete owner objects and orphan dependents"
+        ],
+        "anchor_id": "set-orphan-deletion-policy",
+        "start_line": 154,
+        "end_line": 154
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 210,
+        "end_line": 210
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!--overview-->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows you how to specify the type of\n[cascading deletion](/docs/concepts/architecture/garbage-collection/#cascading-deletion)\nto use in your cluster during {{<glossary_tooltip text=\"garbage collection\" term_id=\"garbage-collection\">}}.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"garbage collection\" term_id=\"garbage-collection\">}}"
+          }
+        ],
+        "start_line": 9,
+        "end_line": 11
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "You also need to [create a sample Deployment](/docs/tasks/run-application/run-stateless-application-deployment/#creating-and-exploring-an-nginx-deployment) \nto experiment with the different types of cascading deletion. You will need to\nrecreate the Deployment for each type.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 17,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "Check that the `ownerReferences` field is present on your pods:",
+        "heading_path": [
+          "Check owner references on your pods"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l app=nginx --output=yaml\n",
+        "heading_path": [
+          "Check owner references on your pods"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 25,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "The output has an `ownerReferences` field similar to this:",
+        "heading_path": [
+          "Check owner references on your pods"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\n    ...\n    ownerReferences:\n    - apiVersion: apps/v1\n      blockOwnerDeletion: true\n      controller: true\n      kind: ReplicaSet\n      name: nginx-deployment-6b474476c4\n      uid: 4fdcd81c-bd5d-41f7-97af-3a3b759af9a7\n    ...\n",
+        "heading_path": [
+          "Check owner references on your pods"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 31,
+        "end_line": 42
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, Kubernetes uses [background cascading deletion](/docs/concepts/architecture/garbage-collection/#background-deletion)\nto delete dependents of an object. You can switch to foreground cascading deletion\nusing either `kubectl` or the Kubernetes API, depending on the Kubernetes\nversion your cluster runs. {{<version-check>}}",
+        "heading_path": [
+          "Use foreground cascading deletion"
+        ],
+        "shortcodes": [
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{<version-check>}}"
+          }
+        ],
+        "start_line": 46,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "You can delete objects using foreground cascading deletion using `kubectl` or the\nKubernetes API.",
+        "heading_path": [
+          "Use foreground cascading deletion"
+        ],
+        "start_line": 52,
+        "end_line": 53
+      },
+      {
+        "type": "paragraph",
+        "text": "**Using kubectl**",
+        "heading_path": [
+          "Use foreground cascading deletion"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "Run the following command:",
+        "heading_path": [
+          "Use foreground cascading deletion"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "type": "html_comment",
+        "text": "<!--TODO: verify release after which the --cascade flag is switched to a string in https://github.com/kubernetes/kubectl/commit/fd930e3995957b0093ecc4b9fd8b0525d94d3b4e-->\n",
+        "heading_path": [
+          "Use foreground cascading deletion"
+        ],
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete deployment nginx-deployment --cascade=foreground\n",
+        "heading_path": [
+          "Use foreground cascading deletion"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 60,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "**Using the Kubernetes API**",
+        "heading_path": [
+          "Use foreground cascading deletion"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "type": "list_item",
+        "text": "Start a local proxy session:",
+        "heading_path": [
+          "Use foreground cascading deletion"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl proxy --port=8080\n",
+        "heading_path": [
+          "Use foreground cascading deletion"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 68,
+        "end_line": 70
+      },
+      {
+        "type": "list_item",
+        "text": "Use `curl` to trigger deletion:",
+        "heading_path": [
+          "Use foreground cascading deletion"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "type": "code_block",
+        "text": "curl -X DELETE localhost:8080/apis/apps/v1/namespaces/default/deployments/nginx-deployment \\\n    -d '{\"kind\":\"DeleteOptions\",\"apiVersion\":\"v1\",\"propagationPolicy\":\"Foreground\"}' \\\n    -H \"Content-Type: application/json\"\n",
+        "heading_path": [
+          "Use foreground cascading deletion"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 74,
+        "end_line": 78
+      },
+      {
+        "type": "list_item",
+        "text": "The output contains a `foregroundDeletion` {{<glossary_tooltip text=\"finalizer\" term_id=\"finalizer\">}}\nlike this:",
+        "heading_path": [
+          "Use foreground cascading deletion"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"finalizer\" term_id=\"finalizer\">}}"
+          }
+        ],
+        "start_line": 80,
+        "end_line": 81
+      },
+      {
+        "type": "code_block",
+        "text": "\"kind\": \"Deployment\",\n\"apiVersion\": \"apps/v1\",\n\"metadata\": {\n    \"name\": \"nginx-deployment\",\n    \"namespace\": \"default\",\n    \"uid\": \"d1ce1b02-cae8-4288-8a53-30e84d8fa505\",\n    \"resourceVersion\": \"1363097\",\n    \"creationTimestamp\": \"2021-07-08T20:24:37Z\",\n    \"deletionTimestamp\": \"2021-07-08T20:27:39Z\",\n    \"finalizers\": [\n      \"foregroundDeletion\"\n    ]\n    ...\n",
+        "heading_path": [
+          "Use foreground cascading deletion"
+        ],
+        "info": "",
+        "start_line": 83,
+        "end_line": 97
+      },
+      {
+        "type": "list_item",
+        "text": "[Create a sample Deployment](/docs/tasks/run-application/run-stateless-application-deployment/#creating-and-exploring-an-nginx-deployment).",
+        "heading_path": [
+          "Use background cascading deletion"
+        ],
+        "start_line": 102,
+        "end_line": 102
+      },
+      {
+        "type": "list_item",
+        "text": "Use either `kubectl` or the Kubernetes API to delete the Deployment,\ndepending on the Kubernetes version your cluster runs. {{<version-check>}}",
+        "heading_path": [
+          "Use background cascading deletion"
+        ],
+        "shortcodes": [
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{<version-check>}}"
+          }
+        ],
+        "start_line": 103,
+        "end_line": 104
+      },
+      {
+        "type": "paragraph",
+        "text": "You can delete objects using background cascading deletion using `kubectl`\nor the Kubernetes API.",
+        "heading_path": [
+          "Use background cascading deletion"
+        ],
+        "start_line": 107,
+        "end_line": 108
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes uses background cascading deletion by default, and does so\neven if you run the following commands without the `--cascade` flag or the\n`propagationPolicy` argument.",
+        "heading_path": [
+          "Use background cascading deletion"
+        ],
+        "start_line": 110,
+        "end_line": 112
+      },
+      {
+        "type": "paragraph",
+        "text": "**Using kubectl**",
+        "heading_path": [
+          "Use background cascading deletion"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "type": "paragraph",
+        "text": "Run the following command:",
+        "heading_path": [
+          "Use background cascading deletion"
+        ],
+        "start_line": 116,
+        "end_line": 116
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete deployment nginx-deployment --cascade=background\n",
+        "heading_path": [
+          "Use background cascading deletion"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 118,
+        "end_line": 120
+      },
+      {
+        "type": "paragraph",
+        "text": "**Using the Kubernetes API**",
+        "heading_path": [
+          "Use background cascading deletion"
+        ],
+        "start_line": 122,
+        "end_line": 122
+      },
+      {
+        "type": "list_item",
+        "text": "Start a local proxy session:",
+        "heading_path": [
+          "Use background cascading deletion"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl proxy --port=8080\n",
+        "heading_path": [
+          "Use background cascading deletion"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 126,
+        "end_line": 128
+      },
+      {
+        "type": "list_item",
+        "text": "Use `curl` to trigger deletion:",
+        "heading_path": [
+          "Use background cascading deletion"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "type": "code_block",
+        "text": "curl -X DELETE localhost:8080/apis/apps/v1/namespaces/default/deployments/nginx-deployment \\\n    -d '{\"kind\":\"DeleteOptions\",\"apiVersion\":\"v1\",\"propagationPolicy\":\"Background\"}' \\\n    -H \"Content-Type: application/json\"\n",
+        "heading_path": [
+          "Use background cascading deletion"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 132,
+        "end_line": 136
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Use background cascading deletion"
+        ],
+        "start_line": 138,
+        "end_line": 138
+      },
+      {
+        "type": "code_block",
+        "text": "\"kind\": \"Status\",\n\"apiVersion\": \"v1\",\n...\n\"status\": \"Success\",\n\"details\": {\n    \"name\": \"nginx-deployment\",\n    \"group\": \"apps\",\n    \"kind\": \"deployments\",\n    \"uid\": \"cc9eefb9-2d49-4445-b1c1-d261c9396456\"\n}\n",
+        "heading_path": [
+          "Use background cascading deletion"
+        ],
+        "info": "",
+        "start_line": 140,
+        "end_line": 151
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, when you tell Kubernetes to delete an object, the\n{{<glossary_tooltip text=\"controller\" term_id=\"controller\">}} also deletes\ndependent objects. You can make Kubernetes *orphan* these dependents using\n`kubectl` or the Kubernetes API, depending on the Kubernetes version your\ncluster runs. {{<version-check>}}",
+        "heading_path": [
+          "Delete owner objects and orphan dependents"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"controller\" term_id=\"controller\">}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{<version-check>}}"
+          }
+        ],
+        "start_line": 156,
+        "end_line": 160
+      },
+      {
+        "type": "paragraph",
+        "text": "**Using kubectl**",
+        "heading_path": [
+          "Delete owner objects and orphan dependents"
+        ],
+        "start_line": 163,
+        "end_line": 163
+      },
+      {
+        "type": "paragraph",
+        "text": "Run the following command:",
+        "heading_path": [
+          "Delete owner objects and orphan dependents"
+        ],
+        "start_line": 165,
+        "end_line": 165
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete deployment nginx-deployment --cascade=orphan\n",
+        "heading_path": [
+          "Delete owner objects and orphan dependents"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 167,
+        "end_line": 169
+      },
+      {
+        "type": "paragraph",
+        "text": "**Using the Kubernetes API**",
+        "heading_path": [
+          "Delete owner objects and orphan dependents"
+        ],
+        "start_line": 171,
+        "end_line": 171
+      },
+      {
+        "type": "list_item",
+        "text": "Start a local proxy session:",
+        "heading_path": [
+          "Delete owner objects and orphan dependents"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl proxy --port=8080\n",
+        "heading_path": [
+          "Delete owner objects and orphan dependents"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 175,
+        "end_line": 177
+      },
+      {
+        "type": "list_item",
+        "text": "Use `curl` to trigger deletion:",
+        "heading_path": [
+          "Delete owner objects and orphan dependents"
+        ],
+        "start_line": 179,
+        "end_line": 179
+      },
+      {
+        "type": "code_block",
+        "text": "curl -X DELETE localhost:8080/apis/apps/v1/namespaces/default/deployments/nginx-deployment \\\n    -d '{\"kind\":\"DeleteOptions\",\"apiVersion\":\"v1\",\"propagationPolicy\":\"Orphan\"}' \\\n    -H \"Content-Type: application/json\"\n",
+        "heading_path": [
+          "Delete owner objects and orphan dependents"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 181,
+        "end_line": 185
+      },
+      {
+        "type": "list_item",
+        "text": "The output contains `orphan` in the `finalizers` field, similar to this:",
+        "heading_path": [
+          "Delete owner objects and orphan dependents"
+        ],
+        "start_line": 187,
+        "end_line": 187
+      },
+      {
+        "type": "code_block",
+        "text": "\"kind\": \"Deployment\",\n\"apiVersion\": \"apps/v1\",\n\"namespace\": \"default\",\n\"uid\": \"6f577034-42a0-479d-be21-78018c466f1f\",\n\"creationTimestamp\": \"2021-07-09T16:46:37Z\",\n\"deletionTimestamp\": \"2021-07-09T16:47:08Z\",\n\"deletionGracePeriodSeconds\": 0,\n\"finalizers\": [\n  \"orphan\"\n],\n...\n",
+        "heading_path": [
+          "Delete owner objects and orphan dependents"
+        ],
+        "info": "",
+        "start_line": 189,
+        "end_line": 201
+      },
+      {
+        "type": "paragraph",
+        "text": "You can check that the Pods managed by the Deployment are still running:",
+        "heading_path": [
+          "Delete owner objects and orphan dependents"
+        ],
+        "start_line": 204,
+        "end_line": 204
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l app=nginx\n",
+        "heading_path": [
+          "Delete owner objects and orphan dependents"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 206,
+        "end_line": 208
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about [owners and dependents](/docs/concepts/overview/working-with-objects/owners-dependents/) in Kubernetes.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 212,
+        "end_line": 212
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about Kubernetes [finalizers](/docs/concepts/overview/working-with-objects/finalizers/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 213,
+        "end_line": 213
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about [garbage collection](/docs/concepts/architecture/garbage-collection/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 214,
+        "end_line": 214
+      }
+    ]
+  }
+}

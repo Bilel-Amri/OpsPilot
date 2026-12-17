@@ -55,38 +55,97 @@ def evaluate_snapshot(
     scenario: dict[str, Any] | str | Path,
     evidence_items: list[dict[str, Any]] | None = None,
     freshness_policy: FreshnessPolicy | None = None,
+    attempt_history: list[dict[str, Any]] | None = None,
 ) -> EQGReport:
     """Evaluate one frozen incident snapshot against one scenario contract.
 
     `scenario` may be a loaded YAML dictionary or a path to a scenario YAML file.
     Evidence can be supplied separately or inside snapshot['evidence_items'].
+
+    ``attempt_history`` is the per-request collection audit trail. When omitted,
+    a snapshot that embeds ``collection_attempts`` is used instead.
     """
     scenario_data = load_scenario(scenario) if isinstance(scenario, (str, Path)) else validate_scenario(scenario)
     snapshot_data, items = _normalize_snapshot(snapshot, evidence_items)
 
+    if attempt_history is None:
+        embedded_attempts = snapshot_data.get("collection_attempts")
+        attempt_history = (
+            embedded_attempts
+            if isinstance(embedded_attempts, list)
+            else None
+        )
+
     provenance_issues, provenance_checks = validate_provenance(snapshot_data, items)
-    completeness_issues, completeness_checks = evaluate_completeness(scenario_data, items)
+    completeness_issues, completeness_checks = evaluate_completeness(
+        scenario_data,
+        items,
+        snapshot_data.get("source_manifest"),
+        attempt_history=attempt_history,
+    )
     freshness_issues, freshness_checks, freshness_note = evaluate_freshness(snapshot_data, items, freshness_policy)
     consistency_issues, consistency_checks = evaluate_consistency(items)
 
-    dimensions = {
-        "provenance": DimensionResult("fail" if provenance_issues else "pass", provenance_checks, provenance_issues),
-        "completeness": DimensionResult("fail" if any(i.severity in {"block", "conflict"} for i in completeness_issues) else ("warning" if completeness_issues else "pass"), completeness_checks, completeness_issues),
-        "freshness": DimensionResult(
-            "fail" if any(issue.severity == "stale" for issue in freshness_issues)
-            else ("warning" if freshness_issues else (
-                "pass" if freshness_policy and (
-                    freshness_policy.max_age_seconds_by_source or freshness_policy.expected_pod_uid
-                    or freshness_policy.expected_container_id or freshness_policy.incident_window_start
-                    or freshness_policy.incident_window_end
-                ) else "not_evaluated"
-            )),
-            freshness_checks, freshness_issues,
-        ),
-        "consistency": DimensionResult("fail" if consistency_issues else "pass", consistency_checks, consistency_issues),
+    all_issues = provenance_issues + completeness_issues + freshness_issues + consistency_issues
+
+    # A dimension's status must agree with the issues that declare it.
+    # Grouping by issue.dimension prevents a report where an issue is labeled
+    # "consistency" while the consistency dimension still says "pass".
+    issues_by_dimension = {
+        name: [issue for issue in all_issues if issue.dimension == name]
+        for name in ("provenance", "completeness", "freshness", "consistency")
     }
 
-    all_issues = provenance_issues + completeness_issues + freshness_issues + consistency_issues
+    dimensions = {
+        "provenance": DimensionResult(
+            "fail" if issues_by_dimension["provenance"] else "pass",
+            provenance_checks,
+            issues_by_dimension["provenance"],
+        ),
+        "completeness": DimensionResult(
+            "fail"
+            if any(
+                issue.severity in {"block", "conflict"}
+                for issue in issues_by_dimension["completeness"]
+            )
+            else (
+                "warning"
+                if issues_by_dimension["completeness"]
+                else "pass"
+            ),
+            completeness_checks,
+            issues_by_dimension["completeness"],
+        ),
+        "freshness": DimensionResult(
+            "fail" if any(
+                issue.severity == "stale"
+                for issue in issues_by_dimension["freshness"]
+            )
+            else (
+                "warning"
+                if issues_by_dimension["freshness"]
+                else (
+                    "pass"
+                    if freshness_policy and (
+                        freshness_policy.max_age_seconds_by_source
+                        or freshness_policy.expected_pod_uid
+                        or freshness_policy.expected_container_id
+                        or freshness_policy.incident_window_start
+                        or freshness_policy.incident_window_end
+                    )
+                    else "not_evaluated"
+                )
+            ),
+            freshness_checks,
+            issues_by_dimension["freshness"],
+        ),
+        "consistency": DimensionResult(
+            "fail" if issues_by_dimension["consistency"] else "pass",
+            consistency_checks,
+            issues_by_dimension["consistency"],
+        ),
+    }
+
     if any(issue.severity == "invalid" for issue in provenance_issues):
         decision = "INVALID_PROVENANCE"
     elif any(issue.severity == "conflict" for issue in all_issues):

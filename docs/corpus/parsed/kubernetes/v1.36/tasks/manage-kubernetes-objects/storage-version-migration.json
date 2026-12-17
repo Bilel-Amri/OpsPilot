@@ -1,0 +1,765 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-manage-kubernetes-objects-storage-version-migration",
+  "topic": "storage-version-migration",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/manage-kubernetes-objects/storage-version-migration.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/manage-kubernetes-objects/storage-version-migration.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/manage-kubernetes-objects/storage-version-migration.md",
+  "git_blob_sha": "9c2c43726491cf73001534c1487d7fd804288afa",
+  "size_bytes": 11502,
+  "retrieved_at_utc": "2026-11-20T21:56:34+00:00",
+  "sha256": "c7fb1dab876233105e58e3aadecf6db104449c93b5899ca5415fc2159611f6cc",
+  "front_matter": {
+    "title": "Migrate Kubernetes Objects Using Storage Version Migration",
+    "reviewers": [
+      "deads2k",
+      "jpbetz",
+      "enj",
+      "nilekhc"
+    ],
+    "content_type": "task",
+    "min-kubernetes-server-version": "v1.30",
+    "weight": 60
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 11
+  },
+  "title": "Migrate Kubernetes Objects Using Storage Version Migration",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "level": 2,
+        "text": "Re-encrypt Kubernetes secrets using storage version migration",
+        "raw_text": "Re-encrypt Kubernetes secrets using storage version migration",
+        "heading_path": [
+          "Re-encrypt Kubernetes secrets using storage version migration"
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "level": 2,
+        "text": "Update the preferred storage schema of a CRD",
+        "raw_text": "Update the preferred storage schema of a CRD",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "start_line": 156,
+        "end_line": 156
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"StorageVersionMigrator\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"StorageVersionMigrator\" >}}"
+          }
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes relies on API data being actively re-written, to support some\nmaintenance activities related to at rest storage. Two prominent examples are\nthe versioned schema of stored resources (that is, the preferred storage schema\nchanging from v1 to v2 for a given resource) and encryption at rest\n(that is, rewriting stale data based on a change in how the data should be encrypted).",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "Running storage version migrations allows for the assurance that all objects for\na Resource have been migrated off of a stale storage version. The requirements\nto running a storage migration is ensuring that the Resource has an integer\nresource version. All Kubernetes Resources and CRDs are ensured to have this\nproperty, but migration will fail if this is not the case, for instance with\naggregated APIs.",
+        "heading_path": [],
+        "start_line": 23,
+        "end_line": 28
+      },
+      {
+        "type": "paragraph",
+        "text": "Install [`kubectl`](/docs/tasks/tools/#kubectl).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "paragraph",
+        "text": "Ensure that your cluster has the `StorageVersionMigrator`\n[feature gate](/docs/reference/command-line-tools-reference/feature-gates/#StorageVersionMigrator)\nenabled. You will need control plane administrator access to make that change.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 36,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "Enable storage version migration REST API by setting runtime config\n`storagemigration.k8s.io/v1beta1` to `true` for the API server. For more information on\nhow to do that,\nread [enable or disable a Kubernetes API](/docs/tasks/administer-cluster/enable-disable-api/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 40,
+        "end_line": 43
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "type": "list_item",
+        "text": "To begin with, [configure KMS provider](/docs/tasks/administer-cluster/kms-provider/)\nto encrypt data at rest in etcd using following encryption configuration.",
+        "heading_path": [
+          "Re-encrypt Kubernetes secrets using storage version migration"
+        ],
+        "start_line": 49,
+        "end_line": 50
+      },
+      {
+        "type": "code_block",
+        "text": "kind: EncryptionConfiguration\napiVersion: apiserver.config.k8s.io/v1\nresources:\n- resources:\n  - secrets\n  providers:\n  - aescbc:\n      keys:\n      - name: key1\n        secret: c2VjcmV0IGlzIHNlY3VyZQ==\n",
+        "heading_path": [
+          "Re-encrypt Kubernetes secrets using storage version migration"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 52,
+        "end_line": 63
+      },
+      {
+        "type": "list_item",
+        "text": "Make sure to enable automatic reload of encryption\nconfiguration file by setting `--encryption-provider-config-automatic-reload` to true.",
+        "heading_path": [
+          "Re-encrypt Kubernetes secrets using storage version migration"
+        ],
+        "start_line": 65,
+        "end_line": 66
+      },
+      {
+        "type": "list_item",
+        "text": "Create a Secret using kubectl.",
+        "heading_path": [
+          "Re-encrypt Kubernetes secrets using storage version migration"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create secret generic my-secret --from-literal=key1=supersecret\n",
+        "heading_path": [
+          "Re-encrypt Kubernetes secrets using storage version migration"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 70,
+        "end_line": 72
+      },
+      {
+        "type": "list_item",
+        "text": "[Verify](/docs/tasks/administer-cluster/kms-provider/#verifying-that-the-data-is-encrypted)\nthe serialized data for that Secret object is prefixed with `k8s:enc:aescbc:v1:key1`.",
+        "heading_path": [
+          "Re-encrypt Kubernetes secrets using storage version migration"
+        ],
+        "start_line": 74,
+        "end_line": 75
+      },
+      {
+        "type": "list_item",
+        "text": "Update the encryption configuration file as follows to rotate the encryption key.",
+        "heading_path": [
+          "Re-encrypt Kubernetes secrets using storage version migration"
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "type": "code_block",
+        "text": "kind: EncryptionConfiguration\napiVersion: apiserver.config.k8s.io/v1\nresources:\n- resources:\n  - secrets\n  providers:\n  - aescbc:\n      keys:\n      - name: key2\n        secret: c2VjcmV0IGlzIHNlY3VyZSwgaXMgaXQ/\n  - aescbc:\n      keys:\n      - name: key1\n        secret: c2VjcmV0IGlzIHNlY3VyZQ==\n",
+        "heading_path": [
+          "Re-encrypt Kubernetes secrets using storage version migration"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 79,
+        "end_line": 94
+      },
+      {
+        "type": "list_item",
+        "text": "To ensure that previously created secret `my-secret` is re-encrypted\nwith new key `key2`, you will use _Storage Version Migration_.",
+        "heading_path": [
+          "Re-encrypt Kubernetes secrets using storage version migration"
+        ],
+        "start_line": 96,
+        "end_line": 97
+      },
+      {
+        "type": "list_item",
+        "text": "Create a StorageVersionMigration manifest named `migrate-secret.yaml` as follows:",
+        "heading_path": [
+          "Re-encrypt Kubernetes secrets using storage version migration"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "type": "code_block",
+        "text": "kind: StorageVersionMigration\napiVersion: storagemigration.k8s.io/v1beta1\nmetadata:\n  name: secrets-migration\nspec:\n  resource:\n    group: \"\"\n    resource: secrets\n",
+        "heading_path": [
+          "Re-encrypt Kubernetes secrets using storage version migration"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 101,
+        "end_line": 110
+      },
+      {
+        "type": "list_item",
+        "text": "Create the object using `kubectl` as follows:",
+        "heading_path": [
+          "Re-encrypt Kubernetes secrets using storage version migration"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f migrate-secret.yaml\n",
+        "heading_path": [
+          "Re-encrypt Kubernetes secrets using storage version migration"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 114,
+        "end_line": 116
+      },
+      {
+        "type": "list_item",
+        "text": "Monitor migration of Secrets by checking the `.status` of the StorageVersionMigration.\nA successful migration should have its\n`Succeeded` condition set to true. Get the StorageVersionMigration object as follows:",
+        "heading_path": [
+          "Re-encrypt Kubernetes secrets using storage version migration"
+        ],
+        "start_line": 118,
+        "end_line": 120
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl wait --for=condition=Succeeded storageversionmigration.storagemigration.k8s.io/secrets-migration\n",
+        "heading_path": [
+          "Re-encrypt Kubernetes secrets using storage version migration"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 122,
+        "end_line": 124
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Re-encrypt Kubernetes secrets using storage version migration"
+        ],
+        "start_line": 126,
+        "end_line": 126
+      },
+      {
+        "type": "code_block",
+        "text": "kind: StorageVersionMigration\napiVersion: storagemigration.k8s.io/v1beta1\nmetadata:\n  name: secrets-migration\n  uid: 628f6922-a9cb-4514-b076-12d3c178967c\n  resourceVersion: \"90\"\n  creationTimestamp: \"2024-03-12T20:29:45Z\"\nspec:\n  resource:\n    group: \"\"\n    resource: secrets\nstatus:\n  conditions:\n  - type: Running\n    status: \"False\"\n    lastUpdateTime: \"2024-03-12T20:29:46Z\"\n    reason: StorageVersionMigrationInProgress\n  - type: Succeeded\n    status: \"True\"\n    lastUpdateTime: \"2024-03-12T20:29:46Z\"\n    reason: StorageVersionMigrationSucceeded\n  resourceVersion: \"84\"\n",
+        "heading_path": [
+          "Re-encrypt Kubernetes secrets using storage version migration"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 128,
+        "end_line": 151
+      },
+      {
+        "type": "list_item",
+        "text": "[Verify](/docs/tasks/administer-cluster/kms-provider/#verifying-that-the-data-is-encrypted)\nthe stored secret is now prefixed with `k8s:enc:aescbc:v1:key2`.",
+        "heading_path": [
+          "Re-encrypt Kubernetes secrets using storage version migration"
+        ],
+        "start_line": 153,
+        "end_line": 154
+      },
+      {
+        "type": "paragraph",
+        "text": "Consider a scenario where a {{< glossary_tooltip term_id=\"CustomResourceDefinition\" text=\"CustomResourceDefinition\" >}}\n(CRD) is created to serve custom resources (CRs) and is set as the preferred storage schema. When it's time\nto introduce v2 of the CRD, it can be added for serving only with a conversion\nwebhook. This enables a smoother transition where users can create CRs using\neither the v1 or v2 schema, with the webhook in place to perform the necessary\nschema conversion between them. Before setting v2 as the preferred storage schema\nversion, it's important to ensure that all existing CRs stored as v1 are migrated to v2.\nThis migration can be achieved through _Storage Version Migration_ to migrate all CRs from v1 to v2.",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"CustomResourceDefinition\" text=\"CustomResourceDefinition\" >}}"
+          }
+        ],
+        "start_line": 158,
+        "end_line": 165
+      },
+      {
+        "type": "list_item",
+        "text": "Create a manifest for the CRD, named `test-crd.yaml`, as follows:",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "start_line": 167,
+        "end_line": 167
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: apiextensions.k8s.io/v1\nkind: CustomResourceDefinition\nmetadata:\n  name: selfierequests.example.com\nspec:\n  group: example.com\n  names:\n    plural: selfierequests\n    singular: selfierequest\n    kind: SelfieRequest\n    listKind: SelfieRequestList\n  scope: Namespaced\n  versions:\n  - name: v1\n    served: true\n    storage: true\n    schema:\n      openAPIV3Schema:\n        type: object\n        properties:\n          hostPort:\n            type: string\n  conversion:\n    strategy: Webhook\n    webhook:\n      clientConfig:\n        url: \"https://127.0.0.1:9443/crdconvert\"\n        caBundle: <CABundle info>\n    conversionReviewVersions:\n    - v1\n    - v2\n",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 169,
+        "end_line": 201
+      },
+      {
+        "type": "list_item",
+        "text": "The stored version at this point should be `v1`, confirm this by running:",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "start_line": 203,
+        "end_line": 203
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get crd selfierequests.example.com -o jsonpath='{.spec.versions[?(@.storage==true)].name}'\n",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 204,
+        "end_line": 206
+      },
+      {
+        "type": "list_item",
+        "text": "Create CRD using kubectl:",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "start_line": 208,
+        "end_line": 208
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f test-crd.yaml\n",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 210,
+        "end_line": 212
+      },
+      {
+        "type": "list_item",
+        "text": "Create a manifest for an example testcrd. Name the manifest `cr1.yaml` and use these contents:",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "start_line": 214,
+        "end_line": 214
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: example.com/v1\nkind: SelfieRequest\nmetadata:\n  name: cr1\n  namespace: default\n",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 216,
+        "end_line": 222
+      },
+      {
+        "type": "list_item",
+        "text": "Create CR using kubectl:",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "start_line": 224,
+        "end_line": 224
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f cr1.yaml\n",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 226,
+        "end_line": 228
+      },
+      {
+        "type": "list_item",
+        "text": "Verify that CR is written and stored as v1 by getting the object from etcd.",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "start_line": 230,
+        "end_line": 230
+      },
+      {
+        "type": "code_block",
+        "text": "ETCDCTL_API=3 etcdctl get /kubernetes.io/example.com/testcrds/default/cr1 [...] | hexdump -C\n",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 232,
+        "end_line": 234
+      },
+      {
+        "type": "list_item",
+        "text": "where `[...]` contains the additional arguments for connecting to the etcd server.",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "start_line": 236,
+        "end_line": 236
+      },
+      {
+        "type": "list_item",
+        "text": "Update the CRD `test-crd.yaml` to include v2 version for serving and storage\nand v1 as serving only, as follows:",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "start_line": 238,
+        "end_line": 239
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: apiextensions.k8s.io/v1\nkind: CustomResourceDefinition\nmetadata:\nname: selfierequests.example.com\nspec:\n  group: example.com\n  names:\n    plural: selfierequests\n    singular: selfierequest\n    kind: SelfieRequest\n    listKind: SelfieRequestList\n  scope: Namespaced\n  versions:\n    - name: v2\n      served: true\n      storage: true\n      schema:\n        openAPIV3Schema:\n          type: object\n          properties:\n            host:\n              type: string\n            port:\n              type: string\n    - name: v1\n      served: true\n      storage: false\n      schema:\n        openAPIV3Schema:\n          type: object\n          properties:\n            hostPort:\n              type: string\n  conversion:\n    strategy: Webhook\n    webhook:\n      clientConfig:\n        url: \"https://127.0.0.1:9443/crdconvert\"\n        caBundle: <CABundle info>\n      conversionReviewVersions:\n        - v1\n        - v2\n",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 241,
+        "end_line": 284
+      },
+      {
+        "type": "list_item",
+        "text": "The stored version now should be `v2`, confirm this:",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "start_line": 286,
+        "end_line": 286
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get crd selfierequests.example.com -o jsonpath='{.spec.versions[?(@.storage==true)].name}'\n",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 287,
+        "end_line": 289
+      },
+      {
+        "type": "list_item",
+        "text": "Update CRD using kubectl:",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "start_line": 291,
+        "end_line": 291
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f test-crd.yaml\n",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 293,
+        "end_line": 295
+      },
+      {
+        "type": "list_item",
+        "text": "Create CR resource file with name `cr2.yaml` as follows:",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "start_line": 297,
+        "end_line": 297
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: example.com/v2\nkind: SelfieRequest\nmetadata:\n  name: cr2\n  namespace: default\n",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 299,
+        "end_line": 305
+      },
+      {
+        "type": "list_item",
+        "text": "Create CR using kubectl:",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "start_line": 307,
+        "end_line": 307
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f cr2.yaml\n",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 309,
+        "end_line": 311
+      },
+      {
+        "type": "list_item",
+        "text": "Verify that CR is written and stored as v2 by getting the object from etcd.",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "start_line": 313,
+        "end_line": 313
+      },
+      {
+        "type": "code_block",
+        "text": "ETCDCTL_API=3 etcdctl get /kubernetes.io/example.com/testcrds/default/cr2 [...] | hexdump -C\n",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 315,
+        "end_line": 317
+      },
+      {
+        "type": "list_item",
+        "text": "where `[...]` contains the additional arguments for connecting to the etcd server.",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "start_line": 319,
+        "end_line": 319
+      },
+      {
+        "type": "list_item",
+        "text": "Create a StorageVersionMigration manifest named `migrate-crd.yaml`, with the contents as follows:",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "start_line": 321,
+        "end_line": 321
+      },
+      {
+        "type": "code_block",
+        "text": "kind: StorageVersionMigration\napiVersion: storagemigration.k8s.io/v1beta1\nmetadata:\n  name: crdsvm\nspec:\n  resource:\n    group: example.com\n    resource: SelfieRequest\n",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 323,
+        "end_line": 332
+      },
+      {
+        "type": "list_item",
+        "text": "Create the object using _kubectl_ as follows:",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "start_line": 334,
+        "end_line": 334
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f migrate-crd.yaml\n",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 336,
+        "end_line": 338
+      },
+      {
+        "type": "list_item",
+        "text": "Monitor migration of secrets using status. Successful migration should have\n`Succeeded` condition set to \"True\" in the status field. Get the migration resource\nas follows:",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "start_line": 340,
+        "end_line": 342
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get storageversionmigration.storagemigration.k8s.io/crdsvm -o yaml\n",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 344,
+        "end_line": 346
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "start_line": 348,
+        "end_line": 348
+      },
+      {
+        "type": "code_block",
+        "text": "kind: StorageVersionMigration\napiVersion: storagemigration.k8s.io/v1beta1\nmetadata:\n  name: crdsvm\n  uid: 13062fe4-32d7-47cc-9528-5067fa0c6ac8\n  resourceVersion: \"111\"\n  creationTimestamp: \"2024-03-12T22:40:01Z\"\nspec:\n  resource:\n    group: example.com\n    resource: testcrds\nstatus:\n  conditions:\n    - type: Running\n      status: \"False\"\n      lastUpdateTime: \"2024-03-12T22:40:03Z\"\n      reason: StorageVersionMigrationInProgress\n    - type: Succeeded\n      status: \"True\"\n      lastUpdateTime: \"2024-03-12T22:40:03Z\"\n      reason: StorageVersionMigrationSucceeded\n  resourceVersion: \"106\"\n",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 350,
+        "end_line": 373
+      },
+      {
+        "type": "list_item",
+        "text": "Verify that previously created cr1 is now written and stored as v2 by getting the object from etcd.",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "start_line": 375,
+        "end_line": 375
+      },
+      {
+        "type": "code_block",
+        "text": "ETCDCTL_API=3 etcdctl get /kubernetes.io/example.com/testcrds/default/cr1 [...] | hexdump -C\n",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 377,
+        "end_line": 379
+      },
+      {
+        "type": "list_item",
+        "text": "where `[...]` contains the additional arguments for connecting to the etcd server.",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "start_line": 381,
+        "end_line": 381
+      },
+      {
+        "type": "list_item",
+        "text": "Also verify that the CRD's stored version status is now only v2:",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "start_line": 383,
+        "end_line": 383
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get crd testcrds.example.com -o yaml\n",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 385,
+        "end_line": 387
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "start_line": 389,
+        "end_line": 389
+      },
+      {
+        "type": "code_block",
+        "text": "kind: CustomResourceDefinition\napiVersion: apiextensions.k8s.io/v1\nmetadata:\n  name: testcrds.example.com\nspec:\n  group: example.com\n  names:\n    kind: TestCRD\n    plural: testcrds\n  scope: Namespaced\n  versions:\n    - name: v1\n      served: true\n      storage: false\n    - name: v2\n      served: true\n      storage: true\nstatus:\n  acceptedNames:\n    kind: TestCRD\n    plural: testcrds\n  conditions:\n    - type: Established\n      status: \"True\"\n  storedVersions:\n    - v2\n",
+        "heading_path": [
+          "Update the preferred storage schema of a CRD"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 391,
+        "end_line": 418
+      }
+    ]
+  }
+}

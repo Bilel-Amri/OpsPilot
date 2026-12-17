@@ -1,0 +1,1597 @@
+{
+  "document_id": "kubernetes-v1.36-tutorials-cluster-management-kubelet-standalone",
+  "topic": "kubelet-standalone",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "supplementary-tutorials",
+  "priority": "supplementary",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tutorials/cluster-management/kubelet-standalone.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tutorials/cluster-management/kubelet-standalone.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tutorials/cluster-management/kubelet-standalone.md",
+  "git_blob_sha": "39f4da759e1c9ad141634bd69a8f2581e5e22c7f",
+  "size_bytes": 13364,
+  "retrieved_at_utc": "2026-11-20T21:56:47+00:00",
+  "sha256": "4f346c17c81dde7f63851b3e63cab19a26ca3d89d9a8ae8236c456a98cb65d6b",
+  "front_matter": {
+    "title": "Running Kubelet in Standalone Mode",
+    "content_type": "tutorial",
+    "weight": 10
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Running Kubelet in Standalone Mode",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"objectives\" %}}",
+        "raw_text": "{{% heading \"objectives\" %}}",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "level": 2,
+        "text": "Prepare the system",
+        "raw_text": "Prepare the system",
+        "heading_path": [
+          "Prepare the system"
+        ],
+        "start_line": 49,
+        "end_line": 49
+      },
+      {
+        "level": 3,
+        "text": "Swap configuration",
+        "raw_text": "Swap configuration",
+        "heading_path": [
+          "Prepare the system",
+          "Swap configuration"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "level": 3,
+        "text": "Enable IPv4 packet forwarding",
+        "raw_text": "Enable IPv4 packet forwarding",
+        "heading_path": [
+          "Prepare the system",
+          "Enable IPv4 packet forwarding"
+        ],
+        "start_line": 85,
+        "end_line": 85
+      },
+      {
+        "level": 2,
+        "text": "Download, install, and configure the components",
+        "raw_text": "Download, install, and configure the components",
+        "heading_path": [
+          "Download, install, and configure the components"
+        ],
+        "start_line": 119,
+        "end_line": 119
+      },
+      {
+        "level": 3,
+        "text": "Install a container runtime",
+        "raw_text": "Install a container runtime {#container-runtime}",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Install a container runtime"
+        ],
+        "anchor_id": "container-runtime",
+        "start_line": 123,
+        "end_line": 123
+      },
+      {
+        "level": 3,
+        "text": "Set up CRI-O",
+        "raw_text": "Set up CRI-O {#cri-o-setup}",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Set up CRI-O"
+        ],
+        "anchor_id": "cri-o-setup",
+        "start_line": 145,
+        "end_line": 145
+      },
+      {
+        "level": 3,
+        "text": "Install network plugins",
+        "raw_text": "Install network plugins",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Install network plugins"
+        ],
+        "start_line": 186,
+        "end_line": 186
+      },
+      {
+        "level": 3,
+        "text": "Download and set up the kubelet",
+        "raw_text": "Download and set up the kubelet",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "start_line": 241,
+        "end_line": 241
+      },
+      {
+        "level": 2,
+        "text": "Run a Pod in the kubelet",
+        "raw_text": "Run a Pod in the kubelet",
+        "heading_path": [
+          "Run a Pod in the kubelet"
+        ],
+        "start_line": 380,
+        "end_line": 380
+      },
+      {
+        "level": 3,
+        "text": "Find out information about the kubelet and the Pod",
+        "raw_text": "Find out information about the kubelet and the Pod {#find-out-information}",
+        "heading_path": [
+          "Run a Pod in the kubelet",
+          "Find out information about the kubelet and the Pod"
+        ],
+        "anchor_id": "find-out-information",
+        "start_line": 410,
+        "end_line": 410
+      },
+      {
+        "level": 2,
+        "text": "Where to look for more details",
+        "raw_text": "Where to look for more details",
+        "heading_path": [
+          "Where to look for more details"
+        ],
+        "start_line": 449,
+        "end_line": 449
+      },
+      {
+        "level": 2,
+        "text": "Clean up",
+        "raw_text": "Clean up",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 463,
+        "end_line": 463
+      },
+      {
+        "level": 3,
+        "text": "kubelet",
+        "raw_text": "kubelet",
+        "heading_path": [
+          "Clean up",
+          "kubelet"
+        ],
+        "start_line": 465,
+        "end_line": 465
+      },
+      {
+        "level": 3,
+        "text": "Container Runtime",
+        "raw_text": "Container Runtime",
+        "heading_path": [
+          "Clean up",
+          "Container Runtime"
+        ],
+        "start_line": 478,
+        "end_line": 478
+      },
+      {
+        "level": 3,
+        "text": "Network Plugins",
+        "raw_text": "Network Plugins",
+        "heading_path": [
+          "Clean up",
+          "Network Plugins"
+        ],
+        "start_line": 491,
+        "end_line": 491
+      },
+      {
+        "level": 2,
+        "text": "Conclusion",
+        "raw_text": "Conclusion",
+        "heading_path": [
+          "Conclusion"
+        ],
+        "start_line": 499,
+        "end_line": 499
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 511,
+        "end_line": 511
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This tutorial shows you how to run a standalone kubelet instance.",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "You may have different motivations for running a standalone kubelet.\nThis tutorial is aimed at introducing you to Kubernetes, even if you don't have\nmuch experience with it. You can follow this tutorial and learn about node setup,\nbasic (static) Pods, and how Kubernetes manages containers.",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "Once you have followed this tutorial, you could try using a cluster that has a\n{{< glossary_tooltip text=\"control plane\" term_id=\"control-plane\" >}} to manage pods\nand nodes, and other types of objects. For example,\n[Hello, minikube](/docs/tutorials/hello-minikube/).",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"control plane\" term_id=\"control-plane\" >}}"
+          }
+        ],
+        "start_line": 16,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also run the kubelet in standalone mode to suit production use cases, such as\nto run the control plane for a highly available, resiliently deployed cluster. This\ntutorial does not cover the details you need for running a resilient control plane.",
+        "heading_path": [],
+        "start_line": 21,
+        "end_line": 23
+      },
+      {
+        "type": "list_item",
+        "text": "Install `cri-o`, and `kubelet` on a Linux system and run them as `systemd` services.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "list_item",
+        "text": "Launch a Pod running `nginx` that listens to requests on TCP port 80 on the Pod's IP address.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how the different components of the solution interact among themselves.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< caution >}}\nThe kubelet configuration used for this tutorial is insecure by design and should\n_not_ be used in a production environment.\n{{< /caution >}}",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          },
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 31,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "Admin (`root`) access to a Linux system that uses `systemd` and `iptables`\n(or nftables with `iptables` emulation).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 38,
+        "end_line": 39
+      },
+      {
+        "type": "list_item",
+        "text": "Access to the Internet to download the components needed for the tutorial, such as:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "list_item",
+        "text": "A {{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}}\nthat implements the Kubernetes {{< glossary_tooltip term_id=\"cri\" text=\"(CRI)\">}}.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"cri\" text=\"(CRI)\">}}"
+          }
+        ],
+        "start_line": 41,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "Network plugins (these are often known as\n{{< glossary_tooltip text=\"Container Networking Interface (CNI)\" term_id=\"cni\" >}})",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Container Networking Interface (CNI)\" term_id=\"cni\" >}}"
+          }
+        ],
+        "start_line": 43,
+        "end_line": 44
+      },
+      {
+        "type": "list_item",
+        "text": "Required CLI tools: `curl`, `tar`, `jq`.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- lessoncontent -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, kubelet fails to start if swap memory is detected on a node.\nThis means that swap should either be disabled or tolerated by kubelet.",
+        "heading_path": [
+          "Prepare the system",
+          "Swap configuration"
+        ],
+        "start_line": 53,
+        "end_line": 54
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIf you configure the kubelet to tolerate swap, the kubelet still configures Pods (and the\ncontainers in those Pods) not to use swap space. To find out how Pods can actually\nuse the available swap, you can read more about\n[swap memory management](/docs/concepts/architecture/nodes/#swap-memory) on Linux nodes.\n{{< /note >}}",
+        "heading_path": [
+          "Prepare the system",
+          "Swap configuration"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 56,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "If you have swap memory enabled, either disable it or add `failSwapOn: false` to the\nkubelet configuration file.",
+        "heading_path": [
+          "Prepare the system",
+          "Swap configuration"
+        ],
+        "start_line": 63,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "To check if swap is enabled:",
+        "heading_path": [
+          "Prepare the system",
+          "Swap configuration"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "code_block",
+        "text": "sudo swapon --show\n",
+        "heading_path": [
+          "Prepare the system",
+          "Swap configuration"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 68,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "If there is no output from the command, then swap memory is already disabled.",
+        "heading_path": [
+          "Prepare the system",
+          "Swap configuration"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "To disable swap temporarily:",
+        "heading_path": [
+          "Prepare the system",
+          "Swap configuration"
+        ],
+        "start_line": 74,
+        "end_line": 74
+      },
+      {
+        "type": "code_block",
+        "text": "sudo swapoff -a\n",
+        "heading_path": [
+          "Prepare the system",
+          "Swap configuration"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 76,
+        "end_line": 78
+      },
+      {
+        "type": "paragraph",
+        "text": "To make this change persistent across reboots:",
+        "heading_path": [
+          "Prepare the system",
+          "Swap configuration"
+        ],
+        "start_line": 80,
+        "end_line": 80
+      },
+      {
+        "type": "paragraph",
+        "text": "Make sure swap is disabled in either `/etc/fstab` or `systemd.swap`, depending on how it was\nconfigured on your system.",
+        "heading_path": [
+          "Prepare the system",
+          "Swap configuration"
+        ],
+        "start_line": 82,
+        "end_line": 83
+      },
+      {
+        "type": "paragraph",
+        "text": "To check if IPv4 packet forwarding is enabled:",
+        "heading_path": [
+          "Prepare the system",
+          "Enable IPv4 packet forwarding"
+        ],
+        "start_line": 87,
+        "end_line": 87
+      },
+      {
+        "type": "code_block",
+        "text": "cat /proc/sys/net/ipv4/ip_forward\n",
+        "heading_path": [
+          "Prepare the system",
+          "Enable IPv4 packet forwarding"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 89,
+        "end_line": 91
+      },
+      {
+        "type": "paragraph",
+        "text": "If the output is `1`, it is already enabled. If the output is `0`, then follow next steps.",
+        "heading_path": [
+          "Prepare the system",
+          "Enable IPv4 packet forwarding"
+        ],
+        "start_line": 93,
+        "end_line": 93
+      },
+      {
+        "type": "paragraph",
+        "text": "To enable IPv4 packet forwarding, create a configuration file that sets the\n`net.ipv4.ip_forward` parameter to `1`:",
+        "heading_path": [
+          "Prepare the system",
+          "Enable IPv4 packet forwarding"
+        ],
+        "start_line": 95,
+        "end_line": 96
+      },
+      {
+        "type": "code_block",
+        "text": "sudo tee /etc/sysctl.d/k8s.conf <<EOF\nnet.ipv4.ip_forward = 1\nEOF\n",
+        "heading_path": [
+          "Prepare the system",
+          "Enable IPv4 packet forwarding"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 98,
+        "end_line": 102
+      },
+      {
+        "type": "paragraph",
+        "text": "Apply the changes to the system:",
+        "heading_path": [
+          "Prepare the system",
+          "Enable IPv4 packet forwarding"
+        ],
+        "start_line": 104,
+        "end_line": 104
+      },
+      {
+        "type": "code_block",
+        "text": "sudo sysctl --system\n",
+        "heading_path": [
+          "Prepare the system",
+          "Enable IPv4 packet forwarding"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 106,
+        "end_line": 108
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Prepare the system",
+          "Enable IPv4 packet forwarding"
+        ],
+        "start_line": 110,
+        "end_line": 110
+      },
+      {
+        "type": "code_block",
+        "text": "...\n* Applying /etc/sysctl.d/k8s.conf ...\nnet.ipv4.ip_forward = 1\n* Applying /etc/sysctl.conf ...\n",
+        "heading_path": [
+          "Prepare the system",
+          "Enable IPv4 packet forwarding"
+        ],
+        "info": "",
+        "start_line": 112,
+        "end_line": 117
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% thirdparty-content %}}",
+        "heading_path": [
+          "Download, install, and configure the components"
+        ],
+        "shortcodes": [
+          {
+            "name": "thirdparty-content",
+            "syntax": "percent",
+            "raw": "{{% thirdparty-content %}}"
+          }
+        ],
+        "start_line": 121,
+        "end_line": 121
+      },
+      {
+        "type": "paragraph",
+        "text": "Download the latest available versions of the required packages (recommended).",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Install a container runtime"
+        ],
+        "start_line": 125,
+        "end_line": 125
+      },
+      {
+        "type": "paragraph",
+        "text": "This tutorial suggests installing the [CRI-O container runtime](https://github.com/cri-o/cri-o)\n(external link).",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Install a container runtime"
+        ],
+        "start_line": 127,
+        "end_line": 128
+      },
+      {
+        "type": "paragraph",
+        "text": "There are several [ways to install](https://github.com/cri-o/cri-o/blob/main/install.md)\nthe CRI-O container runtime, depending on your particular Linux distribution. Although\nCRI-O recommends using either `deb` or `rpm` packages, this tutorial uses the\n_static binary bundle_ script of the\n[CRI-O Packaging project](https://github.com/cri-o/packaging/blob/main/README.md),\nboth to streamline the overall process, and to remain distribution agnostic.",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Install a container runtime"
+        ],
+        "start_line": 130,
+        "end_line": 135
+      },
+      {
+        "type": "paragraph",
+        "text": "The script installs and configures additional required software, such as\n[`cni-plugins`](https://github.com/containernetworking/cni), for container\nnetworking, and [`crun`](https://github.com/containers/crun) and\n[`runc`](https://github.com/opencontainers/runc), for running containers.",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Install a container runtime"
+        ],
+        "start_line": 137,
+        "end_line": 140
+      },
+      {
+        "type": "paragraph",
+        "text": "The script will automatically detect your system's processor architecture\n(`amd64` or `arm64`) and select and install the latest versions of the software packages.",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Install a container runtime"
+        ],
+        "start_line": 142,
+        "end_line": 143
+      },
+      {
+        "type": "paragraph",
+        "text": "Visit the [releases](https://github.com/cri-o/cri-o/releases) page (external link).",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Set up CRI-O"
+        ],
+        "start_line": 147,
+        "end_line": 147
+      },
+      {
+        "type": "paragraph",
+        "text": "Download the static binary bundle script:",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Set up CRI-O"
+        ],
+        "start_line": 149,
+        "end_line": 149
+      },
+      {
+        "type": "code_block",
+        "text": "curl https://raw.githubusercontent.com/cri-o/packaging/main/get > crio-install\n",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Set up CRI-O"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 151,
+        "end_line": 153
+      },
+      {
+        "type": "paragraph",
+        "text": "Run the installer script:",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Set up CRI-O"
+        ],
+        "start_line": 155,
+        "end_line": 155
+      },
+      {
+        "type": "code_block",
+        "text": "sudo bash crio-install\n",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Set up CRI-O"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 157,
+        "end_line": 159
+      },
+      {
+        "type": "paragraph",
+        "text": "Enable and start the `crio` service:",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Set up CRI-O"
+        ],
+        "start_line": 161,
+        "end_line": 161
+      },
+      {
+        "type": "code_block",
+        "text": "sudo systemctl daemon-reload\nsudo systemctl enable --now crio.service\n",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Set up CRI-O"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 163,
+        "end_line": 166
+      },
+      {
+        "type": "paragraph",
+        "text": "Quick test:",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Set up CRI-O"
+        ],
+        "start_line": 168,
+        "end_line": 168
+      },
+      {
+        "type": "code_block",
+        "text": "sudo systemctl is-active crio.service\n",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Set up CRI-O"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 170,
+        "end_line": 172
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Set up CRI-O"
+        ],
+        "start_line": 174,
+        "end_line": 174
+      },
+      {
+        "type": "code_block",
+        "text": "active\n",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Set up CRI-O"
+        ],
+        "info": "",
+        "start_line": 176,
+        "end_line": 178
+      },
+      {
+        "type": "paragraph",
+        "text": "Detailed service check:",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Set up CRI-O"
+        ],
+        "start_line": 180,
+        "end_line": 180
+      },
+      {
+        "type": "code_block",
+        "text": "sudo journalctl -f -u crio.service\n",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Set up CRI-O"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 182,
+        "end_line": 184
+      },
+      {
+        "type": "paragraph",
+        "text": "The `cri-o` installer installs and configures the `cni-plugins` package. You can\nverify the installation running the following command:",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Install network plugins"
+        ],
+        "start_line": 188,
+        "end_line": 189
+      },
+      {
+        "type": "code_block",
+        "text": "/opt/cni/bin/bridge --version\n",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Install network plugins"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 191,
+        "end_line": 193
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Install network plugins"
+        ],
+        "start_line": 195,
+        "end_line": 195
+      },
+      {
+        "type": "code_block",
+        "text": "CNI bridge plugin v1.5.1\nCNI protocol versions supported: 0.1.0, 0.2.0, 0.3.0, 0.3.1, 0.4.0, 1.0.0\n",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Install network plugins"
+        ],
+        "info": "",
+        "start_line": 197,
+        "end_line": 200
+      },
+      {
+        "type": "paragraph",
+        "text": "To check the default configuration:",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Install network plugins"
+        ],
+        "start_line": 202,
+        "end_line": 202
+      },
+      {
+        "type": "code_block",
+        "text": "cat /etc/cni/net.d/11-crio-ipv4-bridge.conflist\n",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Install network plugins"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 204,
+        "end_line": 206
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Install network plugins"
+        ],
+        "start_line": 208,
+        "end_line": 208
+      },
+      {
+        "type": "code_block",
+        "text": "{\n  \"cniVersion\": \"1.0.0\",\n  \"name\": \"crio\",\n  \"plugins\": [\n    {\n      \"type\": \"bridge\",\n      \"bridge\": \"cni0\",\n      \"isGateway\": true,\n      \"ipMasq\": true,\n      \"hairpinMode\": true,\n      \"ipam\": {\n        \"type\": \"host-local\",\n        \"routes\": [\n            { \"dst\": \"0.0.0.0/0\" }\n        ],\n        \"ranges\": [\n            [{ \"subnet\": \"10.85.0.0/16\" }]\n        ]\n      }\n    }\n  ]\n}\n",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Install network plugins"
+        ],
+        "info": "json",
+        "language": "json",
+        "start_line": 210,
+        "end_line": 233
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nMake sure that the default `subnet` range (`10.85.0.0/16`) does not overlap with\nany of your active networks. If there is an overlap, you can edit the file and change it\naccordingly. Restart the service after the change.\n{{< /note >}}",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Install network plugins"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 235,
+        "end_line": 239
+      },
+      {
+        "type": "paragraph",
+        "text": "Download the [latest stable release](/releases/download/) of the kubelet.",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "start_line": 243,
+        "end_line": 243
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< tabs name=\"download_kubelet\" >}}\n{{< tab name=\"x86-64\" codelang=\"bash\" >}}\ncurl -LO \"https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubelet\"\n{{< /tab >}}\n{{< tab name=\"ARM64\" codelang=\"bash\" >}}\ncurl -LO \"https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/arm64/kubelet\"\n{{< /tab >}}\n{{< /tabs >}}",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "shortcodes": [
+          {
+            "name": "tabs",
+            "syntax": "angle",
+            "raw": "{{< tabs name=\"download_kubelet\" >}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "angle",
+            "raw": "{{< tab name=\"x86-64\" codelang=\"bash\" >}}"
+          },
+          {
+            "name": "/tab",
+            "syntax": "angle",
+            "raw": "{{< /tab >}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "angle",
+            "raw": "{{< tab name=\"ARM64\" codelang=\"bash\" >}}"
+          },
+          {
+            "name": "/tab",
+            "syntax": "angle",
+            "raw": "{{< /tab >}}"
+          },
+          {
+            "name": "/tabs",
+            "syntax": "angle",
+            "raw": "{{< /tabs >}}"
+          }
+        ],
+        "start_line": 245,
+        "end_line": 252
+      },
+      {
+        "type": "paragraph",
+        "text": "Configure:",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "start_line": 254,
+        "end_line": 254
+      },
+      {
+        "type": "code_block",
+        "text": "sudo mkdir -p /etc/kubernetes/manifests\n",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 256,
+        "end_line": 258
+      },
+      {
+        "type": "code_block",
+        "text": "sudo tee /etc/kubernetes/kubelet.yaml <<EOF\napiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\nauthentication:\n  webhook:\n    enabled: false # Do NOT use in production clusters!\nauthorization:\n  mode: AlwaysAllow # Do NOT use in production clusters!\nenableServer: false\nlogging:\n  format: text\naddress: 127.0.0.1 # Restrict access to localhost\nreadOnlyPort: 10255 # Do NOT use in production clusters!\nstaticPodPath: /etc/kubernetes/manifests\ncontainerRuntimeEndpoint: unix:///var/run/crio/crio.sock\nEOF\n",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 260,
+        "end_line": 277
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nBecause you are not setting up a production cluster, you are using plain HTTP\n(`readOnlyPort: 10255`) for unauthenticated queries to the kubelet's API.",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 279,
+        "end_line": 281
+      },
+      {
+        "type": "paragraph",
+        "text": "The _authentication webhook_ is disabled and _authorization mode_ is set to `AlwaysAllow`\nfor the purpose of this tutorial. You can learn more about\n[authorization modes](/docs/reference/access-authn-authz/authorization/#authorization-modules)\nand [webhook authentication](/docs/reference/access-authn-authz/webhook/) to properly\nconfigure kubelet in standalone mode in your environment.",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "start_line": 283,
+        "end_line": 287
+      },
+      {
+        "type": "paragraph",
+        "text": "See [Ports and Protocols](/docs/reference/networking/ports-and-protocols/) to\nunderstand which ports Kubernetes components use.\n{{< /note >}}",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 289,
+        "end_line": 291
+      },
+      {
+        "type": "paragraph",
+        "text": "Install:",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "start_line": 293,
+        "end_line": 293
+      },
+      {
+        "type": "code_block",
+        "text": "chmod +x kubelet\nsudo cp kubelet /usr/bin/\n",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 295,
+        "end_line": 298
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a `systemd` service unit file:",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "start_line": 300,
+        "end_line": 300
+      },
+      {
+        "type": "code_block",
+        "text": "sudo tee /etc/systemd/system/kubelet.service <<EOF\n[Unit]\nDescription=Kubelet\n\n[Service]\nExecStart=/usr/bin/kubelet \\\n --config=/etc/kubernetes/kubelet.yaml\nRestart=always\n\n[Install]\nWantedBy=multi-user.target\nEOF\n",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 302,
+        "end_line": 315
+      },
+      {
+        "type": "paragraph",
+        "text": "The command line argument `--kubeconfig` has been intentionally omitted in the\nservice configuration file. This argument sets the path to a\n[kubeconfig](/docs/concepts/configuration/organize-cluster-access-kubeconfig/)\nfile that specifies how to connect to the API server, enabling API server mode.\nOmitting it, enables standalone mode.",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "start_line": 317,
+        "end_line": 321
+      },
+      {
+        "type": "paragraph",
+        "text": "Enable and start the `kubelet` service:",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "start_line": 323,
+        "end_line": 323
+      },
+      {
+        "type": "code_block",
+        "text": "sudo systemctl daemon-reload\nsudo systemctl enable --now kubelet.service\n",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 325,
+        "end_line": 328
+      },
+      {
+        "type": "paragraph",
+        "text": "Quick test:",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "start_line": 330,
+        "end_line": 330
+      },
+      {
+        "type": "code_block",
+        "text": "sudo systemctl is-active kubelet.service\n",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 332,
+        "end_line": 334
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "start_line": 336,
+        "end_line": 336
+      },
+      {
+        "type": "code_block",
+        "text": "active\n",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "info": "",
+        "start_line": 338,
+        "end_line": 340
+      },
+      {
+        "type": "paragraph",
+        "text": "Detailed service check:",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "start_line": 342,
+        "end_line": 342
+      },
+      {
+        "type": "code_block",
+        "text": "sudo journalctl -u kubelet.service\n",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 344,
+        "end_line": 346
+      },
+      {
+        "type": "paragraph",
+        "text": "Check the kubelet's API `/healthz` endpoint:",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "start_line": 348,
+        "end_line": 348
+      },
+      {
+        "type": "code_block",
+        "text": "curl http://localhost:10255/healthz?verbose\n",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 350,
+        "end_line": 352
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "start_line": 354,
+        "end_line": 354
+      },
+      {
+        "type": "code_block",
+        "text": "[+]ping ok\n[+]log ok\n[+]syncloop ok\nhealthz check passed\n",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "info": "",
+        "start_line": 356,
+        "end_line": 361
+      },
+      {
+        "type": "paragraph",
+        "text": "Query the kubelet's API `/pods` endpoint:",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "start_line": 363,
+        "end_line": 363
+      },
+      {
+        "type": "code_block",
+        "text": "curl http://localhost:10255/pods | jq '.'\n",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 365,
+        "end_line": 367
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "start_line": 369,
+        "end_line": 369
+      },
+      {
+        "type": "code_block",
+        "text": "{\n  \"kind\": \"PodList\",\n  \"apiVersion\": \"v1\",\n  \"metadata\": {},\n  \"items\": null\n}\n",
+        "heading_path": [
+          "Download, install, and configure the components",
+          "Download and set up the kubelet"
+        ],
+        "info": "json",
+        "language": "json",
+        "start_line": 371,
+        "end_line": 378
+      },
+      {
+        "type": "paragraph",
+        "text": "In standalone mode, you can run Pods using Pod manifests. The manifests can either\nbe on the local filesystem, or fetched via HTTP from a configuration source.",
+        "heading_path": [
+          "Run a Pod in the kubelet"
+        ],
+        "start_line": 382,
+        "end_line": 383
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a manifest for a Pod:",
+        "heading_path": [
+          "Run a Pod in the kubelet"
+        ],
+        "start_line": 385,
+        "end_line": 385
+      },
+      {
+        "type": "code_block",
+        "text": "cat <<EOF > static-web.yaml\napiVersion: v1\nkind: Pod\nmetadata:\n  name: static-web\nspec:\n  containers:\n    - name: web\n      image: nginx\n      ports:\n        - name: web\n          containerPort: 80\n          protocol: TCP\nEOF\n",
+        "heading_path": [
+          "Run a Pod in the kubelet"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 387,
+        "end_line": 402
+      },
+      {
+        "type": "paragraph",
+        "text": "Copy the `static-web.yaml` manifest file to the `/etc/kubernetes/manifests` directory.",
+        "heading_path": [
+          "Run a Pod in the kubelet"
+        ],
+        "start_line": 404,
+        "end_line": 404
+      },
+      {
+        "type": "code_block",
+        "text": "sudo cp static-web.yaml /etc/kubernetes/manifests/\n",
+        "heading_path": [
+          "Run a Pod in the kubelet"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 406,
+        "end_line": 408
+      },
+      {
+        "type": "paragraph",
+        "text": "The Pod networking plugin creates a network bridge (`cni0`) and a pair of `veth` interfaces\nfor each Pod (one of the pair is inside the newly made Pod, and the other is at the host level).",
+        "heading_path": [
+          "Run a Pod in the kubelet",
+          "Find out information about the kubelet and the Pod"
+        ],
+        "start_line": 412,
+        "end_line": 413
+      },
+      {
+        "type": "paragraph",
+        "text": "Query the kubelet's API endpoint at `http://localhost:10255/pods`:",
+        "heading_path": [
+          "Run a Pod in the kubelet",
+          "Find out information about the kubelet and the Pod"
+        ],
+        "start_line": 415,
+        "end_line": 415
+      },
+      {
+        "type": "code_block",
+        "text": "curl http://localhost:10255/pods | jq '.'\n",
+        "heading_path": [
+          "Run a Pod in the kubelet",
+          "Find out information about the kubelet and the Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 417,
+        "end_line": 419
+      },
+      {
+        "type": "paragraph",
+        "text": "To obtain the IP address of the `static-web` Pod:",
+        "heading_path": [
+          "Run a Pod in the kubelet",
+          "Find out information about the kubelet and the Pod"
+        ],
+        "start_line": 421,
+        "end_line": 421
+      },
+      {
+        "type": "code_block",
+        "text": "curl http://localhost:10255/pods | jq '.items[].status.podIP'\n",
+        "heading_path": [
+          "Run a Pod in the kubelet",
+          "Find out information about the kubelet and the Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 423,
+        "end_line": 425
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Run a Pod in the kubelet",
+          "Find out information about the kubelet and the Pod"
+        ],
+        "start_line": 427,
+        "end_line": 427
+      },
+      {
+        "type": "code_block",
+        "text": "\"10.85.0.4\"\n",
+        "heading_path": [
+          "Run a Pod in the kubelet",
+          "Find out information about the kubelet and the Pod"
+        ],
+        "info": "",
+        "start_line": 429,
+        "end_line": 431
+      },
+      {
+        "type": "paragraph",
+        "text": "Connect to the `nginx` server Pod on `http://<IP>:<Port>` (port 80 is the default), in this case:",
+        "heading_path": [
+          "Run a Pod in the kubelet",
+          "Find out information about the kubelet and the Pod"
+        ],
+        "start_line": 433,
+        "end_line": 433
+      },
+      {
+        "type": "code_block",
+        "text": "curl http://10.85.0.4\n",
+        "heading_path": [
+          "Run a Pod in the kubelet",
+          "Find out information about the kubelet and the Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 435,
+        "end_line": 437
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Run a Pod in the kubelet",
+          "Find out information about the kubelet and the Pod"
+        ],
+        "start_line": 439,
+        "end_line": 439
+      },
+      {
+        "type": "code_block",
+        "text": "<!DOCTYPE html>\n<html>\n<head>\n<title>Welcome to nginx!</title>\n...\n",
+        "heading_path": [
+          "Run a Pod in the kubelet",
+          "Find out information about the kubelet and the Pod"
+        ],
+        "info": "html",
+        "language": "html",
+        "start_line": 441,
+        "end_line": 447
+      },
+      {
+        "type": "paragraph",
+        "text": "If you need to diagnose a problem getting this tutorial to work, you can look\nwithin the following directories for monitoring and troubleshooting:",
+        "heading_path": [
+          "Where to look for more details"
+        ],
+        "start_line": 451,
+        "end_line": 452
+      },
+      {
+        "type": "code_block",
+        "text": "/var/lib/cni\n/var/lib/containers\n/var/lib/kubelet\n\n/var/log/containers\n/var/log/pods\n",
+        "heading_path": [
+          "Where to look for more details"
+        ],
+        "info": "",
+        "start_line": 454,
+        "end_line": 461
+      },
+      {
+        "type": "code_block",
+        "text": "sudo systemctl disable --now kubelet.service\nsudo systemctl daemon-reload\nsudo rm /etc/systemd/system/kubelet.service\nsudo rm /usr/bin/kubelet\nsudo rm -rf /etc/kubernetes\nsudo rm -rf /var/lib/kubelet\nsudo rm -rf /var/log/containers\nsudo rm -rf /var/log/pods\n",
+        "heading_path": [
+          "Clean up",
+          "kubelet"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 467,
+        "end_line": 476
+      },
+      {
+        "type": "code_block",
+        "text": "sudo systemctl disable --now crio.service\nsudo systemctl daemon-reload\nsudo rm -rf /usr/local/bin\nsudo rm -rf /usr/local/lib\nsudo rm -rf /usr/local/share\nsudo rm -rf /usr/libexec/crio\nsudo rm -rf /etc/crio\nsudo rm -rf /etc/containers\n",
+        "heading_path": [
+          "Clean up",
+          "Container Runtime"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 480,
+        "end_line": 489
+      },
+      {
+        "type": "code_block",
+        "text": "sudo rm -rf /opt/cni\nsudo rm -rf /etc/cni\nsudo rm -rf /var/lib/cni\n",
+        "heading_path": [
+          "Clean up",
+          "Network Plugins"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 493,
+        "end_line": 497
+      },
+      {
+        "type": "paragraph",
+        "text": "This page covered the basic aspects of deploying a kubelet in standalone mode.\nYou are now ready to deploy Pods and test additional functionality.",
+        "heading_path": [
+          "Conclusion"
+        ],
+        "start_line": 501,
+        "end_line": 502
+      },
+      {
+        "type": "paragraph",
+        "text": "Notice that in standalone mode the kubelet does *not* support fetching Pod\nconfigurations from the control plane (because there is no control plane connection).",
+        "heading_path": [
+          "Conclusion"
+        ],
+        "start_line": 504,
+        "end_line": 505
+      },
+      {
+        "type": "paragraph",
+        "text": "You also cannot use a {{< glossary_tooltip text=\"ConfigMap\" term_id=\"configmap\" >}} or a\n{{< glossary_tooltip text=\"Secret\" term_id=\"secret\" >}} to configure the containers\nin a static Pod.",
+        "heading_path": [
+          "Conclusion"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"ConfigMap\" term_id=\"configmap\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Secret\" term_id=\"secret\" >}}"
+          }
+        ],
+        "start_line": 507,
+        "end_line": 509
+      },
+      {
+        "type": "list_item",
+        "text": "Follow [Hello, minikube](/docs/tutorials/hello-minikube/) to learn about running Kubernetes\n_with_ a control plane. The minikube tool helps you set up a practice cluster on your own computer.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 513,
+        "end_line": 514
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [Network Plugins](/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 515,
+        "end_line": 515
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [Container Runtimes](/docs/setup/production-environment/container-runtimes/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 516,
+        "end_line": 516
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [kubelet](/docs/reference/command-line-tools-reference/kubelet/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 517,
+        "end_line": 517
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [static Pods](/docs/tasks/configure-pod-container/static-pod/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 518,
+        "end_line": 518
+      }
+    ]
+  }
+}

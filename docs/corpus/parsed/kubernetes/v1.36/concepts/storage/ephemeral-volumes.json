@@ -1,0 +1,651 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-storage-ephemeral-volumes",
+  "topic": "ephemeral-volumes",
+  "domain_ids": [
+    "storage"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/storage/ephemeral-volumes.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/storage/ephemeral-volumes.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/storage/ephemeral-volumes.md",
+  "git_blob_sha": "744710979bb1cf85f72f855bdc0118567e14124e",
+  "size_bytes": 11617,
+  "retrieved_at_utc": "2026-11-20T21:54:56+00:00",
+  "sha256": "402c1bcaf86930bc36aa58661b18b51c3a7f1e356019203586a1fa7254db3139",
+  "front_matter": {
+    "reviewers": [
+      "jsafrane",
+      "saad-ali",
+      "msau42",
+      "xing-yang",
+      "pohly"
+    ],
+    "title": "Ephemeral Volumes",
+    "content_type": "concept",
+    "weight": 30
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 11
+  },
+  "title": "Ephemeral Volumes",
+  "content": {
+    "headings": [
+      {
+        "level": 3,
+        "text": "Types of ephemeral volumes",
+        "raw_text": "Types of ephemeral volumes",
+        "heading_path": [
+          "Types of ephemeral volumes"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "level": 3,
+        "text": "CSI ephemeral volumes",
+        "raw_text": "CSI ephemeral volumes",
+        "heading_path": [
+          "CSI ephemeral volumes"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "level": 3,
+        "text": "CSI driver restrictions",
+        "raw_text": "CSI driver restrictions",
+        "heading_path": [
+          "CSI driver restrictions"
+        ],
+        "start_line": 126,
+        "end_line": 126
+      },
+      {
+        "level": 3,
+        "text": "Generic ephemeral volumes",
+        "raw_text": "Generic ephemeral volumes",
+        "heading_path": [
+          "Generic ephemeral volumes"
+        ],
+        "start_line": 143,
+        "end_line": 143
+      },
+      {
+        "level": 3,
+        "text": "Lifecycle and PersistentVolumeClaim",
+        "raw_text": "Lifecycle and PersistentVolumeClaim",
+        "heading_path": [
+          "Lifecycle and PersistentVolumeClaim"
+        ],
+        "start_line": 193,
+        "end_line": 193
+      },
+      {
+        "level": 3,
+        "text": "PersistentVolumeClaim naming",
+        "raw_text": "PersistentVolumeClaim naming",
+        "heading_path": [
+          "PersistentVolumeClaim naming"
+        ],
+        "start_line": 225,
+        "end_line": 225
+      },
+      {
+        "level": 3,
+        "text": "Security",
+        "raw_text": "Security",
+        "heading_path": [
+          "Security"
+        ],
+        "start_line": 250,
+        "end_line": 250
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 262,
+        "end_line": 262
+      },
+      {
+        "level": 3,
+        "text": "Ephemeral volumes managed by kubelet",
+        "raw_text": "Ephemeral volumes managed by kubelet",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "Ephemeral volumes managed by kubelet"
+        ],
+        "start_line": 264,
+        "end_line": 264
+      },
+      {
+        "level": 3,
+        "text": "CSI ephemeral volumes",
+        "raw_text": "CSI ephemeral volumes",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "CSI ephemeral volumes"
+        ],
+        "start_line": 268,
+        "end_line": 268
+      },
+      {
+        "level": 3,
+        "text": "Generic ephemeral volumes",
+        "raw_text": "Generic ephemeral volumes",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "Generic ephemeral volumes"
+        ],
+        "start_line": 275,
+        "end_line": 275
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "This document describes _ephemeral volumes_ in Kubernetes. Familiarity\nwith [volumes](/docs/concepts/storage/volumes/) is suggested, in\nparticular PersistentVolumeClaim and PersistentVolume.",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 17
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "Some applications need additional storage but don't care whether that\ndata is stored persistently across restarts. For example, caching\nservices are often limited by memory size and can move infrequently\nused data into storage that is slower than memory with little impact\non overall performance.",
+        "heading_path": [],
+        "start_line": 21,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "Other applications expect some read-only input data to be present in\nfiles, like configuration data or secret keys.",
+        "heading_path": [],
+        "start_line": 27,
+        "end_line": 28
+      },
+      {
+        "type": "paragraph",
+        "text": "_Ephemeral volumes_ are designed for these use cases. Because volumes\nfollow the Pod's lifetime and get created and deleted along with the\nPod, Pods can be stopped and restarted without being limited to where\nsome persistent volume is available.",
+        "heading_path": [],
+        "start_line": 30,
+        "end_line": 33
+      },
+      {
+        "type": "paragraph",
+        "text": "Ephemeral volumes are specified _inline_ in the Pod spec, which\nsimplifies application deployment and management.",
+        "heading_path": [],
+        "start_line": 35,
+        "end_line": 36
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes supports several different kinds of ephemeral volumes for\ndifferent purposes:",
+        "heading_path": [
+          "Types of ephemeral volumes"
+        ],
+        "start_line": 40,
+        "end_line": 41
+      },
+      {
+        "type": "list_item",
+        "text": "[emptyDir](/docs/concepts/storage/volumes/#emptydir): empty at Pod startup,\nwith storage coming locally from the kubelet base directory (usually\nthe root disk) or RAM",
+        "heading_path": [
+          "Types of ephemeral volumes"
+        ],
+        "start_line": 42,
+        "end_line": 44
+      },
+      {
+        "type": "list_item",
+        "text": "[configMap](/docs/concepts/storage/volumes/#configmap),\n[downwardAPI](/docs/concepts/storage/volumes/#downwardapi),\n[secret](/docs/concepts/storage/volumes/#secret): inject different\nkinds of Kubernetes data into a Pod",
+        "heading_path": [
+          "Types of ephemeral volumes"
+        ],
+        "start_line": 45,
+        "end_line": 48
+      },
+      {
+        "type": "list_item",
+        "text": "[image](/docs/concepts/storage/volumes/#image): allows mounting container image files or artifacts,\ndirectly to a Pod.",
+        "heading_path": [
+          "Types of ephemeral volumes"
+        ],
+        "start_line": 49,
+        "end_line": 50
+      },
+      {
+        "type": "list_item",
+        "text": "[CSI ephemeral volumes](#csi-ephemeral-volumes):\nsimilar to the previous volume kinds, but provided by special {{< glossary_tooltip text=\"CSI\" term_id=\"csi\" >}} drivers\nwhich specifically [support this feature](https://kubernetes-csi.github.io/docs/ephemeral-local-volumes.html)",
+        "heading_path": [
+          "Types of ephemeral volumes"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"CSI\" term_id=\"csi\" >}}"
+          }
+        ],
+        "start_line": 51,
+        "end_line": 53
+      },
+      {
+        "type": "list_item",
+        "text": "[generic ephemeral volumes](#generic-ephemeral-volumes), which\ncan be provided by all storage drivers that also support persistent volumes",
+        "heading_path": [
+          "Types of ephemeral volumes"
+        ],
+        "start_line": 54,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "`emptyDir`, `configMap`, `downwardAPI`, `secret` are provided as\n[local ephemeral storage](/docs/concepts/storage/ephemeral-storage/).\nThey are managed by kubelet on each node.",
+        "heading_path": [
+          "Types of ephemeral volumes"
+        ],
+        "start_line": 58,
+        "end_line": 60
+      },
+      {
+        "type": "paragraph",
+        "text": "CSI ephemeral volumes *must* be provided by third-party CSI storage\ndrivers.",
+        "heading_path": [
+          "Types of ephemeral volumes"
+        ],
+        "start_line": 62,
+        "end_line": 63
+      },
+      {
+        "type": "paragraph",
+        "text": "Generic ephemeral volumes *can* be provided by third-party CSI storage\ndrivers, but also by any other storage driver that supports dynamic\nprovisioning. Some CSI drivers are written specifically for CSI\nephemeral volumes and do not support dynamic provisioning: those then\ncannot be used for generic ephemeral volumes.",
+        "heading_path": [
+          "Types of ephemeral volumes"
+        ],
+        "start_line": 65,
+        "end_line": 69
+      },
+      {
+        "type": "paragraph",
+        "text": "The advantage of using third-party drivers is that they can offer\nfunctionality that Kubernetes itself does not support, for example\nstorage with different performance characteristics than the disk that\nis managed by kubelet, or injecting different data.",
+        "heading_path": [
+          "Types of ephemeral volumes"
+        ],
+        "start_line": 71,
+        "end_line": 74
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.25\" state=\"stable\" >}}",
+        "heading_path": [
+          "CSI ephemeral volumes"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.25\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nCSI ephemeral volumes are only supported by a subset of CSI drivers.\nThe Kubernetes CSI [Drivers list](https://kubernetes-csi.github.io/docs/drivers.html)\nshows which drivers support ephemeral volumes.\n{{< /note >}}",
+        "heading_path": [
+          "CSI ephemeral volumes"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 80,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "Conceptually, CSI ephemeral volumes are similar to `configMap`,\n`downwardAPI` and `secret` volume types: the storage is managed locally on each\n node and is created together with other local resources after a Pod has been\nscheduled onto a node. Kubernetes has no concept of rescheduling Pods\nanymore at this stage. Volume creation has to be unlikely to fail,\notherwise Pod startup gets stuck. In particular, [storage capacity\naware Pod scheduling](/docs/concepts/storage/storage-capacity/) is *not*\nsupported for these volumes. They are currently also not covered by\nthe storage resource usage limits of a Pod, because that is something\nthat kubelet can only enforce for storage that it manages itself.",
+        "heading_path": [
+          "CSI ephemeral volumes"
+        ],
+        "start_line": 86,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's an example manifest for a Pod that uses CSI ephemeral storage:",
+        "heading_path": [
+          "CSI ephemeral volumes"
+        ],
+        "start_line": 98,
+        "end_line": 98
+      },
+      {
+        "type": "code_block",
+        "text": "kind: Pod\napiVersion: v1\nmetadata:\n  name: my-csi-app\nspec:\n  containers:\n    - name: my-frontend\n      image: busybox:1.28\n      volumeMounts:\n      - mountPath: \"/data\"\n        name: my-csi-inline-vol\n      command: [ \"sleep\", \"1000000\" ]\n  volumes:\n    - name: my-csi-inline-vol\n      csi:\n        driver: inline.storage.kubernetes.io\n        volumeAttributes:\n          foo: bar\n",
+        "heading_path": [
+          "CSI ephemeral volumes"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 100,
+        "end_line": 119
+      },
+      {
+        "type": "paragraph",
+        "text": "The `volumeAttributes` determine what volume is prepared by the\ndriver. These attributes are specific to each driver and not\nstandardized. See the documentation of each CSI driver for further\ninstructions.",
+        "heading_path": [
+          "CSI ephemeral volumes"
+        ],
+        "start_line": 121,
+        "end_line": 124
+      },
+      {
+        "type": "paragraph",
+        "text": "CSI ephemeral volumes allow users to provide `volumeAttributes`\ndirectly to the CSI driver as part of the Pod spec. A CSI driver\nallowing `volumeAttributes` that are typically restricted to\nadministrators is NOT suitable for use in an inline ephemeral volume.\nFor example, parameters that are normally defined in the StorageClass\nshould not be exposed to users through the use of inline ephemeral volumes.",
+        "heading_path": [
+          "CSI driver restrictions"
+        ],
+        "start_line": 128,
+        "end_line": 133
+      },
+      {
+        "type": "paragraph",
+        "text": "Cluster administrators who need to restrict the CSI drivers that are\nallowed to be used as inline volumes within a Pod spec may do so by:",
+        "heading_path": [
+          "CSI driver restrictions"
+        ],
+        "start_line": 135,
+        "end_line": 136
+      },
+      {
+        "type": "list_item",
+        "text": "Removing `Ephemeral` from `volumeLifecycleModes` in the CSIDriver spec, which prevents the\ndriver from being used as an inline ephemeral volume.",
+        "heading_path": [
+          "CSI driver restrictions"
+        ],
+        "start_line": 138,
+        "end_line": 139
+      },
+      {
+        "type": "list_item",
+        "text": "Using an [admission webhook](/docs/reference/access-authn-authz/extensible-admission-controllers/)\nto restrict how this driver is used.",
+        "heading_path": [
+          "CSI driver restrictions"
+        ],
+        "start_line": 140,
+        "end_line": 141
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.23\" state=\"stable\" >}}",
+        "heading_path": [
+          "Generic ephemeral volumes"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.23\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 145,
+        "end_line": 145
+      },
+      {
+        "type": "paragraph",
+        "text": "Generic ephemeral volumes are similar to `emptyDir` volumes in the\nsense that they provide a per-pod directory for scratch data that is\nusually empty after provisioning. But they may also have additional\nfeatures:",
+        "heading_path": [
+          "Generic ephemeral volumes"
+        ],
+        "start_line": 147,
+        "end_line": 150
+      },
+      {
+        "type": "list_item",
+        "text": "Storage can be local or network-attached.",
+        "heading_path": [
+          "Generic ephemeral volumes"
+        ],
+        "start_line": 152,
+        "end_line": 152
+      },
+      {
+        "type": "list_item",
+        "text": "Volumes can have a fixed size that Pods are not able to exceed.",
+        "heading_path": [
+          "Generic ephemeral volumes"
+        ],
+        "start_line": 153,
+        "end_line": 153
+      },
+      {
+        "type": "list_item",
+        "text": "Volumes may have some initial data, depending on the driver and\nparameters.",
+        "heading_path": [
+          "Generic ephemeral volumes"
+        ],
+        "start_line": 154,
+        "end_line": 155
+      },
+      {
+        "type": "list_item",
+        "text": "Typical operations on volumes are supported assuming that the driver\nsupports them, including\n[snapshotting](/docs/concepts/storage/volume-snapshots/),\n[cloning](/docs/concepts/storage/volume-pvc-datasource/),\n[resizing](/docs/concepts/storage/persistent-volumes/#expanding-persistent-volumes-claims),\nand [storage capacity tracking](/docs/concepts/storage/storage-capacity/).",
+        "heading_path": [
+          "Generic ephemeral volumes"
+        ],
+        "start_line": 156,
+        "end_line": 161
+      },
+      {
+        "type": "paragraph",
+        "text": "Example:",
+        "heading_path": [
+          "Generic ephemeral volumes"
+        ],
+        "start_line": 163,
+        "end_line": 163
+      },
+      {
+        "type": "code_block",
+        "text": "kind: Pod\napiVersion: v1\nmetadata:\n  name: my-app\nspec:\n  containers:\n    - name: my-frontend\n      image: busybox:1.28\n      volumeMounts:\n      - mountPath: \"/scratch\"\n        name: scratch-volume\n      command: [ \"sleep\", \"1000000\" ]\n  volumes:\n    - name: scratch-volume\n      ephemeral:\n        volumeClaimTemplate:\n          metadata:\n            labels:\n              type: my-frontend-volume\n          spec:\n            accessModes: [ \"ReadWriteOnce\" ]\n            storageClassName: \"scratch-storage-class\"\n            resources:\n              requests:\n                storage: 1Gi\n",
+        "heading_path": [
+          "Generic ephemeral volumes"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 165,
+        "end_line": 191
+      },
+      {
+        "type": "paragraph",
+        "text": "The key design idea is that the\n[parameters for a volume claim](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#ephemeralvolumesource-v1-core)\nare allowed inside a volume source of the Pod. Labels, annotations and\nthe whole set of fields for a PersistentVolumeClaim are supported. When such a Pod gets\ncreated, the ephemeral volume controller then creates an actual PersistentVolumeClaim\nobject in the same namespace as the Pod and ensures that the PersistentVolumeClaim\ngets deleted when the Pod gets deleted.",
+        "heading_path": [
+          "Lifecycle and PersistentVolumeClaim"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 195,
+        "end_line": 201
+      },
+      {
+        "type": "paragraph",
+        "text": "That triggers volume binding and/or provisioning, either immediately if\nthe {{< glossary_tooltip text=\"StorageClass\" term_id=\"storage-class\" >}} uses immediate volume binding or when the Pod is\ntentatively scheduled onto a node (`WaitForFirstConsumer` volume\nbinding mode). The latter is recommended for generic ephemeral volumes\nbecause then the scheduler is free to choose a suitable node for\nthe Pod. With immediate binding, the scheduler is forced to select a node that has\naccess to the volume once it is available.",
+        "heading_path": [
+          "Lifecycle and PersistentVolumeClaim"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"StorageClass\" term_id=\"storage-class\" >}}"
+          }
+        ],
+        "start_line": 203,
+        "end_line": 209
+      },
+      {
+        "type": "paragraph",
+        "text": "In terms of [resource ownership](/docs/concepts/architecture/garbage-collection/#owners-dependents),\na Pod that has generic ephemeral storage is the owner of the PersistentVolumeClaim(s)\nthat provide that ephemeral storage. When the Pod is deleted,\nthe Kubernetes garbage collector deletes the PVC, which then usually\ntriggers deletion of the volume because the default reclaim policy of\nstorage classes is to delete volumes. You can create quasi-ephemeral local storage\nusing a StorageClass with a reclaim policy of `retain`: the storage outlives the Pod, \nand in this case you need to ensure that volume clean up happens separately.",
+        "heading_path": [
+          "Lifecycle and PersistentVolumeClaim"
+        ],
+        "start_line": 211,
+        "end_line": 218
+      },
+      {
+        "type": "paragraph",
+        "text": "While these PVCs exist, they can be used like any other PVC. In\nparticular, they can be referenced as data source in volume cloning or\nsnapshotting. The PVC object also holds the current status of the\nvolume.",
+        "heading_path": [
+          "Lifecycle and PersistentVolumeClaim"
+        ],
+        "start_line": 220,
+        "end_line": 223
+      },
+      {
+        "type": "paragraph",
+        "text": "Naming of the automatically created PVCs is deterministic: the name is\na combination of the Pod name and volume name, with a hyphen (`-`) in the\nmiddle. In the example above, the PVC name will be\n`my-app-scratch-volume`.  This deterministic naming makes it easier to\ninteract with the PVC because one does not have to search for it once\nthe Pod name and volume name are known.",
+        "heading_path": [
+          "PersistentVolumeClaim naming"
+        ],
+        "start_line": 227,
+        "end_line": 232
+      },
+      {
+        "type": "paragraph",
+        "text": "The deterministic naming also introduces a potential conflict between different\nPods (a Pod \"pod-a\" with volume \"scratch\" and another Pod with name\n\"pod\" and volume \"a-scratch\" both end up with the same PVC name\n\"pod-a-scratch\") and between Pods and manually created PVCs.",
+        "heading_path": [
+          "PersistentVolumeClaim naming"
+        ],
+        "start_line": 234,
+        "end_line": 237
+      },
+      {
+        "type": "paragraph",
+        "text": "Such conflicts are detected: a PVC is only used for an ephemeral\nvolume if it was created for the Pod. This check is based on the\nownership relationship. An existing PVC is not overwritten or\nmodified. But this does not resolve the conflict because without the\nright PVC, the Pod cannot start.",
+        "heading_path": [
+          "PersistentVolumeClaim naming"
+        ],
+        "start_line": 239,
+        "end_line": 243
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< caution >}}\nTake care when naming Pods and volumes inside the\nsame namespace, so that these conflicts can't occur.\n{{< /caution >}}",
+        "heading_path": [
+          "PersistentVolumeClaim naming"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          },
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 245,
+        "end_line": 248
+      },
+      {
+        "type": "paragraph",
+        "text": "Using generic ephemeral volumes allows users to create PVCs indirectly\nif they can create Pods, even if they do not have permission to create PVCs directly.\nCluster administrators must be aware of this. If this does not fit their security model,\nthey should use an [admission webhook](/docs/reference/access-authn-authz/extensible-admission-controllers/)\nthat rejects objects like Pods that have a generic ephemeral volume.",
+        "heading_path": [
+          "Security"
+        ],
+        "start_line": 252,
+        "end_line": 256
+      },
+      {
+        "type": "paragraph",
+        "text": "The normal [namespace quota for PVCs](/docs/concepts/policy/resource-quotas/#storage-resource-quota)\nstill applies, so even if users are allowed to use this new mechanism, they cannot use\nit to circumvent other policies.",
+        "heading_path": [
+          "Security"
+        ],
+        "start_line": 258,
+        "end_line": 260
+      },
+      {
+        "type": "paragraph",
+        "text": "See [local ephemeral storage](/docs/concepts/storage/ephemeral-storage/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "Ephemeral volumes managed by kubelet"
+        ],
+        "start_line": 266,
+        "end_line": 266
+      },
+      {
+        "type": "list_item",
+        "text": "For more information on the design, see the\n[Ephemeral Inline CSI volumes KEP](https://github.com/kubernetes/enhancements/blob/ad6021b3d61a49040a3f835e12c8bb5424db2bbb/keps/sig-storage/20190122-csi-inline-volumes.md).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "CSI ephemeral volumes"
+        ],
+        "start_line": 270,
+        "end_line": 271
+      },
+      {
+        "type": "list_item",
+        "text": "For more information on further development of this feature, see the\n[enhancement tracking issue #596](https://github.com/kubernetes/enhancements/issues/596).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "CSI ephemeral volumes"
+        ],
+        "start_line": 272,
+        "end_line": 273
+      },
+      {
+        "type": "list_item",
+        "text": "For more information on the design, see the\n[Generic ephemeral inline volumes KEP](https://github.com/kubernetes/enhancements/blob/master/keps/sig-storage/1698-generic-ephemeral-volumes/README.md).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "Generic ephemeral volumes"
+        ],
+        "start_line": 277,
+        "end_line": 278
+      }
+    ]
+  }
+}

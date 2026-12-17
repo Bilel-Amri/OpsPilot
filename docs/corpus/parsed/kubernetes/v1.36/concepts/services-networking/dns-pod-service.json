@@ -1,0 +1,1032 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-services-networking-dns-pod-service",
+  "topic": "dns-pod-service",
+  "domain_ids": [
+    "networking-and-services"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/services-networking/dns-pod-service.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/services-networking/dns-pod-service.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/services-networking/dns-pod-service.md",
+  "git_blob_sha": "c05cd0b6f9df1e4c798f3273ba4bd52f0db2cf4b",
+  "size_bytes": 15166,
+  "retrieved_at_utc": "2026-11-20T21:54:51+00:00",
+  "sha256": "29dad6c4a41b72ee310938f10902761877eebe38f5bd548172413b2a4801a568",
+  "front_matter": {
+    "reviewers": [
+      "jbelamaric",
+      "bowei",
+      "thockin"
+    ],
+    "title": "DNS for Services and Pods",
+    "content_type": "concept",
+    "weight": 80,
+    "description": "Your workload can discover Services within your cluster using DNS; this page explains how that works."
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 12
+  },
+  "title": "DNS for Services and Pods",
+  "content": {
+    "headings": [
+      {
+        "level": 3,
+        "text": "Namespaces of Services",
+        "raw_text": "Namespaces of Services",
+        "heading_path": [
+          "Namespaces of Services"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "level": 3,
+        "text": "DNS Records",
+        "raw_text": "DNS Records",
+        "heading_path": [
+          "DNS Records"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "level": 2,
+        "text": "Services",
+        "raw_text": "Services",
+        "heading_path": [
+          "Services"
+        ],
+        "start_line": 70,
+        "end_line": 70
+      },
+      {
+        "level": 3,
+        "text": "A/AAAA records",
+        "raw_text": "A/AAAA records",
+        "heading_path": [
+          "Services",
+          "A/AAAA records"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "level": 3,
+        "text": "SRV records",
+        "raw_text": "SRV records",
+        "heading_path": [
+          "Services",
+          "SRV records"
+        ],
+        "start_line": 86,
+        "end_line": 86
+      },
+      {
+        "level": 2,
+        "text": "Pods",
+        "raw_text": "Pods",
+        "heading_path": [
+          "Pods"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "level": 3,
+        "text": "A/AAAA records",
+        "raw_text": "A/AAAA records",
+        "heading_path": [
+          "Pods",
+          "A/AAAA records"
+        ],
+        "start_line": 101,
+        "end_line": 101
+      },
+      {
+        "level": 3,
+        "text": "Pod's hostname and subdomain fields",
+        "raw_text": "Pod's hostname and subdomain fields {#pod-hostname-and-subdomain-field}",
+        "heading_path": [
+          "Pods",
+          "Pod's hostname and subdomain fields"
+        ],
+        "anchor_id": "pod-hostname-and-subdomain-field",
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "level": 3,
+        "text": "Pod's setHostnameAsFQDN field",
+        "raw_text": "Pod's setHostnameAsFQDN field {#pod-sethostnameasfqdn-field}",
+        "heading_path": [
+          "Pods",
+          "Pod's setHostnameAsFQDN field"
+        ],
+        "anchor_id": "pod-sethostnameasfqdn-field",
+        "start_line": 219,
+        "end_line": 219
+      },
+      {
+        "level": 3,
+        "text": "Pod's DNS Policy",
+        "raw_text": "Pod's DNS Policy",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Policy"
+        ],
+        "start_line": 245,
+        "end_line": 245
+      },
+      {
+        "level": 3,
+        "text": "Pod's DNS Config",
+        "raw_text": "Pod's DNS Config {#pod-dns-config}",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Config"
+        ],
+        "anchor_id": "pod-dns-config",
+        "start_line": 302,
+        "end_line": 302
+      },
+      {
+        "level": 2,
+        "text": "DNS search domain list limits",
+        "raw_text": "DNS search domain list limits",
+        "heading_path": [
+          "DNS search domain list limits"
+        ],
+        "start_line": 357,
+        "end_line": 357
+      },
+      {
+        "level": 2,
+        "text": "DNS resolution on Windows nodes",
+        "raw_text": "DNS resolution on Windows nodes {#dns-windows}",
+        "heading_path": [
+          "DNS resolution on Windows nodes"
+        ],
+        "anchor_id": "dns-windows",
+        "start_line": 376,
+        "end_line": 376
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 394,
+        "end_line": 394
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes creates DNS records for Services and Pods. You can contact\nServices with consistent DNS names instead of IP addresses.",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 16
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 18,
+        "end_line": 18
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes publishes information about Pods and Services which is used\nto program DNS. kubelet configures Pods' DNS so that running containers\ncan look up Services by name rather than IP.",
+        "heading_path": [],
+        "start_line": 20,
+        "end_line": 22
+      },
+      {
+        "type": "paragraph",
+        "text": "Services defined in the cluster are assigned DNS names. By default, a\nclient Pod's DNS search list includes the Pod's own namespace and the\ncluster's default domain.",
+        "heading_path": [],
+        "start_line": 24,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "A DNS query may return different results based on the namespace of the Pod making\nit. DNS queries that don't specify a namespace are limited to the Pod's\nnamespace. Access Services in other namespaces by specifying it in the DNS query.",
+        "heading_path": [
+          "Namespaces of Services"
+        ],
+        "start_line": 30,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, consider a Pod in a `test` namespace. A `data` Service is in\nthe `prod` namespace.",
+        "heading_path": [
+          "Namespaces of Services"
+        ],
+        "start_line": 34,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "A query for `data` returns no results, because it uses the Pod's `test` namespace.",
+        "heading_path": [
+          "Namespaces of Services"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "paragraph",
+        "text": "A query for `data.prod` returns the intended result, because it specifies the\nnamespace.",
+        "heading_path": [
+          "Namespaces of Services"
+        ],
+        "start_line": 39,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "DNS queries may be expanded using the Pod's `/etc/resolv.conf`. kubelet\nconfigures this file for each Pod. For example, a query for just `data` may be\nexpanded to `data.test.svc.cluster.local`. The values of the `search` option\nare used to expand queries. To learn more about DNS queries, see\n[the `resolv.conf` manual page](https://www.man7.org/linux/man-pages/man5/resolv.conf.5.html).",
+        "heading_path": [
+          "Namespaces of Services"
+        ],
+        "start_line": 42,
+        "end_line": 46
+      },
+      {
+        "type": "code_block",
+        "text": "nameserver 10.32.0.10\nsearch <namespace>.svc.cluster.local svc.cluster.local cluster.local\noptions ndots:5\n",
+        "heading_path": [
+          "Namespaces of Services"
+        ],
+        "info": "",
+        "start_line": 48,
+        "end_line": 52
+      },
+      {
+        "type": "paragraph",
+        "text": "In summary, a Pod in the _test_ namespace can successfully resolve either\n`data.prod` or `data.prod.svc.cluster.local`.",
+        "heading_path": [
+          "Namespaces of Services"
+        ],
+        "start_line": 54,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "What objects get DNS records?",
+        "heading_path": [
+          "DNS Records"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "type": "list_item",
+        "text": "Services",
+        "heading_path": [
+          "DNS Records"
+        ],
+        "start_line": 61,
+        "end_line": 61
+      },
+      {
+        "type": "list_item",
+        "text": "Pods",
+        "heading_path": [
+          "DNS Records"
+        ],
+        "start_line": 62,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "The following sections detail the supported DNS record types and layout that is\nsupported. Any other layout or names or queries that happen to work are\nconsidered implementation details and are subject to change without warning.\nFor more up-to-date specification, see\n[Kubernetes DNS-Based Service Discovery](https://github.com/kubernetes/dns/blob/master/docs/specification.md).",
+        "heading_path": [
+          "DNS Records"
+        ],
+        "start_line": 64,
+        "end_line": 68
+      },
+      {
+        "type": "paragraph",
+        "text": "\"Normal\" (not headless) Services are assigned DNS A and/or AAAA records,\ndepending on the IP family or families of the Service, with a name of the form\n`my-svc.my-namespace.svc.cluster-domain.example`. This resolves to the cluster IP\nof the Service.",
+        "heading_path": [
+          "Services",
+          "A/AAAA records"
+        ],
+        "start_line": 74,
+        "end_line": 77
+      },
+      {
+        "type": "paragraph",
+        "text": "[Headless Services](/docs/concepts/services-networking/service/#headless-services)\n(without a cluster IP) are also assigned DNS A and/or AAAA records,\nwith a name of the form `my-svc.my-namespace.svc.cluster-domain.example`. Unlike normal\nServices, this resolves to the set of IPs of all of the Pods selected by the Service.\nClients are expected to consume the set or else use standard round-robin\nselection from the set.",
+        "heading_path": [
+          "Services",
+          "A/AAAA records"
+        ],
+        "start_line": 79,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "SRV Records are created for named ports that are part of normal or headless\nservices.",
+        "heading_path": [
+          "Services",
+          "SRV records"
+        ],
+        "start_line": 88,
+        "end_line": 89
+      },
+      {
+        "type": "list_item",
+        "text": "For each named port, the SRV record has the form\n`_port-name._port-protocol.my-svc.my-namespace.svc.cluster-domain.example`.",
+        "heading_path": [
+          "Services",
+          "SRV records"
+        ],
+        "start_line": 91,
+        "end_line": 92
+      },
+      {
+        "type": "list_item",
+        "text": "For a regular Service, this resolves to the port number and the domain name:\n`my-svc.my-namespace.svc.cluster-domain.example`.",
+        "heading_path": [
+          "Services",
+          "SRV records"
+        ],
+        "start_line": 93,
+        "end_line": 94
+      },
+      {
+        "type": "list_item",
+        "text": "For a headless Service, this resolves to multiple answers, one for each Pod\nthat is backing the Service, and contains the port number and the domain name of the Pod\nof the form `hostname.my-svc.my-namespace.svc.cluster-domain.example`.",
+        "heading_path": [
+          "Services",
+          "SRV records"
+        ],
+        "start_line": 95,
+        "end_line": 97
+      },
+      {
+        "type": "paragraph",
+        "text": "Kube-DNS versions, prior to the implementation of the\n[DNS specification](https://github.com/kubernetes/dns/blob/master/docs/specification.md),\nhad the following DNS resolution:",
+        "heading_path": [
+          "Pods",
+          "A/AAAA records"
+        ],
+        "start_line": 103,
+        "end_line": 105
+      },
+      {
+        "type": "code_block",
+        "text": "<pod-IPv4-address>.<namespace>.pod.<cluster-domain>\n",
+        "heading_path": [
+          "Pods",
+          "A/AAAA records"
+        ],
+        "info": "",
+        "start_line": 107,
+        "end_line": 109
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, if a Pod in the `default` namespace has the IP address 172.17.0.3,\nand the domain name for your cluster is `cluster.local`, then the Pod has a DNS name:",
+        "heading_path": [
+          "Pods",
+          "A/AAAA records"
+        ],
+        "start_line": 111,
+        "end_line": 112
+      },
+      {
+        "type": "code_block",
+        "text": "172-17-0-3.default.pod.cluster.local\n",
+        "heading_path": [
+          "Pods",
+          "A/AAAA records"
+        ],
+        "info": "",
+        "start_line": 114,
+        "end_line": 116
+      },
+      {
+        "type": "paragraph",
+        "text": "Some cluster DNS mechanisms, like [CoreDNS](https://coredns.io/), also provide `A` records for:",
+        "heading_path": [
+          "Pods",
+          "A/AAAA records"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      },
+      {
+        "type": "code_block",
+        "text": "<pod-ipv4-address>.<service-name>.<my-namespace>.svc.<cluster-domain.example>\n",
+        "heading_path": [
+          "Pods",
+          "A/AAAA records"
+        ],
+        "info": "",
+        "start_line": 120,
+        "end_line": 122
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, if a Pod in the `cafe` namespace has the IP address 172.17.0.3,\nis an endpoint of a Service named `barista`, and the domain name for your cluster is\n`cluster.local`, then the Pod would have this service-scoped DNS `A` record.",
+        "heading_path": [
+          "Pods",
+          "A/AAAA records"
+        ],
+        "start_line": 124,
+        "end_line": 126
+      },
+      {
+        "type": "code_block",
+        "text": "172-17-0-3.barista.cafe.svc.cluster.local\n",
+        "heading_path": [
+          "Pods",
+          "A/AAAA records"
+        ],
+        "info": "",
+        "start_line": 128,
+        "end_line": 130
+      },
+      {
+        "type": "paragraph",
+        "text": "Currently when a Pod is created, its hostname (as observed from within the Pod)\nis the Pod's `metadata.name` value.",
+        "heading_path": [
+          "Pods",
+          "Pod's hostname and subdomain fields"
+        ],
+        "start_line": 134,
+        "end_line": 135
+      },
+      {
+        "type": "paragraph",
+        "text": "The Pod spec has an optional `hostname` field, which can be used to specify a\ndifferent hostname. When specified, it takes precedence over the Pod's name to be\nthe hostname of the Pod (again, as observed from within the Pod). For example,\ngiven a Pod with `spec.hostname` set to `\"my-host\"`, the Pod will have its\nhostname set to `\"my-host\"`.",
+        "heading_path": [
+          "Pods",
+          "Pod's hostname and subdomain fields"
+        ],
+        "start_line": 137,
+        "end_line": 141
+      },
+      {
+        "type": "paragraph",
+        "text": "The Pod spec also has an optional `subdomain` field which can be used to indicate\nthat the pod is part of sub-group of the namespace. For example, a Pod with `spec.hostname`\nset to `\"foo\"`, and `spec.subdomain` set to `\"bar\"`, in namespace `\"my-namespace\"`, will\nhave its hostname set to `\"foo\"` and its fully qualified domain name (FQDN) set to\n`\"foo.bar.my-namespace.svc.cluster.local\"` (once more, as observed from within\nthe Pod).",
+        "heading_path": [
+          "Pods",
+          "Pod's hostname and subdomain fields"
+        ],
+        "start_line": 143,
+        "end_line": 148
+      },
+      {
+        "type": "paragraph",
+        "text": "If there exists a headless Service in the same namespace as the Pod, with\nthe same name as the subdomain, the cluster's DNS Server also returns A and/or AAAA\nrecords for the Pod's fully qualified hostname.",
+        "heading_path": [
+          "Pods",
+          "Pod's hostname and subdomain fields"
+        ],
+        "start_line": 150,
+        "end_line": 152
+      },
+      {
+        "type": "paragraph",
+        "text": "Example:",
+        "heading_path": [
+          "Pods",
+          "Pod's hostname and subdomain fields"
+        ],
+        "start_line": 154,
+        "end_line": 154
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Service\nmetadata:\n  name: busybox-subdomain\nspec:\n  selector:\n    name: busybox\n  clusterIP: None\n  ports:\n  - name: foo # name is not required for single-port Services\n    port: 1234\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: busybox1\n  labels:\n    name: busybox\nspec:\n  hostname: busybox-1\n  subdomain: busybox-subdomain\n  containers:\n  - image: busybox:1.28\n    command:\n      - sleep\n      - \"3600\"\n    name: busybox\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: busybox2\n  labels:\n    name: busybox\nspec:\n  hostname: busybox-2\n  subdomain: busybox-subdomain\n  containers:\n  - image: busybox:1.28\n    command:\n      - sleep\n      - \"3600\"\n    name: busybox\n",
+        "heading_path": [
+          "Pods",
+          "Pod's hostname and subdomain fields"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 156,
+        "end_line": 200
+      },
+      {
+        "type": "paragraph",
+        "text": "Given the above Service `\"busybox-subdomain\"` and the Pods which set `spec.subdomain`\nto `\"busybox-subdomain\"`, the first Pod will see its own FQDN as\n`\"busybox-1.busybox-subdomain.my-namespace.svc.cluster-domain.example\"`. DNS serves\nA and/or AAAA records at that name, pointing to the Pod's IP. Both Pods \"`busybox1`\" and\n\"`busybox2`\" will have their own address records.",
+        "heading_path": [
+          "Pods",
+          "Pod's hostname and subdomain fields"
+        ],
+        "start_line": 202,
+        "end_line": 206
+      },
+      {
+        "type": "paragraph",
+        "text": "An {{<glossary_tooltip term_id=\"endpoint-slice\" text=\"EndpointSlice\">}} can specify\nthe DNS hostname for any endpoint addresses, along with its IP.",
+        "heading_path": [
+          "Pods",
+          "Pod's hostname and subdomain fields"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip term_id=\"endpoint-slice\" text=\"EndpointSlice\">}}"
+          }
+        ],
+        "start_line": 208,
+        "end_line": 209
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nA and AAAA records are not created for Pod names since `hostname` is missing for the Pod.\nA Pod with no `hostname` but with `subdomain` will only create the\nA or AAAA record for the headless Service (`busybox-subdomain.my-namespace.svc.cluster-domain.example`),\npointing to the Pods' IP addresses. Also, the Pod needs to be ready in order to have a\nrecord unless `publishNotReadyAddresses=True` is set on the Service.\n{{< /note >}}",
+        "heading_path": [
+          "Pods",
+          "Pod's hostname and subdomain fields"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 211,
+        "end_line": 217
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.22\" state=\"stable\" >}}",
+        "heading_path": [
+          "Pods",
+          "Pod's setHostnameAsFQDN field"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.22\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 221,
+        "end_line": 221
+      },
+      {
+        "type": "paragraph",
+        "text": "When a Pod is configured to have fully qualified domain name (FQDN), its\nhostname is the short hostname. For example, if you have a Pod with the fully\nqualified domain name `busybox-1.busybox-subdomain.my-namespace.svc.cluster-domain.example`,\nthen by default the `hostname` command inside that Pod returns `busybox-1` and the\n`hostname --fqdn` command returns the FQDN.",
+        "heading_path": [
+          "Pods",
+          "Pod's setHostnameAsFQDN field"
+        ],
+        "start_line": 223,
+        "end_line": 227
+      },
+      {
+        "type": "paragraph",
+        "text": "When you set `setHostnameAsFQDN: true` in the Pod spec, the kubelet writes the Pod's FQDN\ninto the hostname for that Pod's namespace. In this case, both `hostname` and `hostname --fqdn`\nreturn the Pod's FQDN.",
+        "heading_path": [
+          "Pods",
+          "Pod's setHostnameAsFQDN field"
+        ],
+        "start_line": 229,
+        "end_line": 231
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nIn Linux, the hostname field of the kernel (the `nodename` field of `struct utsname`) is limited to 64 characters.",
+        "heading_path": [
+          "Pods",
+          "Pod's setHostnameAsFQDN field"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 233,
+        "end_line": 234
+      },
+      {
+        "type": "paragraph",
+        "text": "If a Pod enables this feature and its FQDN is longer than 64 character, it will fail to start.\nThe Pod will remain in `Pending` status (`ContainerCreating` as seen by `kubectl`) generating\nerror events, such as Failed to construct FQDN from Pod hostname and cluster domain,\nFQDN `long-FQDN` is too long (64 characters is the max, 70 characters requested).\nOne way of improving user experience for this scenario is to create an\n[admission webhook controller](/docs/reference/access-authn-authz/extensible-admission-controllers/#what-are-admission-webhooks)\nto control FQDN size when users create top level objects, for example, Deployment.\n{{< /note >}}",
+        "heading_path": [
+          "Pods",
+          "Pod's setHostnameAsFQDN field"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 236,
+        "end_line": 243
+      },
+      {
+        "type": "paragraph",
+        "text": "DNS policies can be set on a per-Pod basis. Currently Kubernetes supports the\nfollowing Pod-specific DNS policies. These policies are specified in the\n`dnsPolicy` field of a Pod Spec.",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Policy"
+        ],
+        "start_line": 247,
+        "end_line": 249
+      },
+      {
+        "type": "list_item",
+        "text": "\"`Default`\": The Pod inherits the name resolution configuration from the node\nthat the Pods run on.\nSee [related discussion](/docs/tasks/administer-cluster/dns-custom-nameservers)\nfor more details.",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Policy"
+        ],
+        "start_line": 251,
+        "end_line": 254
+      },
+      {
+        "type": "list_item",
+        "text": "\"`ClusterFirst`\": Any DNS query that does not match the configured cluster\ndomain suffix, such as \"`www.kubernetes.io`\", is forwarded to an upstream\nnameserver by the DNS server. Cluster administrators may have extra\nstub-domain and upstream DNS servers configured.\nSee [related discussion](/docs/tasks/administer-cluster/dns-custom-nameservers)\nfor details on how DNS queries are handled in those cases.",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Policy"
+        ],
+        "start_line": 255,
+        "end_line": 260
+      },
+      {
+        "type": "list_item",
+        "text": "\"`ClusterFirstWithHostNet`\": For Pods running with hostNetwork, you should\nexplicitly set its DNS policy to \"`ClusterFirstWithHostNet`\". Otherwise, Pods\nrunning with hostNetwork and `\"ClusterFirst\"` will fallback to the behavior\nof the `\"Default\"` policy.",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Policy"
+        ],
+        "start_line": 261,
+        "end_line": 264
+      },
+      {
+        "type": "list_item",
+        "text": "{{< note >}}\nThis is not supported on Windows. See [below](#dns-windows) for details.\n{{< /note >}}",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Policy"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 266,
+        "end_line": 268
+      },
+      {
+        "type": "list_item",
+        "text": "\"`None`\": It allows a Pod to ignore DNS settings from the Kubernetes\nenvironment. All DNS settings are supposed to be provided using the\n`dnsConfig` field in the Pod Spec.\nSee [Pod's DNS config](#pod-dns-config) subsection below.",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Policy"
+        ],
+        "start_line": 270,
+        "end_line": 273
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\n\"Default\" is not the default DNS policy. If `dnsPolicy` is not\nexplicitly specified, then \"ClusterFirst\" is used.\n{{< /note >}}",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Policy"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 275,
+        "end_line": 278
+      },
+      {
+        "type": "paragraph",
+        "text": "The example below shows a Pod with its DNS policy set to\n\"`ClusterFirstWithHostNet`\" because it has `hostNetwork` set to `true`.",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Policy"
+        ],
+        "start_line": 280,
+        "end_line": 281
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: busybox\n  namespace: default\nspec:\n  containers:\n  - image: busybox:1.28\n    command:\n      - sleep\n      - \"3600\"\n    imagePullPolicy: IfNotPresent\n    name: busybox\n  restartPolicy: Always\n  hostNetwork: true\n  dnsPolicy: ClusterFirstWithHostNet\n",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Policy"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 283,
+        "end_line": 300
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.14\" state=\"stable\" >}}",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Config"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.14\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 304,
+        "end_line": 304
+      },
+      {
+        "type": "paragraph",
+        "text": "Pod's DNS Config allows users more control on the DNS settings for a Pod.",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Config"
+        ],
+        "start_line": 306,
+        "end_line": 306
+      },
+      {
+        "type": "paragraph",
+        "text": "The `dnsConfig` field is optional and it can work with any `dnsPolicy` settings.\nHowever, when a Pod's `dnsPolicy` is set to \"`None`\", the `dnsConfig` field has\nto be specified.",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Config"
+        ],
+        "start_line": 308,
+        "end_line": 310
+      },
+      {
+        "type": "paragraph",
+        "text": "Below are the properties a user can specify in the `dnsConfig` field:",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Config"
+        ],
+        "start_line": 312,
+        "end_line": 312
+      },
+      {
+        "type": "list_item",
+        "text": "`nameservers`: a list of IP addresses that will be used as DNS servers for the\nPod. There can be at most 3 IP addresses specified. When the Pod's `dnsPolicy`\nis set to \"`None`\", the list must contain at least one IP address, otherwise\nthis property is optional.\nThe servers listed will be combined to the base nameservers generated from the\nspecified DNS policy with duplicate addresses removed.",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Config"
+        ],
+        "start_line": 314,
+        "end_line": 319
+      },
+      {
+        "type": "list_item",
+        "text": "`searches`: a list of DNS search domains for hostname lookup in the Pod.\nThis property is optional. When specified, the provided list will be merged\ninto the base search domain names generated from the chosen DNS policy.\nDuplicate domain names are removed.\nKubernetes allows up to 32 search domains.",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Config"
+        ],
+        "start_line": 320,
+        "end_line": 324
+      },
+      {
+        "type": "list_item",
+        "text": "`options`: an optional list of objects where each object may have a `name`\nproperty (required) and a `value` property (optional). The contents in this\nproperty will be merged to the options generated from the specified DNS policy.\nDuplicate entries are removed.",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Config"
+        ],
+        "start_line": 325,
+        "end_line": 328
+      },
+      {
+        "type": "paragraph",
+        "text": "The following is an example Pod with custom DNS settings:",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Config"
+        ],
+        "start_line": 330,
+        "end_line": 330
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"service/networking/custom-dns.yaml\" %}}",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Config"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"service/networking/custom-dns.yaml\" %}}"
+          }
+        ],
+        "start_line": 332,
+        "end_line": 332
+      },
+      {
+        "type": "paragraph",
+        "text": "When the Pod above is created, the container `test` gets the following contents\nin its `/etc/resolv.conf` file:",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Config"
+        ],
+        "start_line": 334,
+        "end_line": 335
+      },
+      {
+        "type": "code_block",
+        "text": "nameserver 192.0.2.1\nsearch ns1.svc.cluster-domain.example my.dns.search.suffix\noptions ndots:2 edns0\n",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Config"
+        ],
+        "info": "",
+        "start_line": 337,
+        "end_line": 341
+      },
+      {
+        "type": "paragraph",
+        "text": "For IPv6 setup, search path and name server should be set up like this:",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Config"
+        ],
+        "start_line": 343,
+        "end_line": 343
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -it dns-example -- cat /etc/resolv.conf\n",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Config"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 345,
+        "end_line": 347
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Config"
+        ],
+        "start_line": 349,
+        "end_line": 349
+      },
+      {
+        "type": "code_block",
+        "text": "nameserver 2001:db8:30::a\nsearch default.svc.cluster-domain.example svc.cluster-domain.example cluster-domain.example\noptions ndots:5\n",
+        "heading_path": [
+          "Pods",
+          "Pod's DNS Config"
+        ],
+        "info": "",
+        "start_line": 351,
+        "end_line": 355
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"1.28\" state=\"stable\" >}}",
+        "heading_path": [
+          "DNS search domain list limits"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"1.28\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 359,
+        "end_line": 359
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes itself does not limit the DNS Config until the length of the search\ndomain list exceeds 32 or the total length of all search domains exceeds 2048.\nThis limit applies to the node's resolver configuration file, the Pod's DNS\nConfig, and the merged DNS Config respectively.",
+        "heading_path": [
+          "DNS search domain list limits"
+        ],
+        "start_line": 361,
+        "end_line": 364
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nSome container runtimes of earlier versions may have their own restrictions on\nthe number of DNS search domains. Depending on the container runtime\nenvironment, the pods with a large number of DNS search domains may get stuck in\nthe pending state.",
+        "heading_path": [
+          "DNS search domain list limits"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 366,
+        "end_line": 370
+      },
+      {
+        "type": "paragraph",
+        "text": "It is known that containerd v1.5.5 or earlier and CRI-O v1.21 or earlier have\nthis problem.\n{{< /note >}}",
+        "heading_path": [
+          "DNS search domain list limits"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 372,
+        "end_line": 374
+      },
+      {
+        "type": "list_item",
+        "text": "`ClusterFirstWithHostNet` is not supported for Pods that run on Windows nodes.\nWindows treats all names with a `.` as a FQDN and skips FQDN resolution.",
+        "heading_path": [
+          "DNS resolution on Windows nodes"
+        ],
+        "start_line": 378,
+        "end_line": 379
+      },
+      {
+        "type": "list_item",
+        "text": "On Windows, there are multiple DNS resolvers that can be used. As these come with\nslightly different behaviors, using the\n[`Resolve-DNSName`](https://docs.microsoft.com/powershell/module/dnsclient/resolve-dnsname)\npowershell cmdlet for name query resolutions is recommended.",
+        "heading_path": [
+          "DNS resolution on Windows nodes"
+        ],
+        "start_line": 380,
+        "end_line": 383
+      },
+      {
+        "type": "list_item",
+        "text": "On Linux, you have a DNS suffix list, which is used after resolution of a name as fully\nqualified has failed.\nOn Windows, you can only have 1 DNS suffix, which is the DNS suffix associated with that\nPod's namespace (example: `mydns.svc.cluster.local`). Windows can resolve FQDNs, Services,\nor network name which can be resolved with this single suffix. For example, a Pod spawned\nin the `default` namespace, will have the DNS suffix `default.svc.cluster.local`.\nInside a Windows Pod, you can resolve both `kubernetes.default.svc.cluster.local`\nand `kubernetes`, but not the partially qualified names (`kubernetes.default` or\n`kubernetes.default.svc`).",
+        "heading_path": [
+          "DNS resolution on Windows nodes"
+        ],
+        "start_line": 384,
+        "end_line": 392
+      },
+      {
+        "type": "paragraph",
+        "text": "For guidance on administering DNS configurations, check\n[Configure DNS Service](/docs/tasks/administer-cluster/dns-custom-nameservers/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 396,
+        "end_line": 397
+      }
+    ]
+  }
+}

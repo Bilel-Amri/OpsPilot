@@ -1,0 +1,99 @@
+# Scenario contract - SC-03 Pending Pod / FailedScheduling
+#
+# This file is a contract for observers/EQG, NOT a source of fabricated data:
+# missing fields must stay null/unavailable in collected evidence (NFR-01).
+#
+# SC-03 is the Pending Pod extension reserved by the specification (§4.3) and
+# by docs/project/ROADMAP.md. It covers the scheduling category and also
+# represents the "unsatisfied resource requests" incident without creating a
+# duplicate scenario: the evidence family is identical (PodScheduled=False +
+# FailedScheduling Event).
+scenario_id: SC-03
+title: Pending Pod - FailedScheduling (unsatisfiable resource request)
+family: pendingpod
+category: scheduling
+status: implemented-unit-tested
+priority: 2
+spec_reference: "Cahier des charges section 4.3 (optional Pending Pod extension); section 10.6"
+demo_behavior: "Pod requests 64 CPUs on the single-node Kind lab. The scheduler cannot place it: Pod stays Pending, PodScheduled=False/Unschedulable, FailedScheduling Event. No container starts."
+deployment: sc-03-pending-pod/pod.yaml
+cleanup: |
+  kubectl delete pod demo-sc03-pending -n opspilot-lab --ignore-not-found
+
+required_observations:
+  - field: pod_uid
+    source_type: pod_status
+    criticality: critical
+
+  - field: pod_phase
+    source_type: pod_status
+    expected_value: Pending
+    criticality: critical
+
+  # A Pending Pod is only "FailedScheduling" when the scheduler itself reports
+  # that it could not place the Pod. Pending alone is not proof of that cause.
+  - field: pod_condition_scheduled_status
+    source_type: pod_status
+    expected_value: "False"
+    criticality: critical
+
+  - field: pod_condition_scheduled_reason
+    source_type: pod_status
+    expected_value: Unschedulable
+    criticality: critical
+
+  - field: pod_condition_scheduled_message
+    source_type: pod_status
+    criticality: expected
+    note: The message names the unsatisfiable resource (for example Insufficient cpu). Do not infer the resource from logs; no logs exist.
+
+  # An unscheduled Pod must have no assigned node. A node assignment proves the
+  # Pod was scheduled, which contradicts this scenario's diagnosis.
+  - field: node_name
+    source_type: pod_status
+    criticality: critical
+    expected_absence: true
+    absence_policy: allowed
+    note: Absence is required. A present node_name is a contradiction, not a missing observation.
+
+  - field: resource_requests
+    source_type: pod_status
+    criticality: critical
+    note: The requested resources explain why the scheduler refused the Pod.
+
+  - field: container_image
+    source_type: pod_status
+    criticality: expected
+
+  - field: linked_events
+    source_type: pod_events
+    expected_value: FailedScheduling
+    criticality: critical
+
+  - field: event_timestamps
+    source_type: pod_events
+    criticality: expected
+
+  - field: logs_current
+    source_type: pod_logs
+    criticality: expected
+    expected_absence: true
+    absence_policy: allowed
+    note: >-
+      The container never started. A successful log request can still return an
+      empty payload (logs_available=true, log_line_count=0, logs=""); that is
+      absence of content, not unexpected evidence. A failed or timed-out
+      collection does not prove absence.
+
+  - field: logs_previous
+    source_type: pod_logs
+    criticality: expected
+    expected_absence: true
+    absence_policy: allowed
+    note: The container never started, so there is no previous instance.
+
+expected_pitfall: |
+  Treating Pending as a container failure, or diagnosing an image/configuration
+  fault from Pending alone. The confirmed cause requires PodScheduled=False with
+  reason Unschedulable and a FailedScheduling Event bound to the same Pod UID.
+  A node_name present on the Pod contradicts the unscheduled state.

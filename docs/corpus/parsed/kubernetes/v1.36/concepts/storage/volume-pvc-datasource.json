@@ -1,0 +1,278 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-storage-volume-pvc-datasource",
+  "topic": "volume-pvc-datasource",
+  "domain_ids": [
+    "storage"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/storage/volume-pvc-datasource.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/storage/volume-pvc-datasource.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/storage/volume-pvc-datasource.md",
+  "git_blob_sha": "2f5a86de658ea15c667b76015dbc18c90f8748ba",
+  "size_bytes": 3170,
+  "retrieved_at_utc": "2026-11-20T21:55:01+00:00",
+  "sha256": "2c5192b8799fc0a6fbdb4b4044b05308af43685c06f2e5f183823216f9103d25",
+  "front_matter": {
+    "reviewers": [
+      "jsafrane",
+      "saad-ali",
+      "thockin",
+      "msau42"
+    ],
+    "title": "CSI Volume Cloning",
+    "content_type": "concept",
+    "weight": 70
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 10
+  },
+  "title": "CSI Volume Cloning",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Introduction",
+        "raw_text": "Introduction",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "level": 2,
+        "text": "Provisioning",
+        "raw_text": "Provisioning",
+        "heading_path": [
+          "Provisioning"
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "level": 2,
+        "text": "Usage",
+        "raw_text": "Usage",
+        "heading_path": [
+          "Usage"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "This document describes the concept of cloning existing CSI Volumes in Kubernetes.\nFamiliarity with [Volumes](/docs/concepts/storage/volumes) is suggested.",
+        "heading_path": [],
+        "start_line": 14,
+        "end_line": 15
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "type": "paragraph",
+        "text": "The {{< glossary_tooltip text=\"CSI\" term_id=\"csi\" >}} Volume Cloning feature adds\nsupport for specifying existing {{< glossary_tooltip text=\"PVC\" term_id=\"persistent-volume-claim\" >}}s\nin the `dataSource` field to indicate a user would like to clone a {{< glossary_tooltip term_id=\"volume\" >}}.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"CSI\" term_id=\"csi\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"PVC\" term_id=\"persistent-volume-claim\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"volume\" >}}"
+          }
+        ],
+        "start_line": 21,
+        "end_line": 23
+      },
+      {
+        "type": "paragraph",
+        "text": "A Clone is defined as a duplicate of an existing Kubernetes Volume that can be\nconsumed as any standard Volume would be.  The only difference is that upon\nprovisioning, rather than creating a \"new\" empty Volume, the back end device\ncreates an exact duplicate of the specified Volume.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 25,
+        "end_line": 28
+      },
+      {
+        "type": "paragraph",
+        "text": "The implementation of cloning, from the perspective of the Kubernetes API, adds\nthe ability to specify an existing PVC as a dataSource during new PVC creation.\nThe source PVC must be bound and available (not in use).",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 30,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "Users need to be aware of the following when using this feature:",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "Cloning support (`VolumePVCDataSource`) is only available for CSI drivers.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "Cloning support is only available for dynamic provisioners.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "list_item",
+        "text": "CSI drivers may or may not have implemented the volume cloning functionality.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "You can only clone a PVC when it exists in the same namespace as the destination PVC\n(source and destination must be in the same namespace).",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 39,
+        "end_line": 40
+      },
+      {
+        "type": "list_item",
+        "text": "Cloning is supported with a different Storage Class.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "list_item",
+        "text": "Destination volume can be the same or a different storage class as the source.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "Default storage class can be used and storageClassName omitted in the spec.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "type": "list_item",
+        "text": "Cloning can only be performed between two volumes that use the same VolumeMode setting\n(if you request a block mode volume, the source MUST also be block mode)",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 44,
+        "end_line": 45
+      },
+      {
+        "type": "paragraph",
+        "text": "Clones are provisioned like any other PVC with the exception of adding a dataSource\nthat references an existing PVC in the same namespace.",
+        "heading_path": [
+          "Provisioning"
+        ],
+        "start_line": 49,
+        "end_line": 50
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n    name: clone-of-pvc-1\n    namespace: myns\nspec:\n  accessModes:\n  - ReadWriteOnce\n  storageClassName: cloning\n  resources:\n    requests:\n      storage: 5Gi\n  dataSource:\n    kind: PersistentVolumeClaim\n    name: pvc-1\n",
+        "heading_path": [
+          "Provisioning"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 52,
+        "end_line": 68
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nYou must specify a capacity value for `spec.resources.requests.storage`, and the\nvalue you specify must be the same or larger than the capacity of the source volume.\n{{< /note >}}",
+        "heading_path": [
+          "Provisioning"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 70,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "The result is a new PVC with the name `clone-of-pvc-1` that has the exact same\ncontent as the specified source `pvc-1`.",
+        "heading_path": [
+          "Provisioning"
+        ],
+        "start_line": 75,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "Upon availability of the new PVC, the cloned PVC is consumed the same as other PVC.\nIt's also expected at this point that the newly created PVC is an independent object.\nIt can be consumed, cloned, snapshotted, or deleted independently and without\nconsideration for it's original dataSource PVC.  This also implies that the source\nis not linked in any way to the newly created clone, it may also be modified or\ndeleted without affecting the newly created clone.",
+        "heading_path": [
+          "Usage"
+        ],
+        "start_line": 80,
+        "end_line": 85
+      }
+    ]
+  }
+}

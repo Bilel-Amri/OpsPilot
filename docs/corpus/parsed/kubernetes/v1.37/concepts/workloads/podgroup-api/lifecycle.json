@@ -1,0 +1,330 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-workloads-podgroup-api-lifecycle",
+  "topic": "lifecycle",
+  "domain_ids": [
+    "workloads-and-containers"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/workloads/podgroup-api/lifecycle.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/workloads/podgroup-api/lifecycle.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/workloads/podgroup-api/lifecycle.md",
+  "git_blob_sha": "6fb717ebdc7a797c1cfd5b83c468feb529e88c52",
+  "size_bytes": 3757,
+  "retrieved_at_utc": "2026-11-20T21:57:59+00:00",
+  "sha256": "32f9f8de9e0cac55a45ea05eaca77e9db157024753f1b79d96d5f67b881a1273",
+  "front_matter": {
+    "title": "PodGroup Lifecycle",
+    "content_type": "concept",
+    "weight": 10
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "PodGroup Lifecycle",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Ownership and lifecycle",
+        "raw_text": "Ownership and lifecycle",
+        "heading_path": [
+          "Ownership and lifecycle"
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "level": 2,
+        "text": "Creation ordering",
+        "raw_text": "Creation ordering",
+        "heading_path": [
+          "Creation ordering"
+        ],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "level": 2,
+        "text": "Deletion protection",
+        "raw_text": "Deletion protection",
+        "heading_path": [
+          "Deletion protection"
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "level": 2,
+        "text": "Controller-managed and user-managed PodGroups",
+        "raw_text": "Controller-managed and user-managed PodGroups",
+        "heading_path": [
+          "Controller-managed and user-managed PodGroups"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "level": 2,
+        "text": "Limitations",
+        "raw_text": "Limitations",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 70,
+        "end_line": 70
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"GenericWorkload\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"GenericWorkload\" >}}"
+          }
+        ],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "paragraph",
+        "text": "A [PodGroup](/docs/concepts/workloads/podgroup-api/) is scheduled as a unit and protected\nfrom premature deletion while its Pods are still running.",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 11
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "`PodGroups` are owned by the workload controller that created them (for example, a Job)\nvia standard `ownerReferences`. When the owning object is deleted, `PodGroups` are\nautomatically garbage collected.",
+        "heading_path": [
+          "Ownership and lifecycle"
+        ],
+        "start_line": 17,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "`PodGroup` names must be unique within a namespace and must be valid\n[DNS subdomains](/docs/concepts/overview/working-with-objects/names#dns-subdomain-names).",
+        "heading_path": [
+          "Ownership and lifecycle"
+        ],
+        "start_line": 21,
+        "end_line": 22
+      },
+      {
+        "type": "paragraph",
+        "text": "Controllers must create objects in this order:",
+        "heading_path": [
+          "Creation ordering"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "list_item",
+        "text": "`Workload` — the scheduling policy template.",
+        "heading_path": [
+          "Creation ordering"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "`PodGroup` — the runtime instance.",
+        "heading_path": [
+          "Creation ordering"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "`Pods` — with `spec.schedulingGroup.podGroupName` pointing to the `PodGroup`.",
+        "heading_path": [
+          "Creation ordering"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "paragraph",
+        "text": "If a `PodGroup` includes a `podGroupTemplateRef` that points to a `Workload` that does\nnot exist (or is being deleted), the API server rejects the `PodGroup` creation request.\nThe referenced `Workload` must exist before the `PodGroup` can be created.",
+        "heading_path": [
+          "Creation ordering"
+        ],
+        "start_line": 32,
+        "end_line": 34
+      },
+      {
+        "type": "paragraph",
+        "text": "If a `Pod` references a `PodGroup` that does not yet exist, the `Pod` remains pending.\nThe scheduler automatically queues the `Pod` for scheduling once the `PodGroup` is created.",
+        "heading_path": [
+          "Creation ordering"
+        ],
+        "start_line": 36,
+        "end_line": 37
+      },
+      {
+        "type": "paragraph",
+        "text": "A `PodGroup` cannot be fully deleted while any of its Pods are still running.\nA dedicated finalizer ensures that deletion is blocked until all `Pods` referencing the\n`PodGroup` have reached a terminal phase (`Succeeded` or `Failed`).",
+        "heading_path": [
+          "Deletion protection"
+        ],
+        "start_line": 41,
+        "end_line": 43
+      },
+      {
+        "type": "paragraph",
+        "text": "In most cases, workload controllers (for example, Job) create `PodGroups` automatically\n(controller-managed). The controller determines the `podGroupName` for each Pod\nat creation time, similar to how a `DaemonSet` sets node affinity per Pod.",
+        "heading_path": [
+          "Controller-managed and user-managed PodGroups"
+        ],
+        "start_line": 47,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "If you need more control over naming and lifecycle, you can create `PodGroup` objects directly and set\n`spec.schedulingGroup.podGroupName` in your Pod templates yourself\n(user-managed). This gives you full control over `PodGroup` creation and naming.",
+        "heading_path": [
+          "Controller-managed and user-managed PodGroups"
+        ],
+        "start_line": 51,
+        "end_line": 53
+      },
+      {
+        "type": "list_item",
+        "text": "All Pods in a `PodGroup` must use the same `.spec.schedulerName`.\nIf a mismatch is detected, the scheduler rejects all Pods in the group as unschedulable.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 57,
+        "end_line": 58
+      },
+      {
+        "type": "list_item",
+        "text": "All Pods in a `PodGroup` must use the same `.spec.priority`.\nIf a mismatch is detected, the scheduler rejects all Pods in the group as unschedulable.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 59,
+        "end_line": 60
+      },
+      {
+        "type": "list_item",
+        "text": "All Pods in a `PodGroup` must use the same `.spec.preemptionPolicy`.\nIf a mismatch is detected, the scheduler rejects all Pods in the group as unschedulable.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 61,
+        "end_line": 62
+      },
+      {
+        "type": "list_item",
+        "text": "The `spec.schedulingGroup` field on a Pod is immutable.\nOnce set, a Pod cannot move to a different PodGroup.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 63,
+        "end_line": 64
+      },
+      {
+        "type": "list_item",
+        "text": "The maximum number of `PodGroupTemplates` in a single `Workload` is 8.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 65,
+        "end_line": 65
+      },
+      {
+        "type": "list_item",
+        "text": "The scheduler does not update status information regarding the ongoing operational state of a PodGroup\nor subsequent scheduling attempts after initial placement. Consequently, the PodGroup status is not updated\nwhen existing Pods fail, are evicted, or terminate, or when newly observed Pods fail to schedule.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 66,
+        "end_line": 68
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about the [PodGroup API](/docs/concepts/workloads/podgroup-api/) overview and structure.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about the [Workload API](/docs/concepts/workloads/workload-api/) that provides `PodGroupTemplates`.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "type": "list_item",
+        "text": "See how Pods reference their PodGroup via the [scheduling group](/docs/concepts/workloads/pods/scheduling-group/) field.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 74,
+        "end_line": 74
+      },
+      {
+        "type": "list_item",
+        "text": "Understand the [gang scheduling](/docs/concepts/scheduling-eviction/gang-scheduling/) algorithm.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "type": "list_item",
+        "text": "Read [PodGroup scheduling policies](/docs/concepts/workloads/workload-api/policies/) for details on `basic` and `gang`.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      }
+    ]
+  }
+}

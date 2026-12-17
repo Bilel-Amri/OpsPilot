@@ -1,0 +1,1166 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-configure-pod-container-resize-container-resources",
+  "topic": "resize-container-resources",
+  "domain_ids": [
+    "configuration"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/configure-pod-container/resize-container-resources.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/configure-pod-container/resize-container-resources.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/configure-pod-container/resize-container-resources.md",
+  "git_blob_sha": "7e19fe80cc610055e9066e5d293d1c57adf339b3",
+  "size_bytes": 14376,
+  "retrieved_at_utc": "2026-11-20T21:56:10+00:00",
+  "sha256": "7e5e536d71c1e125e8dc240a0657c46ce78bbf5920462d196bafdf80de4fc9ba",
+  "front_matter": {
+    "title": "Resize CPU and Memory Resources assigned to Containers",
+    "content_type": "task",
+    "weight": 30,
+    "min-kubernetes-server-version": 1.33
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 6
+  },
+  "title": "Resize CPU and Memory Resources assigned to Containers",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "level": 2,
+        "text": "Pod resize status",
+        "raw_text": "Pod resize status",
+        "heading_path": [
+          "Pod resize status"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "level": 3,
+        "text": "How kubelet retries Deferred resizes",
+        "raw_text": "How kubelet retries Deferred resizes",
+        "heading_path": [
+          "Pod resize status",
+          "How kubelet retries Deferred resizes"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "level": 3,
+        "text": "Leveraging `observedGeneration` Fields",
+        "raw_text": "Leveraging `observedGeneration` Fields",
+        "heading_path": [
+          "Pod resize status",
+          "Leveraging `observedGeneration` Fields"
+        ],
+        "start_line": 86,
+        "end_line": 86
+      },
+      {
+        "level": 2,
+        "text": "Container resize policies",
+        "raw_text": "Container resize policies",
+        "heading_path": [
+          "Container resize policies"
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "level": 2,
+        "text": "Limitations",
+        "raw_text": "Limitations",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 127,
+        "end_line": 127
+      },
+      {
+        "level": 2,
+        "text": "Create a namespace",
+        "raw_text": "Create a namespace",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "start_line": 158,
+        "end_line": 158
+      },
+      {
+        "level": 2,
+        "text": "Example 1: Resizing CPU without restart",
+        "raw_text": "Example 1: Resizing CPU without restart",
+        "heading_path": [
+          "Example 1: Resizing CPU without restart"
+        ],
+        "start_line": 166,
+        "end_line": 166
+      },
+      {
+        "level": 2,
+        "text": "Example 2: Resizing memory with restart",
+        "raw_text": "Example 2: Resizing memory with restart",
+        "heading_path": [
+          "Example 2: Resizing memory with restart"
+        ],
+        "start_line": 215,
+        "end_line": 215
+      },
+      {
+        "level": 2,
+        "text": "Troubleshooting: Infeasible resize request",
+        "raw_text": "Troubleshooting: Infeasible resize request",
+        "heading_path": [
+          "Troubleshooting: Infeasible resize request"
+        ],
+        "start_line": 237,
+        "end_line": 237
+      },
+      {
+        "level": 2,
+        "text": "Clean up",
+        "raw_text": "Clean up",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 264,
+        "end_line": 264
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 272,
+        "end_line": 272
+      },
+      {
+        "level": 3,
+        "text": "For application developers",
+        "raw_text": "For application developers",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For application developers"
+        ],
+        "start_line": 275,
+        "end_line": 275
+      },
+      {
+        "level": 3,
+        "text": "For cluster administrators",
+        "raw_text": "For cluster administrators",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 283,
+        "end_line": 283
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"InPlacePodVerticalScaling\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"InPlacePodVerticalScaling\" >}}"
+          }
+        ],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "This page explains how to change the CPU and memory resource requests and limits\nassigned to a container *without recreating the Pod*.",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "Traditionally, changing a Pod's resource requirements necessitated deleting the existing Pod\nand creating a replacement, often managed by a [workload controller](/docs/concepts/workloads/controllers/).\nIn-place Pod Resize allows changing the CPU/memory allocation of container(s) within a running Pod\nwhile potentially avoiding application disruption. The process for resizing Pod resources is covered in [Resize CPU and Memory Resources assigned to Pods](/docs/tasks/configure-pod-container/resize-pod-resources).",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "**Key Concepts:**",
+        "heading_path": [],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "list_item",
+        "text": "**Desired Resources:** A container's `spec.containers[*].resources` represent\nthe *desired* resources for the container, and are mutable for CPU and memory.",
+        "heading_path": [],
+        "start_line": 23,
+        "end_line": 24
+      },
+      {
+        "type": "list_item",
+        "text": "**Actual Resources:** The `status.containerStatuses[*].resources` field\nreflects the resources *currently configured* for a running container.\nFor containers that haven't started or were restarted,\nit reflects the resources allocated upon their next start.",
+        "heading_path": [],
+        "start_line": 25,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "**Triggering a Resize:** You can request a resize by updating the desired `requests`\nand `limits` in the Pod's specification.\nThis is typically done using `kubectl patch`, `kubectl apply`, or `kubectl edit`\ntargeting the Pod's `resize` subresource.\nWhen the desired resources don't match the allocated resources,\nthe Kubelet will attempt to resize the container.",
+        "heading_path": [],
+        "start_line": 29,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "**Allocated Resources (Advanced):**\nThe `status.containerStatuses[*].allocatedResources` field tracks resource values\nconfirmed by the Kubelet, primarily used for internal scheduling logic.\nFor most monitoring and validation purposes, focus on `status.containerStatuses[*].resources`.",
+        "heading_path": [],
+        "start_line": 35,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "If a node has pods with a pending or incomplete resize (see [Pod Resize Status](#pod-resize-status) below),\nthe {{< glossary_tooltip text=\"scheduler\" term_id=\"kube-scheduler\" >}} uses\nthe *maximum* of a container's desired requests, allocated requests,\nand actual requests from the status when making scheduling decisions.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"scheduler\" term_id=\"kube-scheduler\" >}}"
+          }
+        ],
+        "start_line": 40,
+        "end_line": 43
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 48,
+        "end_line": 48
+      },
+      {
+        "type": "paragraph",
+        "text": "The `InPlacePodVerticalScaling` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/)\nmust be enabled\nfor your control plane and for all nodes in your cluster.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 50,
+        "end_line": 52
+      },
+      {
+        "type": "paragraph",
+        "text": "The `kubectl` client version must be at least v1.32 to use the `--subresource=resize` flag.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "type": "paragraph",
+        "text": "The Kubelet updates the Pod's status conditions to indicate the state of a resize request:",
+        "heading_path": [
+          "Pod resize status"
+        ],
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "type": "list_item",
+        "text": "`type: PodResizePending`: The Kubelet cannot immediately grant the request.\nThe `message` field provides an explanation of why.",
+        "heading_path": [
+          "Pod resize status"
+        ],
+        "start_line": 60,
+        "end_line": 61
+      },
+      {
+        "type": "list_item",
+        "text": "`reason: Infeasible`: The requested resize is impossible on the current node\n(for example, requesting more resources than the node has).",
+        "heading_path": [
+          "Pod resize status"
+        ],
+        "start_line": 62,
+        "end_line": 63
+      },
+      {
+        "type": "list_item",
+        "text": "`reason: Deferred`: The requested resize is currently not possible,\nbut might become feasible later (for example if another pod is removed).\nThe Kubelet will retry the resize.",
+        "heading_path": [
+          "Pod resize status"
+        ],
+        "start_line": 64,
+        "end_line": 66
+      },
+      {
+        "type": "list_item",
+        "text": "`type: PodResizeInProgress`: The Kubelet has accepted the resize and allocated resources,\nbut the changes are still being applied.\nThis is usually brief but might take longer depending on the resource type and runtime behavior.\nAny errors during actuation are reported in the `message` field (along with `reason: Error`).",
+        "heading_path": [
+          "Pod resize status"
+        ],
+        "start_line": 67,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "If the requested resize is _Deferred_, the kubelet will periodically re-attempt the resize,\nfor example when another pod is removed or scaled down. If there are multiple deferred\nresizes, they are retried according to the following priority:",
+        "heading_path": [
+          "Pod resize status",
+          "How kubelet retries Deferred resizes"
+        ],
+        "start_line": 74,
+        "end_line": 76
+      },
+      {
+        "type": "list_item",
+        "text": "Pods with a higher Priority (based on PriorityClass) will have their resize request retried first.",
+        "heading_path": [
+          "Pod resize status",
+          "How kubelet retries Deferred resizes"
+        ],
+        "start_line": 78,
+        "end_line": 78
+      },
+      {
+        "type": "list_item",
+        "text": "If two pods have the same Priority, resize of guaranteed pods will be retried before the resize of burstable pods.",
+        "heading_path": [
+          "Pod resize status",
+          "How kubelet retries Deferred resizes"
+        ],
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "type": "list_item",
+        "text": "If all else is the same, pods that have been in the Deferred state longer will be prioritized.",
+        "heading_path": [
+          "Pod resize status",
+          "How kubelet retries Deferred resizes"
+        ],
+        "start_line": 80,
+        "end_line": 80
+      },
+      {
+        "type": "paragraph",
+        "text": "A higher priority resize being marked as pending will not block the remaining pending resizes from being attempted;\nall remaining pending resizes will still be retried even if a higher-priority resize gets deferred again.",
+        "heading_path": [
+          "Pod resize status",
+          "How kubelet retries Deferred resizes"
+        ],
+        "start_line": 82,
+        "end_line": 83
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"PodObservedGenerationTracking\" >}}",
+        "heading_path": [
+          "Pod resize status",
+          "Leveraging `observedGeneration` Fields"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"PodObservedGenerationTracking\" >}}"
+          }
+        ],
+        "start_line": 88,
+        "end_line": 88
+      },
+      {
+        "type": "list_item",
+        "text": "The top-level `status.observedGeneration` field shows the `metadata.generation` corresponding to the latest pod specification that the kubelet has acknowledged. You can use this to determine the most recent resize request the kubelet has processed.",
+        "heading_path": [
+          "Pod resize status",
+          "Leveraging `observedGeneration` Fields"
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "type": "list_item",
+        "text": "In the `PodResizeInProgress` condition, the `conditions[].observedGeneration` field indicates the `metadata.generation` of the podSpec when the current in-progress resize was initiated.",
+        "heading_path": [
+          "Pod resize status",
+          "Leveraging `observedGeneration` Fields"
+        ],
+        "start_line": 91,
+        "end_line": 91
+      },
+      {
+        "type": "list_item",
+        "text": "In the `PodResizePending` condition, the `conditions[].observedGeneration` field indicates the `metadata.generation` of the podSpec when the pending resize's allocation was last attempted.",
+        "heading_path": [
+          "Pod resize status",
+          "Leveraging `observedGeneration` Fields"
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "type": "paragraph",
+        "text": "You can control whether a container should be restarted when resizing\nby setting `resizePolicy` in the container specification.\nThis allows fine-grained control based on resource type (CPU or memory).",
+        "heading_path": [
+          "Container resize policies"
+        ],
+        "start_line": 96,
+        "end_line": 98
+      },
+      {
+        "type": "code_block",
+        "text": "    resizePolicy:\n    - resourceName: cpu\n      restartPolicy: NotRequired\n    - resourceName: memory\n      restartPolicy: RestartContainer\n",
+        "heading_path": [
+          "Container resize policies"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 100,
+        "end_line": 106
+      },
+      {
+        "type": "list_item",
+        "text": "`NotRequired`: (Default) Apply the resource change to the running container without restarting it.",
+        "heading_path": [
+          "Container resize policies"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "type": "list_item",
+        "text": "`RestartContainer`: Restart the container to apply the new resource values.\nThis is often necessary for memory changes because many applications\nand runtimes cannot adjust their memory allocation dynamically.",
+        "heading_path": [
+          "Container resize policies"
+        ],
+        "start_line": 109,
+        "end_line": 111
+      },
+      {
+        "type": "paragraph",
+        "text": "If `resizePolicy[*].restartPolicy` is not specified for a resource, it defaults to `NotRequired`.",
+        "heading_path": [
+          "Container resize policies"
+        ],
+        "start_line": 113,
+        "end_line": 113
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIf a Pod's overall `restartPolicy` is `Never`, then any container `resizePolicy` must be `NotRequired` for all resources.\nYou cannot configure a resize policy that would require a restart in such Pods.\n{{< /note >}}",
+        "heading_path": [
+          "Container resize policies"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 115,
+        "end_line": 118
+      },
+      {
+        "type": "paragraph",
+        "text": "**Example Scenario:**",
+        "heading_path": [
+          "Container resize policies"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "paragraph",
+        "text": "Consider a container configured with `restartPolicy: NotRequired` for CPU and `restartPolicy: RestartContainer` for memory.",
+        "heading_path": [
+          "Container resize policies"
+        ],
+        "start_line": 122,
+        "end_line": 122
+      },
+      {
+        "type": "list_item",
+        "text": "If only CPU resources are changed, the container is resized in-place.",
+        "heading_path": [
+          "Container resize policies"
+        ],
+        "start_line": 123,
+        "end_line": 123
+      },
+      {
+        "type": "list_item",
+        "text": "If only memory resources are changed, the container is restarted.",
+        "heading_path": [
+          "Container resize policies"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "list_item",
+        "text": "If *both* CPU and memory resources are changed simultaneously, the container is restarted (due to the memory policy).",
+        "heading_path": [
+          "Container resize policies"
+        ],
+        "start_line": 125,
+        "end_line": 125
+      },
+      {
+        "type": "paragraph",
+        "text": "For Kubernetes {{< skew currentVersion >}}, resizing pod resources in-place has the following limitations:",
+        "heading_path": [
+          "Limitations"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "type": "list_item",
+        "text": "**Resource Types:** Only CPU and memory resources can be resized.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 131,
+        "end_line": 131
+      },
+      {
+        "type": "list_item",
+        "text": "**Memory Decrease:** If the memory resize restart policy is `NotRequired` (or unspecified), the kubelet will make a\nbest-effort attempt to prevent oom-kills when decreasing memory limits, but doesn't provide any guarantees. \nBefore decreasing container memory limits, if memory usage exceeds the requested limit, the resize will be skipped\nand the status will remain in an \"In Progress\" state. This is considered best-effort because it is still subject\nto a race condition where memory usage may spike right after the check is performed.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 132,
+        "end_line": 136
+      },
+      {
+        "type": "list_item",
+        "text": "**QoS Class:** The Pod's original [Quality of Service (QoS) class](/docs/concepts/workloads/pods/pod-qos/)\n(Guaranteed, Burstable, or BestEffort) is determined at creation and **cannot** be changed by a resize.\nThe resized resource values must still adhere to the rules of the original QoS class:",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 137,
+        "end_line": 139
+      },
+      {
+        "type": "list_item",
+        "text": "*Guaranteed*: Requests must continue to equal limits for both CPU and memory after resizing.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 140,
+        "end_line": 140
+      },
+      {
+        "type": "list_item",
+        "text": "*Burstable*: Requests and limits cannot become equal for *both* CPU and memory simultaneously\n(as this would change it to Guaranteed).",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 141,
+        "end_line": 142
+      },
+      {
+        "type": "list_item",
+        "text": "*BestEffort*: Resource requirements (`requests` or `limits`) cannot be added\n(as this would change it to Burstable or Guaranteed).",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 143,
+        "end_line": 144
+      },
+      {
+        "type": "list_item",
+        "text": "**Container Types:** Non-restartable {{< glossary_tooltip text=\"init containers\" term_id=\"init-container\" >}} and\n{{< glossary_tooltip text=\"ephemeral containers\" term_id=\"ephemeral-container\" >}} cannot be resized.\n[Sidecar containers](/docs/concepts/workloads/pods/sidecar-containers/) can be resized.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"init containers\" term_id=\"init-container\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"ephemeral containers\" term_id=\"ephemeral-container\" >}}"
+          }
+        ],
+        "start_line": 145,
+        "end_line": 147
+      },
+      {
+        "type": "list_item",
+        "text": "**Resource Removal:** Resource requests and limits cannot be entirely removed once set;\nthey can only be changed to different values.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 148,
+        "end_line": 149
+      },
+      {
+        "type": "list_item",
+        "text": "**Operating System:** Windows pods do not support in-place resize.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 150,
+        "end_line": 150
+      },
+      {
+        "type": "list_item",
+        "text": "**Node Policies:** Pods managed by [static CPU or Memory manager policies](/docs/tasks/administer-cluster/cpu-management-policies/)\ncannot be resized in-place.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 151,
+        "end_line": 152
+      },
+      {
+        "type": "list_item",
+        "text": "**Swap:** Pods utilizing [swap memory](/docs/concepts/architecture/nodes/#swap-memory) cannot resize memory requests\nunless the `resizePolicy` for memory is `RestartContainer`.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 153,
+        "end_line": 154
+      },
+      {
+        "type": "paragraph",
+        "text": "These restrictions might be relaxed in future Kubernetes versions.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 156,
+        "end_line": 156
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a namespace so that the resources you create in this exercise are isolated from the rest of your cluster.",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "start_line": 160,
+        "end_line": 160
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create namespace qos-example\n",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 162,
+        "end_line": 164
+      },
+      {
+        "type": "paragraph",
+        "text": "First, create a Pod designed for in-place CPU resize and restart-required memory resize.",
+        "heading_path": [
+          "Example 1: Resizing CPU without restart"
+        ],
+        "start_line": 168,
+        "end_line": 168
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/resource/pod-resize.yaml\" %}}",
+        "heading_path": [
+          "Example 1: Resizing CPU without restart"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/resource/pod-resize.yaml\" %}}"
+          }
+        ],
+        "start_line": 170,
+        "end_line": 170
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the pod:",
+        "heading_path": [
+          "Example 1: Resizing CPU without restart"
+        ],
+        "start_line": 172,
+        "end_line": 172
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create -f pod-resize.yaml -n qos-example\n",
+        "heading_path": [
+          "Example 1: Resizing CPU without restart"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 174,
+        "end_line": 176
+      },
+      {
+        "type": "paragraph",
+        "text": "This pod starts in the Guaranteed QoS class. Verify its initial state:",
+        "heading_path": [
+          "Example 1: Resizing CPU without restart"
+        ],
+        "start_line": 178,
+        "end_line": 178
+      },
+      {
+        "type": "code_block",
+        "text": "# Wait a moment for the pod to be running\nkubectl get pod resize-demo --output=yaml -n qos-example\n",
+        "heading_path": [
+          "Example 1: Resizing CPU without restart"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 180,
+        "end_line": 183
+      },
+      {
+        "type": "paragraph",
+        "text": "Observe the `spec.containers[0].resources` and `status.containerStatuses[0].resources`.\nThey should match the manifest (700m CPU, 200Mi memory). Note the `status.containerStatuses[0].restartCount` (should be 0).",
+        "heading_path": [
+          "Example 1: Resizing CPU without restart"
+        ],
+        "start_line": 185,
+        "end_line": 186
+      },
+      {
+        "type": "paragraph",
+        "text": "Now, increase the CPU request and limit to `800m`. You use `kubectl patch` with the `--subresource resize` command line argument.",
+        "heading_path": [
+          "Example 1: Resizing CPU without restart"
+        ],
+        "start_line": 188,
+        "end_line": 188
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch pod resize-demo -n qos-example --subresource resize --patch \\\n  '{\"spec\":{\"containers\":[{\"name\":\"pause\", \"resources\":{\"requests\":{\"cpu\":\"800m\"}, \"limits\":{\"cpu\":\"800m\"}}}]}}'\n\n# Alternative methods:\n# kubectl -n qos-example edit pod resize-demo --subresource resize\n# kubectl -n qos-example apply -f <updated-manifest> --subresource resize --server-side\n",
+        "heading_path": [
+          "Example 1: Resizing CPU without restart"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 190,
+        "end_line": 197
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe `--subresource resize` command line argument requires `kubectl` client version v1.32.0 or later.\nOlder versions will report an `invalid subresource` error.\n{{< /note >}}",
+        "heading_path": [
+          "Example 1: Resizing CPU without restart"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 199,
+        "end_line": 202
+      },
+      {
+        "type": "paragraph",
+        "text": "Check the pod status again after patching:",
+        "heading_path": [
+          "Example 1: Resizing CPU without restart"
+        ],
+        "start_line": 204,
+        "end_line": 204
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod resize-demo --output=yaml --namespace=qos-example\n",
+        "heading_path": [
+          "Example 1: Resizing CPU without restart"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 206,
+        "end_line": 208
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see:",
+        "heading_path": [
+          "Example 1: Resizing CPU without restart"
+        ],
+        "start_line": 210,
+        "end_line": 210
+      },
+      {
+        "type": "list_item",
+        "text": "`spec.containers[0].resources` now shows `cpu: 800m`.",
+        "heading_path": [
+          "Example 1: Resizing CPU without restart"
+        ],
+        "start_line": 211,
+        "end_line": 211
+      },
+      {
+        "type": "list_item",
+        "text": "`status.containerStatuses[0].resources` also shows `cpu: 800m`, indicating the resize was successful on the node.",
+        "heading_path": [
+          "Example 1: Resizing CPU without restart"
+        ],
+        "start_line": 212,
+        "end_line": 212
+      },
+      {
+        "type": "list_item",
+        "text": "`status.containerStatuses[0].restartCount` remains `0`, because the CPU `resizePolicy` was `NotRequired`.",
+        "heading_path": [
+          "Example 1: Resizing CPU without restart"
+        ],
+        "start_line": 213,
+        "end_line": 213
+      },
+      {
+        "type": "paragraph",
+        "text": "Now, resize the memory for the *same* pod by increasing it to `300Mi`.\nSince the memory `resizePolicy` is `RestartContainer`, the container is expected to restart.",
+        "heading_path": [
+          "Example 2: Resizing memory with restart"
+        ],
+        "start_line": 217,
+        "end_line": 218
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch pod resize-demo -n qos-example --subresource resize --patch \\\n  '{\"spec\":{\"containers\":[{\"name\":\"pause\", \"resources\":{\"requests\":{\"memory\":\"300Mi\"}, \"limits\":{\"memory\":\"300Mi\"}}}]}}'\n",
+        "heading_path": [
+          "Example 2: Resizing memory with restart"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 220,
+        "end_line": 223
+      },
+      {
+        "type": "paragraph",
+        "text": "Check the pod status shortly after patching:",
+        "heading_path": [
+          "Example 2: Resizing memory with restart"
+        ],
+        "start_line": 225,
+        "end_line": 225
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod resize-demo --output=yaml --namespace=qos-example\n",
+        "heading_path": [
+          "Example 2: Resizing memory with restart"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 227,
+        "end_line": 229
+      },
+      {
+        "type": "paragraph",
+        "text": "You should now observe:",
+        "heading_path": [
+          "Example 2: Resizing memory with restart"
+        ],
+        "start_line": 231,
+        "end_line": 231
+      },
+      {
+        "type": "list_item",
+        "text": "`spec.containers[0].resources` shows `memory: 300Mi`.",
+        "heading_path": [
+          "Example 2: Resizing memory with restart"
+        ],
+        "start_line": 232,
+        "end_line": 232
+      },
+      {
+        "type": "list_item",
+        "text": "`status.containerStatuses[0].resources` also shows `memory: 300Mi`.",
+        "heading_path": [
+          "Example 2: Resizing memory with restart"
+        ],
+        "start_line": 233,
+        "end_line": 233
+      },
+      {
+        "type": "list_item",
+        "text": "`status.containerStatuses[0].restartCount` has increased to `1` (or more, if restarts happened previously),\nindicating the container was restarted to apply the memory change.",
+        "heading_path": [
+          "Example 2: Resizing memory with restart"
+        ],
+        "start_line": 234,
+        "end_line": 235
+      },
+      {
+        "type": "paragraph",
+        "text": "Next, try requesting an unreasonable amount of CPU, such as 1000 full cores (written as `\"1000\"` instead of `\"1000m\"` for millicores), which likely exceeds node capacity.",
+        "heading_path": [
+          "Troubleshooting: Infeasible resize request"
+        ],
+        "start_line": 239,
+        "end_line": 239
+      },
+      {
+        "type": "code_block",
+        "text": "# Attempt to patch with an excessively large CPU request\nkubectl patch pod resize-demo -n qos-example --subresource resize --patch \\\n  '{\"spec\":{\"containers\":[{\"name\":\"pause\", \"resources\":{\"requests\":{\"cpu\":\"1000\"}, \"limits\":{\"cpu\":\"1000\"}}}]}}'\n",
+        "heading_path": [
+          "Troubleshooting: Infeasible resize request"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 241,
+        "end_line": 245
+      },
+      {
+        "type": "paragraph",
+        "text": "Query the Pod's details:",
+        "heading_path": [
+          "Troubleshooting: Infeasible resize request"
+        ],
+        "start_line": 247,
+        "end_line": 247
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod resize-demo --output=yaml --namespace=qos-example\n",
+        "heading_path": [
+          "Troubleshooting: Infeasible resize request"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 249,
+        "end_line": 251
+      },
+      {
+        "type": "paragraph",
+        "text": "You'll see changes indicating the problem:",
+        "heading_path": [
+          "Troubleshooting: Infeasible resize request"
+        ],
+        "start_line": 253,
+        "end_line": 253
+      },
+      {
+        "type": "list_item",
+        "text": "The `spec.containers[0].resources` reflects the *desired* state (`cpu: \"1000\"`).",
+        "heading_path": [
+          "Troubleshooting: Infeasible resize request"
+        ],
+        "start_line": 255,
+        "end_line": 255
+      },
+      {
+        "type": "list_item",
+        "text": "A condition with `type: PodResizePending` and `reason: Infeasible` was added to the Pod.",
+        "heading_path": [
+          "Troubleshooting: Infeasible resize request"
+        ],
+        "start_line": 256,
+        "end_line": 256
+      },
+      {
+        "type": "list_item",
+        "text": "The condition's `message` will explain why (`Node didn't have enough capacity: cpu, requested: 800000, capacity: ...`)",
+        "heading_path": [
+          "Troubleshooting: Infeasible resize request"
+        ],
+        "start_line": 257,
+        "end_line": 257
+      },
+      {
+        "type": "list_item",
+        "text": "Crucially, `status.containerStatuses[0].resources` will *still show the previous values* (`cpu: 800m`, `memory: 300Mi`),\nbecause the infeasible resize was not applied by the Kubelet.",
+        "heading_path": [
+          "Troubleshooting: Infeasible resize request"
+        ],
+        "start_line": 258,
+        "end_line": 259
+      },
+      {
+        "type": "list_item",
+        "text": "The `restartCount` will not have changed due to this failed attempt.",
+        "heading_path": [
+          "Troubleshooting: Infeasible resize request"
+        ],
+        "start_line": 260,
+        "end_line": 260
+      },
+      {
+        "type": "paragraph",
+        "text": "To fix this, you would need to patch the pod again with feasible resource values.",
+        "heading_path": [
+          "Troubleshooting: Infeasible resize request"
+        ],
+        "start_line": 262,
+        "end_line": 262
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete your namespace. This deletes all the Pods that you created for this task:",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 266,
+        "end_line": 266
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete namespace qos-example\n",
+        "heading_path": [
+          "Clean up"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 268,
+        "end_line": 270
+      },
+      {
+        "type": "list_item",
+        "text": "[Assign Memory Resources to Containers and Pods](/docs/tasks/configure-pod-container/assign-memory-resource/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For application developers"
+        ],
+        "start_line": 277,
+        "end_line": 277
+      },
+      {
+        "type": "list_item",
+        "text": "[Assign CPU Resources to Containers and Pods](/docs/tasks/configure-pod-container/assign-cpu-resource/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For application developers"
+        ],
+        "start_line": 279,
+        "end_line": 279
+      },
+      {
+        "type": "list_item",
+        "text": "[Assign Pod-level CPU and memory resources](/docs/tasks/configure-pod-container/assign-pod-level-resources/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For application developers"
+        ],
+        "start_line": 281,
+        "end_line": 281
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Default Memory Requests and Limits for a Namespace](/docs/tasks/administer-cluster/manage-resources/memory-default-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 285,
+        "end_line": 285
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Default CPU Requests and Limits for a Namespace](/docs/tasks/administer-cluster/manage-resources/cpu-default-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 287,
+        "end_line": 287
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Minimum and Maximum Memory Constraints for a Namespace](/docs/tasks/administer-cluster/manage-resources/memory-constraint-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 289,
+        "end_line": 289
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Minimum and Maximum CPU Constraints for a Namespace](/docs/tasks/administer-cluster/manage-resources/cpu-constraint-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 291,
+        "end_line": 291
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Memory and CPU Quotas for a Namespace](/docs/tasks/administer-cluster/manage-resources/quota-memory-cpu-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 293,
+        "end_line": 293
+      }
+    ]
+  }
+}

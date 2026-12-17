@@ -1,0 +1,228 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-configuration-windows-resource-management",
+  "topic": "windows-resource-management",
+  "domain_ids": [
+    "configuration",
+    "scheduling-and-resources"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/configuration/windows-resource-management.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/configuration/windows-resource-management.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/configuration/windows-resource-management.md",
+  "git_blob_sha": "955fea194a4b15b16608cf7119efd299b2993c61",
+  "size_bytes": 3821,
+  "retrieved_at_utc": "2026-11-20T21:54:21+00:00",
+  "sha256": "537b822a1cbfb18d31c08ba2bd5b8812463b186896ba4bd8edaff3b7ef18075e",
+  "front_matter": {
+    "reviewers": [
+      "jayunit100",
+      "jsturtevant",
+      "marosset",
+      "perithompson"
+    ],
+    "title": "Resource Management for Windows nodes",
+    "content_type": "concept",
+    "weight": 75
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 10
+  },
+  "title": "Resource Management for Windows nodes",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Memory management",
+        "raw_text": "Memory management {#resource-management-memory}",
+        "heading_path": [
+          "Memory management"
+        ],
+        "anchor_id": "resource-management-memory",
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "level": 2,
+        "text": "CPU management",
+        "raw_text": "CPU management {#resource-management-cpu}",
+        "heading_path": [
+          "CPU management"
+        ],
+        "anchor_id": "resource-management-cpu",
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "level": 2,
+        "text": "Resource reservation",
+        "raw_text": "Resource reservation {#resource-reservation}",
+        "heading_path": [
+          "Resource reservation"
+        ],
+        "anchor_id": "resource-reservation",
+        "start_line": 59,
+        "end_line": 59
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "This page outlines the differences in how resources are managed between Linux and Windows.",
+        "heading_path": [],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "type": "paragraph",
+        "text": "On Linux nodes, {{< glossary_tooltip text=\"cgroups\" term_id=\"cgroup\" >}} are used\nas a pod boundary for resource control. Containers are created within that boundary\nfor network, process and file system isolation. The Linux cgroup APIs can be used to\ngather CPU, I/O, and memory use statistics.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"cgroups\" term_id=\"cgroup\" >}}"
+          }
+        ],
+        "start_line": 18,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "In contrast, Windows uses a [_job object_](https://docs.microsoft.com/windows/win32/procthread/job-objects) per container with a system namespace filter\nto contain all processes in a container and provide logical isolation from the\nhost.\n(Job objects are a Windows process isolation mechanism and are different from\nwhat Kubernetes refers to as a {{< glossary_tooltip term_id=\"job\" text=\"Job\" >}}).",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"job\" text=\"Job\" >}}"
+          }
+        ],
+        "start_line": 23,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "There is no way to run a Windows container without the namespace filtering in\nplace. This means that system privileges cannot be asserted in the context of the\nhost, and thus privileged containers are not available on Windows.\nContainers cannot assume an identity from the host because the Security Account Manager\n(SAM) is separate.",
+        "heading_path": [],
+        "start_line": 29,
+        "end_line": 33
+      },
+      {
+        "type": "paragraph",
+        "text": "Windows does not have an out-of-memory process killer as Linux does. Windows always\ntreats all user-mode memory allocations as virtual, and pagefiles are mandatory.",
+        "heading_path": [
+          "Memory management"
+        ],
+        "start_line": 37,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "Windows nodes do not overcommit memory for processes. The\nnet effect is that Windows won't reach out of memory conditions the same way Linux\ndoes, and processes page to disk instead of being subject to out of memory (OOM)\ntermination. If memory is over-provisioned and all physical memory is exhausted,\nthen paging can slow down performance.",
+        "heading_path": [
+          "Memory management"
+        ],
+        "start_line": 40,
+        "end_line": 44
+      },
+      {
+        "type": "paragraph",
+        "text": "Windows can limit the amount of CPU time allocated for different processes but cannot\nguarantee a minimum amount of CPU time.",
+        "heading_path": [
+          "CPU management"
+        ],
+        "start_line": 48,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "On Windows, the kubelet supports a command-line flag to set the\n[scheduling priority](https://docs.microsoft.com/windows/win32/procthread/scheduling-priorities) of the\nkubelet process: `--windows-priorityclass`. This flag allows the kubelet process to get\nmore CPU time slices when compared to other processes running on the Windows host.\nMore information on the allowable values and their meaning is available at\n[Windows Priority Classes](https://docs.microsoft.com/en-us/windows/win32/procthread/scheduling-priorities#priority-class).\nTo ensure that running Pods do not starve the kubelet of CPU cycles, set this flag to `ABOVE_NORMAL_PRIORITY_CLASS` or above.",
+        "heading_path": [
+          "CPU management"
+        ],
+        "start_line": 51,
+        "end_line": 57
+      },
+      {
+        "type": "paragraph",
+        "text": "To account for memory and CPU used by the operating system, the container runtime, and by\nKubernetes host processes such as the kubelet, you can (and should) reserve\nmemory and CPU resources with the  `--kube-reserved` and/or `--system-reserved` kubelet flags.\nOn Windows these values are only used to calculate the node's\n[allocatable](/docs/tasks/administer-cluster/reserve-compute-resources/#node-allocatable) resources.",
+        "heading_path": [
+          "Resource reservation"
+        ],
+        "start_line": 61,
+        "end_line": 65
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< caution >}}\nAs you deploy workloads, set resource memory and CPU limits on containers.\nThis also subtracts from `NodeAllocatable` and helps the cluster-wide scheduler in determining which pods to place on which nodes.",
+        "heading_path": [
+          "Resource reservation"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          }
+        ],
+        "start_line": 67,
+        "end_line": 69
+      },
+      {
+        "type": "paragraph",
+        "text": "Scheduling pods without limits may over-provision the Windows nodes and in extreme\ncases can cause the nodes to become unhealthy.\n{{< /caution >}}",
+        "heading_path": [
+          "Resource reservation"
+        ],
+        "shortcodes": [
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 71,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "On Windows, a good practice is to reserve at least 2GiB of memory.",
+        "heading_path": [
+          "Resource reservation"
+        ],
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "type": "paragraph",
+        "text": "To determine how much CPU to reserve,\nidentify the maximum pod density for each node and monitor the CPU usage of\nthe system services running there, then choose a value that meets your workload needs.",
+        "heading_path": [
+          "Resource reservation"
+        ],
+        "start_line": 77,
+        "end_line": 79
+      }
+    ]
+  }
+}

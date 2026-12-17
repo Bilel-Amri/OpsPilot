@@ -1,0 +1,296 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-cluster-administration-coordinated-leader-election",
+  "topic": "coordinated-leader-election",
+  "domain_ids": [
+    "monitoring-and-debugging",
+    "nodes-and-cluster"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/cluster-administration/coordinated-leader-election.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/cluster-administration/coordinated-leader-election.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/cluster-administration/coordinated-leader-election.md",
+  "git_blob_sha": "858a0b55f8c6cf527e9143e2aef6cb24ba3c374f",
+  "size_bytes": 5182,
+  "retrieved_at_utc": "2026-11-20T21:57:05+00:00",
+  "sha256": "7fc41bfb701b9629bc65529a57d9b452b2286aae99e811da5b268fc129c96df8",
+  "front_matter": {
+    "reviewers": [
+      "jpbetz"
+    ],
+    "title": "Coordinated Leader Election",
+    "content_type": "concept",
+    "weight": 200
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 7
+  },
+  "title": "Coordinated Leader Election",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Enabling coordinated leader election",
+        "raw_text": "Enabling coordinated leader election",
+        "heading_path": [
+          "Enabling coordinated leader election"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "level": 2,
+        "text": "Component configuration",
+        "raw_text": "Component configuration",
+        "heading_path": [
+          "Component configuration"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "level": 2,
+        "text": "Leader selection for Kubernetes components",
+        "raw_text": "Leader selection for Kubernetes components",
+        "heading_path": [
+          "Leader selection for Kubernetes components"
+        ],
+        "start_line": 43,
+        "end_line": 43
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"CoordinatedLeaderElection\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"CoordinatedLeaderElection\" >}}"
+          }
+        ],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes {{< skew currentVersion >}} includes a beta feature that allows {{<\nglossary_tooltip text=\"control plane\" term_id=\"control-plane\" >}} components to\ndeterministically select a leader via _coordinated leader election_.\nThis is useful to satisfy Kubernetes version skew constraints during cluster upgrades.\nCurrently, the only builtin selection strategy is `OldestEmulationVersion`,\npreferring the leader with the lowest emulation version, followed by binary\nversion, followed by creation timestamp.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<\nglossary_tooltip text=\"control plane\" term_id=\"control-plane\" >}}"
+          }
+        ],
+        "start_line": 13,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "Ensure that `CoordinatedLeaderElection` [feature\ngate](/docs/reference/command-line-tools-reference/feature-gates/) is enabled\nwhen you start the {{< glossary_tooltip text=\"API Server\"\nterm_id=\"kube-apiserver\" >}}: and that the `coordination.k8s.io/v1beta1` API group is\nenabled.",
+        "heading_path": [
+          "Enabling coordinated leader election"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"API Server\"\nterm_id=\"kube-apiserver\" >}}"
+          }
+        ],
+        "start_line": 23,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "This can be done by setting flags `--feature-gates=\"CoordinatedLeaderElection=true\"` and\n`--runtime-config=\"coordination.k8s.io/v1beta1=true\"`.",
+        "heading_path": [
+          "Enabling coordinated leader election"
+        ],
+        "start_line": 29,
+        "end_line": 30
+      },
+      {
+        "type": "paragraph",
+        "text": "Provided that you have enabled the `CoordinatedLeaderElection` feature gate _and_  \nhave the `coordination.k8s.io/v1beta1` API group enabled, compatible control plane  \ncomponents automatically use the LeaseCandidate and Lease APIs to elect a leader  \nas needed.",
+        "heading_path": [
+          "Component configuration"
+        ],
+        "start_line": 34,
+        "end_line": 37
+      },
+      {
+        "type": "paragraph",
+        "text": "For Kubernetes {{< skew currentVersion >}}, two control plane components  \n(kube-controller-manager and kube-scheduler) automatically use coordinated  \nleader election when the feature gate and API group are enabled.",
+        "heading_path": [
+          "Component configuration"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 39,
+        "end_line": 41
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes uses the [Lease API](/docs/concepts/architecture/leases/) to perform leader election among multiple instances of the same control-plane component in a high-availability cluster, such as `kube-controller-manager` or `kube-scheduler`.",
+        "heading_path": [
+          "Leader selection for Kubernetes components"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "type": "paragraph",
+        "text": "A [Lease](/docs/concepts/architecture/leases/) acts as a lightweight distributed lock. stored by the [Kubernetes API server](/docs/reference/command-line-tools-reference/kube-apiserver/).\nAll running instances of a component watch or periodically read the relevant Lease object\nto determine which instance is currently acting as the leader.",
+        "heading_path": [
+          "Leader selection for Kubernetes components"
+        ],
+        "start_line": 47,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "The [Lease API](/docs/reference/kubernetes-api/cluster-resources/lease-v1/) defines fields\nsuch as:",
+        "heading_path": [
+          "Leader selection for Kubernetes components"
+        ],
+        "start_line": 51,
+        "end_line": 52
+      },
+      {
+        "type": "paragraph",
+        "text": "`holderIdentity`\n: the identity (for example: pod name or hostname-based string) of the current leader.",
+        "heading_path": [
+          "Leader selection for Kubernetes components"
+        ],
+        "start_line": 54,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "`acquireTime`\n: timestamp when leadership was acquired.",
+        "heading_path": [
+          "Leader selection for Kubernetes components"
+        ],
+        "start_line": 57,
+        "end_line": 58
+      },
+      {
+        "type": "paragraph",
+        "text": "`renewTime`\n: timestamp of the most recent renewal by the leader.",
+        "heading_path": [
+          "Leader selection for Kubernetes components"
+        ],
+        "start_line": 60,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "`leaseDurationSeconds`\n: the validity period of the lease (candidates should wait this long plus a small grace period before attempting to acquire an expired lease).",
+        "heading_path": [
+          "Leader selection for Kubernetes components"
+        ],
+        "start_line": 63,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "`leaseTransitions`\n: counter of how many times leadership has changed hands.",
+        "heading_path": [
+          "Leader selection for Kubernetes components"
+        ],
+        "start_line": 66,
+        "end_line": 67
+      },
+      {
+        "type": "paragraph",
+        "text": "These fields indicate which instance holds leadership and how long that leadership remains valid.",
+        "heading_path": [
+          "Leader selection for Kubernetes components"
+        ],
+        "start_line": 69,
+        "end_line": 69
+      },
+      {
+        "type": "paragraph",
+        "text": "When the [Lease](/docs/concepts/architecture/leases/) does not exist or has expired (current time > `renewTime` + `leaseDurationSeconds`), candidate instances attempt to update the Lease with their identity. Kubernetes relies on _optimistic concurrency control_ via the object's `resourceVersion`: only one update succeeds due to version mismatch on concurrent attempts. The instance whose update is accepted becomes the _leader_.",
+        "heading_path": [
+          "Leader selection for Kubernetes components"
+        ],
+        "start_line": 71,
+        "end_line": 71
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes uses the [LeaseCandidate](/docs/reference/kubernetes-api/cluster-resources/lease-candidate-v1beta1/) \nAPI to manage leader elections. Control plane components such as `kube-controller-manager` and `kube-scheduler` register their role as a candidate by creating LeaseCandidate objects, which track all instances competing for leadership and carry metadata including the candidate's identity, binary version, and emulation version.",
+        "heading_path": [
+          "Leader selection for Kubernetes components"
+        ],
+        "start_line": 73,
+        "end_line": 74
+      },
+      {
+        "type": "paragraph",
+        "text": "During an election, candidates coordinate through a shared [Lease](/docs/concepts/architecture/leases/). \nThe Kubernetes control plane guarantees that only one candidate successfully acquires the [Lease](/docs/concepts/architecture/leases/) and assumes the role of _leader_, while all others remain as followers. If the current _leader_ fails to renew the [Lease](/docs/concepts/architecture/leases/) within the selected timeout period, the remaining candidates compete to acquire leadership and elect a new _leader_.",
+        "heading_path": [
+          "Leader selection for Kubernetes components"
+        ],
+        "start_line": 76,
+        "end_line": 77
+      },
+      {
+        "type": "paragraph",
+        "text": "Once elected, the leader periodically renews its Lease by updating the `renewTime` field",
+        "heading_path": [
+          "Leader selection for Kubernetes components"
+        ],
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "type": "paragraph",
+        "text": "(for example, performing renewal every `leaseDurationSeconds` ÷ 2, in order to avoid conflicts when the [Lease](/docs/concepts/architecture/leases/) is about to expire).\nAs long as renewals occur before the lease expires, the current leader instance retains leadership.\nIf the leader crashes, becomes unreachable, or stops renewing the Lease, that Lease expires. Other healthy instances detect the expired Lease and attempt a new election.",
+        "heading_path": [
+          "Leader selection for Kubernetes components"
+        ],
+        "start_line": 81,
+        "end_line": 83
+      },
+      {
+        "type": "paragraph",
+        "text": "This mechanism ensures that even though multiple replicas of a component may be running for stability and recovery, _only one instance actively performs control tasks at a time_, while the others remain on standby, watching the Lease and ready to take over quickly if needed.",
+        "heading_path": [
+          "Leader selection for Kubernetes components"
+        ],
+        "start_line": 85,
+        "end_line": 85
+      }
+    ]
+  }
+}

@@ -1,0 +1,407 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-network-reconfigure-default-service-ip-ranges",
+  "topic": "reconfigure-default-service-ip-ranges",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/network/reconfigure-default-service-ip-ranges.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/network/reconfigure-default-service-ip-ranges.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/network/reconfigure-default-service-ip-ranges.md",
+  "git_blob_sha": "a7b67a93e3083749d370197c2d7ab9c4f2322fe8",
+  "size_bytes": 6210,
+  "retrieved_at_utc": "2026-11-20T21:56:35+00:00",
+  "sha256": "e432797d29ee050f62ebf7365751465822328883ec0bdb9b6c87cec9abaf055f",
+  "front_matter": {
+    "reviewers": [
+      "thockin",
+      "dwinship"
+    ],
+    "min-kubernetes-server-version": "v1.33",
+    "title": "Kubernetes Default ServiceCIDR Reconfiguration",
+    "content_type": "task"
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 8
+  },
+  "title": "Kubernetes Default ServiceCIDR Reconfiguration",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "level": 2,
+        "text": "Kubernetes Default ServiceCIDR Reconfiguration",
+        "raw_text": "Kubernetes Default ServiceCIDR Reconfiguration",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration"
+        ],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "level": 3,
+        "text": "Kubernetes ServiceCIDR Reconfiguration Categories",
+        "raw_text": "Kubernetes ServiceCIDR Reconfiguration Categories",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration",
+          "Kubernetes ServiceCIDR Reconfiguration Categories"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "level": 3,
+        "text": "Manual Operations for Replacing the Default ServiceCIDR",
+        "raw_text": "Manual Operations for Replacing the Default ServiceCIDR",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration",
+          "Manual Operations for Replacing the Default ServiceCIDR"
+        ],
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "level": 3,
+        "text": "Illustrative Reconfiguration Steps",
+        "raw_text": "Illustrative Reconfiguration Steps",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration",
+          "Illustrative Reconfiguration Steps"
+        ],
+        "start_line": 101,
+        "end_line": 101
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"MultiCIDRServiceAllocator\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"MultiCIDRServiceAllocator\" >}}"
+          }
+        ],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "This document shares how to reconfigure the default Service IP range(s) assigned\nto a cluster.",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 14
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 18,
+        "end_line": 18
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "type": "paragraph",
+        "text": "This document explains how to manage the Service IP address range within a\nKubernetes cluster, which also influences the cluster's supported IP families\nfor Services.",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration"
+        ],
+        "start_line": 26,
+        "end_line": 28
+      },
+      {
+        "type": "paragraph",
+        "text": "The IP families available for Service ClusterIPs are determined by the\n`--service-cluster-ip-range` flag to kube-apiserver. For a better\nunderstanding of Service IP address allocation, refer to the\n[Services IP address allocation tracking](/docs/reference/networking/virtual-ips/#ip-address-objects) documentation.",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration"
+        ],
+        "start_line": 30,
+        "end_line": 33
+      },
+      {
+        "type": "paragraph",
+        "text": "Since Kubernetes 1.33, the Service IP families configured for the cluster are\nreflected by the ServiceCIDR object named `kubernetes`. The `kubernetes` ServiceCIDR\nobject is created by the first kube-apiserver instance that starts, based on its\nconfigured `--service-cluster-ip-range` flag. To ensure consistent cluster behavior,\nall kube-apiserver instances must be configured with the same `--service-cluster-ip-range` values,\nwhich must match the default `kubernetes` ServiceCIDR object.",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration"
+        ],
+        "start_line": 35,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "ServiceCIDR reconfiguration typically falls into one of the following categories:",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration",
+          "Kubernetes ServiceCIDR Reconfiguration Categories"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "list_item",
+        "text": "**Extending the existing ServiceCIDRs:** This can be done dynamically by\nadding new ServiceCIDR objects without the need for reconfiguring the\nkube-apiserver. Please refer to the dedicated documentation on\n[Extending Service IP Ranges](/docs/tasks/network/extend-service-ip-ranges/).",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration",
+          "Kubernetes ServiceCIDR Reconfiguration Categories"
+        ],
+        "start_line": 46,
+        "end_line": 49
+      },
+      {
+        "type": "list_item",
+        "text": "**Single-to-dual-stack conversion preserving the primary ServiceCIDR:** This\ninvolves introducing a secondary IP family (IPv6 to an IPv4-only cluster, or\nIPv4 to an IPv6-only cluster) while keeping the original IP family as\nprimary. This requires an update to the kube-apiserver configuration and a\ncorresponding modification of various cluster components that need to handle\nthis additional IP family. These components include, but are not limited to,\nkube-proxy, the CNI or network plugin, service mesh implementations, and DNS\nservices.",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration",
+          "Kubernetes ServiceCIDR Reconfiguration Categories"
+        ],
+        "start_line": 51,
+        "end_line": 58
+      },
+      {
+        "type": "list_item",
+        "text": "**Dual-to-single conversion preserving the primary ServiceCIDR:** This\ninvolves removing the secondary IP family from a dual-stack cluster,\nreverting to a single IP family while retaining the original primary IP\nfamily. In addition to reconfiguring the components to match the\nnew IP family, you might need to address Services that were explicitly\nconfigured to use the removed IP family.",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration",
+          "Kubernetes ServiceCIDR Reconfiguration Categories"
+        ],
+        "start_line": 60,
+        "end_line": 65
+      },
+      {
+        "type": "list_item",
+        "text": "**Anything that results in changing the primary ServiceCIDR:** Completely\nreplacing the default ServiceCIDR is a complex operation. If the new\nServiceCIDR does not overlap with the existing one, it will require\n[renumbering all existing Services and changing the `kubernetes.default` Service](#illustrative-reconfiguration-steps).\nThe case where the primary IP family also changes is even more complicated,\nand may require changing multiple cluster components (kubelet, network plugins, etc.)\nto match the new primary IP family.",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration",
+          "Kubernetes ServiceCIDR Reconfiguration Categories"
+        ],
+        "start_line": 67,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "Reconfiguring the default ServiceCIDR necessitates manual steps performed by\nthe cluster operator, administrator, or the software managing the cluster\nlifecycle. These typically include:",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration",
+          "Manual Operations for Replacing the Default ServiceCIDR"
+        ],
+        "start_line": 77,
+        "end_line": 79
+      },
+      {
+        "type": "list_item",
+        "text": "**Updating** the kube-apiserver configuration: Modify the\n`--service-cluster-ip-range` flag with the new IP range(s).",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration",
+          "Manual Operations for Replacing the Default ServiceCIDR"
+        ],
+        "start_line": 81,
+        "end_line": 82
+      },
+      {
+        "type": "list_item",
+        "text": "**Reconfiguring** the network components: This is a critical step and the\nspecific procedure depends on the different networking components in use. It\nmight involve updating configuration files, restarting agent pods, or\nupdating the components to manage the new ServiceCIDR(s) and the desired IP\nfamily configuration for Pods. Typical components can be the implementation\nof Kubernetes Services, such as kube-proxy, and the configured networking\nplugin, and potentially other networking components like service mesh\ncontrollers and DNS servers, to ensure they can correctly handle traffic and\nperform service discovery with the new IP family configuration.",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration",
+          "Manual Operations for Replacing the Default ServiceCIDR"
+        ],
+        "start_line": 83,
+        "end_line": 91
+      },
+      {
+        "type": "list_item",
+        "text": "**Managing existing Services:** Services with IPs from the old CIDR need to\nbe addressed if they are not within the new configured ranges. Options\ninclude recreation (leading to downtime and new IP assignments) or\npotentially more complex reconfiguration strategies.",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration",
+          "Manual Operations for Replacing the Default ServiceCIDR"
+        ],
+        "start_line": 92,
+        "end_line": 95
+      },
+      {
+        "type": "list_item",
+        "text": "**Recreating internal Kubernetes services:** The `kubernetes.default`\nService must be deleted and recreated to obtain an IP address from the new\nServiceCIDR if the primary IP family is changed or replaced by a different\nnetwork.",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration",
+          "Manual Operations for Replacing the Default ServiceCIDR"
+        ],
+        "start_line": 96,
+        "end_line": 99
+      },
+      {
+        "type": "paragraph",
+        "text": "The following steps describe a controlled reconfiguration focusing on the\ncomplete replacement of the default ServiceCIDR and the recreation of the\n`kubernetes.default` Service:",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration",
+          "Illustrative Reconfiguration Steps"
+        ],
+        "start_line": 103,
+        "end_line": 105
+      },
+      {
+        "type": "list_item",
+        "text": "Start the kube-apiserver with the initial `--service-cluster-ip-range`.",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration",
+          "Illustrative Reconfiguration Steps"
+        ],
+        "start_line": 107,
+        "end_line": 107
+      },
+      {
+        "type": "list_item",
+        "text": "Create initial Services that obtain IPs from this range.",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration",
+          "Illustrative Reconfiguration Steps"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "type": "list_item",
+        "text": "Introduce a new ServiceCIDR as a temporary target for reconfiguration.",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration",
+          "Illustrative Reconfiguration Steps"
+        ],
+        "start_line": 109,
+        "end_line": 109
+      },
+      {
+        "type": "list_item",
+        "text": "Mark the `kubernetes` default ServiceCIDR for deletion (it will remain\npending due to existing IPs and finalizers). This prevents new allocations\nfrom the old range.",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration",
+          "Illustrative Reconfiguration Steps"
+        ],
+        "start_line": 110,
+        "end_line": 112
+      },
+      {
+        "type": "list_item",
+        "text": "Recreate existing Services. They should now be allocated IPs from the new,\ntemporary ServiceCIDR.",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration",
+          "Illustrative Reconfiguration Steps"
+        ],
+        "start_line": 113,
+        "end_line": 114
+      },
+      {
+        "type": "list_item",
+        "text": "Restart the kube-apiserver with the new ServiceCIDR(s) configured and shut\ndown the old instance.",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration",
+          "Illustrative Reconfiguration Steps"
+        ],
+        "start_line": 115,
+        "end_line": 116
+      },
+      {
+        "type": "list_item",
+        "text": "Delete the `kubernetes.default` Service. The new kube-apiserver will\nrecreate it within the new ServiceCIDR.",
+        "heading_path": [
+          "Kubernetes Default ServiceCIDR Reconfiguration",
+          "Illustrative Reconfiguration Steps"
+        ],
+        "start_line": 117,
+        "end_line": 118
+      },
+      {
+        "type": "list_item",
+        "text": "[Kubernetes Networking Concepts](/docs/concepts/cluster-administration/networking/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 122,
+        "end_line": 122
+      },
+      {
+        "type": "list_item",
+        "text": "[Kubernetes Dual-Stack Services](/docs/concepts/services-networking/dual-stack/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 123,
+        "end_line": 123
+      },
+      {
+        "type": "list_item",
+        "text": "[Extending Kubernetes Service IP Ranges](/docs/tasks/network/extend-service-ip-ranges/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      }
+    ]
+  }
+}

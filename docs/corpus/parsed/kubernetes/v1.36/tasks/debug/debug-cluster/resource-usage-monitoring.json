@@ -1,0 +1,224 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-debug-debug-cluster-resource-usage-monitoring",
+  "topic": "resource-usage-monitoring",
+  "domain_ids": [
+    "monitoring-and-debugging"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/debug/debug-cluster/resource-usage-monitoring.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/debug/debug-cluster/resource-usage-monitoring.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/debug/debug-cluster/resource-usage-monitoring.md",
+  "git_blob_sha": "7232f63313b1fd7d23b889c8df8b36851c498a89",
+  "size_bytes": 5412,
+  "retrieved_at_utc": "2026-11-20T21:56:19+00:00",
+  "sha256": "50f4ee11a26bf8c00a0018d6b4eb7e5c63c55318ddf92256ed416dcc70b8161f",
+  "front_matter": {
+    "reviewers": [
+      "mikedanese"
+    ],
+    "content_type": "concept",
+    "title": "Tools for Monitoring Resources",
+    "weight": 15
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 7
+  },
+  "title": "Tools for Monitoring Resources",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Resource metrics pipeline",
+        "raw_text": "Resource metrics pipeline",
+        "heading_path": [
+          "Resource metrics pipeline"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "level": 2,
+        "text": "Full metrics pipeline",
+        "raw_text": "Full metrics pipeline",
+        "heading_path": [
+          "Full metrics pipeline"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 91,
+        "end_line": 91
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "To scale an application and provide a reliable service, you need to\nunderstand how the application behaves when it is deployed. You can examine\napplication performance in a Kubernetes cluster by examining the containers,\n[pods](/docs/concepts/workloads/pods/),\n[services](/docs/concepts/services-networking/service/), and\nthe characteristics of the overall cluster. Kubernetes provides detailed\ninformation about an application's resource usage at each of these levels.\nThis information allows you to evaluate your application's performance and\nwhere bottlenecks can be removed to improve overall performance.",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 19
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "In Kubernetes, application monitoring does not depend on a single monitoring solution.\nOn new clusters, you can use [resource metrics](#resource-metrics-pipeline) or\n[full metrics](#full-metrics-pipeline) pipelines to collect monitoring statistics.",
+        "heading_path": [],
+        "start_line": 23,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "The resource metrics pipeline provides a limited set of metrics related to\ncluster components such as the\n[Horizontal Pod Autoscaler](/docs/tasks/run-application/horizontal-pod-autoscale/)\ncontroller, as well as the `kubectl top` utility.\nThese  metrics are collected by the lightweight, short-term, in-memory \n[metrics-server](https://github.com/kubernetes-sigs/metrics-server) and\n are exposed via the `metrics.k8s.io` API.",
+        "heading_path": [
+          "Resource metrics pipeline"
+        ],
+        "start_line": 29,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "metrics-server discovers all nodes on the cluster and \nqueries each node's \n[kubelet](/docs/reference/command-line-tools-reference/kubelet/) for CPU and \nmemory usage. The kubelet acts as a bridge between the Kubernetes master and \nthe nodes, managing the pods and containers running on a machine. The kubelet \ntranslates each pod into its constituent containers and fetches individual \ncontainer usage statistics from the container runtime through the container \nruntime interface. If you use a container runtime that uses Linux cgroups and\nnamespaces to implement containers, and the container runtime does not publish\nusage statistics, then the kubelet can look up those statistics directly\n(using code from [cAdvisor](https://github.com/google/cadvisor)).\nNo matter how those statistics arrive, the kubelet then exposes the aggregated pod\nresource usage statistics through the metrics-server Resource Metrics API.\nThis API is served at `/metrics/resource` on the kubelet's authenticated and \nread-only ports.",
+        "heading_path": [
+          "Resource metrics pipeline"
+        ],
+        "start_line": 37,
+        "end_line": 51
+      },
+      {
+        "type": "paragraph",
+        "text": "A full metrics pipeline gives you access to richer metrics. Kubernetes can\nrespond to these metrics by  automatically scaling or adapting the cluster\nbased on its current state, using mechanisms such as the Horizontal Pod\nAutoscaler. The monitoring pipeline fetches metrics from the kubelet and\nthen exposes them to Kubernetes via an adapter by implementing either the\n`custom.metrics.k8s.io` or `external.metrics.k8s.io` API.",
+        "heading_path": [
+          "Full metrics pipeline"
+        ],
+        "start_line": 55,
+        "end_line": 60
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes is designed to work with [OpenMetrics](https://openmetrics.io/), \nwhich is one of the\n[CNCF Observability and Analysis - Monitoring Projects](https://landscape.cncf.io/?group=projects-and-products&view-mode=card#observability-and-analysis--monitoring),\nbuilt upon and carefully extending [Prometheus exposition format](https://prometheus.io/docs/instrumenting/exposition_formats/)\nin almost 100% backwards-compatible ways.",
+        "heading_path": [
+          "Full metrics pipeline"
+        ],
+        "start_line": 63,
+        "end_line": 67
+      },
+      {
+        "type": "paragraph",
+        "text": "If you glance over at the\n[CNCF Landscape](https://landscape.cncf.io/?group=projects-and-products&view-mode=card#observability-and-analysis--monitoring),\nyou can see a number of monitoring projects that can work with Kubernetes by _scraping_\nmetric data and using that to help you observe your cluster. It is up to you to select the tool\nor tools that suit your needs. The CNCF landscape for observability and analytics includes a\nmix of open-source software, paid-for software-as-a-service, and other commercial products.",
+        "heading_path": [
+          "Full metrics pipeline"
+        ],
+        "start_line": 69,
+        "end_line": 74
+      },
+      {
+        "type": "paragraph",
+        "text": "When you design and implement a full metrics pipeline you can make that monitoring data\navailable back to Kubernetes. For example, a HorizontalPodAutoscaler can use the processed\nmetrics to work out how many Pods to run for a component of your workload.",
+        "heading_path": [
+          "Full metrics pipeline"
+        ],
+        "start_line": 76,
+        "end_line": 78
+      },
+      {
+        "type": "paragraph",
+        "text": "Integration of a full metrics pipeline into your Kubernetes implementation is outside\nthe scope of Kubernetes documentation because of the very wide scope of possible\nsolutions.",
+        "heading_path": [
+          "Full metrics pipeline"
+        ],
+        "start_line": 80,
+        "end_line": 82
+      },
+      {
+        "type": "paragraph",
+        "text": "The choice of monitoring platform depends heavily on your needs, budget, and technical resources.\nKubernetes does not recommend any specific metrics pipeline; [many options](https://landscape.cncf.io/?group=projects-and-products&view-mode=card#observability-and-analysis--monitoring) are available.\nYour monitoring system should be capable of handling the [OpenMetrics](https://openmetrics.io/) metrics\ntransmission standard and needs to be chosen to best fit into your overall design and deployment of\nyour infrastructure platform.",
+        "heading_path": [
+          "Full metrics pipeline"
+        ],
+        "start_line": 84,
+        "end_line": 88
+      },
+      {
+        "type": "paragraph",
+        "text": "Learn about additional debugging tools, including:",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "type": "list_item",
+        "text": "[Logging](/docs/concepts/cluster-administration/logging/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 96,
+        "end_line": 96
+      },
+      {
+        "type": "list_item",
+        "text": "[Getting into containers via `exec`](/docs/tasks/debug/debug-application/get-shell-running-container/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 97,
+        "end_line": 97
+      },
+      {
+        "type": "list_item",
+        "text": "[Connecting to containers via proxies](/docs/tasks/extend-kubernetes/http-proxy-access-api/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 98,
+        "end_line": 98
+      },
+      {
+        "type": "list_item",
+        "text": "[Connecting to containers via port forwarding](/docs/tasks/access-application-cluster/port-forward-access-application-cluster/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "type": "list_item",
+        "text": "[Inspect Kubernetes node with crictl](/docs/tasks/debug/debug-cluster/crictl/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 100,
+        "end_line": 100
+      }
+    ]
+  }
+}

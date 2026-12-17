@@ -1,0 +1,878 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-job-parallel-processing-expansion",
+  "topic": "parallel-processing-expansion",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/job/parallel-processing-expansion.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/job/parallel-processing-expansion.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/job/parallel-processing-expansion.md",
+  "git_blob_sha": "6cd4c6eb416d2bd74efd5a9ed3cf1c2ab53aaa85",
+  "size_bytes": 9526,
+  "retrieved_at_utc": "2026-11-20T21:59:19+00:00",
+  "sha256": "86a92968c694975079047f3e9380568e1dff4b819c223c890487a66cdb3ca46d",
+  "front_matter": {
+    "title": "Parallel Processing using Expansions",
+    "content_type": "task",
+    "min-kubernetes-server-version": "v1.8",
+    "weight": 50
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 6
+  },
+  "title": "Parallel Processing using Expansions",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "level": 2,
+        "text": "Create Jobs based on a template",
+        "raw_text": "Create Jobs based on a template",
+        "heading_path": [
+          "Create Jobs based on a template"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "level": 3,
+        "text": "Create manifests from the template",
+        "raw_text": "Create manifests from the template",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create manifests from the template"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "level": 3,
+        "text": "Create Jobs from the manifests",
+        "raw_text": "Create Jobs from the manifests",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create Jobs from the manifests"
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "level": 3,
+        "text": "Clean up",
+        "raw_text": "Clean up {#cleanup-1}",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Clean up"
+        ],
+        "anchor_id": "cleanup-1",
+        "start_line": 155,
+        "end_line": 155
+      },
+      {
+        "level": 2,
+        "text": "Use advanced template parameters",
+        "raw_text": "Use advanced template parameters",
+        "heading_path": [
+          "Use advanced template parameters"
+        ],
+        "start_line": 163,
+        "end_line": 163
+      },
+      {
+        "level": 3,
+        "text": "Clean up",
+        "raw_text": "Clean up {#cleanup-2}",
+        "heading_path": [
+          "Use advanced template parameters",
+          "Clean up"
+        ],
+        "anchor_id": "cleanup-2",
+        "start_line": 245,
+        "end_line": 245
+      },
+      {
+        "level": 2,
+        "text": "Using Jobs in real workloads",
+        "raw_text": "Using Jobs in real workloads",
+        "heading_path": [
+          "Using Jobs in real workloads"
+        ],
+        "start_line": 256,
+        "end_line": 256
+      },
+      {
+        "level": 2,
+        "text": "Labels on Jobs and Pods",
+        "raw_text": "Labels on Jobs and Pods",
+        "heading_path": [
+          "Labels on Jobs and Pods"
+        ],
+        "start_line": 270,
+        "end_line": 270
+      },
+      {
+        "level": 2,
+        "text": "Alternatives",
+        "raw_text": "Alternatives",
+        "heading_path": [
+          "Alternatives"
+        ],
+        "start_line": 293,
+        "end_line": 293
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "paragraph",
+        "text": "This task demonstrates running multiple {{< glossary_tooltip text=\"Jobs\" term_id=\"job\" >}}\nbased on a common template. You can use this approach to process batches of work in\nparallel.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Jobs\" term_id=\"job\" >}}"
+          }
+        ],
+        "start_line": 10,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "For this example there are only three items: _apple_, _banana_, and _cherry_.\nThe sample Jobs process each item by printing a string then pausing.",
+        "heading_path": [],
+        "start_line": 14,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "See [using Jobs in real workloads](#using-jobs-in-real-workloads) to learn about how\nthis pattern fits more realistic use cases.",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 18
+      },
+      {
+        "type": "paragraph",
+        "text": "You should be familiar with the basic,\nnon-parallel, use of [Job](/docs/concepts/workloads/controllers/job/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 22,
+        "end_line": 23
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "For basic templating you need the command-line utility `sed`.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "To follow the advanced templating example, you need a working installation of\n[Python](https://www.python.org/), and the Jinja2 template\nlibrary for Python.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 29,
+        "end_line": 31
+      },
+      {
+        "type": "paragraph",
+        "text": "Once you have Python set up, you can install Jinja2 by running:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "code_block",
+        "text": "pip install --user jinja2\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 35,
+        "end_line": 37
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "First, download the following template of a Job to a file called `job-tmpl.yaml`.\nHere's what you'll download:",
+        "heading_path": [
+          "Create Jobs based on a template"
+        ],
+        "start_line": 43,
+        "end_line": 44
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/job/job-tmpl.yaml\" %}}",
+        "heading_path": [
+          "Create Jobs based on a template"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/job/job-tmpl.yaml\" %}}"
+          }
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "type": "code_block",
+        "text": "# Use curl to download job-tmpl.yaml\ncurl -L -s -O https://k8s.io/examples/application/job/job-tmpl.yaml\n",
+        "heading_path": [
+          "Create Jobs based on a template"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 48,
+        "end_line": 51
+      },
+      {
+        "type": "paragraph",
+        "text": "The file you downloaded is not yet a valid Kubernetes\n{{< glossary_tooltip text=\"manifest\" term_id=\"manifest\" >}}.\nInstead that template is a YAML representation of a Job object with some placeholders\nthat need to be filled in before it can be used.  The `$ITEM` syntax is not meaningful to Kubernetes.",
+        "heading_path": [
+          "Create Jobs based on a template"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"manifest\" term_id=\"manifest\" >}}"
+          }
+        ],
+        "start_line": 53,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "The following shell snippet uses `sed` to replace the string `$ITEM` with the loop\nvariable, writing into a temporary directory named `jobs`. Run this now:",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create manifests from the template"
+        ],
+        "start_line": 61,
+        "end_line": 62
+      },
+      {
+        "type": "code_block",
+        "text": "# Expand the template into multiple files, one for each item to be processed.\nmkdir ./jobs\nfor i in apple banana cherry\ndo\n  cat job-tmpl.yaml | sed \"s/\\$ITEM/$i/\" > ./jobs/job-$i.yaml\ndone\n",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create manifests from the template"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 64,
+        "end_line": 71
+      },
+      {
+        "type": "paragraph",
+        "text": "Check if it worked:",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create manifests from the template"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "type": "code_block",
+        "text": "ls jobs/\n",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create manifests from the template"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 75,
+        "end_line": 77
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create manifests from the template"
+        ],
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "type": "code_block",
+        "text": "job-apple.yaml\njob-banana.yaml\njob-cherry.yaml\n",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create manifests from the template"
+        ],
+        "info": "",
+        "start_line": 81,
+        "end_line": 85
+      },
+      {
+        "type": "paragraph",
+        "text": "You could use any type of template language (for example: Jinja2; ERB), or\nwrite a program to generate the Job manifests.",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create manifests from the template"
+        ],
+        "start_line": 87,
+        "end_line": 88
+      },
+      {
+        "type": "paragraph",
+        "text": "Next, create all the Jobs with one kubectl command:",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create Jobs from the manifests"
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create -f ./jobs\n",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create Jobs from the manifests"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 94,
+        "end_line": 96
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create Jobs from the manifests"
+        ],
+        "start_line": 98,
+        "end_line": 98
+      },
+      {
+        "type": "code_block",
+        "text": "job.batch/process-item-apple created\njob.batch/process-item-banana created\njob.batch/process-item-cherry created\n",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create Jobs from the manifests"
+        ],
+        "info": "",
+        "start_line": 100,
+        "end_line": 104
+      },
+      {
+        "type": "paragraph",
+        "text": "Now, check on the jobs:",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create Jobs from the manifests"
+        ],
+        "start_line": 106,
+        "end_line": 106
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get jobs -l jobgroup=jobexample\n",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create Jobs from the manifests"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 108,
+        "end_line": 110
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create Jobs from the manifests"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                  COMPLETIONS   DURATION   AGE\nprocess-item-apple    1/1           14s        22s\nprocess-item-banana   1/1           12s        21s\nprocess-item-cherry   1/1           12s        20s\n",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create Jobs from the manifests"
+        ],
+        "info": "",
+        "start_line": 114,
+        "end_line": 119
+      },
+      {
+        "type": "paragraph",
+        "text": "Using the `-l` option to kubectl selects only the Jobs that are part\nof this group of jobs (there might be other unrelated jobs in the system).",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create Jobs from the manifests"
+        ],
+        "start_line": 121,
+        "end_line": 122
+      },
+      {
+        "type": "paragraph",
+        "text": "You can check on the Pods as well using the same\n{{< glossary_tooltip text=\"label selector\" term_id=\"selector\" >}}:",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create Jobs from the manifests"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"label selector\" term_id=\"selector\" >}}"
+          }
+        ],
+        "start_line": 124,
+        "end_line": 125
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l jobgroup=jobexample\n",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create Jobs from the manifests"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 128,
+        "end_line": 130
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create Jobs from the manifests"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                        READY     STATUS      RESTARTS   AGE\nprocess-item-apple-kixwv    0/1       Completed   0          4m\nprocess-item-banana-wrsf7   0/1       Completed   0          4m\nprocess-item-cherry-dnfu9   0/1       Completed   0          4m\n",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create Jobs from the manifests"
+        ],
+        "info": "",
+        "start_line": 134,
+        "end_line": 139
+      },
+      {
+        "type": "paragraph",
+        "text": "We can use this single command to check on the output of all jobs at once:",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create Jobs from the manifests"
+        ],
+        "start_line": 141,
+        "end_line": 141
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl logs -f -l jobgroup=jobexample\n",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create Jobs from the manifests"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 143,
+        "end_line": 145
+      },
+      {
+        "type": "paragraph",
+        "text": "The output should be:",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create Jobs from the manifests"
+        ],
+        "start_line": 147,
+        "end_line": 147
+      },
+      {
+        "type": "code_block",
+        "text": "Processing item apple\nProcessing item banana\nProcessing item cherry\n",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Create Jobs from the manifests"
+        ],
+        "info": "",
+        "start_line": 149,
+        "end_line": 153
+      },
+      {
+        "type": "code_block",
+        "text": "# Remove the Jobs you created\n# Your cluster automatically cleans up their Pods\nkubectl delete job -l jobgroup=jobexample\n",
+        "heading_path": [
+          "Create Jobs based on a template",
+          "Clean up"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 157,
+        "end_line": 161
+      },
+      {
+        "type": "paragraph",
+        "text": "In the [first example](#create-jobs-based-on-a-template), each instance of the template had one\nparameter, and that parameter was also used in the Job's name. However,\n[names](/docs/concepts/overview/working-with-objects/names/#names) are restricted\nto contain only certain characters.",
+        "heading_path": [
+          "Use advanced template parameters"
+        ],
+        "start_line": 165,
+        "end_line": 168
+      },
+      {
+        "type": "paragraph",
+        "text": "This slightly more complex example uses the\n[Jinja template language](https://palletsprojects.com/p/jinja/) to generate manifests\nand then objects from those manifests, with a multiple parameters for each Job.",
+        "heading_path": [
+          "Use advanced template parameters"
+        ],
+        "start_line": 170,
+        "end_line": 172
+      },
+      {
+        "type": "paragraph",
+        "text": "For this part of the task, you are going to use a one-line Python script to\nconvert the template to a set of manifests.",
+        "heading_path": [
+          "Use advanced template parameters"
+        ],
+        "start_line": 174,
+        "end_line": 175
+      },
+      {
+        "type": "paragraph",
+        "text": "First, copy and paste the following template of a Job object, into a file called `job.yaml.jinja2`:",
+        "heading_path": [
+          "Use advanced template parameters"
+        ],
+        "start_line": 177,
+        "end_line": 177
+      },
+      {
+        "type": "code_block",
+        "text": "{% set params = [{ \"name\": \"apple\", \"url\": \"http://dbpedia.org/resource/Apple\", },\n                  { \"name\": \"banana\", \"url\": \"http://dbpedia.org/resource/Banana\", },\n                  { \"name\": \"cherry\", \"url\": \"http://dbpedia.org/resource/Cherry\" }]\n%}\n{% for p in params %}\n{% set name = p[\"name\"] %}\n{% set url = p[\"url\"] %}\n---\napiVersion: batch/v1\nkind: Job\nmetadata:\n  name: jobexample-{{ name }}\n  labels:\n    jobgroup: jobexample\nspec:\n  template:\n    metadata:\n      name: jobexample\n      labels:\n        jobgroup: jobexample\n    spec:\n      containers:\n      - name: c\n        image: busybox:1.28\n        command: [\"sh\", \"-c\", \"echo Processing URL {{ url }} && sleep 5\"]\n      restartPolicy: Never\n{% endfor %}\n",
+        "heading_path": [
+          "Use advanced template parameters"
+        ],
+        "info": "liquid",
+        "language": "liquid",
+        "start_line": 180,
+        "end_line": 208
+      },
+      {
+        "type": "paragraph",
+        "text": "The above template defines two parameters for each Job object using a list of\npython dicts (lines 1-4). A `for` loop emits one Job manifest for each\nset of parameters (remaining lines).",
+        "heading_path": [
+          "Use advanced template parameters"
+        ],
+        "start_line": 210,
+        "end_line": 212
+      },
+      {
+        "type": "paragraph",
+        "text": "This example relies on a feature of YAML. One YAML file can contain multiple\ndocuments (Kubernetes manifests, in this case), separated by `---` on a line\nby itself.\nYou can pipe the output directly to `kubectl` to create the Jobs.",
+        "heading_path": [
+          "Use advanced template parameters"
+        ],
+        "start_line": 214,
+        "end_line": 217
+      },
+      {
+        "type": "paragraph",
+        "text": "Next, use this one-line Python program to expand the template:",
+        "heading_path": [
+          "Use advanced template parameters"
+        ],
+        "start_line": 219,
+        "end_line": 219
+      },
+      {
+        "type": "code_block",
+        "text": "alias render_template='python -c \"from jinja2 import Template; import sys; print(Template(sys.stdin.read()).render());\"'\n",
+        "heading_path": [
+          "Use advanced template parameters"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 221,
+        "end_line": 223
+      },
+      {
+        "type": "paragraph",
+        "text": "Use `render_template` to convert the parameters and template into a single\nYAML file containing Kubernetes manifests:",
+        "heading_path": [
+          "Use advanced template parameters"
+        ],
+        "start_line": 225,
+        "end_line": 226
+      },
+      {
+        "type": "code_block",
+        "text": "# This requires the alias you defined earlier\ncat job.yaml.jinja2 | render_template > jobs.yaml\n",
+        "heading_path": [
+          "Use advanced template parameters"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 228,
+        "end_line": 231
+      },
+      {
+        "type": "paragraph",
+        "text": "You can view `jobs.yaml` to verify that the `render_template` script worked\ncorrectly.",
+        "heading_path": [
+          "Use advanced template parameters"
+        ],
+        "start_line": 233,
+        "end_line": 234
+      },
+      {
+        "type": "paragraph",
+        "text": "Once you are happy that `render_template` is working how you intend,\nyou can pipe its output into `kubectl`:",
+        "heading_path": [
+          "Use advanced template parameters"
+        ],
+        "start_line": 236,
+        "end_line": 237
+      },
+      {
+        "type": "code_block",
+        "text": "cat job.yaml.jinja2 | render_template | kubectl apply -f -\n",
+        "heading_path": [
+          "Use advanced template parameters"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 239,
+        "end_line": 241
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes accepts and runs the Jobs you created.",
+        "heading_path": [
+          "Use advanced template parameters"
+        ],
+        "start_line": 243,
+        "end_line": 243
+      },
+      {
+        "type": "code_block",
+        "text": "# Remove the Jobs you created\n# Your cluster automatically cleans up their Pods\nkubectl delete job -l jobgroup=jobexample\n",
+        "heading_path": [
+          "Use advanced template parameters",
+          "Clean up"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 247,
+        "end_line": 251
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- discussion -->\n",
+        "heading_path": [
+          "Use advanced template parameters",
+          "Clean up"
+        ],
+        "start_line": 254,
+        "end_line": 254
+      },
+      {
+        "type": "paragraph",
+        "text": "In a real use case, each Job performs some substantial computation, such as rendering a frame\nof a movie, or processing a range of rows in a database. If you were rendering a movie\nyou would set `$ITEM` to the frame number. If you were processing rows from a database\ntable, you would set `$ITEM` to represent the range of database rows to process.",
+        "heading_path": [
+          "Using Jobs in real workloads"
+        ],
+        "start_line": 258,
+        "end_line": 261
+      },
+      {
+        "type": "paragraph",
+        "text": "In the task, you ran a command to collect the output from Pods by fetching\ntheir logs. In a real use case, each Pod for a Job writes its output to\ndurable storage before completing. You can use a PersistentVolume for each Job,\nor an external storage service. For example, if you are rendering frames for a movie,\nuse HTTP to `PUT` the rendered frame data to a URL, using a different URL for each\nframe.",
+        "heading_path": [
+          "Using Jobs in real workloads"
+        ],
+        "start_line": 263,
+        "end_line": 268
+      },
+      {
+        "type": "paragraph",
+        "text": "After you create a Job, Kubernetes automatically adds additional\n{{< glossary_tooltip text=\"labels\" term_id=\"label\" >}} that\ndistinguish one Job's pods from another Job's pods.",
+        "heading_path": [
+          "Labels on Jobs and Pods"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"labels\" term_id=\"label\" >}}"
+          }
+        ],
+        "start_line": 272,
+        "end_line": 274
+      },
+      {
+        "type": "paragraph",
+        "text": "In this example, each Job and its Pod template have a label:\n`jobgroup=jobexample`.",
+        "heading_path": [
+          "Labels on Jobs and Pods"
+        ],
+        "start_line": 276,
+        "end_line": 277
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes itself pays no attention to labels named `jobgroup`. Setting a label\nfor all the Jobs you create from a template makes it convenient to operate on all\nthose Jobs at once.\nIn the [first example](#create-jobs-based-on-a-template) you used a template to\ncreate several Jobs. The template ensures that each Pod also gets the same label, so\nyou can check on all Pods for these templated Jobs with a single command.",
+        "heading_path": [
+          "Labels on Jobs and Pods"
+        ],
+        "start_line": 279,
+        "end_line": 284
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe label key `jobgroup` is not special or reserved.\nYou can pick your own labelling scheme.\nThere are [recommended labels](/docs/concepts/overview/working-with-objects/common-labels/#labels)\nthat you can use if you wish.\n{{< /note >}}",
+        "heading_path": [
+          "Labels on Jobs and Pods"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 286,
+        "end_line": 291
+      },
+      {
+        "type": "paragraph",
+        "text": "If you plan to create a large number of Job objects, you may find that:",
+        "heading_path": [
+          "Alternatives"
+        ],
+        "start_line": 295,
+        "end_line": 295
+      },
+      {
+        "type": "list_item",
+        "text": "Even using labels, managing so many Jobs is cumbersome.",
+        "heading_path": [
+          "Alternatives"
+        ],
+        "start_line": 297,
+        "end_line": 297
+      },
+      {
+        "type": "list_item",
+        "text": "If you create many Jobs in a batch, you might place high load\non the Kubernetes control plane. Alternatively, the Kubernetes API\nserver could rate limit you, temporarily rejecting your requests with a 429 status.",
+        "heading_path": [
+          "Alternatives"
+        ],
+        "start_line": 298,
+        "end_line": 300
+      },
+      {
+        "type": "list_item",
+        "text": "You are limited by a {{< glossary_tooltip text=\"resource quota\" term_id=\"resource-quota\" >}}\non Jobs: the API server permanently rejects some of your requests\nwhen you create a great deal of work in one batch.",
+        "heading_path": [
+          "Alternatives"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"resource quota\" term_id=\"resource-quota\" >}}"
+          }
+        ],
+        "start_line": 301,
+        "end_line": 303
+      },
+      {
+        "type": "paragraph",
+        "text": "There are other [job patterns](/docs/concepts/workloads/controllers/job/#job-patterns)\nthat you can use to process large amounts of work without creating very many Job\nobjects.",
+        "heading_path": [
+          "Alternatives"
+        ],
+        "start_line": 305,
+        "end_line": 307
+      },
+      {
+        "type": "paragraph",
+        "text": "You could also consider writing your own [controller](/docs/concepts/architecture/controller/)\nto manage Job objects automatically.",
+        "heading_path": [
+          "Alternatives"
+        ],
+        "start_line": 309,
+        "end_line": 310
+      }
+    ]
+  }
+}

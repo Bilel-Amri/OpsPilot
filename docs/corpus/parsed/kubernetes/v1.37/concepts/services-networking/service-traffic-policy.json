@@ -1,0 +1,199 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-services-networking-service-traffic-policy",
+  "topic": "service-traffic-policy",
+  "domain_ids": [
+    "networking-and-services"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/services-networking/service-traffic-policy.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/services-networking/service-traffic-policy.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/services-networking/service-traffic-policy.md",
+  "git_blob_sha": "b89e6cb4b6e80643046dff803d4c0b3453046e6b",
+  "size_bytes": 2354,
+  "retrieved_at_utc": "2026-11-20T21:57:44+00:00",
+  "sha256": "35017c2a24874d47b58759ba0e68bd3871693d04fb0835c465bb251cf087b506",
+  "front_matter": {
+    "reviewers": [
+      "maplain"
+    ],
+    "title": "Service Internal Traffic Policy",
+    "content_type": "concept",
+    "weight": 120,
+    "description": "If two Pods in your cluster want to communicate, and both Pods are actually running on the same node, use _Service Internal Traffic Policy_ to keep network traffic within that node. Avoiding a round trip via the cluster network can help with reliability, performance (network latency and throughput), or cost."
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 12
+  },
+  "title": "Service Internal Traffic Policy",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Using Service Internal Traffic Policy",
+        "raw_text": "Using Service Internal Traffic Policy",
+        "heading_path": [
+          "Using Service Internal Traffic Policy"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "level": 2,
+        "text": "How it works",
+        "raw_text": "How it works",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.26\" state=\"stable\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.26\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "type": "paragraph",
+        "text": "_Service Internal Traffic Policy_ enables internal traffic restrictions to only route\ninternal traffic to endpoints within the node the traffic originated from. The\n\"internal\" traffic here refers to traffic originated from Pods in the current\ncluster. This can help to reduce costs and improve performance.",
+        "heading_path": [],
+        "start_line": 19,
+        "end_line": 22
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "You can enable the internal-only traffic policy for a\n{{< glossary_tooltip text=\"Service\" term_id=\"service\" >}}, by setting its\n`.spec.internalTrafficPolicy` to `Local`. This tells kube-proxy to only use node local\nendpoints for cluster internal traffic.",
+        "heading_path": [
+          "Using Service Internal Traffic Policy"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Service\" term_id=\"service\" >}}"
+          }
+        ],
+        "start_line": 28,
+        "end_line": 31
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nFor pods on nodes with no endpoints for a given Service, the Service\nbehaves as if it has zero endpoints (for Pods on this node) even if the service\ndoes have endpoints on other nodes.\n{{< /note >}}",
+        "heading_path": [
+          "Using Service Internal Traffic Policy"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 33,
+        "end_line": 37
+      },
+      {
+        "type": "paragraph",
+        "text": "The following example shows what a Service looks like when you set\n`.spec.internalTrafficPolicy` to `Local`:",
+        "heading_path": [
+          "Using Service Internal Traffic Policy"
+        ],
+        "start_line": 39,
+        "end_line": 40
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Service\nmetadata:\n  name: my-service\nspec:\n  selector:\n    app.kubernetes.io/name: MyApp\n  ports:\n    - protocol: TCP\n      port: 80\n      targetPort: 9376\n  internalTrafficPolicy: Local\n",
+        "heading_path": [
+          "Using Service Internal Traffic Policy"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 42,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "The kube-proxy filters the endpoints it routes to based on the\n`spec.internalTrafficPolicy` setting. When it's set to `Local`, only node local\nendpoints are considered. When it's `Cluster` (the default), or is not set,\nKubernetes considers all endpoints.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 59,
+        "end_line": 62
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [Topology Aware Routing](/docs/concepts/services-networking/topology-aware-routing)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [Service External Traffic Policy](/docs/tasks/access-application-cluster/create-external-load-balancer/#preserving-the-client-source-ip)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "type": "list_item",
+        "text": "Follow the [Connecting Applications with Services](/docs/tutorials/services/connect-applications-service/) tutorial",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      }
+    ]
+  }
+}

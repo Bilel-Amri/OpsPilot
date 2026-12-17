@@ -294,6 +294,109 @@ def get_pod_status(pod_name: str) -> dict[str, Any]:
 
 
 
+def _container_state(container_status: Any) -> Any:
+    """Return the runtime state object of a container status, if any."""
+
+    return getattr(container_status, "state", None)
+
+
+def _container_never_started(container_status: Any) -> bool:
+    """Return True when Kubernetes shows a waiting, never-started container.
+
+    This is deliberately conservative: it only covers a container with no
+    current running/terminated instance, zero restarts and no previous
+    termination. A CrashLoopBackOff container has restarted, so its current
+    logs may still be retrievable and the log endpoint must be attempted.
+    """
+
+    if container_status is None:
+        return False
+
+    state = _container_state(container_status)
+
+    if state is None:
+        return False
+
+    if getattr(state, "waiting", None) is None:
+        return False
+
+    if (
+        getattr(state, "running", None) is not None
+        or getattr(state, "terminated", None) is not None
+    ):
+        return False
+
+    restart_count = getattr(container_status, "restart_count", 0) or 0
+
+    if restart_count > 0:
+        return False
+
+    last_state = getattr(container_status, "last_state", None)
+
+    if (
+        last_state is not None
+        and getattr(last_state, "terminated", None) is not None
+    ):
+        return False
+
+    return True
+
+
+def _is_waiting_to_start_error(exc: ApiException) -> bool:
+    """Detect Kubernetes' 400 "container ... is waiting to start" response."""
+
+    if getattr(exc, "status", None) != 400:
+        return False
+
+    text = " ".join(
+        str(value)
+        for value in (
+            getattr(exc, "reason", None),
+            getattr(exc, "body", None),
+        )
+        if value
+    ).lower()
+
+    return "waiting to start" in text or "containercreating" in text
+
+
+def _unavailable_log_response(
+    pod: Any,
+    container_name: str,
+    previous: bool,
+    reason: str,
+    *,
+    container_status: Any = None,
+    tail_lines: int = 100,
+    timestamps: bool = True,
+    limit_bytes: int = 262144,
+) -> dict[str, Any]:
+    """Build a successful, structured response documenting log absence."""
+
+    return {
+        "collection_status": "unavailable",
+        "availability_reason": reason,
+        "pod_name": pod.metadata.name,
+        "namespace": OPS_NAMESPACE,
+        "pod_uid": pod.metadata.uid,
+        "pod_resource_version": pod.metadata.resource_version,
+        "container_name": container_name,
+        "container_id": (
+            getattr(container_status, "container_id", None)
+            if container_status is not None and not previous
+            else None
+        ),
+        "previous": previous,
+        "timestamps": timestamps,
+        "tail_lines": tail_lines,
+        "limit_bytes": limit_bytes,
+        "collected_at": _format_timestamp(datetime.now(timezone.utc)),
+        "logs": None,
+        "log_line_count": 0,
+        "logs_available": False,
+    }
+
+
 def _collect_pod_logs(
     pod_name: str,
     container_name: str,
@@ -327,6 +430,9 @@ def _collect_pod_logs(
 
     if not isinstance(timestamps, bool):
         raise ValueError("timestamps must be a boolean")
+
+    pod: Any = None
+    container_status: Any = None
 
     try:
         api = get_core_v1_api()
@@ -369,6 +475,23 @@ def _collect_pod_logs(
             None,
         )
 
+        # Current logs cannot exist before the container starts. Kubernetes
+        # rejects such a request with a 400 "is waiting to start" error, which
+        # would otherwise become a collection failure. When Pod status confirms
+        # a waiting, never-started container, return a structured successful
+        # response that documents the absence.
+        if not previous and _container_never_started(container_status):
+            return _unavailable_log_response(
+                pod,
+                container_name,
+                previous,
+                "container_not_started",
+                container_status=container_status,
+                tail_lines=tail_lines,
+                timestamps=timestamps,
+                limit_bytes=limit_bytes,
+            )
+
         # Previous logs exist only when Kubernetes reports a previous
         # terminated container instance.
         if previous:
@@ -379,21 +502,16 @@ def _collect_pod_logs(
             )
 
             if not has_previous_termination:
-                return {
-                    "collection_status": "unavailable",
-                    "availability_reason": "no_previous_terminated_instance",
-                    "pod_name": pod.metadata.name,
-                    "namespace": OPS_NAMESPACE,
-                    "pod_uid": pod.metadata.uid,
-                    "container_name": container_name,
-                    "previous": True,
-                    "collected_at": _format_timestamp(
-                        datetime.now(timezone.utc)
-                    ),
-                    "logs": None,
-                    "log_line_count": 0,
-                    "logs_available": False,
-                }
+                return _unavailable_log_response(
+                    pod,
+                    container_name,
+                    previous,
+                    "no_previous_terminated_instance",
+                    container_status=container_status,
+                    tail_lines=tail_lines,
+                    timestamps=timestamps,
+                    limit_bytes=limit_bytes,
+                )
 
         # Ask Kubernetes for logs. follow=False is intentional:
         # this is a bounded evidence snapshot, not an endless stream.
@@ -409,6 +527,26 @@ def _collect_pod_logs(
         )
 
     except ApiException as exc:
+        # A race can still produce the exact 400 "waiting to start" response
+        # even though status did not expose the state above. Convert only that
+        # specific, Kubernetes-confirmed condition. Permissions, transport and
+        # every other API failure remain real errors.
+        if (
+            pod is not None
+            and not previous
+            and _is_waiting_to_start_error(exc)
+        ):
+            return _unavailable_log_response(
+                pod,
+                container_name,
+                previous,
+                "container_not_started",
+                container_status=container_status,
+                tail_lines=tail_lines,
+                timestamps=timestamps,
+                limit_bytes=limit_bytes,
+            )
+
         raise RuntimeError(
             f"Kubernetes API request failed: "
             f"HTTP {exc.status}, {exc.reason}"
@@ -434,6 +572,10 @@ def _collect_pod_logs(
         "collected_at": _format_timestamp(
             datetime.now(timezone.utc)
         ),
+        # logs_available means "the log endpoint answered"; it does NOT mean
+        # that application log content exists. A successful request for a
+        # container that never wrote a line returns logs="" with
+        # log_line_count=0. EQG derives content presence from the text.
         "logs_available": True,
         "log_line_count": len(logs.splitlines()),
         "log_bytes": len(logs.encode("utf-8")),

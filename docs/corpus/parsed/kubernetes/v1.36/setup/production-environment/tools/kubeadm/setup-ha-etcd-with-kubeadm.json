@@ -1,0 +1,541 @@
+{
+  "document_id": "kubernetes-v1.36-setup-production-environment-tools-kubeadm-setup-ha-etcd-with-kubeadm",
+  "topic": "setup-ha-etcd-with-kubeadm",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "supplementary-setup",
+  "priority": "supplementary",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/setup/production-environment/tools/kubeadm/setup-ha-etcd-with-kubeadm.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/setup/production-environment/tools/kubeadm/setup-ha-etcd-with-kubeadm.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/setup/production-environment/tools/kubeadm/setup-ha-etcd-with-kubeadm.md",
+  "git_blob_sha": "b828bf85ee8a84dcf71ed10635a7da1461007688",
+  "size_bytes": 10905,
+  "retrieved_at_utc": "2026-11-20T21:55:23+00:00",
+  "sha256": "0af4073d13cc1ea23b70c4d55843ed78a783caeabf8e37d55ac75e6098b3e48c",
+  "front_matter": {
+    "reviewers": [
+      "sig-cluster-lifecycle"
+    ],
+    "title": "Set up a High Availability etcd Cluster with kubeadm",
+    "content_type": "task",
+    "weight": 70
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 7
+  },
+  "title": "Set up a High Availability etcd Cluster with kubeadm",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "level": 2,
+        "text": "Setting up the cluster",
+        "raw_text": "Setting up the cluster",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 312,
+        "end_line": 312
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, kubeadm runs a local etcd instance on each control plane node.\nIt is also possible to treat the etcd cluster as external and provision\netcd instances on separate hosts. The differences between the two approaches are covered in the\n[Options for Highly Available topology](/docs/setup/production-environment/tools/kubeadm/ha-topology) page.",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "This task walks through the process of creating a high availability external\netcd cluster of three members that can be used by kubeadm during cluster creation.",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 18
+      },
+      {
+        "type": "list_item",
+        "text": "Three hosts that can talk to each other over TCP ports 2379 and 2380. This\ndocument assumes these default ports. However, they are configurable through\nthe kubeadm config file.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 22,
+        "end_line": 24
+      },
+      {
+        "type": "list_item",
+        "text": "Each host must have systemd and a bash compatible shell installed.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "list_item",
+        "text": "Each host must [have a container runtime, kubelet, and kubeadm installed](/docs/setup/production-environment/tools/kubeadm/install-kubeadm/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "list_item",
+        "text": "Each host should have access to the Kubernetes container image registry (`registry.k8s.io`) or list/pull the required etcd image using\n`kubeadm config images list/pull`. This guide will set up etcd instances as\n[static pods](/docs/tasks/configure-pod-container/static-pod/) managed by a kubelet.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 27,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "Some infrastructure to copy files between hosts. For example `ssh` and `scp`\ncan satisfy this requirement.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 30,
+        "end_line": 31
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "paragraph",
+        "text": "The general approach is to generate all certs on one node and only distribute\nthe _necessary_ files to the other nodes.",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 37,
+        "end_line": 38
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nkubeadm contains all the necessary cryptographic machinery to generate\nthe certificates described below; no other cryptographic tooling is required for\nthis example.\n{{< /note >}}",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 40,
+        "end_line": 44
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe examples below use IPv4 addresses but you can also configure kubeadm, the kubelet and etcd\nto use IPv6 addresses. Dual-stack is supported by some Kubernetes options, but not by etcd. For more details\non Kubernetes dual-stack support see [Dual-stack support with kubeadm](/docs/setup/production-environment/tools/kubeadm/dual-stack-support/).\n{{< /note >}}",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 46,
+        "end_line": 50
+      },
+      {
+        "type": "list_item",
+        "text": "Configure the kubelet to be a service manager for etcd.",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 52,
+        "end_line": 52
+      },
+      {
+        "type": "list_item",
+        "text": "{{< note >}}You must do this on every host where etcd should be running.{{< /note >}}\nSince etcd was created first, you must override the service priority by creating a new unit file\nthat has higher precedence than the kubeadm-provided kubelet unit file.",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 54,
+        "end_line": 56
+      },
+      {
+        "type": "code_block",
+        "text": "cat << EOF > /etc/systemd/system/kubelet.service.d/kubelet.conf\n# Replace \"systemd\" with the cgroup driver of your container runtime. The default value in the kubelet is \"cgroupfs\".\n# Replace the value of \"containerRuntimeEndpoint\" for a different container runtime if needed.\n#\napiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\nauthentication:\n  anonymous:\n    enabled: false\n  webhook:\n    enabled: false\nauthorization:\n  mode: AlwaysAllow\ncgroupDriver: systemd\naddress: 127.0.0.1\ncontainerRuntimeEndpoint: unix:///var/run/containerd/containerd.sock\nstaticPodPath: /etc/kubernetes/manifests\nEOF\n\ncat << EOF > /etc/systemd/system/kubelet.service.d/20-etcd-service-manager.conf\n[Service]\nExecStart=\nExecStart=/usr/bin/kubelet --config=/etc/systemd/system/kubelet.service.d/kubelet.conf\nRestart=always\nEOF\n\nsystemctl daemon-reload\nsystemctl restart kubelet\n",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 58,
+        "end_line": 87
+      },
+      {
+        "type": "list_item",
+        "text": "Check the kubelet status to ensure it is running.",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 89,
+        "end_line": 89
+      },
+      {
+        "type": "code_block",
+        "text": "systemctl status kubelet\n",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 91,
+        "end_line": 93
+      },
+      {
+        "type": "list_item",
+        "text": "Create configuration files for kubeadm.",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 95,
+        "end_line": 95
+      },
+      {
+        "type": "list_item",
+        "text": "Generate one kubeadm configuration file for each host that will have an etcd\nmember running on it using the following script.",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 97,
+        "end_line": 98
+      },
+      {
+        "type": "code_block",
+        "text": "# Update HOST0, HOST1 and HOST2 with the IPs of your hosts\nexport HOST0=10.0.0.6\nexport HOST1=10.0.0.7\nexport HOST2=10.0.0.8\n\n# Update NAME0, NAME1 and NAME2 with the hostnames of your hosts\nexport NAME0=\"infra0\"\nexport NAME1=\"infra1\"\nexport NAME2=\"infra2\"\n\n# Create temp directories to store files that will end up on other hosts\nmkdir -p /tmp/${HOST0}/ /tmp/${HOST1}/ /tmp/${HOST2}/\n\nHOSTS=(${HOST0} ${HOST1} ${HOST2})\nNAMES=(${NAME0} ${NAME1} ${NAME2})\n\nfor i in \"${!HOSTS[@]}\"; do\nHOST=${HOSTS[$i]}\nNAME=${NAMES[$i]}\ncat << EOF > /tmp/${HOST}/kubeadmcfg.yaml\n---\napiVersion: \"kubeadm.k8s.io/v1beta4\"\nkind: InitConfiguration\nnodeRegistration:\n    name: ${NAME}\nlocalAPIEndpoint:\n    advertiseAddress: ${HOST}\n---\napiVersion: \"kubeadm.k8s.io/v1beta4\"\nkind: ClusterConfiguration\netcd:\n    local:\n        serverCertSANs:\n        - \"${HOST}\"\n        peerCertSANs:\n        - \"${HOST}\"\n        extraArgs:\n        - name: initial-cluster\n          value: ${NAMES[0]}=https://${HOSTS[0]}:2380,${NAMES[1]}=https://${HOSTS[1]}:2380,${NAMES[2]}=https://${HOSTS[2]}:2380\n        - name: initial-cluster-state\n          value: new\n        - name: name\n          value: ${NAME}\n        - name: listen-peer-urls\n          value: https://${HOST}:2380\n        - name: listen-client-urls\n          value: https://${HOST}:2379\n        - name: advertise-client-urls\n          value: https://${HOST}:2379\n        - name: initial-advertise-peer-urls\n          value: https://${HOST}:2380\nEOF\ndone\n",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 100,
+        "end_line": 154
+      },
+      {
+        "type": "list_item",
+        "text": "Generate the certificate authority.",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 156,
+        "end_line": 156
+      },
+      {
+        "type": "list_item",
+        "text": "If you already have a CA then the only action that is copying the CA's `crt` and\n`key` file to `/etc/kubernetes/pki/etcd/ca.crt` and\n`/etc/kubernetes/pki/etcd/ca.key`. After those files have been copied,\nproceed to the next step, \"Create certificates for each member\".",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 158,
+        "end_line": 161
+      },
+      {
+        "type": "list_item",
+        "text": "If you do not already have a CA then run this command on `$HOST0` (where you\ngenerated the configuration files for kubeadm).",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 163,
+        "end_line": 164
+      },
+      {
+        "type": "code_block",
+        "text": "kubeadm init phase certs etcd-ca\n",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "info": "",
+        "start_line": 166,
+        "end_line": 168
+      },
+      {
+        "type": "list_item",
+        "text": "This creates two files:",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 170,
+        "end_line": 170
+      },
+      {
+        "type": "list_item",
+        "text": "`/etc/kubernetes/pki/etcd/ca.crt`",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 172,
+        "end_line": 172
+      },
+      {
+        "type": "list_item",
+        "text": "`/etc/kubernetes/pki/etcd/ca.key`",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "list_item",
+        "text": "Create certificates for each member.",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 175,
+        "end_line": 175
+      },
+      {
+        "type": "code_block",
+        "text": "kubeadm init phase certs etcd-server --config=/tmp/${HOST2}/kubeadmcfg.yaml\nkubeadm init phase certs etcd-peer --config=/tmp/${HOST2}/kubeadmcfg.yaml\nkubeadm init phase certs etcd-healthcheck-client --config=/tmp/${HOST2}/kubeadmcfg.yaml\nkubeadm init phase certs apiserver-etcd-client --config=/tmp/${HOST2}/kubeadmcfg.yaml\ncp -R /etc/kubernetes/pki /tmp/${HOST2}/\n# cleanup non-reusable certificates\nfind /etc/kubernetes/pki -not -name ca.crt -not -name ca.key -type f -delete\n\nkubeadm init phase certs etcd-server --config=/tmp/${HOST1}/kubeadmcfg.yaml\nkubeadm init phase certs etcd-peer --config=/tmp/${HOST1}/kubeadmcfg.yaml\nkubeadm init phase certs etcd-healthcheck-client --config=/tmp/${HOST1}/kubeadmcfg.yaml\nkubeadm init phase certs apiserver-etcd-client --config=/tmp/${HOST1}/kubeadmcfg.yaml\ncp -R /etc/kubernetes/pki /tmp/${HOST1}/\nfind /etc/kubernetes/pki -not -name ca.crt -not -name ca.key -type f -delete\n\nkubeadm init phase certs etcd-server --config=/tmp/${HOST0}/kubeadmcfg.yaml\nkubeadm init phase certs etcd-peer --config=/tmp/${HOST0}/kubeadmcfg.yaml\nkubeadm init phase certs etcd-healthcheck-client --config=/tmp/${HOST0}/kubeadmcfg.yaml\nkubeadm init phase certs apiserver-etcd-client --config=/tmp/${HOST0}/kubeadmcfg.yaml\n# No need to move the certs because they are for HOST0\n\n# clean up certs that should not be copied off this host\nfind /tmp/${HOST2} -name ca.key -type f -delete\nfind /tmp/${HOST1} -name ca.key -type f -delete\n",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 177,
+        "end_line": 202
+      },
+      {
+        "type": "list_item",
+        "text": "Copy certificates and kubeadm configs.",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 204,
+        "end_line": 204
+      },
+      {
+        "type": "list_item",
+        "text": "The certificates have been generated and now they must be moved to their\nrespective hosts.",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 206,
+        "end_line": 207
+      },
+      {
+        "type": "code_block",
+        "text": "USER=ubuntu\nHOST=${HOST1}\nscp -r /tmp/${HOST}/* ${USER}@${HOST}:\nssh ${USER}@${HOST}\nUSER@HOST $ sudo -Es\nroot@HOST $ chown -R root:root pki\nroot@HOST $ mv pki /etc/kubernetes/\n",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 209,
+        "end_line": 217
+      },
+      {
+        "type": "list_item",
+        "text": "Ensure all expected files exist.",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 219,
+        "end_line": 219
+      },
+      {
+        "type": "list_item",
+        "text": "The complete list of required files on `$HOST0` is:",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 221,
+        "end_line": 221
+      },
+      {
+        "type": "code_block",
+        "text": "/tmp/${HOST0}\n└── kubeadmcfg.yaml\n---\n/etc/kubernetes/pki\n├── apiserver-etcd-client.crt\n├── apiserver-etcd-client.key\n└── etcd\n    ├── ca.crt\n    ├── ca.key\n    ├── healthcheck-client.crt\n    ├── healthcheck-client.key\n    ├── peer.crt\n    ├── peer.key\n    ├── server.crt\n    └── server.key\n",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "info": "",
+        "start_line": 223,
+        "end_line": 239
+      },
+      {
+        "type": "list_item",
+        "text": "On `$HOST1`:",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 241,
+        "end_line": 241
+      },
+      {
+        "type": "code_block",
+        "text": "$HOME\n└── kubeadmcfg.yaml\n---\n/etc/kubernetes/pki\n├── apiserver-etcd-client.crt\n├── apiserver-etcd-client.key\n└── etcd\n    ├── ca.crt\n    ├── healthcheck-client.crt\n    ├── healthcheck-client.key\n    ├── peer.crt\n    ├── peer.key\n    ├── server.crt\n    └── server.key\n",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "info": "",
+        "start_line": 243,
+        "end_line": 258
+      },
+      {
+        "type": "list_item",
+        "text": "On `$HOST2`:",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 260,
+        "end_line": 260
+      },
+      {
+        "type": "code_block",
+        "text": "$HOME\n└── kubeadmcfg.yaml\n---\n/etc/kubernetes/pki\n├── apiserver-etcd-client.crt\n├── apiserver-etcd-client.key\n└── etcd\n    ├── ca.crt\n    ├── healthcheck-client.crt\n    ├── healthcheck-client.key\n    ├── peer.crt\n    ├── peer.key\n    ├── server.crt\n    └── server.key\n",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "info": "",
+        "start_line": 262,
+        "end_line": 277
+      },
+      {
+        "type": "list_item",
+        "text": "Create the static pod manifests.",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 279,
+        "end_line": 279
+      },
+      {
+        "type": "list_item",
+        "text": "Now that the certificates and configs are in place it's time to create the\nmanifests. On each host run the `kubeadm` command to generate a static manifest\nfor etcd.",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 281,
+        "end_line": 283
+      },
+      {
+        "type": "code_block",
+        "text": "root@HOST0 $ kubeadm init phase etcd local --config=/tmp/${HOST0}/kubeadmcfg.yaml\nroot@HOST1 $ kubeadm init phase etcd local --config=$HOME/kubeadmcfg.yaml\nroot@HOST2 $ kubeadm init phase etcd local --config=$HOME/kubeadmcfg.yaml\n",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 285,
+        "end_line": 289
+      },
+      {
+        "type": "list_item",
+        "text": "Optional: Check the cluster health.",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 291,
+        "end_line": 291
+      },
+      {
+        "type": "list_item",
+        "text": "If `etcdctl` isn't available, you can run this tool inside a container image.\n You would do that directly with your container runtime using a tool such as\n `crictl run` and not through Kubernetes",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 293,
+        "end_line": 295
+      },
+      {
+        "type": "code_block",
+        "text": "ETCDCTL_API=3 etcdctl \\\n--cert /etc/kubernetes/pki/etcd/peer.crt \\\n--key /etc/kubernetes/pki/etcd/peer.key \\\n--cacert /etc/kubernetes/pki/etcd/ca.crt \\\n--endpoints https://${HOST0}:2379 endpoint health\n...\nhttps://[HOST0 IP]:2379 is healthy: successfully committed proposal: took = 16.283339ms\nhttps://[HOST1 IP]:2379 is healthy: successfully committed proposal: took = 19.44402ms\nhttps://[HOST2 IP]:2379 is healthy: successfully committed proposal: took = 35.926451ms\n",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "info": "sh",
+        "language": "sh",
+        "start_line": 297,
+        "end_line": 307
+      },
+      {
+        "type": "list_item",
+        "text": "Set `${HOST0}`to the IP address of the host you are testing.",
+        "heading_path": [
+          "Setting up the cluster"
+        ],
+        "start_line": 309,
+        "end_line": 309
+      },
+      {
+        "type": "paragraph",
+        "text": "Once you have an etcd cluster with 3 working members, you can continue setting up a\nhighly available control plane using the\n[external etcd method with kubeadm](/docs/setup/production-environment/tools/kubeadm/high-availability/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 314,
+        "end_line": 316
+      }
+    ]
+  }
+}

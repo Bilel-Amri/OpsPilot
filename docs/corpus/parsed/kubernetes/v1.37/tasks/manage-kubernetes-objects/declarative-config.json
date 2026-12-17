@@ -1,0 +1,3099 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-manage-kubernetes-objects-declarative-config",
+  "topic": "declarative-config",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/manage-kubernetes-objects/declarative-config.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/manage-kubernetes-objects/declarative-config.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/manage-kubernetes-objects/declarative-config.md",
+  "git_blob_sha": "15161bfc891e0b9e0fe92b4cef2a6acbdf293db2",
+  "size_bytes": 38527,
+  "retrieved_at_utc": "2026-11-20T21:59:22+00:00",
+  "sha256": "560ecbd3d80a2d11f8d290bb6b18a1f5c2c1a2ceebc39a6c0c8284ff2686341e",
+  "front_matter": {
+    "title": "Declarative Management of Kubernetes Objects Using Configuration Files",
+    "content_type": "task",
+    "weight": 10
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Declarative Management of Kubernetes Objects Using Configuration Files",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "level": 2,
+        "text": "Trade-offs",
+        "raw_text": "Trade-offs",
+        "heading_path": [
+          "Trade-offs"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "level": 2,
+        "text": "Overview",
+        "raw_text": "Overview",
+        "heading_path": [
+          "Overview"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "level": 2,
+        "text": "How to create objects",
+        "raw_text": "How to create objects",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "level": 2,
+        "text": "How to update objects",
+        "raw_text": "How to update objects",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 147,
+        "end_line": 147
+      },
+      {
+        "level": 2,
+        "text": "How to delete objects",
+        "raw_text": "How to delete objects",
+        "heading_path": [
+          "How to delete objects"
+        ],
+        "start_line": 356,
+        "end_line": 356
+      },
+      {
+        "level": 3,
+        "text": "Recommended: `kubectl delete -f <filename>`",
+        "raw_text": "Recommended: `kubectl delete -f <filename>`",
+        "heading_path": [
+          "How to delete objects",
+          "Recommended: `kubectl delete -f <filename>`"
+        ],
+        "start_line": 360,
+        "end_line": 360
+      },
+      {
+        "level": 3,
+        "text": "Alternative: `kubectl apply -f <directory> --prune`",
+        "raw_text": "Alternative: `kubectl apply -f <directory> --prune`",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "start_line": 370,
+        "end_line": 370
+      },
+      {
+        "level": 2,
+        "text": "How to view an object",
+        "raw_text": "How to view an object",
+        "heading_path": [
+          "How to view an object"
+        ],
+        "start_line": 478,
+        "end_line": 478
+      },
+      {
+        "level": 2,
+        "text": "How apply calculates differences and merges changes",
+        "raw_text": "How apply calculates differences and merges changes",
+        "heading_path": [
+          "How apply calculates differences and merges changes"
+        ],
+        "start_line": 486,
+        "end_line": 486
+      },
+      {
+        "level": 3,
+        "text": "Merge patch calculation",
+        "raw_text": "Merge patch calculation",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merge patch calculation"
+        ],
+        "start_line": 501,
+        "end_line": 501
+      },
+      {
+        "level": 3,
+        "text": "How different types of fields are merged",
+        "raw_text": "How different types of fields are merged",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "How different types of fields are merged"
+        ],
+        "start_line": 619,
+        "end_line": 619
+      },
+      {
+        "level": 3,
+        "text": "Merging changes to primitive fields",
+        "raw_text": "Merging changes to primitive fields",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to primitive fields"
+        ],
+        "start_line": 640,
+        "end_line": 640
+      },
+      {
+        "level": 3,
+        "text": "Merging changes to map fields",
+        "raw_text": "Merging changes to map fields",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to map fields"
+        ],
+        "start_line": 655,
+        "end_line": 655
+      },
+      {
+        "level": 3,
+        "text": "Merging changes for fields of type list",
+        "raw_text": "Merging changes for fields of type list",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list"
+        ],
+        "start_line": 670,
+        "end_line": 670
+      },
+      {
+        "level": 4,
+        "text": "Replace the list if all its elements are primitives",
+        "raw_text": "Replace the list if all its elements are primitives",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list",
+          "Replace the list if all its elements are primitives"
+        ],
+        "start_line": 680,
+        "end_line": 680
+      },
+      {
+        "level": 4,
+        "text": "Merge individual elements of a list of complex elements:",
+        "raw_text": "Merge individual elements of a list of complex elements:",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list",
+          "Merge individual elements of a list of complex elements:"
+        ],
+        "start_line": 707,
+        "end_line": 707
+      },
+      {
+        "level": 4,
+        "text": "Merge a list of primitive elements",
+        "raw_text": "Merge a list of primitive elements",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list",
+          "Merge a list of primitive elements"
+        ],
+        "start_line": 783,
+        "end_line": 783
+      },
+      {
+        "level": 2,
+        "text": "Default field values",
+        "raw_text": "Default field values",
+        "heading_path": [
+          "Default field values"
+        ],
+        "start_line": 805,
+        "end_line": 805
+      },
+      {
+        "level": 3,
+        "text": "How to clear server-defaulted fields or fields set by other writers",
+        "raw_text": "How to clear server-defaulted fields or fields set by other writers",
+        "heading_path": [
+          "Default field values",
+          "How to clear server-defaulted fields or fields set by other writers"
+        ],
+        "start_line": 965,
+        "end_line": 965
+      },
+      {
+        "level": 2,
+        "text": "How to change ownership of a field between the configuration file and direct imperative writers",
+        "raw_text": "How to change ownership of a field between the configuration file and direct imperative writers",
+        "heading_path": [
+          "How to change ownership of a field between the configuration file and direct imperative writers"
+        ],
+        "start_line": 972,
+        "end_line": 972
+      },
+      {
+        "level": 3,
+        "text": "Changing the owner from a direct imperative writer to a configuration file",
+        "raw_text": "Changing the owner from a direct imperative writer to a configuration file",
+        "heading_path": [
+          "How to change ownership of a field between the configuration file and direct imperative writers",
+          "Changing the owner from a direct imperative writer to a configuration file"
+        ],
+        "start_line": 980,
+        "end_line": 980
+      },
+      {
+        "level": 3,
+        "text": "Changing the owner from a configuration file to a direct imperative writer",
+        "raw_text": "Changing the owner from a configuration file to a direct imperative writer",
+        "heading_path": [
+          "How to change ownership of a field between the configuration file and direct imperative writers",
+          "Changing the owner from a configuration file to a direct imperative writer"
+        ],
+        "start_line": 985,
+        "end_line": 985
+      },
+      {
+        "level": 2,
+        "text": "Changing management methods",
+        "raw_text": "Changing management methods",
+        "heading_path": [
+          "Changing management methods"
+        ],
+        "start_line": 993,
+        "end_line": 993
+      },
+      {
+        "level": 3,
+        "text": "Migrating from imperative command management to declarative object configuration",
+        "raw_text": "Migrating from imperative command management to declarative object configuration",
+        "heading_path": [
+          "Changing management methods",
+          "Migrating from imperative command management to declarative object configuration"
+        ],
+        "start_line": 1010,
+        "end_line": 1010
+      },
+      {
+        "level": 3,
+        "text": "Migrating from imperative object configuration to declarative object configuration",
+        "raw_text": "Migrating from imperative object configuration to declarative object configuration",
+        "heading_path": [
+          "Changing management methods",
+          "Migrating from imperative object configuration to declarative object configuration"
+        ],
+        "start_line": 1040,
+        "end_line": 1040
+      },
+      {
+        "level": 2,
+        "text": "Defining controller selectors and PodTemplate labels",
+        "raw_text": "Defining controller selectors and PodTemplate labels",
+        "heading_path": [
+          "Defining controller selectors and PodTemplate labels"
+        ],
+        "start_line": 1050,
+        "end_line": 1050
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 1071,
+        "end_line": 1071
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes objects can be created, updated, and deleted by storing multiple\nobject configuration files in a directory and using `kubectl apply` to\nrecursively create and update those objects as needed. This method\nretains writes made to live objects without merging the changes\nback into the object configuration files. `kubectl diff` also gives you a\npreview of what changes `apply` will make.",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "Install [`kubectl`](/docs/tasks/tools/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "The `kubectl` tool supports three kinds of object management:",
+        "heading_path": [
+          "Trade-offs"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "list_item",
+        "text": "Imperative commands",
+        "heading_path": [
+          "Trade-offs"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "list_item",
+        "text": "Imperative object configuration",
+        "heading_path": [
+          "Trade-offs"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "Declarative object configuration",
+        "heading_path": [
+          "Trade-offs"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "paragraph",
+        "text": "See [Kubernetes Object Management](/docs/concepts/overview/working-with-objects/object-management/)\nfor a discussion of the advantages and disadvantage of each kind of object management.",
+        "heading_path": [
+          "Trade-offs"
+        ],
+        "start_line": 31,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "Declarative object configuration requires a firm understanding of\nthe Kubernetes object definitions and configuration. Read and complete\nthe following documents if you have not already:",
+        "heading_path": [
+          "Overview"
+        ],
+        "start_line": 36,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "[Managing Kubernetes Objects Using Imperative Commands](/docs/tasks/manage-kubernetes-objects/imperative-command/)",
+        "heading_path": [
+          "Overview"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "list_item",
+        "text": "[Imperative Management of Kubernetes Objects Using Configuration Files](/docs/tasks/manage-kubernetes-objects/imperative-config/)",
+        "heading_path": [
+          "Overview"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "paragraph",
+        "text": "Following are definitions for terms used in this document:",
+        "heading_path": [
+          "Overview"
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "type": "list_item",
+        "text": "*object configuration file / configuration file*: A file that defines the\nconfiguration for a Kubernetes object. This topic shows how to pass configuration\nfiles to `kubectl apply`. Configuration files are typically stored in source control, such as Git.",
+        "heading_path": [
+          "Overview"
+        ],
+        "start_line": 45,
+        "end_line": 47
+      },
+      {
+        "type": "list_item",
+        "text": "*live object configuration / live configuration*: The live configuration\nvalues of an object, as observed by the Kubernetes cluster. These are kept in the Kubernetes\ncluster storage, typically etcd.",
+        "heading_path": [
+          "Overview"
+        ],
+        "start_line": 48,
+        "end_line": 50
+      },
+      {
+        "type": "list_item",
+        "text": "*declarative configuration writer / declarative writer*: A person or software component\nthat makes updates to a live object. The live writers referred to in this topic make changes\nto object configuration files and run `kubectl apply` to write the changes.",
+        "heading_path": [
+          "Overview"
+        ],
+        "start_line": 51,
+        "end_line": 53
+      },
+      {
+        "type": "paragraph",
+        "text": "Use `kubectl apply` to create all objects, except those that already exist,\ndefined by configuration files in a specified directory:",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "start_line": 57,
+        "end_line": 58
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f <directory>\n",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 60,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "This sets the `kubectl.kubernetes.io/last-applied-configuration: '{...}'`\nannotation on each object. The annotation contains the contents of the object\nconfiguration file that was used to create the object.",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "start_line": 64,
+        "end_line": 66
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nAdd the `-R` flag to recursively process directories.\n{{< /note >}}",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 68,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's an example of an object configuration file:",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/simple_deployment.yaml\" %}}",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/simple_deployment.yaml\" %}}"
+          }
+        ],
+        "start_line": 74,
+        "end_line": 74
+      },
+      {
+        "type": "paragraph",
+        "text": "Run `kubectl diff` to print the object that will be created:",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl diff -f https://k8s.io/examples/application/simple_deployment.yaml\n",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 78,
+        "end_line": 80
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\n`diff` uses [server-side dry-run](/docs/reference/using-api/api-concepts/#dry-run),\nwhich needs to be enabled on `kube-apiserver`.",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 82,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "Since `diff` performs a server-side apply request in dry-run mode,\nit requires granting `PATCH`, `CREATE`, and `UPDATE` permissions.\nSee [Dry-Run Authorization](/docs/reference/using-api/api-concepts#dry-run-authorization)\nfor details.",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "start_line": 86,
+        "end_line": 89
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /note >}}",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 91,
+        "end_line": 91
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the object using `kubectl apply`:",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "start_line": 93,
+        "end_line": 93
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/simple_deployment.yaml\n",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 95,
+        "end_line": 97
+      },
+      {
+        "type": "paragraph",
+        "text": "Print the live configuration using `kubectl get`:",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get -f https://k8s.io/examples/application/simple_deployment.yaml -o yaml\n",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 101,
+        "end_line": 103
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the `kubectl.kubernetes.io/last-applied-configuration` annotation\nwas written to the live configuration, and it matches the configuration file:",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "start_line": 105,
+        "end_line": 106
+      },
+      {
+        "type": "code_block",
+        "text": "kind: Deployment\nmetadata:\n  annotations:\n    # ...\n    # This is the json representation of simple_deployment.yaml\n    # It was written by kubectl apply when the object was created\n    kubectl.kubernetes.io/last-applied-configuration: |\n      {\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\n      \"metadata\":{\"annotations\":{},\"name\":\"nginx-deployment\",\"namespace\":\"default\"},\n      \"spec\":{\"minReadySeconds\":5,\"selector\":{\"matchLabels\":{\"app\":nginx}},\"template\":{\"metadata\":{\"labels\":{\"app\":\"nginx\"}},\n      \"spec\":{\"containers\":[{\"image\":\"nginx:1.14.2\",\"name\":\"nginx\",\n      \"ports\":[{\"containerPort\":80}]}]}}}}\n  # ...\nspec:\n  # ...\n  minReadySeconds: 5\n  selector:\n    matchLabels:\n      # ...\n      app: nginx\n  template:\n    metadata:\n      # ...\n      labels:\n        app: nginx\n    spec:\n      containers:\n      - image: nginx:1.14.2\n        # ...\n        name: nginx\n        ports:\n        - containerPort: 80\n        # ...\n      # ...\n    # ...\n  # ...\n",
+        "heading_path": [
+          "How to create objects"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 108,
+        "end_line": 145
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also use `kubectl apply` to update all objects defined in a directory, even\nif those objects already exist. This approach accomplishes the following:",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 149,
+        "end_line": 150
+      },
+      {
+        "type": "list_item",
+        "text": "Sets fields that appear in the configuration file in the live configuration.",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 152,
+        "end_line": 152
+      },
+      {
+        "type": "list_item",
+        "text": "Clears fields removed from the configuration file in the live configuration.",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 153,
+        "end_line": 153
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl diff -f <directory>\nkubectl apply -f <directory>\n",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 155,
+        "end_line": 158
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nAdd the `-R` flag to recursively process directories.\n{{< /note >}}",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 160,
+        "end_line": 162
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's an example configuration file:",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 164,
+        "end_line": 164
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/simple_deployment.yaml\" %}}",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/simple_deployment.yaml\" %}}"
+          }
+        ],
+        "start_line": 166,
+        "end_line": 166
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the object using `kubectl apply`:",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 168,
+        "end_line": 168
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/simple_deployment.yaml\n",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 170,
+        "end_line": 172
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nFor purposes of illustration, the preceding command refers to a single\nconfiguration file instead of a directory.\n{{< /note >}}",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 174,
+        "end_line": 177
+      },
+      {
+        "type": "paragraph",
+        "text": "Print the live configuration using `kubectl get`:",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 179,
+        "end_line": 179
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get -f https://k8s.io/examples/application/simple_deployment.yaml -o yaml\n",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 181,
+        "end_line": 183
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the `kubectl.kubernetes.io/last-applied-configuration` annotation\nwas written to the live configuration, and it matches the configuration file:",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 185,
+        "end_line": 186
+      },
+      {
+        "type": "code_block",
+        "text": "kind: Deployment\nmetadata:\n  annotations:\n    # ...\n    # This is the json representation of simple_deployment.yaml\n    # It was written by kubectl apply when the object was created\n    kubectl.kubernetes.io/last-applied-configuration: |\n      {\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\n      \"metadata\":{\"annotations\":{},\"name\":\"nginx-deployment\",\"namespace\":\"default\"},\n      \"spec\":{\"minReadySeconds\":5,\"selector\":{\"matchLabels\":{\"app\":nginx}},\"template\":{\"metadata\":{\"labels\":{\"app\":\"nginx\"}},\n      \"spec\":{\"containers\":[{\"image\":\"nginx:1.14.2\",\"name\":\"nginx\",\n      \"ports\":[{\"containerPort\":80}]}]}}}}\n  # ...\nspec:\n  # ...\n  minReadySeconds: 5\n  selector:\n    matchLabels:\n      # ...\n      app: nginx\n  template:\n    metadata:\n      # ...\n      labels:\n        app: nginx\n    spec:\n      containers:\n      - image: nginx:1.14.2\n        # ...\n        name: nginx\n        ports:\n        - containerPort: 80\n        # ...\n      # ...\n    # ...\n  # ...\n",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 188,
+        "end_line": 225
+      },
+      {
+        "type": "paragraph",
+        "text": "Directly update the `replicas` field in the live configuration by using `kubectl scale`.\nThis does not use `kubectl apply`:",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 227,
+        "end_line": 228
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl scale deployment/nginx-deployment --replicas=2\n",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 230,
+        "end_line": 232
+      },
+      {
+        "type": "paragraph",
+        "text": "Print the live configuration using `kubectl get`:",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 234,
+        "end_line": 234
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deployment nginx-deployment -o yaml\n",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 236,
+        "end_line": 238
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the `replicas` field has been set to 2, and the `last-applied-configuration`\nannotation does not contain a `replicas` field:",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 240,
+        "end_line": 241
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  annotations:\n    # ...\n    # note that the annotation does not contain replicas\n    # because it was not updated through apply\n    kubectl.kubernetes.io/last-applied-configuration: |\n      {\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\n      \"metadata\":{\"annotations\":{},\"name\":\"nginx-deployment\",\"namespace\":\"default\"},\n      \"spec\":{\"minReadySeconds\":5,\"selector\":{\"matchLabels\":{\"app\":nginx}},\"template\":{\"metadata\":{\"labels\":{\"app\":\"nginx\"}},\n      \"spec\":{\"containers\":[{\"image\":\"nginx:1.14.2\",\"name\":\"nginx\",\n      \"ports\":[{\"containerPort\":80}]}]}}}}\n  # ...\nspec:\n  replicas: 2 # written by scale\n  # ...\n  minReadySeconds: 5\n  selector:\n    matchLabels:\n      # ...\n      app: nginx\n  template:\n    metadata:\n      # ...\n      labels:\n        app: nginx\n    spec:\n      containers:\n      - image: nginx:1.14.2\n        # ...\n        name: nginx\n        ports:\n        - containerPort: 80\n      # ...\n",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 243,
+        "end_line": 279
+      },
+      {
+        "type": "paragraph",
+        "text": "Update the `simple_deployment.yaml` configuration file to change the image from\n`nginx:1.14.2` to `nginx:1.16.1`, and delete the `minReadySeconds` field:",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 281,
+        "end_line": 282
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/update_deployment.yaml\" %}}",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/update_deployment.yaml\" %}}"
+          }
+        ],
+        "start_line": 284,
+        "end_line": 284
+      },
+      {
+        "type": "paragraph",
+        "text": "Apply the changes made to the configuration file:",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 286,
+        "end_line": 286
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl diff -f https://k8s.io/examples/application/update_deployment.yaml\nkubectl apply -f https://k8s.io/examples/application/update_deployment.yaml\n",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 288,
+        "end_line": 291
+      },
+      {
+        "type": "paragraph",
+        "text": "Print the live configuration using `kubectl get`:",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 293,
+        "end_line": 293
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get -f https://k8s.io/examples/application/update_deployment.yaml -o yaml\n",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 295,
+        "end_line": 297
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows the following changes to the live configuration:",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 299,
+        "end_line": 299
+      },
+      {
+        "type": "list_item",
+        "text": "The `replicas` field retains the value of 2 set by `kubectl scale`.\nThis is possible because it is omitted from the configuration file.",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 301,
+        "end_line": 302
+      },
+      {
+        "type": "list_item",
+        "text": "The `image` field has been updated to `nginx:1.16.1` from `nginx:1.14.2`.",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 303,
+        "end_line": 303
+      },
+      {
+        "type": "list_item",
+        "text": "The `last-applied-configuration` annotation has been updated with the new image.",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 304,
+        "end_line": 304
+      },
+      {
+        "type": "list_item",
+        "text": "The `minReadySeconds` field has been cleared.",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 305,
+        "end_line": 305
+      },
+      {
+        "type": "list_item",
+        "text": "The `last-applied-configuration` annotation no longer contains the `minReadySeconds` field.",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "start_line": 306,
+        "end_line": 306
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  annotations:\n    # ...\n    # The annotation contains the updated image to nginx 1.16.1,\n    # but does not contain the updated replicas to 2\n    kubectl.kubernetes.io/last-applied-configuration: |\n      {\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\n      \"metadata\":{\"annotations\":{},\"name\":\"nginx-deployment\",\"namespace\":\"default\"},\n      \"spec\":{\"selector\":{\"matchLabels\":{\"app\":nginx}},\"template\":{\"metadata\":{\"labels\":{\"app\":\"nginx\"}},\n      \"spec\":{\"containers\":[{\"image\":\"nginx:1.16.1\",\"name\":\"nginx\",\n      \"ports\":[{\"containerPort\":80}]}]}}}}\n    # ...\nspec:\n  replicas: 2 # Set by `kubectl scale`.  Ignored by `kubectl apply`.\n  # minReadySeconds cleared by `kubectl apply`\n  # ...\n  selector:\n    matchLabels:\n      # ...\n      app: nginx\n  template:\n    metadata:\n      # ...\n      labels:\n        app: nginx\n    spec:\n      containers:\n      - image: nginx:1.16.1 # Set by `kubectl apply`\n        # ...\n        name: nginx\n        ports:\n        - containerPort: 80\n        # ...\n      # ...\n    # ...\n  # ...\n",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 308,
+        "end_line": 347
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< warning >}}\nMixing `kubectl apply` with the imperative object configuration commands\n`create` and `replace` is not supported. This is because `create`\nand `replace` do not retain the `kubectl.kubernetes.io/last-applied-configuration`\nthat `kubectl apply` uses to compute updates.\n{{< /warning >}}",
+        "heading_path": [
+          "How to update objects"
+        ],
+        "shortcodes": [
+          {
+            "name": "warning",
+            "syntax": "angle",
+            "raw": "{{< warning >}}"
+          },
+          {
+            "name": "/warning",
+            "syntax": "angle",
+            "raw": "{{< /warning >}}"
+          }
+        ],
+        "start_line": 349,
+        "end_line": 354
+      },
+      {
+        "type": "paragraph",
+        "text": "There are two approaches to delete objects managed by `kubectl apply`.",
+        "heading_path": [
+          "How to delete objects"
+        ],
+        "start_line": 358,
+        "end_line": 358
+      },
+      {
+        "type": "paragraph",
+        "text": "Manually deleting objects using the imperative command is the recommended\napproach, as it is more explicit about what is being deleted, and less likely\nto result in the user deleting something unintentionally:",
+        "heading_path": [
+          "How to delete objects",
+          "Recommended: `kubectl delete -f <filename>`"
+        ],
+        "start_line": 362,
+        "end_line": 364
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete -f <filename>\n",
+        "heading_path": [
+          "How to delete objects",
+          "Recommended: `kubectl delete -f <filename>`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 366,
+        "end_line": 368
+      },
+      {
+        "type": "paragraph",
+        "text": "As an alternative to `kubectl delete`, you can use `kubectl apply` to identify objects to be deleted after\ntheir manifests have been removed from a directory in the local filesystem.",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "start_line": 372,
+        "end_line": 373
+      },
+      {
+        "type": "paragraph",
+        "text": "In Kubernetes {{< skew currentVersion >}}, there are two pruning modes available in kubectl apply:",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 375,
+        "end_line": 375
+      },
+      {
+        "type": "list_item",
+        "text": "Allowlist-based pruning: This mode has existed since kubectl v1.5 but is still\nin alpha due to usability, correctness and performance issues with its design.\nThe ApplySet-based mode is designed to replace it.",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "start_line": 377,
+        "end_line": 379
+      },
+      {
+        "type": "list_item",
+        "text": "ApplySet-based pruning: An _apply set_ is a server-side object (by default, a Secret)\nthat kubectl can use to accurately and efficiently track set membership across **apply**\noperations. This mode was introduced in alpha in kubectl v1.27 as a replacement for allowlist-based pruning.",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "start_line": 380,
+        "end_line": 382
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< tabs name=\"kubectl_apply_prune\" >}}\n{{% tab name=\"Allow list\" %}}",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "shortcodes": [
+          {
+            "name": "tabs",
+            "syntax": "angle",
+            "raw": "{{< tabs name=\"kubectl_apply_prune\" >}}"
+          },
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Allow list\" %}}"
+          }
+        ],
+        "start_line": 384,
+        "end_line": 385
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.5\" state=\"alpha\" >}}",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.5\" state=\"alpha\" >}}"
+          }
+        ],
+        "start_line": 387,
+        "end_line": 387
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< warning >}}\nTake care when using `--prune` with `kubectl apply` in allow list mode. Which\nobjects are pruned depends on the values of the `--prune-allowlist`, `--selector`\nand `--namespace` flags, and relies on dynamic discovery of the objects in scope.\nEspecially if flag values are changed between invocations, this can lead to objects\nbeing unexpectedly deleted or retained.\n{{< /warning >}}",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "shortcodes": [
+          {
+            "name": "warning",
+            "syntax": "angle",
+            "raw": "{{< warning >}}"
+          },
+          {
+            "name": "/warning",
+            "syntax": "angle",
+            "raw": "{{< /warning >}}"
+          }
+        ],
+        "start_line": 389,
+        "end_line": 395
+      },
+      {
+        "type": "paragraph",
+        "text": "To use allowlist-based pruning, add the following flags to your `kubectl apply` invocation:",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "start_line": 397,
+        "end_line": 397
+      },
+      {
+        "type": "list_item",
+        "text": "`--prune`: Delete previously applied objects that are not in the set passed to the current invocation.",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "start_line": 399,
+        "end_line": 399
+      },
+      {
+        "type": "list_item",
+        "text": "`--prune-allowlist`: A list of group-version-kinds (GVKs) to consider for pruning.\nThis flag is optional but strongly encouraged, as its default value is a partial\nlist of both namespaced and cluster-scoped types, which can lead to surprising results.",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "start_line": 400,
+        "end_line": 402
+      },
+      {
+        "type": "list_item",
+        "text": "`--selector/-l`: Use a label selector to constrain the set of objects selected\nfor pruning. This flag is optional but strongly encouraged.",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "start_line": 403,
+        "end_line": 404
+      },
+      {
+        "type": "list_item",
+        "text": "`--all`: use instead of `--selector/-l` to explicitly select all previously\napplied objects of the allowlisted types.",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "start_line": 405,
+        "end_line": 406
+      },
+      {
+        "type": "paragraph",
+        "text": "Allowlist-based pruning queries the API server for all objects of the allowlisted GVKs that match the given labels (if any), and attempts to match the returned live object configurations against the object\nmanifest files. If an object matches the query, and it does not have a\nmanifest in the directory, and it has a `kubectl.kubernetes.io/last-applied-configuration` annotation,\nit is deleted.",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "start_line": 408,
+        "end_line": 411
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f <directory> --prune -l <labels> --prune-allowlist=<gvk-list>\n",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 413,
+        "end_line": 415
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< warning >}}\nApply with prune should only be run against the root directory\ncontaining the object manifests. Running against sub-directories\ncan cause objects to be unintentionally deleted if they were previously applied, \nhave the labels given (if any), and do not appear in the subdirectory.\n{{< /warning >}}",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "shortcodes": [
+          {
+            "name": "warning",
+            "syntax": "angle",
+            "raw": "{{< warning >}}"
+          },
+          {
+            "name": "/warning",
+            "syntax": "angle",
+            "raw": "{{< /warning >}}"
+          }
+        ],
+        "start_line": 417,
+        "end_line": 422
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% /tab %}}",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          }
+        ],
+        "start_line": 424,
+        "end_line": 424
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% tab name=\"Apply set\" %}}",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "shortcodes": [
+          {
+            "name": "tab",
+            "syntax": "percent",
+            "raw": "{{% tab name=\"Apply set\" %}}"
+          }
+        ],
+        "start_line": 426,
+        "end_line": 426
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.27\" state=\"alpha\" >}}",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.27\" state=\"alpha\" >}}"
+          }
+        ],
+        "start_line": 428,
+        "end_line": 428
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< caution >}}\n`kubectl apply --prune --applyset` is in alpha, and backwards incompatible\nchanges might be introduced in subsequent releases.\n{{< /caution >}}",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          },
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 430,
+        "end_line": 433
+      },
+      {
+        "type": "paragraph",
+        "text": "To use ApplySet-based pruning, set the `KUBECTL_APPLYSET=true` environment variable,\nand add the following flags to your `kubectl apply` invocation:",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "start_line": 435,
+        "end_line": 436
+      },
+      {
+        "type": "list_item",
+        "text": "`--prune`: Delete previously applied objects that are not in the set passed\nto the current invocation.",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "start_line": 437,
+        "end_line": 438
+      },
+      {
+        "type": "list_item",
+        "text": "`--applyset`: The name of an object that kubectl can use to accurately and\nefficiently track set membership across `apply` operations.",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "start_line": 439,
+        "end_line": 440
+      },
+      {
+        "type": "code_block",
+        "text": "KUBECTL_APPLYSET=true kubectl apply -f <directory> --prune --applyset=<name>\n",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 442,
+        "end_line": 444
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, the type of the ApplySet parent object used is a Secret. However,\nConfigMaps can also be used in the format: `--applyset=configmaps/<name>`.\nWhen using a Secret or ConfigMap, kubectl will create the object if it does not already exist.",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "start_line": 446,
+        "end_line": 448
+      },
+      {
+        "type": "paragraph",
+        "text": "It is also possible to use custom resources as ApplySet parent objects. To enable\nthis, label the Custom Resource Definition (CRD) that defines the resource you want\nto use with the following: `applyset.kubernetes.io/is-parent-type: true`. Then, create\nthe object you want to use as an ApplySet parent (kubectl does not do this automatically\nfor custom resources). Finally, refer to that object in the applyset flag as follows:\n`--applyset=<resource>.<group>/<name>` (for example, `widgets.custom.example.com/widget-name`).",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "start_line": 450,
+        "end_line": 455
+      },
+      {
+        "type": "paragraph",
+        "text": "With ApplySet-based pruning, kubectl adds the `applyset.kubernetes.io/part-of=<parentID>`\nlabel to each object in the set before they are sent to the server. For performance reasons,\nit also collects the list of resource types and namespaces that the set contains and adds\nthese in annotations on the live parent object. Finally, at the end of the apply operation,\nit queries the API server for objects of those types in those namespaces\n(or in the cluster scope, as applicable) that belong to the set, as defined by the\n`applyset.kubernetes.io/part-of=<parentID>` label.",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "start_line": 457,
+        "end_line": 463
+      },
+      {
+        "type": "paragraph",
+        "text": "Caveats and restrictions:",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "start_line": 465,
+        "end_line": 465
+      },
+      {
+        "type": "list_item",
+        "text": "Each object may be a member of at most one set.",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "start_line": 467,
+        "end_line": 467
+      },
+      {
+        "type": "list_item",
+        "text": "The `--namespace` flag is required when using any namespaced parent, including\nthe default Secret.  This means that ApplySets spanning multiple namespaces must\nuse a cluster-scoped custom resource as the parent object.",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "start_line": 468,
+        "end_line": 470
+      },
+      {
+        "type": "list_item",
+        "text": "To safely use ApplySet-based pruning with multiple directories,\nuse a unique ApplySet name for each.",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "start_line": 471,
+        "end_line": 472
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% /tab %}}",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tab",
+            "syntax": "percent",
+            "raw": "{{% /tab %}}"
+          }
+        ],
+        "start_line": 474,
+        "end_line": 474
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /tabs >}}",
+        "heading_path": [
+          "How to delete objects",
+          "Alternative: `kubectl apply -f <directory> --prune`"
+        ],
+        "shortcodes": [
+          {
+            "name": "/tabs",
+            "syntax": "angle",
+            "raw": "{{< /tabs >}}"
+          }
+        ],
+        "start_line": 476,
+        "end_line": 476
+      },
+      {
+        "type": "paragraph",
+        "text": "You can use `kubectl get` with `-o yaml` to view the configuration of a live object:",
+        "heading_path": [
+          "How to view an object"
+        ],
+        "start_line": 480,
+        "end_line": 480
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get -f <filename|url> -o yaml\n",
+        "heading_path": [
+          "How to view an object"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 482,
+        "end_line": 484
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< caution >}}\nA *patch* is an update operation that is scoped to specific fields of an object\ninstead of the entire object. This enables updating only a specific set of fields\non an object without reading the object first.\n{{< /caution >}}",
+        "heading_path": [
+          "How apply calculates differences and merges changes"
+        ],
+        "shortcodes": [
+          {
+            "name": "caution",
+            "syntax": "angle",
+            "raw": "{{< caution >}}"
+          },
+          {
+            "name": "/caution",
+            "syntax": "angle",
+            "raw": "{{< /caution >}}"
+          }
+        ],
+        "start_line": 488,
+        "end_line": 492
+      },
+      {
+        "type": "paragraph",
+        "text": "When `kubectl apply` updates the live configuration for an object,\nit does so by sending a patch request to the API server. The\npatch defines updates scoped to specific fields of the live object\nconfiguration. The `kubectl apply` command calculates this patch request\nusing the configuration file, the live configuration, and the\n`last-applied-configuration` annotation stored in the live configuration.",
+        "heading_path": [
+          "How apply calculates differences and merges changes"
+        ],
+        "start_line": 494,
+        "end_line": 499
+      },
+      {
+        "type": "paragraph",
+        "text": "The `kubectl apply` command writes the contents of the configuration file to the\n`kubectl.kubernetes.io/last-applied-configuration` annotation. This\nis used to identify fields that have been removed from the configuration\nfile and need to be cleared from the live configuration. Here are the steps used\nto calculate which fields should be deleted or set:",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merge patch calculation"
+        ],
+        "start_line": 503,
+        "end_line": 507
+      },
+      {
+        "type": "list_item",
+        "text": "Calculate the fields to delete. These are the fields present in\n`last-applied-configuration` and missing from the configuration file.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merge patch calculation"
+        ],
+        "start_line": 509,
+        "end_line": 510
+      },
+      {
+        "type": "list_item",
+        "text": "Calculate the fields to add or set. These are the fields present in\nthe configuration file whose values don't match the live configuration.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merge patch calculation"
+        ],
+        "start_line": 511,
+        "end_line": 512
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's an example. Suppose this is the configuration file for a Deployment object:",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merge patch calculation"
+        ],
+        "start_line": 514,
+        "end_line": 514
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/update_deployment.yaml\" %}}",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merge patch calculation"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/update_deployment.yaml\" %}}"
+          }
+        ],
+        "start_line": 516,
+        "end_line": 516
+      },
+      {
+        "type": "paragraph",
+        "text": "Also, suppose this is the live configuration for the same Deployment object:",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merge patch calculation"
+        ],
+        "start_line": 518,
+        "end_line": 518
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  annotations:\n    # ...\n    # note that the annotation does not contain replicas\n    # because it was not updated through apply\n    kubectl.kubernetes.io/last-applied-configuration: |\n      {\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\n      \"metadata\":{\"annotations\":{},\"name\":\"nginx-deployment\",\"namespace\":\"default\"},\n      \"spec\":{\"minReadySeconds\":5,\"selector\":{\"matchLabels\":{\"app\":nginx}},\"template\":{\"metadata\":{\"labels\":{\"app\":\"nginx\"}},\n      \"spec\":{\"containers\":[{\"image\":\"nginx:1.14.2\",\"name\":\"nginx\",\n      \"ports\":[{\"containerPort\":80}]}]}}}}\n  # ...\nspec:\n  replicas: 2 # written by scale\n  # ...\n  minReadySeconds: 5\n  selector:\n    matchLabels:\n      # ...\n      app: nginx\n  template:\n    metadata:\n      # ...\n      labels:\n        app: nginx\n    spec:\n      containers:\n      - image: nginx:1.14.2\n        # ...\n        name: nginx\n        ports:\n        - containerPort: 80\n      # ...\n",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merge patch calculation"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 520,
+        "end_line": 556
+      },
+      {
+        "type": "paragraph",
+        "text": "Here are the merge calculations that would be performed by `kubectl apply`:",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merge patch calculation"
+        ],
+        "start_line": 558,
+        "end_line": 558
+      },
+      {
+        "type": "list_item",
+        "text": "Calculate the fields to delete by reading values from\n`last-applied-configuration` and comparing them to values in the\nconfiguration file.\nClear fields explicitly set to null in the local object configuration file\nregardless of whether they appear in the `last-applied-configuration`.\nIn this example, `minReadySeconds` appears in the\n`last-applied-configuration` annotation, but does not appear in the configuration file.\n**Action:** Clear `minReadySeconds` from the live configuration.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merge patch calculation"
+        ],
+        "start_line": 560,
+        "end_line": 567
+      },
+      {
+        "type": "list_item",
+        "text": "Calculate the fields to set by reading values from the configuration\nfile and comparing them to values in the live configuration. In this example,\nthe value of `image` in the configuration file does not match\nthe value in the live configuration. **Action:** Set the value of `image` in the live configuration.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merge patch calculation"
+        ],
+        "start_line": 568,
+        "end_line": 571
+      },
+      {
+        "type": "list_item",
+        "text": "Set the `last-applied-configuration` annotation to match the value\nof the configuration file.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merge patch calculation"
+        ],
+        "start_line": 572,
+        "end_line": 573
+      },
+      {
+        "type": "list_item",
+        "text": "Merge the results from 1, 2, 3 into a single patch request to the API server.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merge patch calculation"
+        ],
+        "start_line": 574,
+        "end_line": 574
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is the live configuration that is the result of the merge:",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merge patch calculation"
+        ],
+        "start_line": 576,
+        "end_line": 576
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  annotations:\n    # ...\n    # The annotation contains the updated image to nginx 1.16.1,\n    # but does not contain the updated replicas to 2\n    kubectl.kubernetes.io/last-applied-configuration: |\n      {\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\n      \"metadata\":{\"annotations\":{},\"name\":\"nginx-deployment\",\"namespace\":\"default\"},\n      \"spec\":{\"selector\":{\"matchLabels\":{\"app\":nginx}},\"template\":{\"metadata\":{\"labels\":{\"app\":\"nginx\"}},\n      \"spec\":{\"containers\":[{\"image\":\"nginx:1.16.1\",\"name\":\"nginx\",\n      \"ports\":[{\"containerPort\":80}]}]}}}}\n    # ...\nspec:\n  selector:\n    matchLabels:\n      # ...\n      app: nginx\n  replicas: 2 # Set by `kubectl scale`.  Ignored by `kubectl apply`.\n  # minReadySeconds cleared by `kubectl apply`\n  # ...\n  template:\n    metadata:\n      # ...\n      labels:\n        app: nginx\n    spec:\n      containers:\n      - image: nginx:1.16.1 # Set by `kubectl apply`\n        # ...\n        name: nginx\n        ports:\n        - containerPort: 80\n        # ...\n      # ...\n    # ...\n  # ...\n",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merge patch calculation"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 578,
+        "end_line": 617
+      },
+      {
+        "type": "paragraph",
+        "text": "How a particular field in a configuration file is merged with\nthe live configuration depends on the\ntype of the field. There are several types of fields:",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "How different types of fields are merged"
+        ],
+        "start_line": 621,
+        "end_line": 623
+      },
+      {
+        "type": "list_item",
+        "text": "*primitive*: A field of type string, integer, or boolean.\nFor example, `image` and `replicas` are primitive fields. **Action:** Replace.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "How different types of fields are merged"
+        ],
+        "start_line": 625,
+        "end_line": 626
+      },
+      {
+        "type": "list_item",
+        "text": "*map*, also called *object*: A field of type map or a complex type that contains subfields. For example, `labels`,\n`annotations`,`spec` and `metadata` are all maps. **Action:** Merge elements or subfields.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "How different types of fields are merged"
+        ],
+        "start_line": 628,
+        "end_line": 629
+      },
+      {
+        "type": "list_item",
+        "text": "*list*: A field containing a list of items that can be either primitive types or maps.\nFor example, `containers`, `ports`, and `args` are lists. **Action:** Varies.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "How different types of fields are merged"
+        ],
+        "start_line": 631,
+        "end_line": 632
+      },
+      {
+        "type": "paragraph",
+        "text": "When `kubectl apply` updates a map or list field, it typically does\nnot replace the entire field, but instead updates the individual subelements.\nFor instance, when merging the `spec` on a Deployment, the entire `spec` is\nnot replaced. Instead the subfields of `spec`, such as `replicas`, are compared\nand merged.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "How different types of fields are merged"
+        ],
+        "start_line": 634,
+        "end_line": 638
+      },
+      {
+        "type": "paragraph",
+        "text": "Primitive fields are replaced or cleared.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to primitive fields"
+        ],
+        "start_line": 642,
+        "end_line": 642
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\n`-` is used for \"not applicable\" because the value is not used.\n{{< /note >}}",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to primitive fields"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 644,
+        "end_line": 646
+      },
+      {
+        "type": "table_cell",
+        "text": "Field in object configuration file",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to primitive fields"
+        ],
+        "start_line": 648,
+        "end_line": 648
+      },
+      {
+        "type": "table_cell",
+        "text": "Field in live object configuration",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to primitive fields"
+        ],
+        "start_line": 648,
+        "end_line": 648
+      },
+      {
+        "type": "table_cell",
+        "text": "Field in last-applied-configuration",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to primitive fields"
+        ],
+        "start_line": 648,
+        "end_line": 648
+      },
+      {
+        "type": "table_cell",
+        "text": "Action",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to primitive fields"
+        ],
+        "start_line": 648,
+        "end_line": 648
+      },
+      {
+        "type": "table_cell",
+        "text": "Yes",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to primitive fields"
+        ],
+        "start_line": 650,
+        "end_line": 650
+      },
+      {
+        "type": "table_cell",
+        "text": "Yes",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to primitive fields"
+        ],
+        "start_line": 650,
+        "end_line": 650
+      },
+      {
+        "type": "table_cell",
+        "text": "-",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to primitive fields"
+        ],
+        "start_line": 650,
+        "end_line": 650
+      },
+      {
+        "type": "table_cell",
+        "text": "Set live to configuration file value.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to primitive fields"
+        ],
+        "start_line": 650,
+        "end_line": 650
+      },
+      {
+        "type": "table_cell",
+        "text": "Yes",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to primitive fields"
+        ],
+        "start_line": 651,
+        "end_line": 651
+      },
+      {
+        "type": "table_cell",
+        "text": "No",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to primitive fields"
+        ],
+        "start_line": 651,
+        "end_line": 651
+      },
+      {
+        "type": "table_cell",
+        "text": "-",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to primitive fields"
+        ],
+        "start_line": 651,
+        "end_line": 651
+      },
+      {
+        "type": "table_cell",
+        "text": "Set live to local configuration.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to primitive fields"
+        ],
+        "start_line": 651,
+        "end_line": 651
+      },
+      {
+        "type": "table_cell",
+        "text": "No",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to primitive fields"
+        ],
+        "start_line": 652,
+        "end_line": 652
+      },
+      {
+        "type": "table_cell",
+        "text": "-",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to primitive fields"
+        ],
+        "start_line": 652,
+        "end_line": 652
+      },
+      {
+        "type": "table_cell",
+        "text": "Yes",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to primitive fields"
+        ],
+        "start_line": 652,
+        "end_line": 652
+      },
+      {
+        "type": "table_cell",
+        "text": "Clear from live configuration.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to primitive fields"
+        ],
+        "start_line": 652,
+        "end_line": 652
+      },
+      {
+        "type": "table_cell",
+        "text": "No",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to primitive fields"
+        ],
+        "start_line": 653,
+        "end_line": 653
+      },
+      {
+        "type": "table_cell",
+        "text": "-",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to primitive fields"
+        ],
+        "start_line": 653,
+        "end_line": 653
+      },
+      {
+        "type": "table_cell",
+        "text": "No",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to primitive fields"
+        ],
+        "start_line": 653,
+        "end_line": 653
+      },
+      {
+        "type": "table_cell",
+        "text": "Do nothing. Keep live value.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to primitive fields"
+        ],
+        "start_line": 653,
+        "end_line": 653
+      },
+      {
+        "type": "paragraph",
+        "text": "Fields that represent maps are merged by comparing each of the subfields or elements of the map:",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to map fields"
+        ],
+        "start_line": 657,
+        "end_line": 657
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\n`-` is used for \"not applicable\" because the value is not used.\n{{< /note >}}",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to map fields"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 659,
+        "end_line": 661
+      },
+      {
+        "type": "table_cell",
+        "text": "Key in object configuration file",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to map fields"
+        ],
+        "start_line": 663,
+        "end_line": 663
+      },
+      {
+        "type": "table_cell",
+        "text": "Key in live object configuration",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to map fields"
+        ],
+        "start_line": 663,
+        "end_line": 663
+      },
+      {
+        "type": "table_cell",
+        "text": "Field in last-applied-configuration",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to map fields"
+        ],
+        "start_line": 663,
+        "end_line": 663
+      },
+      {
+        "type": "table_cell",
+        "text": "Action",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to map fields"
+        ],
+        "start_line": 663,
+        "end_line": 663
+      },
+      {
+        "type": "table_cell",
+        "text": "Yes",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to map fields"
+        ],
+        "start_line": 665,
+        "end_line": 665
+      },
+      {
+        "type": "table_cell",
+        "text": "Yes",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to map fields"
+        ],
+        "start_line": 665,
+        "end_line": 665
+      },
+      {
+        "type": "table_cell",
+        "text": "-",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to map fields"
+        ],
+        "start_line": 665,
+        "end_line": 665
+      },
+      {
+        "type": "table_cell",
+        "text": "Compare sub fields values.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to map fields"
+        ],
+        "start_line": 665,
+        "end_line": 665
+      },
+      {
+        "type": "table_cell",
+        "text": "Yes",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to map fields"
+        ],
+        "start_line": 666,
+        "end_line": 666
+      },
+      {
+        "type": "table_cell",
+        "text": "No",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to map fields"
+        ],
+        "start_line": 666,
+        "end_line": 666
+      },
+      {
+        "type": "table_cell",
+        "text": "-",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to map fields"
+        ],
+        "start_line": 666,
+        "end_line": 666
+      },
+      {
+        "type": "table_cell",
+        "text": "Set live to local configuration.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to map fields"
+        ],
+        "start_line": 666,
+        "end_line": 666
+      },
+      {
+        "type": "table_cell",
+        "text": "No",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to map fields"
+        ],
+        "start_line": 667,
+        "end_line": 667
+      },
+      {
+        "type": "table_cell",
+        "text": "-",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to map fields"
+        ],
+        "start_line": 667,
+        "end_line": 667
+      },
+      {
+        "type": "table_cell",
+        "text": "Yes",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to map fields"
+        ],
+        "start_line": 667,
+        "end_line": 667
+      },
+      {
+        "type": "table_cell",
+        "text": "Delete from live configuration.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to map fields"
+        ],
+        "start_line": 667,
+        "end_line": 667
+      },
+      {
+        "type": "table_cell",
+        "text": "No",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to map fields"
+        ],
+        "start_line": 668,
+        "end_line": 668
+      },
+      {
+        "type": "table_cell",
+        "text": "-",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to map fields"
+        ],
+        "start_line": 668,
+        "end_line": 668
+      },
+      {
+        "type": "table_cell",
+        "text": "No",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to map fields"
+        ],
+        "start_line": 668,
+        "end_line": 668
+      },
+      {
+        "type": "table_cell",
+        "text": "Do nothing. Keep live value.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes to map fields"
+        ],
+        "start_line": 668,
+        "end_line": 668
+      },
+      {
+        "type": "paragraph",
+        "text": "Merging changes to a list uses one of three strategies:",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list"
+        ],
+        "start_line": 672,
+        "end_line": 672
+      },
+      {
+        "type": "list_item",
+        "text": "Replace the list if all its elements are primitives.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list"
+        ],
+        "start_line": 674,
+        "end_line": 674
+      },
+      {
+        "type": "list_item",
+        "text": "Merge individual elements in a list of complex elements.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list"
+        ],
+        "start_line": 675,
+        "end_line": 675
+      },
+      {
+        "type": "list_item",
+        "text": "Merge a list of primitive elements.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list"
+        ],
+        "start_line": 676,
+        "end_line": 676
+      },
+      {
+        "type": "paragraph",
+        "text": "The choice of strategy is made on a per-field basis.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list"
+        ],
+        "start_line": 678,
+        "end_line": 678
+      },
+      {
+        "type": "paragraph",
+        "text": "Treat the list the same as a primitive field. Replace or delete the\nentire list. This preserves ordering.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list",
+          "Replace the list if all its elements are primitives"
+        ],
+        "start_line": 682,
+        "end_line": 683
+      },
+      {
+        "type": "paragraph",
+        "text": "**Example:** Use `kubectl apply` to update the `args` field of a Container in a Pod. This sets\nthe value of `args` in the live configuration to the value in the configuration file.\nAny `args` elements that had previously been added to the live configuration are lost.\nThe order of the `args` elements defined in the configuration file is\nretained in the live configuration.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list",
+          "Replace the list if all its elements are primitives"
+        ],
+        "start_line": 685,
+        "end_line": 689
+      },
+      {
+        "type": "code_block",
+        "text": "# last-applied-configuration value\n    args: [\"a\", \"b\"]\n\n# configuration file value\n    args: [\"a\", \"c\"]\n\n# live configuration\n    args: [\"a\", \"b\", \"d\"]\n\n# result after merge\n    args: [\"a\", \"c\"]\n",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list",
+          "Replace the list if all its elements are primitives"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 691,
+        "end_line": 703
+      },
+      {
+        "type": "paragraph",
+        "text": "**Explanation:** The merge used the configuration file value as the new list value.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list",
+          "Replace the list if all its elements are primitives"
+        ],
+        "start_line": 705,
+        "end_line": 705
+      },
+      {
+        "type": "paragraph",
+        "text": "Treat the list as a map, and treat a specific field of each element as a key.\nAdd, delete, or update individual elements. This does not preserve ordering.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list",
+          "Merge individual elements of a list of complex elements:"
+        ],
+        "start_line": 709,
+        "end_line": 710
+      },
+      {
+        "type": "paragraph",
+        "text": "This merge strategy uses a special tag on each field called a `patchMergeKey`. The\n`patchMergeKey` is defined for each field in the Kubernetes source code:\n[types.go](https://github.com/kubernetes/api/blob/d04500c8c3dda9c980b668c57abc2ca61efcf5c4/core/v1/types.go#L2747)\nWhen merging a list of maps, the field specified as the `patchMergeKey` for a given element\nis used like a map key for that element.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list",
+          "Merge individual elements of a list of complex elements:"
+        ],
+        "start_line": 712,
+        "end_line": 716
+      },
+      {
+        "type": "paragraph",
+        "text": "**Example:** Use `kubectl apply` to update the `containers` field of a PodSpec.\nThis merges the list as though it was a map where each element is keyed\nby `name`.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list",
+          "Merge individual elements of a list of complex elements:"
+        ],
+        "start_line": 718,
+        "end_line": 720
+      },
+      {
+        "type": "code_block",
+        "text": "# last-applied-configuration value\n    containers:\n    - name: nginx\n      image: nginx:1.16\n    - name: nginx-helper-a # key: nginx-helper-a; will be deleted in result\n      image: helper:1.3\n    - name: nginx-helper-b # key: nginx-helper-b; will be retained\n      image: helper:1.3\n\n# configuration file value\n    containers:\n    - name: nginx\n      image: nginx:1.16\n    - name: nginx-helper-b\n      image: helper:1.3\n    - name: nginx-helper-c # key: nginx-helper-c; will be added in result\n      image: helper:1.3\n\n# live configuration\n    containers:\n    - name: nginx\n      image: nginx:1.16\n    - name: nginx-helper-a\n      image: helper:1.3\n    - name: nginx-helper-b\n      image: helper:1.3\n      args: [\"run\"] # Field will be retained\n    - name: nginx-helper-d # key: nginx-helper-d; will be retained\n      image: helper:1.3\n\n# result after merge\n    containers:\n    - name: nginx\n      image: nginx:1.16\n      # Element nginx-helper-a was deleted\n    - name: nginx-helper-b\n      image: helper:1.3\n      args: [\"run\"] # Field was retained\n    - name: nginx-helper-c # Element was added\n      image: helper:1.3\n    - name: nginx-helper-d # Element was ignored\n      image: helper:1.3\n",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list",
+          "Merge individual elements of a list of complex elements:"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 722,
+        "end_line": 765
+      },
+      {
+        "type": "paragraph",
+        "text": "**Explanation:**",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list",
+          "Merge individual elements of a list of complex elements:"
+        ],
+        "start_line": 767,
+        "end_line": 767
+      },
+      {
+        "type": "list_item",
+        "text": "The container named \"nginx-helper-a\" was deleted because no container\nnamed \"nginx-helper-a\" appeared in the configuration file.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list",
+          "Merge individual elements of a list of complex elements:"
+        ],
+        "start_line": 769,
+        "end_line": 770
+      },
+      {
+        "type": "list_item",
+        "text": "The container named \"nginx-helper-b\" retained the changes to `args`\nin the live configuration. `kubectl apply` was able to identify\nthat \"nginx-helper-b\" in the live configuration was the same\n\"nginx-helper-b\" as in the configuration file, even though their fields\nhad different values (no `args` in the configuration file). This is\nbecause the `patchMergeKey` field value (name) was identical in both.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list",
+          "Merge individual elements of a list of complex elements:"
+        ],
+        "start_line": 771,
+        "end_line": 776
+      },
+      {
+        "type": "list_item",
+        "text": "The container named \"nginx-helper-c\" was added because no container\nwith that name appeared in the live configuration, but one with\nthat name appeared in the configuration file.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list",
+          "Merge individual elements of a list of complex elements:"
+        ],
+        "start_line": 777,
+        "end_line": 779
+      },
+      {
+        "type": "list_item",
+        "text": "The container named \"nginx-helper-d\" was retained because\nno element with that name appeared in the last-applied-configuration.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list",
+          "Merge individual elements of a list of complex elements:"
+        ],
+        "start_line": 780,
+        "end_line": 781
+      },
+      {
+        "type": "paragraph",
+        "text": "As of Kubernetes 1.5, merging lists of primitive elements is not supported.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list",
+          "Merge a list of primitive elements"
+        ],
+        "start_line": 785,
+        "end_line": 785
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nWhich of the above strategies is chosen for a given field is controlled by\nthe `patchStrategy` tag in [types.go](https://github.com/kubernetes/api/blob/d04500c8c3dda9c980b668c57abc2ca61efcf5c4/core/v1/types.go#L2748)\nIf no `patchStrategy` is specified for a field of type list, then\nthe list is replaced.\n{{< /note >}}",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list",
+          "Merge a list of primitive elements"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 787,
+        "end_line": 792
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< comment >}}\nTODO(pwittrock): Uncomment this for 1.6",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list",
+          "Merge a list of primitive elements"
+        ],
+        "shortcodes": [
+          {
+            "name": "comment",
+            "syntax": "angle",
+            "raw": "{{< comment >}}"
+          }
+        ],
+        "start_line": 794,
+        "end_line": 795
+      },
+      {
+        "type": "list_item",
+        "text": "Treat the list as a set of primitives.  Replace or delete individual\nelements.  Does not preserve ordering.  Does not preserve duplicates.",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list",
+          "Merge a list of primitive elements"
+        ],
+        "start_line": 797,
+        "end_line": 798
+      },
+      {
+        "type": "paragraph",
+        "text": "**Example:** Using apply to update the `finalizers` field of ObjectMeta\nkeeps elements added to the live configuration.  Ordering of finalizers\nis lost.\n{{< /comment >}}",
+        "heading_path": [
+          "How apply calculates differences and merges changes",
+          "Merging changes for fields of type list",
+          "Merge a list of primitive elements"
+        ],
+        "shortcodes": [
+          {
+            "name": "/comment",
+            "syntax": "angle",
+            "raw": "{{< /comment >}}"
+          }
+        ],
+        "start_line": 800,
+        "end_line": 803
+      },
+      {
+        "type": "paragraph",
+        "text": "The API server sets certain fields to default values in the live configuration if they are\nnot specified when the object is created.",
+        "heading_path": [
+          "Default field values"
+        ],
+        "start_line": 807,
+        "end_line": 808
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's a configuration file for a Deployment. The file does not specify `strategy`:",
+        "heading_path": [
+          "Default field values"
+        ],
+        "start_line": 810,
+        "end_line": 810
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/simple_deployment.yaml\" %}}",
+        "heading_path": [
+          "Default field values"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/simple_deployment.yaml\" %}}"
+          }
+        ],
+        "start_line": 812,
+        "end_line": 812
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the object using `kubectl apply`:",
+        "heading_path": [
+          "Default field values"
+        ],
+        "start_line": 814,
+        "end_line": 814
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/simple_deployment.yaml\n",
+        "heading_path": [
+          "Default field values"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 816,
+        "end_line": 818
+      },
+      {
+        "type": "paragraph",
+        "text": "Print the live configuration using `kubectl get`:",
+        "heading_path": [
+          "Default field values"
+        ],
+        "start_line": 820,
+        "end_line": 820
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get -f https://k8s.io/examples/application/simple_deployment.yaml -o yaml\n",
+        "heading_path": [
+          "Default field values"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 822,
+        "end_line": 824
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the API server set several fields to default values in the live\nconfiguration. These fields were not specified in the configuration file.",
+        "heading_path": [
+          "Default field values"
+        ],
+        "start_line": 826,
+        "end_line": 827
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: apps/v1\nkind: Deployment\n# ...\nspec:\n  selector:\n    matchLabels:\n      app: nginx\n  minReadySeconds: 5\n  replicas: 1 # defaulted by apiserver\n  strategy:\n    rollingUpdate: # defaulted by apiserver - derived from strategy.type\n      maxSurge: 1\n      maxUnavailable: 1\n    type: RollingUpdate # defaulted by apiserver\n  template:\n    metadata:\n      creationTimestamp: null\n      labels:\n        app: nginx\n    spec:\n      containers:\n      - image: nginx:1.14.2\n        imagePullPolicy: IfNotPresent # defaulted by apiserver\n        name: nginx\n        ports:\n        - containerPort: 80\n          protocol: TCP # defaulted by apiserver\n        resources: {} # defaulted by apiserver\n        terminationMessagePath: /dev/termination-log # defaulted by apiserver\n      dnsPolicy: ClusterFirst # defaulted by apiserver\n      restartPolicy: Always # defaulted by apiserver\n      securityContext: {} # defaulted by apiserver\n      terminationGracePeriodSeconds: 30 # defaulted by apiserver\n# ...\n",
+        "heading_path": [
+          "Default field values"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 829,
+        "end_line": 864
+      },
+      {
+        "type": "paragraph",
+        "text": "In a patch request, defaulted fields are not re-defaulted unless they are explicitly cleared\nas part of a patch request. This can cause unexpected behavior for\nfields that are defaulted based\non the values of other fields. When the other fields are later changed,\nthe values defaulted from them will not be updated unless they are\nexplicitly cleared.",
+        "heading_path": [
+          "Default field values"
+        ],
+        "start_line": 866,
+        "end_line": 871
+      },
+      {
+        "type": "paragraph",
+        "text": "For this reason, it is recommended that certain fields defaulted\nby the server are explicitly defined in the configuration file, even\nif the desired values match the server defaults. This makes it\neasier to recognize conflicting values that will not be re-defaulted\nby the server.",
+        "heading_path": [
+          "Default field values"
+        ],
+        "start_line": 873,
+        "end_line": 877
+      },
+      {
+        "type": "paragraph",
+        "text": "**Example:**",
+        "heading_path": [
+          "Default field values"
+        ],
+        "start_line": 879,
+        "end_line": 879
+      },
+      {
+        "type": "code_block",
+        "text": "# last-applied-configuration\nspec:\n  template:\n    metadata:\n      labels:\n        app: nginx\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.14.2\n        ports:\n        - containerPort: 80\n\n# configuration file\nspec:\n  strategy:\n    type: Recreate # updated value\n  template:\n    metadata:\n      labels:\n        app: nginx\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.14.2\n        ports:\n        - containerPort: 80\n\n# live configuration\nspec:\n  strategy:\n    type: RollingUpdate # defaulted value\n    rollingUpdate: # defaulted value derived from type\n      maxSurge : 1\n      maxUnavailable: 1\n  template:\n    metadata:\n      labels:\n        app: nginx\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.14.2\n        ports:\n        - containerPort: 80\n\n# result after merge - ERROR!\nspec:\n  strategy:\n    type: Recreate # updated value: incompatible with rollingUpdate\n    rollingUpdate: # defaulted value: incompatible with \"type: Recreate\"\n      maxSurge : 1\n      maxUnavailable: 1\n  template:\n    metadata:\n      labels:\n        app: nginx\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.14.2\n        ports:\n        - containerPort: 80\n",
+        "heading_path": [
+          "Default field values"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 881,
+        "end_line": 945
+      },
+      {
+        "type": "paragraph",
+        "text": "**Explanation:**",
+        "heading_path": [
+          "Default field values"
+        ],
+        "start_line": 947,
+        "end_line": 947
+      },
+      {
+        "type": "list_item",
+        "text": "The user creates a Deployment without defining `strategy.type`.",
+        "heading_path": [
+          "Default field values"
+        ],
+        "start_line": 949,
+        "end_line": 949
+      },
+      {
+        "type": "list_item",
+        "text": "The server defaults `strategy.type` to `RollingUpdate` and defaults the\n`strategy.rollingUpdate` values.",
+        "heading_path": [
+          "Default field values"
+        ],
+        "start_line": 950,
+        "end_line": 951
+      },
+      {
+        "type": "list_item",
+        "text": "The user changes `strategy.type` to `Recreate`. The `strategy.rollingUpdate`\nvalues remain at their defaulted values, though the server expects them to be cleared.\nIf the `strategy.rollingUpdate` values had been defined initially in the configuration file,\nit would have been more clear that they needed to be deleted.",
+        "heading_path": [
+          "Default field values"
+        ],
+        "start_line": 952,
+        "end_line": 955
+      },
+      {
+        "type": "list_item",
+        "text": "Apply fails because `strategy.rollingUpdate` is not cleared. The `strategy.rollingupdate`\nfield cannot be defined with a `strategy.type` of `Recreate`.",
+        "heading_path": [
+          "Default field values"
+        ],
+        "start_line": 956,
+        "end_line": 957
+      },
+      {
+        "type": "paragraph",
+        "text": "Recommendation: These fields should be explicitly defined in the object configuration file:",
+        "heading_path": [
+          "Default field values"
+        ],
+        "start_line": 959,
+        "end_line": 959
+      },
+      {
+        "type": "list_item",
+        "text": "Selectors and PodTemplate labels on workloads, such as Deployment, StatefulSet, Job, DaemonSet,\nReplicaSet, and ReplicationController",
+        "heading_path": [
+          "Default field values"
+        ],
+        "start_line": 961,
+        "end_line": 962
+      },
+      {
+        "type": "list_item",
+        "text": "Deployment rollout strategy",
+        "heading_path": [
+          "Default field values"
+        ],
+        "start_line": 963,
+        "end_line": 963
+      },
+      {
+        "type": "paragraph",
+        "text": "Fields that do not appear in the configuration file can be cleared by\nsetting their values to `null` and then applying the configuration file.\nFor fields defaulted by the server, this triggers re-defaulting\nthe values.",
+        "heading_path": [
+          "Default field values",
+          "How to clear server-defaulted fields or fields set by other writers"
+        ],
+        "start_line": 967,
+        "end_line": 970
+      },
+      {
+        "type": "paragraph",
+        "text": "These are the only methods you should use to change an individual object field:",
+        "heading_path": [
+          "How to change ownership of a field between the configuration file and direct imperative writers"
+        ],
+        "start_line": 974,
+        "end_line": 974
+      },
+      {
+        "type": "list_item",
+        "text": "Use `kubectl apply`.",
+        "heading_path": [
+          "How to change ownership of a field between the configuration file and direct imperative writers"
+        ],
+        "start_line": 976,
+        "end_line": 976
+      },
+      {
+        "type": "list_item",
+        "text": "Write directly to the live configuration without modifying the configuration file:\nfor example, use `kubectl scale`.",
+        "heading_path": [
+          "How to change ownership of a field between the configuration file and direct imperative writers"
+        ],
+        "start_line": 977,
+        "end_line": 978
+      },
+      {
+        "type": "paragraph",
+        "text": "Add the field to the configuration file. For the field, discontinue direct updates to\nthe live configuration that do not go through `kubectl apply`.",
+        "heading_path": [
+          "How to change ownership of a field between the configuration file and direct imperative writers",
+          "Changing the owner from a direct imperative writer to a configuration file"
+        ],
+        "start_line": 982,
+        "end_line": 983
+      },
+      {
+        "type": "paragraph",
+        "text": "As of Kubernetes 1.5, changing ownership of a field from a configuration file to\nan imperative writer requires manual steps:",
+        "heading_path": [
+          "How to change ownership of a field between the configuration file and direct imperative writers",
+          "Changing the owner from a configuration file to a direct imperative writer"
+        ],
+        "start_line": 987,
+        "end_line": 988
+      },
+      {
+        "type": "list_item",
+        "text": "Remove the field from the configuration file.",
+        "heading_path": [
+          "How to change ownership of a field between the configuration file and direct imperative writers",
+          "Changing the owner from a configuration file to a direct imperative writer"
+        ],
+        "start_line": 990,
+        "end_line": 990
+      },
+      {
+        "type": "list_item",
+        "text": "Remove the field from the `kubectl.kubernetes.io/last-applied-configuration` annotation on the live object.",
+        "heading_path": [
+          "How to change ownership of a field between the configuration file and direct imperative writers",
+          "Changing the owner from a configuration file to a direct imperative writer"
+        ],
+        "start_line": 991,
+        "end_line": 991
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes objects should be managed using only one method at a time.\nSwitching from one method to another is possible, but is a manual process.",
+        "heading_path": [
+          "Changing management methods"
+        ],
+        "start_line": 995,
+        "end_line": 996
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIt is OK to use imperative deletion with declarative management.\n{{< /note >}}",
+        "heading_path": [
+          "Changing management methods"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 998,
+        "end_line": 1000
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< comment >}}\nTODO(pwittrock): We need to make using imperative commands with\ndeclarative object configuration work so that it doesn't write the\nfields to the annotation, and instead.  Then add this bullet point.",
+        "heading_path": [
+          "Changing management methods"
+        ],
+        "shortcodes": [
+          {
+            "name": "comment",
+            "syntax": "angle",
+            "raw": "{{< comment >}}"
+          }
+        ],
+        "start_line": 1002,
+        "end_line": 1005
+      },
+      {
+        "type": "list_item",
+        "text": "using imperative commands with declarative configuration to manage where each manages different fields.\n{{< /comment >}}",
+        "heading_path": [
+          "Changing management methods"
+        ],
+        "shortcodes": [
+          {
+            "name": "/comment",
+            "syntax": "angle",
+            "raw": "{{< /comment >}}"
+          }
+        ],
+        "start_line": 1007,
+        "end_line": 1008
+      },
+      {
+        "type": "paragraph",
+        "text": "Migrating from imperative command management to declarative object\nconfiguration involves several manual steps:",
+        "heading_path": [
+          "Changing management methods",
+          "Migrating from imperative command management to declarative object configuration"
+        ],
+        "start_line": 1012,
+        "end_line": 1013
+      },
+      {
+        "type": "list_item",
+        "text": "Export the live object to a local configuration file:",
+        "heading_path": [
+          "Changing management methods",
+          "Migrating from imperative command management to declarative object configuration"
+        ],
+        "start_line": 1015,
+        "end_line": 1015
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get <kind>/<name> -o yaml > <kind>_<name>.yaml\n",
+        "heading_path": [
+          "Changing management methods",
+          "Migrating from imperative command management to declarative object configuration"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1017,
+        "end_line": 1019
+      },
+      {
+        "type": "list_item",
+        "text": "Manually remove the `status` field from the configuration file.",
+        "heading_path": [
+          "Changing management methods",
+          "Migrating from imperative command management to declarative object configuration"
+        ],
+        "start_line": 1021,
+        "end_line": 1021
+      },
+      {
+        "type": "list_item",
+        "text": "{{< note >}}\nThis step is optional, as `kubectl apply` does not update the status field\neven if it is present in the configuration file.\n{{< /note >}}",
+        "heading_path": [
+          "Changing management methods",
+          "Migrating from imperative command management to declarative object configuration"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 1023,
+        "end_line": 1026
+      },
+      {
+        "type": "list_item",
+        "text": "Set the `kubectl.kubernetes.io/last-applied-configuration` annotation on the object:",
+        "heading_path": [
+          "Changing management methods",
+          "Migrating from imperative command management to declarative object configuration"
+        ],
+        "start_line": 1028,
+        "end_line": 1028
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl replace --save-config -f <kind>_<name>.yaml\n",
+        "heading_path": [
+          "Changing management methods",
+          "Migrating from imperative command management to declarative object configuration"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1030,
+        "end_line": 1032
+      },
+      {
+        "type": "list_item",
+        "text": "Change processes to use `kubectl apply` for managing the object exclusively.",
+        "heading_path": [
+          "Changing management methods",
+          "Migrating from imperative command management to declarative object configuration"
+        ],
+        "start_line": 1034,
+        "end_line": 1034
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< comment >}}\nTODO(pwittrock): Why doesn't export remove the status field?  Seems like it should.\n{{< /comment >}}",
+        "heading_path": [
+          "Changing management methods",
+          "Migrating from imperative command management to declarative object configuration"
+        ],
+        "shortcodes": [
+          {
+            "name": "comment",
+            "syntax": "angle",
+            "raw": "{{< comment >}}"
+          },
+          {
+            "name": "/comment",
+            "syntax": "angle",
+            "raw": "{{< /comment >}}"
+          }
+        ],
+        "start_line": 1036,
+        "end_line": 1038
+      },
+      {
+        "type": "list_item",
+        "text": "Set the `kubectl.kubernetes.io/last-applied-configuration` annotation on the object:",
+        "heading_path": [
+          "Changing management methods",
+          "Migrating from imperative object configuration to declarative object configuration"
+        ],
+        "start_line": 1042,
+        "end_line": 1042
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl replace --save-config -f <kind>_<name>.yaml\n",
+        "heading_path": [
+          "Changing management methods",
+          "Migrating from imperative object configuration to declarative object configuration"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1044,
+        "end_line": 1046
+      },
+      {
+        "type": "list_item",
+        "text": "Change processes to use `kubectl apply` for managing the object exclusively.",
+        "heading_path": [
+          "Changing management methods",
+          "Migrating from imperative object configuration to declarative object configuration"
+        ],
+        "start_line": 1048,
+        "end_line": 1048
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< warning >}}\nUpdating selectors on controllers is strongly discouraged.\n{{< /warning >}}",
+        "heading_path": [
+          "Defining controller selectors and PodTemplate labels"
+        ],
+        "shortcodes": [
+          {
+            "name": "warning",
+            "syntax": "angle",
+            "raw": "{{< warning >}}"
+          },
+          {
+            "name": "/warning",
+            "syntax": "angle",
+            "raw": "{{< /warning >}}"
+          }
+        ],
+        "start_line": 1052,
+        "end_line": 1054
+      },
+      {
+        "type": "paragraph",
+        "text": "The recommended approach is to define a single, immutable PodTemplate label\nused only by the controller selector with no other semantic meaning.",
+        "heading_path": [
+          "Defining controller selectors and PodTemplate labels"
+        ],
+        "start_line": 1056,
+        "end_line": 1057
+      },
+      {
+        "type": "paragraph",
+        "text": "**Example:**",
+        "heading_path": [
+          "Defining controller selectors and PodTemplate labels"
+        ],
+        "start_line": 1059,
+        "end_line": 1059
+      },
+      {
+        "type": "code_block",
+        "text": "selector:\n  matchLabels:\n      controller-selector: \"apps/v1/deployment/nginx\"\ntemplate:\n  metadata:\n    labels:\n      controller-selector: \"apps/v1/deployment/nginx\"\n",
+        "heading_path": [
+          "Defining controller selectors and PodTemplate labels"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 1061,
+        "end_line": 1069
+      },
+      {
+        "type": "list_item",
+        "text": "[Managing Kubernetes Objects Using Imperative Commands](/docs/tasks/manage-kubernetes-objects/imperative-command/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 1073,
+        "end_line": 1073
+      },
+      {
+        "type": "list_item",
+        "text": "[Imperative Management of Kubernetes Objects Using Configuration Files](/docs/tasks/manage-kubernetes-objects/imperative-config/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 1074,
+        "end_line": 1074
+      },
+      {
+        "type": "list_item",
+        "text": "[Kubectl Command Reference](/docs/reference/generated/kubectl/kubectl-commands/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 1075,
+        "end_line": 1075
+      },
+      {
+        "type": "list_item",
+        "text": "[Kubernetes API Reference](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 1076,
+        "end_line": 1076
+      }
+    ]
+  }
+}

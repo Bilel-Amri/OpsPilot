@@ -1,0 +1,407 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-inject-data-application-define-environment-variable-container",
+  "topic": "define-environment-variable-container",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/inject-data-application/define-environment-variable-container.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/inject-data-application/define-environment-variable-container.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/inject-data-application/define-environment-variable-container.md",
+  "git_blob_sha": "bfa444b5bb8f375eb39e7284a5a016c79a69652f",
+  "size_bytes": 4507,
+  "retrieved_at_utc": "2026-11-20T21:56:25+00:00",
+  "sha256": "5fe30c5e7d5d24db4a783e92e5b7acfafd91c638ffc46501b16d8b26003c209a",
+  "front_matter": {
+    "title": "Define Environment Variables for a Container",
+    "content_type": "task",
+    "weight": 20
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Define Environment Variables for a Container",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "level": 2,
+        "text": "Define an environment variable for a container",
+        "raw_text": "Define an environment variable for a container",
+        "heading_path": [
+          "Define an environment variable for a container"
+        ],
+        "start_line": 18,
+        "end_line": 18
+      },
+      {
+        "level": 2,
+        "text": "Using environment variables inside of your config",
+        "raw_text": "Using environment variables inside of your config",
+        "heading_path": [
+          "Using environment variables inside of your config"
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 131,
+        "end_line": 131
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to define environment variables for a container\nin a Kubernetes Pod.",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 10
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "type": "paragraph",
+        "text": "When you create a Pod, you can set environment variables for the containers\nthat run in the Pod. To set environment variables, include the `env` or\n`envFrom` field in the configuration file.",
+        "heading_path": [
+          "Define an environment variable for a container"
+        ],
+        "start_line": 20,
+        "end_line": 22
+      },
+      {
+        "type": "paragraph",
+        "text": "The `env` and `envFrom` fields have different effects.",
+        "heading_path": [
+          "Define an environment variable for a container"
+        ],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "`env`\n: allows you to set environment variables for a container, specifying a value directly for each variable that you name.",
+        "heading_path": [
+          "Define an environment variable for a container"
+        ],
+        "start_line": 26,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "`envFrom`\n: allows you to set environment variables for a container by referencing either a ConfigMap or a Secret.\n When you use `envFrom`, all the key-value pairs in the referenced ConfigMap or Secret\n are set as environment variables for the container.\n You can also specify a common prefix string.",
+        "heading_path": [
+          "Define an environment variable for a container"
+        ],
+        "start_line": 29,
+        "end_line": 33
+      },
+      {
+        "type": "paragraph",
+        "text": "You can read more about [ConfigMap](/docs/tasks/configure-pod-container/configure-pod-configmap/#configure-all-key-value-pairs-in-a-configmap-as-container-environment-variables)\nand [Secret](/docs/tasks/inject-data-application/distribute-credentials-secure/#configure-all-key-value-pairs-in-a-secret-as-container-environment-variables).",
+        "heading_path": [
+          "Define an environment variable for a container"
+        ],
+        "start_line": 35,
+        "end_line": 36
+      },
+      {
+        "type": "paragraph",
+        "text": "This page explains how to use `env`.",
+        "heading_path": [
+          "Define an environment variable for a container"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "In this exercise, you create a Pod that runs one container. The configuration\nfile for the Pod defines an environment variable with name `DEMO_GREETING` and\nvalue `\"Hello from the environment\"`. Here is the configuration manifest for the\nPod:",
+        "heading_path": [
+          "Define an environment variable for a container"
+        ],
+        "start_line": 40,
+        "end_line": 43
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/inject/envars.yaml\" %}}",
+        "heading_path": [
+          "Define an environment variable for a container"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/inject/envars.yaml\" %}}"
+          }
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "type": "list_item",
+        "text": "Create a Pod based on that manifest:",
+        "heading_path": [
+          "Define an environment variable for a container"
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/inject/envars.yaml\n",
+        "heading_path": [
+          "Define an environment variable for a container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 49,
+        "end_line": 51
+      },
+      {
+        "type": "list_item",
+        "text": "List the running Pods:",
+        "heading_path": [
+          "Define an environment variable for a container"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l purpose=demonstrate-envars\n",
+        "heading_path": [
+          "Define an environment variable for a container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 55,
+        "end_line": 57
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to:",
+        "heading_path": [
+          "Define an environment variable for a container"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "type": "code_block",
+        "text": "NAME            READY     STATUS    RESTARTS   AGE\nenvar-demo      1/1       Running   0          9s\n",
+        "heading_path": [
+          "Define an environment variable for a container"
+        ],
+        "info": "",
+        "start_line": 61,
+        "end_line": 64
+      },
+      {
+        "type": "list_item",
+        "text": "List the Pod's container environment variables:",
+        "heading_path": [
+          "Define an environment variable for a container"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec envar-demo -- printenv\n",
+        "heading_path": [
+          "Define an environment variable for a container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 68,
+        "end_line": 70
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Define an environment variable for a container"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "type": "code_block",
+        "text": "NODE_VERSION=4.4.2\nEXAMPLE_SERVICE_PORT_8080_TCP_ADDR=10.3.245.237\nHOSTNAME=envar-demo\n...\nDEMO_GREETING=Hello from the environment\nDEMO_FAREWELL=Such a sweet sorrow\n",
+        "heading_path": [
+          "Define an environment variable for a container"
+        ],
+        "info": "",
+        "start_line": 74,
+        "end_line": 81
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe environment variables set using the `env` or `envFrom` field\noverride any environment variables specified in the container image.\n{{< /note >}}",
+        "heading_path": [
+          "Define an environment variable for a container"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 83,
+        "end_line": 86
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nEnvironment variables may reference each other, however ordering is important.\nVariables making use of others defined in the same context must come later in\nthe list. Similarly, avoid circular references.\n{{< /note >}}",
+        "heading_path": [
+          "Define an environment variable for a container"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 88,
+        "end_line": 92
+      },
+      {
+        "type": "paragraph",
+        "text": "Environment variables that you define in a Pod's configuration under \n`.spec.containers[*].env[*]` can be used elsewhere in the configuration, for \nexample in commands and arguments that you set for the Pod's containers.\nIn the example configuration below, the `GREETING`, `HONORIFIC`, and\n`NAME` environment variables are set to `Warm greetings to`, `The Most\nHonorable`, and `Kubernetes`, respectively. The environment variable \n`MESSAGE` combines the set of all these environment variables and then uses it \nas a CLI argument passed to the `env-print-demo` container.",
+        "heading_path": [
+          "Using environment variables inside of your config"
+        ],
+        "start_line": 96,
+        "end_line": 103
+      },
+      {
+        "type": "paragraph",
+        "text": "Environment variable names may consist of any [printable ASCII characters](https://www.ascii-code.com/characters/printable-characters) except '='.",
+        "heading_path": [
+          "Using environment variables inside of your config"
+        ],
+        "start_line": 105,
+        "end_line": 105
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: print-greeting\nspec:\n  containers:\n  - name: env-print-demo\n    image: bash\n    env:\n    - name: GREETING\n      value: \"Warm greetings to\"\n    - name: HONORIFIC\n      value: \"The Most Honorable\"\n    - name: NAME\n      value: \"Kubernetes\"\n    - name: MESSAGE\n      value: \"$(GREETING) $(HONORIFIC) $(NAME)\"\n    command: [\"echo\"]\n    args: [\"$(MESSAGE)\"]\n",
+        "heading_path": [
+          "Using environment variables inside of your config"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 107,
+        "end_line": 127
+      },
+      {
+        "type": "paragraph",
+        "text": "Upon creation, the command `echo Warm greetings to The Most Honorable Kubernetes` is run on the container.",
+        "heading_path": [
+          "Using environment variables inside of your config"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [environment variables](/docs/tasks/inject-data-application/environment-variable-expose-pod-information/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about [using secrets as environment variables](/docs/concepts/configuration/secret/#using-secrets-as-environment-variables).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 134,
+        "end_line": 134
+      },
+      {
+        "type": "list_item",
+        "text": "See [EnvVarSource](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#envvarsource-v1-core).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 135,
+        "end_line": 135
+      }
+    ]
+  }
+}

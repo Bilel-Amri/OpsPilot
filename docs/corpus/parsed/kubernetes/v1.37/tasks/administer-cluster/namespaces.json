@@ -1,0 +1,1149 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-administer-cluster-namespaces",
+  "topic": "namespaces",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/administer-cluster/namespaces.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/administer-cluster/namespaces.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/administer-cluster/namespaces.md",
+  "git_blob_sha": "af058285fdb2b3d654d8ea8223c46d6cfe517d1b",
+  "size_bytes": 11688,
+  "retrieved_at_utc": "2026-11-20T21:58:41+00:00",
+  "sha256": "073cf22a6a046078ef3dc7a02bf7d2ffee633315f40266d894e05098b3065b7f",
+  "front_matter": {
+    "reviewers": [
+      "derekwaynecarr",
+      "janetkuo"
+    ],
+    "title": "Share a Cluster with Namespaces",
+    "content_type": "task",
+    "weight": 340
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 8
+  },
+  "title": "Share a Cluster with Namespaces",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "level": 2,
+        "text": "Viewing namespaces",
+        "raw_text": "Viewing namespaces",
+        "heading_path": [
+          "Viewing namespaces"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "level": 2,
+        "text": "Creating a new namespace",
+        "raw_text": "Creating a new namespace",
+        "heading_path": [
+          "Creating a new namespace"
+        ],
+        "start_line": 91,
+        "end_line": 91
+      },
+      {
+        "level": 2,
+        "text": "Deleting a namespace",
+        "raw_text": "Deleting a namespace",
+        "heading_path": [
+          "Deleting a namespace"
+        ],
+        "start_line": 127,
+        "end_line": 127
+      },
+      {
+        "level": 2,
+        "text": "Subdividing your cluster using Kubernetes namespaces",
+        "raw_text": "Subdividing your cluster using Kubernetes namespaces",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces"
+        ],
+        "start_line": 141,
+        "end_line": 141
+      },
+      {
+        "level": 3,
+        "text": "Create new namespaces",
+        "raw_text": "Create new namespaces",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create new namespaces"
+        ],
+        "start_line": 156,
+        "end_line": 156
+      },
+      {
+        "level": 3,
+        "text": "Create pods in each namespace",
+        "raw_text": "Create pods in each namespace",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create pods in each namespace"
+        ],
+        "start_line": 200,
+        "end_line": 200
+      },
+      {
+        "level": 2,
+        "text": "Understanding the motivation for using namespaces",
+        "raw_text": "Understanding the motivation for using namespaces",
+        "heading_path": [
+          "Understanding the motivation for using namespaces"
+        ],
+        "start_line": 277,
+        "end_line": 277
+      },
+      {
+        "level": 2,
+        "text": "Understanding namespaces and DNS",
+        "raw_text": "Understanding namespaces and DNS",
+        "heading_path": [
+          "Understanding namespaces and DNS"
+        ],
+        "start_line": 316,
+        "end_line": 316
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 326,
+        "end_line": 326
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to view, work in, and delete {{< glossary_tooltip text=\"namespaces\" term_id=\"namespace\" >}}.\nThe page also shows how to use Kubernetes namespaces to subdivide your cluster.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"namespaces\" term_id=\"namespace\" >}}"
+          }
+        ],
+        "start_line": 11,
+        "end_line": 12
+      },
+      {
+        "type": "list_item",
+        "text": "Have an [existing Kubernetes cluster](/docs/setup/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "type": "list_item",
+        "text": "You have a basic understanding of Kubernetes {{< glossary_tooltip text=\"Pods\" term_id=\"pod\" >}},\n{{< glossary_tooltip term_id=\"service\" text=\"Services\" >}}, and\n{{< glossary_tooltip text=\"Deployments\" term_id=\"deployment\" >}}.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Pods\" term_id=\"pod\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"service\" text=\"Services\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Deployments\" term_id=\"deployment\" >}}"
+          }
+        ],
+        "start_line": 17,
+        "end_line": 19
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "List the current namespaces in a cluster using:",
+        "heading_path": [
+          "Viewing namespaces"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get namespaces\n",
+        "heading_path": [
+          "Viewing namespaces"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 27,
+        "end_line": 29
+      },
+      {
+        "type": "code_block",
+        "text": "NAME              STATUS   AGE\ndefault           Active   11d\nkube-node-lease   Active   11d\nkube-public       Active   11d\nkube-system       Active   11d\n",
+        "heading_path": [
+          "Viewing namespaces"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 30,
+        "end_line": 36
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes starts with four initial namespaces:",
+        "heading_path": [
+          "Viewing namespaces"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "`default` The default namespace for objects with no other namespace",
+        "heading_path": [
+          "Viewing namespaces"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "list_item",
+        "text": "`kube-node-lease` This namespace holds [Lease](/docs/concepts/architecture/leases/) objects associated with each node. Node leases allow the kubelet to send [heartbeats](/docs/concepts/architecture/nodes/#heartbeats) so that the control plane can detect node failure.",
+        "heading_path": [
+          "Viewing namespaces"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "list_item",
+        "text": "`kube-public` This namespace is created automatically and is readable by all users\n(including those not authenticated). This namespace is mostly reserved for cluster usage,\nin case that some resources should be visible and readable publicly throughout the whole cluster.\nThe public aspect of this namespace is only a convention, not a requirement.",
+        "heading_path": [
+          "Viewing namespaces"
+        ],
+        "start_line": 42,
+        "end_line": 45
+      },
+      {
+        "type": "list_item",
+        "text": "`kube-system` The namespace for objects created by the Kubernetes system",
+        "heading_path": [
+          "Viewing namespaces"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also get the summary of a specific namespace using:",
+        "heading_path": [
+          "Viewing namespaces"
+        ],
+        "start_line": 48,
+        "end_line": 48
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get namespaces <name>\n",
+        "heading_path": [
+          "Viewing namespaces"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 50,
+        "end_line": 52
+      },
+      {
+        "type": "paragraph",
+        "text": "Or you can get detailed information with:",
+        "heading_path": [
+          "Viewing namespaces"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe namespaces <name>\n",
+        "heading_path": [
+          "Viewing namespaces"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 56,
+        "end_line": 58
+      },
+      {
+        "type": "code_block",
+        "text": "Name:           default\nLabels:         <none>\nAnnotations:    <none>\nStatus:         Active\n\nNo resource quota.\n\nResource Limits\n Type       Resource    Min Max Default\n ----               --------    --- --- ---\n Container          cpu         -   -   100m\n",
+        "heading_path": [
+          "Viewing namespaces"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 59,
+        "end_line": 71
+      },
+      {
+        "type": "paragraph",
+        "text": "Note that these details show both resource quota (if present) as well as resource limit ranges.",
+        "heading_path": [
+          "Viewing namespaces"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "Resource quota tracks aggregate usage of resources in the Namespace and allows cluster operators\nto define *Hard* resource usage limits that a Namespace may consume.",
+        "heading_path": [
+          "Viewing namespaces"
+        ],
+        "start_line": 75,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "A limit range defines min/max constraints on the amount of resources a single entity can consume in\na Namespace.",
+        "heading_path": [
+          "Viewing namespaces"
+        ],
+        "start_line": 78,
+        "end_line": 79
+      },
+      {
+        "type": "paragraph",
+        "text": "See [Admission control: Limit Range](https://git.k8s.io/design-proposals-archive/resource-management/admission_control_limit_range.md)",
+        "heading_path": [
+          "Viewing namespaces"
+        ],
+        "start_line": 81,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "A namespace can be in one of two phases:",
+        "heading_path": [
+          "Viewing namespaces"
+        ],
+        "start_line": 83,
+        "end_line": 83
+      },
+      {
+        "type": "list_item",
+        "text": "`Active` the namespace is in use",
+        "heading_path": [
+          "Viewing namespaces"
+        ],
+        "start_line": 85,
+        "end_line": 85
+      },
+      {
+        "type": "list_item",
+        "text": "`Terminating` the namespace is being deleted, and cannot be used for new objects",
+        "heading_path": [
+          "Viewing namespaces"
+        ],
+        "start_line": 86,
+        "end_line": 86
+      },
+      {
+        "type": "paragraph",
+        "text": "For more details, see [Namespace](/docs/reference/kubernetes-api/cluster-resources/namespace-v1/)\nin the API reference.",
+        "heading_path": [
+          "Viewing namespaces"
+        ],
+        "start_line": 88,
+        "end_line": 89
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nAvoid creating namespace with prefix `kube-`, since it is reserved for Kubernetes system namespaces.\n{{< /note >}}",
+        "heading_path": [
+          "Creating a new namespace"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 93,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a new YAML file called `my-namespace.yaml` with the contents:",
+        "heading_path": [
+          "Creating a new namespace"
+        ],
+        "start_line": 97,
+        "end_line": 97
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Namespace\nmetadata:\n  name: <insert-namespace-name-here>\n",
+        "heading_path": [
+          "Creating a new namespace"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 99,
+        "end_line": 104
+      },
+      {
+        "type": "paragraph",
+        "text": "Then run:",
+        "heading_path": [
+          "Creating a new namespace"
+        ],
+        "start_line": 105,
+        "end_line": 105
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create -f ./my-namespace.yaml\n",
+        "heading_path": [
+          "Creating a new namespace"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 107,
+        "end_line": 109
+      },
+      {
+        "type": "paragraph",
+        "text": "Alternatively, you can create namespace using below command:",
+        "heading_path": [
+          "Creating a new namespace"
+        ],
+        "start_line": 111,
+        "end_line": 111
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create namespace <insert-namespace-name-here>\n",
+        "heading_path": [
+          "Creating a new namespace"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 113,
+        "end_line": 115
+      },
+      {
+        "type": "paragraph",
+        "text": "The name of your namespace must be a valid\n[DNS label](/docs/concepts/overview/working-with-objects/names#dns-label-names).",
+        "heading_path": [
+          "Creating a new namespace"
+        ],
+        "start_line": 117,
+        "end_line": 118
+      },
+      {
+        "type": "paragraph",
+        "text": "There is an optional field `finalizers`, which allows observables to purge resources whenever the\nnamespace is deleted. Keep in mind that if you specify a nonexistent finalizer, the namespace will\nbe created but will get stuck in the `Terminating` state if the user tries to delete it.",
+        "heading_path": [
+          "Creating a new namespace"
+        ],
+        "start_line": 120,
+        "end_line": 122
+      },
+      {
+        "type": "paragraph",
+        "text": "More information on `finalizers` can be found in the namespace\n[design doc](https://git.k8s.io/design-proposals-archive/architecture/namespaces.md#finalizers).",
+        "heading_path": [
+          "Creating a new namespace"
+        ],
+        "start_line": 124,
+        "end_line": 125
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete a namespace with",
+        "heading_path": [
+          "Deleting a namespace"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete namespaces <insert-some-namespace-name>\n",
+        "heading_path": [
+          "Deleting a namespace"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 131,
+        "end_line": 133
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< warning >}}\nThis deletes _everything_ under the namespace!\n{{< /warning >}}",
+        "heading_path": [
+          "Deleting a namespace"
+        ],
+        "shortcodes": [
+          {
+            "name": "warning",
+            "syntax": "angle",
+            "raw": "{{< warning >}}"
+          },
+          {
+            "name": "/warning",
+            "syntax": "angle",
+            "raw": "{{< /warning >}}"
+          }
+        ],
+        "start_line": 135,
+        "end_line": 137
+      },
+      {
+        "type": "paragraph",
+        "text": "This delete is asynchronous, so for a time you will see the namespace in the `Terminating` state.",
+        "heading_path": [
+          "Deleting a namespace"
+        ],
+        "start_line": 139,
+        "end_line": 139
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, a Kubernetes cluster will instantiate a default namespace when provisioning the\ncluster to hold the default set of Pods, Services, and Deployments used by the cluster.",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces"
+        ],
+        "start_line": 143,
+        "end_line": 144
+      },
+      {
+        "type": "paragraph",
+        "text": "Assuming you have a fresh cluster, you can introspect the available namespaces by doing the following:",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces"
+        ],
+        "start_line": 146,
+        "end_line": 146
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get namespaces\n",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 148,
+        "end_line": 150
+      },
+      {
+        "type": "code_block",
+        "text": "NAME      STATUS    AGE\ndefault   Active    13m\n",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 151,
+        "end_line": 154
+      },
+      {
+        "type": "paragraph",
+        "text": "For this exercise, you create two additional Kubernetes namespaces to hold your content.",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create new namespaces"
+        ],
+        "start_line": 158,
+        "end_line": 158
+      },
+      {
+        "type": "paragraph",
+        "text": "In a scenario where an organization is using a shared Kubernetes cluster for development and\nproduction use cases:",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create new namespaces"
+        ],
+        "start_line": 160,
+        "end_line": 161
+      },
+      {
+        "type": "list_item",
+        "text": "The development team would like to maintain a space in the cluster where they can get a view on\nthe list of Pods, Services, and Deployments they use to build and run their application.\nIn this space, Kubernetes resources come and go, and the restrictions on who can or cannot modify\nresources are relaxed to enable agile development.",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create new namespaces"
+        ],
+        "start_line": 163,
+        "end_line": 166
+      },
+      {
+        "type": "list_item",
+        "text": "The operations team would like to maintain a space in the cluster where they can enforce strict\nprocedures on who can or cannot manipulate the set of Pods, Services, and Deployments that run\nthe production site.",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create new namespaces"
+        ],
+        "start_line": 168,
+        "end_line": 170
+      },
+      {
+        "type": "paragraph",
+        "text": "One pattern this organization could follow is to partition the Kubernetes cluster into two\nnamespaces: `development` and `production`. Create two new namespaces to hold your work.",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create new namespaces"
+        ],
+        "start_line": 172,
+        "end_line": 173
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the `development` namespace using kubectl:",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create new namespaces"
+        ],
+        "start_line": 175,
+        "end_line": 175
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create -f https://k8s.io/examples/admin/namespace-dev.json\n",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create new namespaces"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 177,
+        "end_line": 179
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the `production` namespace using kubectl:",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create new namespaces"
+        ],
+        "start_line": 181,
+        "end_line": 181
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create -f https://k8s.io/examples/admin/namespace-prod.json\n",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create new namespaces"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 183,
+        "end_line": 185
+      },
+      {
+        "type": "paragraph",
+        "text": "To be sure things are right, list all of the namespaces in the cluster.",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create new namespaces"
+        ],
+        "start_line": 187,
+        "end_line": 187
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get namespaces --show-labels\n",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create new namespaces"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 189,
+        "end_line": 191
+      },
+      {
+        "type": "code_block",
+        "text": "NAME          STATUS    AGE       LABELS\ndefault       Active    32m       <none>\ndevelopment   Active    29s       name=development\nproduction    Active    23s       name=production\n",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create new namespaces"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 193,
+        "end_line": 198
+      },
+      {
+        "type": "paragraph",
+        "text": "A Kubernetes namespace provides the scope for Pods, Services, and Deployments in the cluster.\nUsers interacting with one namespace do not see the content in another namespace.\nTo demonstrate this, create a Deployment and Pods in the `development` namespace.",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create pods in each namespace"
+        ],
+        "start_line": 202,
+        "end_line": 204
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create deployment snowflake \\\n  --image=registry.k8s.io/serve_hostname \\\n  -n=development --replicas=2\n",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create pods in each namespace"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 206,
+        "end_line": 210
+      },
+      {
+        "type": "paragraph",
+        "text": "You created a deployment whose replica size is 2 that is running the pod called `snowflake`\nwith a basic container that serves the hostname.",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create pods in each namespace"
+        ],
+        "start_line": 212,
+        "end_line": 213
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deployment -n=development\n",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create pods in each namespace"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 215,
+        "end_line": 217
+      },
+      {
+        "type": "code_block",
+        "text": "NAME         READY   UP-TO-DATE   AVAILABLE   AGE\nsnowflake    2/2     2            2           2m\n",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create pods in each namespace"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 218,
+        "end_line": 221
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l app=snowflake -n=development\n",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create pods in each namespace"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 223,
+        "end_line": 225
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                         READY     STATUS    RESTARTS   AGE\nsnowflake-3968820950-9dgr8   1/1       Running   0          2m\nsnowflake-3968820950-vgc4n   1/1       Running   0          2m\n",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create pods in each namespace"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 226,
+        "end_line": 230
+      },
+      {
+        "type": "paragraph",
+        "text": "This demonstrates that developers are able to do what they want, and they do not have to worry about\naffecting content in the `production` namespace.",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create pods in each namespace"
+        ],
+        "start_line": 232,
+        "end_line": 233
+      },
+      {
+        "type": "paragraph",
+        "text": "Switch to the `production` namespace and show how resources in one namespace are hidden from\nthe other. The `production` namespace should be empty, and the following commands should return nothing.",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create pods in each namespace"
+        ],
+        "start_line": 235,
+        "end_line": 236
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deployment -n=production\nkubectl get pods -n=production\n",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create pods in each namespace"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 238,
+        "end_line": 241
+      },
+      {
+        "type": "paragraph",
+        "text": "Create some pods in the `production` namespace.",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create pods in each namespace"
+        ],
+        "start_line": 243,
+        "end_line": 243
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create deployment cattle --image=registry.k8s.io/serve_hostname -n=production\nkubectl scale deployment cattle --replicas=5 -n=production\n\nkubectl get deployment -n=production\n",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create pods in each namespace"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 245,
+        "end_line": 250
+      },
+      {
+        "type": "code_block",
+        "text": "NAME         READY   UP-TO-DATE   AVAILABLE   AGE\ncattle       5/5     5            5           10s\n",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create pods in each namespace"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 252,
+        "end_line": 255
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l app=cattle -n=production\n",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create pods in each namespace"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 257,
+        "end_line": 259
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                      READY     STATUS    RESTARTS   AGE\ncattle-2263376956-41xy6   1/1       Running   0          34s\ncattle-2263376956-kw466   1/1       Running   0          34s\ncattle-2263376956-n4v97   1/1       Running   0          34s\ncattle-2263376956-p5p3i   1/1       Running   0          34s\ncattle-2263376956-sxpth   1/1       Running   0          34s\n",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create pods in each namespace"
+        ],
+        "info": "console",
+        "language": "console",
+        "start_line": 260,
+        "end_line": 267
+      },
+      {
+        "type": "paragraph",
+        "text": "At this point, it should be clear that the resources users create in one namespace are hidden from\nthe other namespace.",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create pods in each namespace"
+        ],
+        "start_line": 269,
+        "end_line": 270
+      },
+      {
+        "type": "paragraph",
+        "text": "As the policy support in Kubernetes evolves, this scenario extends to show how you can provide different\nauthorization rules for each namespace.",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create pods in each namespace"
+        ],
+        "start_line": 272,
+        "end_line": 273
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- discussion -->\n",
+        "heading_path": [
+          "Subdividing your cluster using Kubernetes namespaces",
+          "Create pods in each namespace"
+        ],
+        "start_line": 275,
+        "end_line": 275
+      },
+      {
+        "type": "paragraph",
+        "text": "A single cluster should be able to satisfy the needs of multiple users or groups of users\n(henceforth in this document a _user community_).",
+        "heading_path": [
+          "Understanding the motivation for using namespaces"
+        ],
+        "start_line": 279,
+        "end_line": 280
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes _namespaces_ help different projects, teams, or customers to share a Kubernetes cluster.",
+        "heading_path": [
+          "Understanding the motivation for using namespaces"
+        ],
+        "start_line": 282,
+        "end_line": 282
+      },
+      {
+        "type": "paragraph",
+        "text": "It does this by providing the following:",
+        "heading_path": [
+          "Understanding the motivation for using namespaces"
+        ],
+        "start_line": 284,
+        "end_line": 284
+      },
+      {
+        "type": "list_item",
+        "text": "A scope for [names](/docs/concepts/overview/working-with-objects/names/).",
+        "heading_path": [
+          "Understanding the motivation for using namespaces"
+        ],
+        "start_line": 286,
+        "end_line": 286
+      },
+      {
+        "type": "list_item",
+        "text": "A mechanism to attach authorization and policy to a subsection of the cluster.",
+        "heading_path": [
+          "Understanding the motivation for using namespaces"
+        ],
+        "start_line": 287,
+        "end_line": 287
+      },
+      {
+        "type": "paragraph",
+        "text": "Use of multiple namespaces is optional.",
+        "heading_path": [
+          "Understanding the motivation for using namespaces"
+        ],
+        "start_line": 289,
+        "end_line": 289
+      },
+      {
+        "type": "paragraph",
+        "text": "Each user community wants to be able to work in isolation from other communities.\nEach user community has its own:",
+        "heading_path": [
+          "Understanding the motivation for using namespaces"
+        ],
+        "start_line": 291,
+        "end_line": 292
+      },
+      {
+        "type": "list_item",
+        "text": "resources (pods, services, replication controllers, etc.)",
+        "heading_path": [
+          "Understanding the motivation for using namespaces"
+        ],
+        "start_line": 294,
+        "end_line": 294
+      },
+      {
+        "type": "list_item",
+        "text": "policies (who can or cannot perform actions in their community)",
+        "heading_path": [
+          "Understanding the motivation for using namespaces"
+        ],
+        "start_line": 295,
+        "end_line": 295
+      },
+      {
+        "type": "list_item",
+        "text": "constraints (this community is allowed this much quota, etc.)",
+        "heading_path": [
+          "Understanding the motivation for using namespaces"
+        ],
+        "start_line": 296,
+        "end_line": 296
+      },
+      {
+        "type": "paragraph",
+        "text": "A cluster operator may create a Namespace for each unique user community.",
+        "heading_path": [
+          "Understanding the motivation for using namespaces"
+        ],
+        "start_line": 298,
+        "end_line": 298
+      },
+      {
+        "type": "paragraph",
+        "text": "The Namespace provides a unique scope for:",
+        "heading_path": [
+          "Understanding the motivation for using namespaces"
+        ],
+        "start_line": 300,
+        "end_line": 300
+      },
+      {
+        "type": "list_item",
+        "text": "named resources (to avoid basic naming collisions)",
+        "heading_path": [
+          "Understanding the motivation for using namespaces"
+        ],
+        "start_line": 302,
+        "end_line": 302
+      },
+      {
+        "type": "list_item",
+        "text": "delegated management authority to trusted users",
+        "heading_path": [
+          "Understanding the motivation for using namespaces"
+        ],
+        "start_line": 303,
+        "end_line": 303
+      },
+      {
+        "type": "list_item",
+        "text": "ability to limit community resource consumption",
+        "heading_path": [
+          "Understanding the motivation for using namespaces"
+        ],
+        "start_line": 304,
+        "end_line": 304
+      },
+      {
+        "type": "paragraph",
+        "text": "Use cases include:",
+        "heading_path": [
+          "Understanding the motivation for using namespaces"
+        ],
+        "start_line": 306,
+        "end_line": 306
+      },
+      {
+        "type": "list_item",
+        "text": "As a cluster operator, I want to support multiple user communities on a single cluster.",
+        "heading_path": [
+          "Understanding the motivation for using namespaces"
+        ],
+        "start_line": 308,
+        "end_line": 308
+      },
+      {
+        "type": "list_item",
+        "text": "As a cluster operator, I want to delegate authority to partitions of the cluster to trusted\nusers in those communities.",
+        "heading_path": [
+          "Understanding the motivation for using namespaces"
+        ],
+        "start_line": 309,
+        "end_line": 310
+      },
+      {
+        "type": "list_item",
+        "text": "As a cluster operator, I want to limit the amount of resources each community can consume in\norder to limit the impact to other communities using the cluster.",
+        "heading_path": [
+          "Understanding the motivation for using namespaces"
+        ],
+        "start_line": 311,
+        "end_line": 312
+      },
+      {
+        "type": "list_item",
+        "text": "As a cluster user, I want to interact with resources that are pertinent to my user community in\nisolation of what other user communities are doing on the cluster.",
+        "heading_path": [
+          "Understanding the motivation for using namespaces"
+        ],
+        "start_line": 313,
+        "end_line": 314
+      },
+      {
+        "type": "paragraph",
+        "text": "When you create a [Service](/docs/concepts/services-networking/service/), it creates a corresponding\n[DNS entry](/docs/concepts/services-networking/dns-pod-service/).\nThis entry is of the form `<service-name>.<namespace-name>.svc.cluster.local`, which means\nthat if a container uses `<service-name>` it will resolve to the service which\nis local to a namespace.  This is useful for using the same configuration across\nmultiple namespaces such as Development, Staging and Production.  If you want to reach\nacross namespaces, you need to use the fully qualified domain name (FQDN).",
+        "heading_path": [
+          "Understanding namespaces and DNS"
+        ],
+        "start_line": 318,
+        "end_line": 324
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [setting the namespace preference](/docs/concepts/overview/working-with-objects/namespaces/#setting-the-namespace-preference).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 328,
+        "end_line": 328
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [setting the namespace for a request](/docs/concepts/overview/working-with-objects/namespaces/#setting-the-namespace-for-a-request)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 329,
+        "end_line": 329
+      },
+      {
+        "type": "list_item",
+        "text": "See [namespaces design](https://git.k8s.io/design-proposals-archive/architecture/namespaces.md).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 330,
+        "end_line": 330
+      }
+    ]
+  }
+}

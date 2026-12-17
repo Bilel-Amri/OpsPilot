@@ -1,0 +1,762 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-services-networking-endpoint-slices",
+  "topic": "endpoint-slices",
+  "domain_ids": [
+    "networking-and-services"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/services-networking/endpoint-slices.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/services-networking/endpoint-slices.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/services-networking/endpoint-slices.md",
+  "git_blob_sha": "01d1a4747f7796d597c051a42a2d58ae88baef35",
+  "size_bytes": 9802,
+  "retrieved_at_utc": "2026-11-20T21:57:42+00:00",
+  "sha256": "3728dde021155cb37ae1da6a9a9e0c8d02bbe8568fceb24fe0b40bc6e16c9caf",
+  "front_matter": {
+    "reviewers": [
+      "freehan"
+    ],
+    "title": "EndpointSlices",
+    "api_metadata": [
+      {
+        "apiVersion": "discovery.k8s.io/v1",
+        "kind": "EndpointSlice"
+      }
+    ],
+    "content_type": "concept",
+    "weight": 60,
+    "description": "The EndpointSlice API is the mechanism that Kubernetes uses to let your Service scale to handle large numbers of backends, and allows the cluster to update its list of healthy backends efficiently."
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 14
+  },
+  "title": "EndpointSlices",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "EndpointSlice API",
+        "raw_text": "EndpointSlice API {#endpointslice-resource}",
+        "heading_path": [
+          "EndpointSlice API"
+        ],
+        "anchor_id": "endpointslice-resource",
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "level": 3,
+        "text": "Address types",
+        "raw_text": "Address types",
+        "heading_path": [
+          "EndpointSlice API",
+          "Address types"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "level": 3,
+        "text": "Conditions",
+        "raw_text": "Conditions",
+        "heading_path": [
+          "EndpointSlice API",
+          "Conditions"
+        ],
+        "start_line": 83,
+        "end_line": 83
+      },
+      {
+        "level": 4,
+        "text": "Serving",
+        "raw_text": "Serving",
+        "heading_path": [
+          "EndpointSlice API",
+          "Conditions",
+          "Serving"
+        ],
+        "start_line": 88,
+        "end_line": 88
+      },
+      {
+        "level": 4,
+        "text": "Terminating",
+        "raw_text": "Terminating",
+        "heading_path": [
+          "EndpointSlice API",
+          "Conditions",
+          "Terminating"
+        ],
+        "start_line": 96,
+        "end_line": 96
+      },
+      {
+        "level": 4,
+        "text": "Ready",
+        "raw_text": "Ready",
+        "heading_path": [
+          "EndpointSlice API",
+          "Conditions",
+          "Ready"
+        ],
+        "start_line": 111,
+        "end_line": 111
+      },
+      {
+        "level": 3,
+        "text": "Topology information",
+        "raw_text": "Topology information {#topology}",
+        "heading_path": [
+          "EndpointSlice API",
+          "Topology information"
+        ],
+        "anchor_id": "topology",
+        "start_line": 118,
+        "end_line": 118
+      },
+      {
+        "level": 3,
+        "text": "Management",
+        "raw_text": "Management",
+        "heading_path": [
+          "EndpointSlice API",
+          "Management"
+        ],
+        "start_line": 128,
+        "end_line": 128
+      },
+      {
+        "level": 3,
+        "text": "Ownership",
+        "raw_text": "Ownership",
+        "heading_path": [
+          "EndpointSlice API",
+          "Ownership"
+        ],
+        "start_line": 145,
+        "end_line": 145
+      },
+      {
+        "level": 3,
+        "text": "Distribution of EndpointSlices",
+        "raw_text": "Distribution of EndpointSlices",
+        "heading_path": [
+          "EndpointSlice API",
+          "Distribution of EndpointSlices"
+        ],
+        "start_line": 152,
+        "end_line": 152
+      },
+      {
+        "level": 3,
+        "text": "Duplicate endpoints",
+        "raw_text": "Duplicate endpoints",
+        "heading_path": [
+          "EndpointSlice API",
+          "Duplicate endpoints"
+        ],
+        "start_line": 189,
+        "end_line": 189
+      },
+      {
+        "level": 3,
+        "text": "EndpointSlice mirroring",
+        "raw_text": "EndpointSlice mirroring",
+        "heading_path": [
+          "EndpointSlice API",
+          "EndpointSlice mirroring"
+        ],
+        "start_line": 205,
+        "end_line": 205
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 236,
+        "end_line": 236
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.21\" state=\"stable\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.21\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< glossary_definition term_id=\"endpoint-slice\" length=\"short\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_definition",
+            "syntax": "angle",
+            "raw": "{{< glossary_definition term_id=\"endpoint-slice\" length=\"short\" >}}"
+          }
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "paragraph",
+        "text": "In Kubernetes, an EndpointSlice contains references to a set of network\nendpoints. The control plane automatically creates EndpointSlices\nfor any Kubernetes Service that has a {{< glossary_tooltip text=\"selector\"\nterm_id=\"selector\" >}} specified. These EndpointSlices include\nreferences to all the Pods that match the Service selector. EndpointSlices group\nnetwork endpoints together by unique combinations of IP family, protocol,\nport number, and Service name.\nThe name of a EndpointSlice object must be a valid\n[DNS subdomain name](/docs/concepts/overview/working-with-objects/names#dns-subdomain-names).",
+        "heading_path": [
+          "EndpointSlice API"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"selector\"\nterm_id=\"selector\" >}}"
+          }
+        ],
+        "start_line": 27,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "As an example, here's a sample EndpointSlice object, that's owned by the `example`\nKubernetes Service.",
+        "heading_path": [
+          "EndpointSlice API"
+        ],
+        "start_line": 37,
+        "end_line": 38
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: example-abc\n  labels:\n    kubernetes.io/service-name: example\naddressType: IPv4\nports:\n  - name: http\n    protocol: TCP\n    port: 80\nendpoints:\n  - addresses:\n      - \"10.1.2.3\"\n    conditions:\n      ready: true\n    hostname: pod-1\n    nodeName: node-1\n    zone: us-west2-a\n",
+        "heading_path": [
+          "EndpointSlice API"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 40,
+        "end_line": 60
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, the control plane creates and manages EndpointSlices to have no\nmore than 100 endpoints each. You can configure this with the\n`--max-endpoints-per-slice`\n{{< glossary_tooltip text=\"kube-controller-manager\" term_id=\"kube-controller-manager\" >}}\nflag, up to a maximum of 1000.",
+        "heading_path": [
+          "EndpointSlice API"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"kube-controller-manager\" term_id=\"kube-controller-manager\" >}}"
+          }
+        ],
+        "start_line": 62,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "EndpointSlices act as the source of truth for\n{{< glossary_tooltip term_id=\"kube-proxy\" text=\"kube-proxy\" >}} when it comes to\nhow to route internal traffic.",
+        "heading_path": [
+          "EndpointSlice API"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"kube-proxy\" text=\"kube-proxy\" >}}"
+          }
+        ],
+        "start_line": 68,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "EndpointSlices support two address types:",
+        "heading_path": [
+          "EndpointSlice API",
+          "Address types"
+        ],
+        "start_line": 74,
+        "end_line": 74
+      },
+      {
+        "type": "list_item",
+        "text": "IPv4",
+        "heading_path": [
+          "EndpointSlice API",
+          "Address types"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "type": "list_item",
+        "text": "IPv6",
+        "heading_path": [
+          "EndpointSlice API",
+          "Address types"
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "type": "paragraph",
+        "text": "Each `EndpointSlice` object represents a specific IP address type. If you have\na Service that is available via IPv4 and IPv6, there will be at least two\n`EndpointSlice` objects (one for IPv4, and one for IPv6).",
+        "heading_path": [
+          "EndpointSlice API",
+          "Address types"
+        ],
+        "start_line": 79,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "The EndpointSlice API stores conditions about endpoints that may be useful for consumers.\nThe three conditions are `serving`, `terminating`, and `ready`.",
+        "heading_path": [
+          "EndpointSlice API",
+          "Conditions"
+        ],
+        "start_line": 85,
+        "end_line": 86
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.26\" state=\"stable\" >}}",
+        "heading_path": [
+          "EndpointSlice API",
+          "Conditions",
+          "Serving"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.26\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "type": "paragraph",
+        "text": "The `serving` condition indicates that the endpoint is currently serving responses, and\nso it should be used as a target for Service traffic. For endpoints backed by a Pod, this\nmaps to the Pod's `Ready` condition.",
+        "heading_path": [
+          "EndpointSlice API",
+          "Conditions",
+          "Serving"
+        ],
+        "start_line": 92,
+        "end_line": 94
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.26\" state=\"stable\" >}}",
+        "heading_path": [
+          "EndpointSlice API",
+          "Conditions",
+          "Terminating"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.26\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 98,
+        "end_line": 98
+      },
+      {
+        "type": "paragraph",
+        "text": "The `terminating` condition indicates that the endpoint is\nterminating. For endpoints backed by a Pod, this condition is set when\nthe Pod is first deleted (that is, when it receives a deletion\ntimestamp, but most likely before the Pod's containers exit).",
+        "heading_path": [
+          "EndpointSlice API",
+          "Conditions",
+          "Terminating"
+        ],
+        "start_line": 100,
+        "end_line": 103
+      },
+      {
+        "type": "paragraph",
+        "text": "Service proxies will normally ignore endpoints that are `terminating`,\nbut they may route traffic to endpoints that are both `serving` and\n`terminating` if all available endpoints are `terminating`. (This\nhelps to ensure that no Service traffic is lost during rolling updates\nof the underlying Pods.)",
+        "heading_path": [
+          "EndpointSlice API",
+          "Conditions",
+          "Terminating"
+        ],
+        "start_line": 105,
+        "end_line": 109
+      },
+      {
+        "type": "paragraph",
+        "text": "The `ready` condition is essentially a shortcut for checking\n\"`serving` and not `terminating`\" (though it will also always be\n`true` for Services with `spec.publishNotReadyAddresses` set to\n`true`).",
+        "heading_path": [
+          "EndpointSlice API",
+          "Conditions",
+          "Ready"
+        ],
+        "start_line": 113,
+        "end_line": 116
+      },
+      {
+        "type": "paragraph",
+        "text": "Each endpoint within an EndpointSlice can contain relevant topology information.\nThe topology information includes the location of the endpoint and information\nabout the corresponding Node and zone. These are available in the following\nper endpoint fields on EndpointSlices:",
+        "heading_path": [
+          "EndpointSlice API",
+          "Topology information"
+        ],
+        "start_line": 120,
+        "end_line": 123
+      },
+      {
+        "type": "list_item",
+        "text": "`nodeName` - The name of the Node this endpoint is on.",
+        "heading_path": [
+          "EndpointSlice API",
+          "Topology information"
+        ],
+        "start_line": 125,
+        "end_line": 125
+      },
+      {
+        "type": "list_item",
+        "text": "`zone` - The zone this endpoint is in.",
+        "heading_path": [
+          "EndpointSlice API",
+          "Topology information"
+        ],
+        "start_line": 126,
+        "end_line": 126
+      },
+      {
+        "type": "paragraph",
+        "text": "Most often, the control plane (specifically, the endpoint slice\n{{< glossary_tooltip text=\"controller\" term_id=\"controller\" >}}) creates and\nmanages EndpointSlice objects. There are a variety of other use cases for\nEndpointSlices, such as service mesh implementations, that could result in other\nentities or controllers managing additional sets of EndpointSlices.",
+        "heading_path": [
+          "EndpointSlice API",
+          "Management"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"controller\" term_id=\"controller\" >}}"
+          }
+        ],
+        "start_line": 130,
+        "end_line": 134
+      },
+      {
+        "type": "paragraph",
+        "text": "To ensure that multiple entities can manage EndpointSlices without interfering\nwith each other, Kubernetes defines the\n{{< glossary_tooltip term_id=\"label\" text=\"label\" >}}\n`endpointslice.kubernetes.io/managed-by`, which indicates the entity managing\nan EndpointSlice.\nThe endpoint slice controller sets `endpointslice-controller.k8s.io` as the value\nfor this label on all EndpointSlices it manages. Other entities managing\nEndpointSlices should also set a unique value for this label.",
+        "heading_path": [
+          "EndpointSlice API",
+          "Management"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"label\" text=\"label\" >}}"
+          }
+        ],
+        "start_line": 136,
+        "end_line": 143
+      },
+      {
+        "type": "paragraph",
+        "text": "In most use cases, EndpointSlices are owned by the Service that the endpoint\nslice object tracks endpoints for. This ownership is indicated by an owner\nreference on each EndpointSlice as well as a `kubernetes.io/service-name`\nlabel that enables simple lookups of all EndpointSlices belonging to a Service.",
+        "heading_path": [
+          "EndpointSlice API",
+          "Ownership"
+        ],
+        "start_line": 147,
+        "end_line": 150
+      },
+      {
+        "type": "paragraph",
+        "text": "Each EndpointSlice has a set of ports that applies to all endpoints within the\nresource. When named ports are used for a Service, Pods may end up with\ndifferent target port numbers for the same named port, requiring different\nEndpointSlices.",
+        "heading_path": [
+          "EndpointSlice API",
+          "Distribution of EndpointSlices"
+        ],
+        "start_line": 154,
+        "end_line": 157
+      },
+      {
+        "type": "paragraph",
+        "text": "The control plane tries to fill EndpointSlices as full as possible, but does not\nactively rebalance them. The logic is fairly straightforward:",
+        "heading_path": [
+          "EndpointSlice API",
+          "Distribution of EndpointSlices"
+        ],
+        "start_line": 159,
+        "end_line": 160
+      },
+      {
+        "type": "list_item",
+        "text": "Iterate through existing EndpointSlices, remove endpoints that are no longer\ndesired and update matching endpoints that have changed.",
+        "heading_path": [
+          "EndpointSlice API",
+          "Distribution of EndpointSlices"
+        ],
+        "start_line": 162,
+        "end_line": 163
+      },
+      {
+        "type": "list_item",
+        "text": "Iterate through EndpointSlices that have been modified in the first step and\nfill them up with any new endpoints needed.",
+        "heading_path": [
+          "EndpointSlice API",
+          "Distribution of EndpointSlices"
+        ],
+        "start_line": 164,
+        "end_line": 165
+      },
+      {
+        "type": "list_item",
+        "text": "If there's still new endpoints left to add, try to fit them into a previously\nunchanged slice and/or create new ones.",
+        "heading_path": [
+          "EndpointSlice API",
+          "Distribution of EndpointSlices"
+        ],
+        "start_line": 166,
+        "end_line": 167
+      },
+      {
+        "type": "paragraph",
+        "text": "Importantly, the third step prioritizes limiting EndpointSlice updates over a\nperfectly full distribution of EndpointSlices. As an example, if there are 10\nnew endpoints to add and 2 EndpointSlices with room for 5 more endpoints each,\nthis approach will create a new EndpointSlice instead of filling up the 2\nexisting EndpointSlices. In other words, a single EndpointSlice creation is\npreferable to multiple EndpointSlice updates.",
+        "heading_path": [
+          "EndpointSlice API",
+          "Distribution of EndpointSlices"
+        ],
+        "start_line": 169,
+        "end_line": 174
+      },
+      {
+        "type": "paragraph",
+        "text": "With kube-proxy running on each Node and watching EndpointSlices, every change\nto an EndpointSlice becomes relatively expensive since it will be transmitted to\nevery Node in the cluster. This approach is intended to limit the number of\nchanges that need to be sent to every Node, even if it may result with multiple\nEndpointSlices that are not full.",
+        "heading_path": [
+          "EndpointSlice API",
+          "Distribution of EndpointSlices"
+        ],
+        "start_line": 176,
+        "end_line": 180
+      },
+      {
+        "type": "paragraph",
+        "text": "In practice, this less than ideal distribution should be rare. Most changes\nprocessed by the EndpointSlice controller will be small enough to fit in an\nexisting EndpointSlice, and if not, a new EndpointSlice is likely going to be\nnecessary soon anyway. Rolling updates of Deployments also provide a natural\nrepacking of EndpointSlices with all Pods and their corresponding endpoints\ngetting replaced.",
+        "heading_path": [
+          "EndpointSlice API",
+          "Distribution of EndpointSlices"
+        ],
+        "start_line": 182,
+        "end_line": 187
+      },
+      {
+        "type": "paragraph",
+        "text": "Due to the nature of EndpointSlice changes, endpoints may be represented in more\nthan one EndpointSlice at the same time. This naturally occurs as changes to\ndifferent EndpointSlice objects can arrive at the Kubernetes client watch / cache\nat different times.",
+        "heading_path": [
+          "EndpointSlice API",
+          "Duplicate endpoints"
+        ],
+        "start_line": 191,
+        "end_line": 194
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nClients of the EndpointSlice API must iterate through all the existing EndpointSlices\nassociated to a Service and build a complete list of unique network endpoints. It is\nimportant to mention that endpoints may be duplicated in different EndpointSlices.",
+        "heading_path": [
+          "EndpointSlice API",
+          "Duplicate endpoints"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 196,
+        "end_line": 199
+      },
+      {
+        "type": "paragraph",
+        "text": "You can find a reference implementation for how to perform this endpoint aggregation\nand deduplication as part of the `EndpointSliceCache` code within `kube-proxy`.\n{{< /note >}}",
+        "heading_path": [
+          "EndpointSlice API",
+          "Duplicate endpoints"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 201,
+        "end_line": 203
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.33\" state=\"deprecated\" >}}",
+        "heading_path": [
+          "EndpointSlice API",
+          "EndpointSlice mirroring"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.33\" state=\"deprecated\" >}}"
+          }
+        ],
+        "start_line": 207,
+        "end_line": 207
+      },
+      {
+        "type": "paragraph",
+        "text": "The EndpointSlice API is a replacement for the older Endpoints API. To\npreserve compatibility with older controllers and user workloads that\nexpect {{<glossary_tooltip term_id=\"kube-proxy\" text=\"kube-proxy\">}}\nto route traffic based on Endpoints resources, the cluster's control\nplane mirrors most user-created Endpoints resources to corresponding\nEndpointSlices.",
+        "heading_path": [
+          "EndpointSlice API",
+          "EndpointSlice mirroring"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip term_id=\"kube-proxy\" text=\"kube-proxy\">}}"
+          }
+        ],
+        "start_line": 209,
+        "end_line": 214
+      },
+      {
+        "type": "paragraph",
+        "text": "(However, this feature, like the rest of the Endpoints API, is\ndeprecated. Users who manually specify endpoints for selectorless\nServices should do so by creating EndpointSlice resources directly,\nrather than by creating Endpoints resources and allowing them to be\nmirrored.)",
+        "heading_path": [
+          "EndpointSlice API",
+          "EndpointSlice mirroring"
+        ],
+        "start_line": 216,
+        "end_line": 220
+      },
+      {
+        "type": "paragraph",
+        "text": "The control plane mirrors Endpoints resources unless:",
+        "heading_path": [
+          "EndpointSlice API",
+          "EndpointSlice mirroring"
+        ],
+        "start_line": 222,
+        "end_line": 222
+      },
+      {
+        "type": "list_item",
+        "text": "the Endpoints resource has a `endpointslice.kubernetes.io/skip-mirror` label\nset to `true`.",
+        "heading_path": [
+          "EndpointSlice API",
+          "EndpointSlice mirroring"
+        ],
+        "start_line": 224,
+        "end_line": 225
+      },
+      {
+        "type": "list_item",
+        "text": "the Endpoints resource has a `control-plane.alpha.kubernetes.io/leader`\nannotation.",
+        "heading_path": [
+          "EndpointSlice API",
+          "EndpointSlice mirroring"
+        ],
+        "start_line": 226,
+        "end_line": 227
+      },
+      {
+        "type": "list_item",
+        "text": "the corresponding Service resource does not exist.",
+        "heading_path": [
+          "EndpointSlice API",
+          "EndpointSlice mirroring"
+        ],
+        "start_line": 228,
+        "end_line": 228
+      },
+      {
+        "type": "list_item",
+        "text": "the corresponding Service resource has a non-nil selector.",
+        "heading_path": [
+          "EndpointSlice API",
+          "EndpointSlice mirroring"
+        ],
+        "start_line": 229,
+        "end_line": 229
+      },
+      {
+        "type": "paragraph",
+        "text": "Individual Endpoints resources may translate into multiple EndpointSlices. This\nwill occur if an Endpoints resource has multiple subsets or includes endpoints\nwith multiple IP families (IPv4 and IPv6). A maximum of 1000 addresses per\nsubset will be mirrored to EndpointSlices.",
+        "heading_path": [
+          "EndpointSlice API",
+          "EndpointSlice mirroring"
+        ],
+        "start_line": 231,
+        "end_line": 234
+      },
+      {
+        "type": "list_item",
+        "text": "Follow the [Connecting Applications with Services](/docs/tutorials/services/connect-applications-service/) tutorial",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 238,
+        "end_line": 238
+      },
+      {
+        "type": "list_item",
+        "text": "Read the [API reference](/docs/reference/kubernetes-api/service-resources/endpoint-slice-v1/) for the EndpointSlice API",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 239,
+        "end_line": 239
+      },
+      {
+        "type": "list_item",
+        "text": "Read the [API reference](/docs/reference/kubernetes-api/service-resources/endpoints-v1/) for the Endpoints API",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 240,
+        "end_line": 240
+      }
+    ]
+  }
+}

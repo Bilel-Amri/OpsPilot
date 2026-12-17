@@ -1,0 +1,798 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-storage-projected-volumes",
+  "topic": "projected-volumes",
+  "domain_ids": [
+    "storage"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/storage/projected-volumes.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/storage/projected-volumes.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/storage/projected-volumes.md",
+  "git_blob_sha": "8680deae583978e2c11a24485e9e5d195595e97d",
+  "size_bytes": 12954,
+  "retrieved_at_utc": "2026-11-20T21:54:57+00:00",
+  "sha256": "1ee140656b1253c83bc3a4dfca2bfe823e836042d7414cb57cb1f25d4b5fbb9f",
+  "front_matter": {
+    "reviewers": [
+      "marosset",
+      "jsturtevant",
+      "zshihang"
+    ],
+    "title": "Projected Volumes",
+    "content_type": "concept",
+    "weight": 21
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Projected Volumes",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Introduction",
+        "raw_text": "Introduction",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "level": 3,
+        "text": "Example configuration with a secret, a downwardAPI, and a configMap",
+        "raw_text": "Example configuration with a secret, a downwardAPI, and a configMap {#example-configuration-secret-downwardapi-configmap}",
+        "heading_path": [
+          "Introduction",
+          "Example configuration with a secret, a downwardAPI, and a configMap"
+        ],
+        "anchor_id": "example-configuration-secret-downwardapi-configmap",
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "level": 3,
+        "text": "Example configuration: secrets with a non-default permission mode set",
+        "raw_text": "Example configuration: secrets with a non-default permission mode set {#example-configuration-secrets-nondefault-permission-mode}",
+        "heading_path": [
+          "Introduction",
+          "Example configuration: secrets with a non-default permission mode set"
+        ],
+        "anchor_id": "example-configuration-secrets-nondefault-permission-mode",
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "level": 2,
+        "text": "serviceAccountToken projected volumes",
+        "raw_text": "serviceAccountToken projected volumes {#serviceaccounttoken}",
+        "heading_path": [
+          "serviceAccountToken projected volumes"
+        ],
+        "anchor_id": "serviceaccounttoken",
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "level": 2,
+        "text": "clusterTrustBundle projected volumes",
+        "raw_text": "clusterTrustBundle projected volumes {#clustertrustbundle}",
+        "heading_path": [
+          "clusterTrustBundle projected volumes"
+        ],
+        "anchor_id": "clustertrustbundle",
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "level": 2,
+        "text": "podCertificate projected volumes",
+        "raw_text": "podCertificate projected volumes {#podcertificate}",
+        "heading_path": [
+          "podCertificate projected volumes"
+        ],
+        "anchor_id": "podcertificate",
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "level": 2,
+        "text": "SecurityContext interactions",
+        "raw_text": "SecurityContext interactions",
+        "heading_path": [
+          "SecurityContext interactions"
+        ],
+        "start_line": 179,
+        "end_line": 179
+      },
+      {
+        "level": 3,
+        "text": "Linux",
+        "raw_text": "Linux",
+        "heading_path": [
+          "SecurityContext interactions",
+          "Linux"
+        ],
+        "start_line": 185,
+        "end_line": 185
+      },
+      {
+        "level": 3,
+        "text": "Windows",
+        "raw_text": "Windows",
+        "heading_path": [
+          "SecurityContext interactions",
+          "Windows"
+        ],
+        "start_line": 209,
+        "end_line": 209
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "This document describes _projected volumes_ in Kubernetes. Familiarity with [volumes](/docs/concepts/storage/volumes/) is suggested.",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "A `projected` volume maps several existing volume sources into the same directory.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "Currently, the following types of volume sources can be projected:",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "list_item",
+        "text": "[`secret`](/docs/concepts/storage/volumes/#secret)",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "list_item",
+        "text": "[`downwardAPI`](/docs/concepts/storage/volumes/#downwardapi)",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "type": "list_item",
+        "text": "[`configMap`](/docs/concepts/storage/volumes/#configmap)",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "list_item",
+        "text": "[`serviceAccountToken`](#serviceaccounttoken)",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "list_item",
+        "text": "[`clusterTrustBundle`](#clustertrustbundle)",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "list_item",
+        "text": "[`podCertificate`](#podcertificate)",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "paragraph",
+        "text": "All sources are required to be in the same namespace as the Pod. For more details,\nsee the [all-in-one volume](https://git.k8s.io/design-proposals-archive/node/all-in-one-volume.md) design document.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 30,
+        "end_line": 31
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/storage/projected-secret-downwardapi-configmap.yaml\" %}}",
+        "heading_path": [
+          "Introduction",
+          "Example configuration with a secret, a downwardAPI, and a configMap"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/storage/projected-secret-downwardapi-configmap.yaml\" %}}"
+          }
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/storage/projected-secrets-nondefault-permission-mode.yaml\" %}}",
+        "heading_path": [
+          "Introduction",
+          "Example configuration: secrets with a non-default permission mode set"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/storage/projected-secrets-nondefault-permission-mode.yaml\" %}}"
+          }
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "Each projected volume source is listed in the spec under `sources`. The\nparameters are nearly the same with two exceptions:",
+        "heading_path": [
+          "Introduction",
+          "Example configuration: secrets with a non-default permission mode set"
+        ],
+        "start_line": 41,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "For secrets, the `secretName` field has been changed to `name` to be consistent\nwith ConfigMap naming.",
+        "heading_path": [
+          "Introduction",
+          "Example configuration: secrets with a non-default permission mode set"
+        ],
+        "start_line": 44,
+        "end_line": 45
+      },
+      {
+        "type": "list_item",
+        "text": "The `defaultMode` can only be specified at the projected level and not for each\nvolume source. However, as illustrated above, you can explicitly set the `mode`\nfor each individual projection.",
+        "heading_path": [
+          "Introduction",
+          "Example configuration: secrets with a non-default permission mode set"
+        ],
+        "start_line": 46,
+        "end_line": 48
+      },
+      {
+        "type": "paragraph",
+        "text": "You can inject the token for the current [service account](/docs/reference/access-authn-authz/authentication/#service-account-tokens)\ninto a Pod at a specified path. For example:",
+        "heading_path": [
+          "serviceAccountToken projected volumes"
+        ],
+        "start_line": 51,
+        "end_line": 52
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/storage/projected-service-account-token.yaml\" %}}",
+        "heading_path": [
+          "serviceAccountToken projected volumes"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/storage/projected-service-account-token.yaml\" %}}"
+          }
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "type": "paragraph",
+        "text": "The example Pod has a projected volume containing the injected service account\ntoken. Containers in this Pod can use that token to access the Kubernetes API\nserver, authenticating with the identity of [the pod's ServiceAccount](/docs/tasks/configure-pod-container/configure-service-account/).\nThe `audience` field contains the intended audience of the\ntoken. A recipient of the token must identify itself with an identifier specified\nin the audience of the token, and otherwise should reject the token. This field\nis optional and it defaults to the identifier of the API server.",
+        "heading_path": [
+          "serviceAccountToken projected volumes"
+        ],
+        "start_line": 56,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "The `expirationSeconds` is the expected duration of validity of the service account\ntoken. It defaults to 1 hour and must be at least 10 minutes (600 seconds). An administrator\ncan also limit its maximum value by specifying the `--service-account-max-token-expiration`\noption for the API server. The `path` field specifies a relative path to the mount point\nof the projected volume.",
+        "heading_path": [
+          "serviceAccountToken projected volumes"
+        ],
+        "start_line": 64,
+        "end_line": 68
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nA container using a projected volume source as a [`subPath`](/docs/concepts/storage/volumes/#using-subpath)\nvolume mount will not receive updates for those volume sources.\n{{< /note >}}",
+        "heading_path": [
+          "serviceAccountToken projected volumes"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 70,
+        "end_line": 73
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"ClusterTrustBundleProjection\" >}}",
+        "heading_path": [
+          "clusterTrustBundle projected volumes"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"ClusterTrustBundleProjection\" >}}"
+          }
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nTo use this feature in Kubernetes {{< skew currentVersion >}}, you must enable support for ClusterTrustBundle objects\nwith the `ClusterTrustBundle` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/) and\n`--runtime-config=certificates.k8s.io/v1beta1/clustertrustbundles=true` kube-apiserver flag,\nthen enable the `ClusterTrustBundleProjection` feature gate.\n{{< /note >}}",
+        "heading_path": [
+          "clusterTrustBundle projected volumes"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 79,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "The `clusterTrustBundle` projected volume source injects the contents of one or more\n[ClusterTrustBundle](/docs/reference/access-authn-authz/certificate-signing-requests#cluster-trust-bundles)\nobjects as an automatically-updating file in the container filesystem.",
+        "heading_path": [
+          "clusterTrustBundle projected volumes"
+        ],
+        "start_line": 86,
+        "end_line": 88
+      },
+      {
+        "type": "paragraph",
+        "text": "ClusterTrustBundles can be selected either by [name](/docs/reference/access-authn-authz/certificate-signing-requests#ctb-signer-unlinked)\nor by [signer name](/docs/reference/access-authn-authz/certificate-signing-requests#ctb-signer-linked).",
+        "heading_path": [
+          "clusterTrustBundle projected volumes"
+        ],
+        "start_line": 90,
+        "end_line": 91
+      },
+      {
+        "type": "paragraph",
+        "text": "To select by name, use the `name` field to designate a single ClusterTrustBundle object.",
+        "heading_path": [
+          "clusterTrustBundle projected volumes"
+        ],
+        "start_line": 93,
+        "end_line": 93
+      },
+      {
+        "type": "paragraph",
+        "text": "To select by signer name, use the `signerName` field (and optionally the\n`labelSelector` field) to designate a set of ClusterTrustBundle objects that use\nthe given signer name. If `labelSelector` is not present, then all\nClusterTrustBundles for that signer are selected.",
+        "heading_path": [
+          "clusterTrustBundle projected volumes"
+        ],
+        "start_line": 95,
+        "end_line": 98
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet deduplicates the certificates in the selected ClusterTrustBundle objects,\nnormalizes the PEM representations (discarding comments and headers), reorders the certificates,\nand writes them into the file named by `path`.\nAs the set of selected ClusterTrustBundles or their content changes, kubelet keeps the file up-to-date.",
+        "heading_path": [
+          "clusterTrustBundle projected volumes"
+        ],
+        "start_line": 100,
+        "end_line": 103
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, the kubelet will prevent the pod from starting if the named ClusterTrustBundle is not found,\nor if `signerName` / `labelSelector` do not match any ClusterTrustBundles.\nIf this behavior is not what you want, then set the `optional` field to `true`,\nand the pod will start up with an empty file at `path`.",
+        "heading_path": [
+          "clusterTrustBundle projected volumes"
+        ],
+        "start_line": 105,
+        "end_line": 108
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/storage/projected-clustertrustbundle.yaml\" %}}",
+        "heading_path": [
+          "clusterTrustBundle projected volumes"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/storage/projected-clustertrustbundle.yaml\" %}}"
+          }
+        ],
+        "start_line": 110,
+        "end_line": 110
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"PodCertificateRequest\" >}}",
+        "heading_path": [
+          "podCertificate projected volumes"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"PodCertificateRequest\" >}}"
+          }
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIn Kubernetes {{< skew currentVersion >}}, you must enable support for Pod\nCertificates using the `PodCertificateRequest` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/)\nand the `--runtime-config=certificates.k8s.io/v1beta1/podcertificaterequests=true`\nkube-apiserver flag.\n{{< /note >}}",
+        "heading_path": [
+          "podCertificate projected volumes"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 116,
+        "end_line": 121
+      },
+      {
+        "type": "paragraph",
+        "text": "The `podCertificate` projected volumes source securely provisions a private key\nand X.509 certificate chain for pod to use as client or server credentials.\nKubelet will then handle refreshing the private key and certificate chain when\nthey get close to expiration.  The application just has to make sure that it\nreloads the file promptly when it changes, with a mechanism like `inotify` or\npolling.",
+        "heading_path": [
+          "podCertificate projected volumes"
+        ],
+        "start_line": 123,
+        "end_line": 128
+      },
+      {
+        "type": "paragraph",
+        "text": "Each `podCertificate` projection supports the following configuration fields:",
+        "heading_path": [
+          "podCertificate projected volumes"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "type": "list_item",
+        "text": "`signerName`: The\n[signer](/docs/reference/access-authn-authz/certificate-signing-requests#signers)\nyou want to issue the certificate.  Note that signers may have their own\naccess requirements, and may refuse to issue certificates to your pod.",
+        "heading_path": [
+          "podCertificate projected volumes"
+        ],
+        "start_line": 131,
+        "end_line": 134
+      },
+      {
+        "type": "list_item",
+        "text": "`keyType`: The type of private key that should be generated.  Valid values are\n`ED25519`, `ECDSAP256`, `ECDSAP384`, `ECDSAP521`, `RSA3072`, and `RSA4096`.",
+        "heading_path": [
+          "podCertificate projected volumes"
+        ],
+        "start_line": 135,
+        "end_line": 136
+      },
+      {
+        "type": "list_item",
+        "text": "`maxExpirationSeconds`: The maximum lifetime you will accept for the\ncertificate issued to the pod.  If not set, will be defaulted to `86400` (24\nhours).  Must be at least `3600` (1 hour), and at most `7862400` (91 days).\nKubernetes built-in signers are restricted to a max lifetime of `86400` (1\nday). The signer is allowed to issue a certificate with a lifetime shorter\nthan what you've specified.",
+        "heading_path": [
+          "podCertificate projected volumes"
+        ],
+        "start_line": 137,
+        "end_line": 142
+      },
+      {
+        "type": "list_item",
+        "text": "`credentialBundlePath`: Relative path within the projection where the\ncredential bundle should be written.  The credential bundle is a PEM-formatted\nfile, where the first block is a \"PRIVATE KEY\" block that contains a\nPKCS#8-serialized private key, and the remaining blocks are \"CERTIFICATE\"\nblocks that comprise the certificate chain (leaf certificate and any\nintermediates).",
+        "heading_path": [
+          "podCertificate projected volumes"
+        ],
+        "start_line": 143,
+        "end_line": 148
+      },
+      {
+        "type": "list_item",
+        "text": "`keyPath` and `certificateChainPath`: Separate paths where Kubelet should\nwrite *just* the private key or certificate chain.",
+        "heading_path": [
+          "podCertificate projected volumes"
+        ],
+        "start_line": 149,
+        "end_line": 150
+      },
+      {
+        "type": "list_item",
+        "text": "`userAnnotations`: a map that allows you to pass additional information to\nthe signer implementation. It is copied verbatim into the\n`spec.unverifiedUserAnnotations` field of the\n[PodCertificateRequest](/docs/reference/access-authn-authz/certificate-signing-requests#pod-certificate-requests) objects\nthat Kubelet creates. Entries are subject to the same validation as object\nmetadata annotations, with the addition that all keys must be domain-prefixed.\nNo restrictions are placed on values, except an overall size limitation on the\nentire field. Other than these basic validations, the API server does not\nconduct any extra validations. The signer implementations should be very\ncareful when consuming this data. Signers must not inherently trust this data\nwithout first performing the appropriate verification steps. Signers should\ndocument the keys and values they support. Signers should deny requests that\ncontain keys they do not recognize.",
+        "heading_path": [
+          "podCertificate projected volumes"
+        ],
+        "start_line": 151,
+        "end_line": 163
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}",
+        "heading_path": [
+          "podCertificate projected volumes"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 165,
+        "end_line": 165
+      },
+      {
+        "type": "paragraph",
+        "text": "Most applications should prefer using `credentialBundlePath` unless they need\nthe key and certificates in separate files for compatibility reasons. Kubelet\nuses an atomic writing strategy based on symlinks to make sure that when you\nopen the files it projects, you read either the old content or the new content.\nHowever, if you read the key and certificate chain from separate files, Kubelet\nmay rotate the credentials after your first read and before your second read,\nresulting in your application loading a mismatched key and certificate.",
+        "heading_path": [
+          "podCertificate projected volumes"
+        ],
+        "start_line": 167,
+        "end_line": 173
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /note >}}",
+        "heading_path": [
+          "podCertificate projected volumes"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 175,
+        "end_line": 175
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/storage/projected-podcertificate.yaml\" %}}",
+        "heading_path": [
+          "podCertificate projected volumes"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/storage/projected-podcertificate.yaml\" %}}"
+          }
+        ],
+        "start_line": 177,
+        "end_line": 177
+      },
+      {
+        "type": "paragraph",
+        "text": "The [proposal](https://git.k8s.io/enhancements/keps/sig-storage/2451-service-account-token-volumes#proposal)\nfor file permission handling in projected service account volume enhancement\nintroduced the projected files having the correct owner permissions set.",
+        "heading_path": [
+          "SecurityContext interactions"
+        ],
+        "start_line": 181,
+        "end_line": 183
+      },
+      {
+        "type": "paragraph",
+        "text": "In Linux pods that have a projected volume and `RunAsUser` set in the Pod\n[`SecurityContext`](/docs/reference/kubernetes-api/workload-resources/pod-v1/#security-context),\nthe projected files have the correct ownership set including container user\nownership.",
+        "heading_path": [
+          "SecurityContext interactions",
+          "Linux"
+        ],
+        "start_line": 187,
+        "end_line": 190
+      },
+      {
+        "type": "paragraph",
+        "text": "When all containers in a pod have the same `runAsUser` set in their\n[`PodSecurityContext`](/docs/reference/kubernetes-api/workload-resources/pod-v1/#security-context)\nor container\n[`SecurityContext`](/docs/reference/kubernetes-api/workload-resources/pod-v1/#security-context-1),\nthen the kubelet ensures that the contents of the `serviceAccountToken` volume are owned by that user,\nand the token file has its permission mode set to `0600`.",
+        "heading_path": [
+          "SecurityContext interactions",
+          "Linux"
+        ],
+        "start_line": 192,
+        "end_line": 197
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\n{{< glossary_tooltip text=\"Ephemeral containers\" term_id=\"ephemeral-container\" >}}\nadded to a Pod after it is created do *not* change volume permissions that were\nset when the pod was created.",
+        "heading_path": [
+          "SecurityContext interactions",
+          "Linux"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Ephemeral containers\" term_id=\"ephemeral-container\" >}}"
+          }
+        ],
+        "start_line": 199,
+        "end_line": 202
+      },
+      {
+        "type": "paragraph",
+        "text": "If a Pod's `serviceAccountToken` volume permissions were set to `0600` because\nall other containers in the Pod have the same `runAsUser`, ephemeral\ncontainers must use the same `runAsUser` to be able to read the token.\n{{< /note >}}",
+        "heading_path": [
+          "SecurityContext interactions",
+          "Linux"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 204,
+        "end_line": 207
+      },
+      {
+        "type": "paragraph",
+        "text": "In Windows pods that have a projected volume and `RunAsUsername` set in the\nPod `SecurityContext`, the ownership is not enforced due to the way user\naccounts are managed in Windows. Windows stores and manages local user and group\naccounts in a database file called Security Account Manager (SAM). Each\ncontainer maintains its own instance of the SAM database, to which the host has\nno visibility into while the container is running. Windows containers are\ndesigned to run the user mode portion of the OS in isolation from the host,\nhence the maintenance of a virtual SAM database. As a result, the kubelet running\non the host does not have the ability to dynamically configure host file\nownership for virtualized container accounts. It is recommended that if files on\nthe host machine are to be shared with the container then they should be placed\ninto their own volume mount outside of `C:\\`.",
+        "heading_path": [
+          "SecurityContext interactions",
+          "Windows"
+        ],
+        "start_line": 211,
+        "end_line": 222
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, the projected files will have the following ownership as shown for\nan example projected volume file:",
+        "heading_path": [
+          "SecurityContext interactions",
+          "Windows"
+        ],
+        "start_line": 224,
+        "end_line": 225
+      },
+      {
+        "type": "code_block",
+        "text": "PS C:\\> Get-Acl C:\\var\\run\\secrets\\kubernetes.io\\serviceaccount\\..2021_08_31_22_22_18.318230061\\ca.crt | Format-List\n\nPath   : Microsoft.PowerShell.Core\\FileSystem::C:\\var\\run\\secrets\\kubernetes.io\\serviceaccount\\..2021_08_31_22_22_18.318230061\\ca.crt\nOwner  : BUILTIN\\Administrators\nGroup  : NT AUTHORITY\\SYSTEM\nAccess : NT AUTHORITY\\SYSTEM Allow  FullControl\n         BUILTIN\\Administrators Allow  FullControl\n         BUILTIN\\Users Allow  ReadAndExecute, Synchronize\nAudit  :\nSddl   : O:BAG:SYD:AI(A;ID;FA;;;SY)(A;ID;FA;;;BA)(A;ID;0x1200a9;;;BU)\n",
+        "heading_path": [
+          "SecurityContext interactions",
+          "Windows"
+        ],
+        "info": "powershell",
+        "language": "powershell",
+        "start_line": 227,
+        "end_line": 238
+      },
+      {
+        "type": "paragraph",
+        "text": "This implies all administrator users like `ContainerAdministrator` will have\nread, write and execute access while, non-administrator users will have read and\nexecute access.",
+        "heading_path": [
+          "SecurityContext interactions",
+          "Windows"
+        ],
+        "start_line": 240,
+        "end_line": 242
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nIn general, granting the container access to the host is discouraged as it can\nopen the door for potential security exploits.",
+        "heading_path": [
+          "SecurityContext interactions",
+          "Windows"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 244,
+        "end_line": 246
+      },
+      {
+        "type": "paragraph",
+        "text": "Creating a Windows Pod with `RunAsUser` in it's `SecurityContext` will result in\nthe Pod being stuck at `ContainerCreating` forever. So it is advised to not use\nthe Linux only `RunAsUser` option with Windows Pods.\n{{< /note >}}",
+        "heading_path": [
+          "SecurityContext interactions",
+          "Windows"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 248,
+        "end_line": 251
+      }
+    ]
+  }
+}

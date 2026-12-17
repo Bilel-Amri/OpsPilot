@@ -1,0 +1,502 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-services-networking-topology-aware-routing",
+  "topic": "topology-aware-routing",
+  "domain_ids": [
+    "networking-and-services"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/services-networking/topology-aware-routing.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/services-networking/topology-aware-routing.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/services-networking/topology-aware-routing.md",
+  "git_blob_sha": "a4aac3e48ece0345bc3a3b17be6e50ec36a33c75",
+  "size_bytes": 8712,
+  "retrieved_at_utc": "2026-11-20T21:57:45+00:00",
+  "sha256": "b758dbbafd56482bb92eb9b391c0f0114a6e8a7eba7a52155c49c9ec37453678",
+  "front_matter": {
+    "reviewers": [
+      "robscott"
+    ],
+    "title": "Topology Aware Routing",
+    "content_type": "concept",
+    "weight": 100,
+    "description": "_Topology Aware Routing_ provides a mechanism to help keep network traffic within the zone where it originated. Preferring same-zone traffic between Pods in your cluster can help with reliability, performance (network latency and throughput), or cost."
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 11
+  },
+  "title": "Topology Aware Routing",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Motivation",
+        "raw_text": "Motivation",
+        "heading_path": [
+          "Motivation"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "level": 2,
+        "text": "Enabling Topology Aware Routing",
+        "raw_text": "Enabling Topology Aware Routing",
+        "heading_path": [
+          "Enabling Topology Aware Routing"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "level": 2,
+        "text": "When it works best",
+        "raw_text": "When it works best",
+        "heading_path": [
+          "When it works best"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "level": 3,
+        "text": "1. Incoming traffic is evenly distributed",
+        "raw_text": "1. Incoming traffic is evenly distributed",
+        "heading_path": [
+          "When it works best",
+          "1. Incoming traffic is evenly distributed"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "level": 3,
+        "text": "2. The Service has 3 or more endpoints per zone",
+        "raw_text": "2. The Service has 3 or more endpoints per zone {#three-or-more-endpoints-per-zone}",
+        "heading_path": [
+          "When it works best",
+          "2. The Service has 3 or more endpoints per zone"
+        ],
+        "anchor_id": "three-or-more-endpoints-per-zone",
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "level": 2,
+        "text": "How It Works",
+        "raw_text": "How It Works",
+        "heading_path": [
+          "How It Works"
+        ],
+        "start_line": 70,
+        "end_line": 70
+      },
+      {
+        "level": 3,
+        "text": "EndpointSlice controller",
+        "raw_text": "EndpointSlice controller {#implementation-control-plane}",
+        "heading_path": [
+          "How It Works",
+          "EndpointSlice controller"
+        ],
+        "anchor_id": "implementation-control-plane",
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "level": 3,
+        "text": "kube-proxy",
+        "raw_text": "kube-proxy {#implementation-kube-proxy}",
+        "heading_path": [
+          "How It Works",
+          "kube-proxy"
+        ],
+        "anchor_id": "implementation-kube-proxy",
+        "start_line": 113,
+        "end_line": 113
+      },
+      {
+        "level": 2,
+        "text": "Safeguards",
+        "raw_text": "Safeguards",
+        "heading_path": [
+          "Safeguards"
+        ],
+        "start_line": 121,
+        "end_line": 121
+      },
+      {
+        "level": 2,
+        "text": "Constraints",
+        "raw_text": "Constraints",
+        "heading_path": [
+          "Constraints"
+        ],
+        "start_line": 155,
+        "end_line": 155
+      },
+      {
+        "level": 2,
+        "text": "Custom heuristics",
+        "raw_text": "Custom heuristics",
+        "heading_path": [
+          "Custom heuristics"
+        ],
+        "start_line": 188,
+        "end_line": 188
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 198,
+        "end_line": 198
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.23\" state=\"beta\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.23\" state=\"beta\" >}}"
+          }
+        ],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nPrior to Kubernetes 1.27, this feature was known as _Topology Aware Hints_.\n{{</ note >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/",
+            "syntax": "angle",
+            "raw": "{{</ note >}}"
+          }
+        ],
+        "start_line": 18,
+        "end_line": 20
+      },
+      {
+        "type": "paragraph",
+        "text": "_Topology Aware Routing_ adjusts routing behavior to prefer keeping traffic in\nthe zone it originated from. In some cases this can help reduce costs or improve\nnetwork performance.",
+        "heading_path": [],
+        "start_line": 22,
+        "end_line": 24
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes clusters are increasingly deployed in multi-zone environments.\n_Topology Aware Routing_ provides a mechanism to help keep traffic within the\nzone it originated from. When calculating the endpoints for a {{<\nglossary_tooltip term_id=\"Service\" >}}, the EndpointSlice controller considers\nthe topology (region and zone) of each endpoint and populates the hints field to\nallocate it to a zone. Cluster components such as {{< glossary_tooltip\nterm_id=\"kube-proxy\" text=\"kube-proxy\" >}} can then consume those hints, and use\nthem to influence how the traffic is routed (favoring topologically closer\nendpoints).",
+        "heading_path": [
+          "Motivation"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<\nglossary_tooltip term_id=\"Service\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip\nterm_id=\"kube-proxy\" text=\"kube-proxy\" >}}"
+          }
+        ],
+        "start_line": 30,
+        "end_line": 38
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nPrior to Kubernetes 1.27, this behavior was controlled using the\n`service.kubernetes.io/topology-aware-hints` annotation.\n{{</ note >}}",
+        "heading_path": [
+          "Enabling Topology Aware Routing"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/",
+            "syntax": "angle",
+            "raw": "{{</ note >}}"
+          }
+        ],
+        "start_line": 42,
+        "end_line": 45
+      },
+      {
+        "type": "paragraph",
+        "text": "You can enable Topology Aware Routing for a Service by setting the\n`service.kubernetes.io/topology-mode` annotation to `Auto`. When there are\nenough endpoints available in each zone, Topology Hints will be populated on\nEndpointSlices to allocate individual endpoints to specific zones, resulting in\ntraffic being routed closer to where it originated from.",
+        "heading_path": [
+          "Enabling Topology Aware Routing"
+        ],
+        "start_line": 47,
+        "end_line": 51
+      },
+      {
+        "type": "paragraph",
+        "text": "This feature works best when:",
+        "heading_path": [
+          "When it works best"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "If a large proportion of traffic is originating from a single zone, that traffic\ncould overload the subset of endpoints that have been allocated to that zone.\nThis feature is not recommended when incoming traffic is expected to originate\nfrom a single zone.",
+        "heading_path": [
+          "When it works best",
+          "1. Incoming traffic is evenly distributed"
+        ],
+        "start_line": 59,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "In a three zone cluster, this means 9 or more endpoints. If there are fewer than\n3 endpoints per zone, there is a high (≈50%) probability that the EndpointSlice\ncontroller will not be able to allocate endpoints evenly and instead will fall\nback to the default cluster-wide routing approach.",
+        "heading_path": [
+          "When it works best",
+          "2. The Service has 3 or more endpoints per zone"
+        ],
+        "start_line": 65,
+        "end_line": 68
+      },
+      {
+        "type": "paragraph",
+        "text": "The \"Auto\" heuristic attempts to proportionally allocate a number of endpoints\nto each zone. Note that this heuristic works best for Services that have a\nsignificant number of endpoints.",
+        "heading_path": [
+          "How It Works"
+        ],
+        "start_line": 72,
+        "end_line": 74
+      },
+      {
+        "type": "paragraph",
+        "text": "The EndpointSlice controller is responsible for setting hints on EndpointSlices\nwhen this heuristic is enabled. The controller allocates a proportional amount of\nendpoints to each zone. This proportion is based on the\n[allocatable](/docs/tasks/administer-cluster/reserve-compute-resources/#node-allocatable)\nCPU cores for nodes running in that zone. For example, if one zone had 2 CPU\ncores and another zone only had 1 CPU core, the controller would allocate twice\nas many endpoints to the zone with 2 CPU cores.",
+        "heading_path": [
+          "How It Works",
+          "EndpointSlice controller"
+        ],
+        "start_line": 78,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "The following example shows what an EndpointSlice looks like when hints have\nbeen populated:",
+        "heading_path": [
+          "How It Works",
+          "EndpointSlice controller"
+        ],
+        "start_line": 86,
+        "end_line": 87
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: example-hints\n  labels:\n    kubernetes.io/service-name: example-svc\naddressType: IPv4\nports:\n  - name: http\n    protocol: TCP\n    port: 80\nendpoints:\n  - addresses:\n      - \"10.1.2.3\"\n    conditions:\n      ready: true\n    hostname: pod-1\n    zone: zone-a\n    hints:\n      forZones:\n        - name: \"zone-a\"\n",
+        "heading_path": [
+          "How It Works",
+          "EndpointSlice controller"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 89,
+        "end_line": 111
+      },
+      {
+        "type": "paragraph",
+        "text": "The kube-proxy component filters the endpoints it routes to based on the hints set by\nthe EndpointSlice controller. In most cases, this means that the kube-proxy is able\nto route traffic to endpoints in the same zone. Sometimes the controller allocates endpoints\nfrom a different zone to ensure more even distribution of endpoints between zones.\nThis would result in some traffic being routed to other zones.",
+        "heading_path": [
+          "How It Works",
+          "kube-proxy"
+        ],
+        "start_line": 115,
+        "end_line": 119
+      },
+      {
+        "type": "paragraph",
+        "text": "The Kubernetes control plane and the kube-proxy on each node apply some\nsafeguard rules before using Topology Aware Hints. If these don't check out,\nthe kube-proxy selects endpoints from anywhere in your cluster, regardless of the\nzone.",
+        "heading_path": [
+          "Safeguards"
+        ],
+        "start_line": 123,
+        "end_line": 126
+      },
+      {
+        "type": "list_item",
+        "text": "**Insufficient number of endpoints:** If there are less endpoints than zones\nin a cluster, the controller will not assign any hints.",
+        "heading_path": [
+          "Safeguards"
+        ],
+        "start_line": 128,
+        "end_line": 129
+      },
+      {
+        "type": "list_item",
+        "text": "**Impossible to achieve balanced allocation:** In some cases, it will be\nimpossible to achieve a balanced allocation of endpoints among zones. For\nexample, if zone-a is twice as large as zone-b, but there are only 2\nendpoints, an endpoint allocated to zone-a may receive twice as much traffic\nas zone-b. The controller does not assign hints if it can't get this \"expected\noverload\" value below an acceptable threshold for each zone. Importantly this\nis not based on real-time feedback. It is still possible for individual\nendpoints to become overloaded.",
+        "heading_path": [
+          "Safeguards"
+        ],
+        "start_line": 131,
+        "end_line": 138
+      },
+      {
+        "type": "list_item",
+        "text": "**One or more Nodes has insufficient information:** If any node does not have\na `topology.kubernetes.io/zone` label or is not reporting a value for\nallocatable CPU, the control plane does not set any topology-aware endpoint\nhints and so kube-proxy does not filter endpoints by zone.",
+        "heading_path": [
+          "Safeguards"
+        ],
+        "start_line": 140,
+        "end_line": 143
+      },
+      {
+        "type": "list_item",
+        "text": "**One or more endpoints does not have a zone hint:** When this happens,\nthe kube-proxy assumes that a transition from or to Topology Aware Hints is\nunderway. Filtering endpoints for a Service in this state would be dangerous\nso the kube-proxy falls back to using all endpoints.",
+        "heading_path": [
+          "Safeguards"
+        ],
+        "start_line": 145,
+        "end_line": 148
+      },
+      {
+        "type": "list_item",
+        "text": "**A zone is not represented in hints:** If the kube-proxy is unable to find\nat least one endpoint with a hint targeting the zone it is running in, it falls\nback to using endpoints from all zones. This is most likely to happen as you add\na new zone into your existing cluster.",
+        "heading_path": [
+          "Safeguards"
+        ],
+        "start_line": 150,
+        "end_line": 153
+      },
+      {
+        "type": "list_item",
+        "text": "Topology Aware Hints are not used when `internalTrafficPolicy` is set to `Local`\non a Service. It is possible to use both features in the same cluster on different\nServices, just not on the same Service.",
+        "heading_path": [
+          "Constraints"
+        ],
+        "start_line": 157,
+        "end_line": 159
+      },
+      {
+        "type": "list_item",
+        "text": "This approach will not work well for Services that have a large proportion of\ntraffic originating from a subset of zones. Instead this assumes that incoming\ntraffic will be roughly proportional to the capacity of the Nodes in each\nzone.",
+        "heading_path": [
+          "Constraints"
+        ],
+        "start_line": 161,
+        "end_line": 164
+      },
+      {
+        "type": "list_item",
+        "text": "The EndpointSlice controller ignores unready nodes as it calculates the\nproportions of each zone. This could have unintended consequences if a large\nportion of nodes are unready.",
+        "heading_path": [
+          "Constraints"
+        ],
+        "start_line": 166,
+        "end_line": 168
+      },
+      {
+        "type": "list_item",
+        "text": "The EndpointSlice controller ignores nodes with the\n`node-role.kubernetes.io/control-plane` or `node-role.kubernetes.io/master`\nlabel set. This could be problematic if workloads are also running on those\nnodes.",
+        "heading_path": [
+          "Constraints"
+        ],
+        "start_line": 170,
+        "end_line": 173
+      },
+      {
+        "type": "list_item",
+        "text": "The EndpointSlice controller does not take into account {{< glossary_tooltip\ntext=\"tolerations\" term_id=\"toleration\" >}} when deploying or calculating the\nproportions of each zone. If the Pods backing a Service are limited to a\nsubset of Nodes in the cluster, this will not be taken into account.",
+        "heading_path": [
+          "Constraints"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip\ntext=\"tolerations\" term_id=\"toleration\" >}}"
+          }
+        ],
+        "start_line": 175,
+        "end_line": 178
+      },
+      {
+        "type": "list_item",
+        "text": "This may not work well with autoscaling. For example, if a lot of traffic is\noriginating from a single zone, only the endpoints allocated to that zone will\nbe handling that traffic. That could result in {{< glossary_tooltip\ntext=\"Horizontal Pod Autoscaler\" term_id=\"horizontal-pod-autoscaler\" >}}\neither not picking up on this event, or newly added pods starting in a\ndifferent zone.",
+        "heading_path": [
+          "Constraints"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip\ntext=\"Horizontal Pod Autoscaler\" term_id=\"horizontal-pod-autoscaler\" >}}"
+          }
+        ],
+        "start_line": 180,
+        "end_line": 185
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes is deployed in many different ways, there is no single heuristic for\nallocating endpoints to zones will work for every use case. A key goal of this\nfeature is to enable custom heuristics to be developed if the built in heuristic\ndoes not work for your use case. The first steps to enable custom heuristics\nwere included in the 1.27 release. This is a limited implementation that may not\nyet cover some relevant and plausible situations.",
+        "heading_path": [
+          "Custom heuristics"
+        ],
+        "start_line": 190,
+        "end_line": 195
+      },
+      {
+        "type": "list_item",
+        "text": "Follow the [Connecting Applications with Services](/docs/tutorials/services/connect-applications-service/) tutorial",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 200,
+        "end_line": 200
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about the\n[trafficDistribution](/docs/concepts/services-networking/service/#traffic-distribution)\nfield, which is closely related to the `service.kubernetes.io/topology-mode`\nannotation and provides flexible options for traffic routing within\nKubernetes.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 201,
+        "end_line": 205
+      }
+    ]
+  }
+}

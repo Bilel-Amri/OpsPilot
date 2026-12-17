@@ -1,0 +1,3931 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-scheduling-eviction-dynamic-resource-allocation",
+  "topic": "dynamic-resource-allocation",
+  "domain_ids": [
+    "scheduling-and-resources"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/scheduling-eviction/dynamic-resource-allocation.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/scheduling-eviction/dynamic-resource-allocation.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/scheduling-eviction/dynamic-resource-allocation.md",
+  "git_blob_sha": "d1a131b3ee8bb51ddd2130e3c63ebb9a4b867620",
+  "size_bytes": 73807,
+  "retrieved_at_utc": "2026-11-20T21:54:35+00:00",
+  "sha256": "bc93c6ca2e4e3e7f1a4aa56359411bc65bf9f7e027f6470b466308eb0e406b0b",
+  "front_matter": {
+    "reviewers": [
+      "klueska",
+      "pohly"
+    ],
+    "title": "Dynamic Resource Allocation",
+    "content_type": "concept",
+    "weight": 65,
+    "api_metadata": [
+      {
+        "apiVersion": "resource.k8s.io/v1alpha3",
+        "kind": "ResourcePoolStatusRequest"
+      },
+      {
+        "apiVersion": "resource.k8s.io/v1alpha3",
+        "kind": "DeviceTaintRule"
+      },
+      {
+        "apiVersion": "resource.k8s.io/v1beta1",
+        "kind": "ResourceClaim"
+      },
+      {
+        "apiVersion": "resource.k8s.io/v1beta1",
+        "kind": "ResourceClaimTemplate"
+      },
+      {
+        "apiVersion": "resource.k8s.io/v1beta1",
+        "kind": "DeviceClass"
+      },
+      {
+        "apiVersion": "resource.k8s.io/v1beta1",
+        "kind": "ResourceSlice"
+      },
+      {
+        "apiVersion": "resource.k8s.io/v1beta2",
+        "kind": "DeviceTaintRule"
+      },
+      {
+        "apiVersion": "resource.k8s.io/v1beta2",
+        "kind": "ResourceClaim"
+      },
+      {
+        "apiVersion": "resource.k8s.io/v1beta2",
+        "kind": "ResourceClaimTemplate"
+      },
+      {
+        "apiVersion": "resource.k8s.io/v1beta2",
+        "kind": "DeviceClass"
+      },
+      {
+        "apiVersion": "resource.k8s.io/v1beta2",
+        "kind": "ResourceSlice"
+      }
+    ]
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 31
+  },
+  "title": "Dynamic Resource Allocation",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "About DRA",
+        "raw_text": "About DRA {#about-dra}",
+        "heading_path": [
+          "About DRA"
+        ],
+        "anchor_id": "about-dra",
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "level": 3,
+        "text": "Benefits of DRA",
+        "raw_text": "Benefits of DRA {#dra-benefits}",
+        "heading_path": [
+          "About DRA",
+          "Benefits of DRA"
+        ],
+        "anchor_id": "dra-benefits",
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "level": 3,
+        "text": "Types of DRA users",
+        "raw_text": "Types of DRA users {#dra-user-types}",
+        "heading_path": [
+          "About DRA",
+          "Types of DRA users"
+        ],
+        "anchor_id": "dra-user-types",
+        "start_line": 74,
+        "end_line": 74
+      },
+      {
+        "level": 2,
+        "text": "DRA terminology",
+        "raw_text": "DRA terminology {#terminology}",
+        "heading_path": [
+          "DRA terminology"
+        ],
+        "anchor_id": "terminology",
+        "start_line": 103,
+        "end_line": 103
+      },
+      {
+        "level": 3,
+        "text": "DeviceClass",
+        "raw_text": "DeviceClass {#deviceclass}",
+        "heading_path": [
+          "DRA terminology",
+          "DeviceClass"
+        ],
+        "anchor_id": "deviceclass",
+        "start_line": 136,
+        "end_line": 136
+      },
+      {
+        "level": 3,
+        "text": "ResourceClaims and ResourceClaimTemplates",
+        "raw_text": "ResourceClaims and ResourceClaimTemplates {#resourceclaims-templates}",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates"
+        ],
+        "anchor_id": "resourceclaims-templates",
+        "start_line": 148,
+        "end_line": 148
+      },
+      {
+        "level": 4,
+        "text": "Use cases for ResourceClaims and ResourceClaimTemplates",
+        "raw_text": "Use cases for ResourceClaims and ResourceClaimTemplates {#when-to-use-rc-rct}",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Use cases for ResourceClaims and ResourceClaimTemplates"
+        ],
+        "anchor_id": "when-to-use-rc-rct",
+        "start_line": 159,
+        "end_line": 159
+      },
+      {
+        "level": 4,
+        "text": "Prioritized list",
+        "raw_text": "Prioritized list {#prioritized-list}",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Prioritized list"
+        ],
+        "anchor_id": "prioritized-list",
+        "start_line": 197,
+        "end_line": 197
+      },
+      {
+        "level": 4,
+        "text": "Workload ResourceClaims",
+        "raw_text": "Workload ResourceClaims",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Workload ResourceClaims"
+        ],
+        "start_line": 251,
+        "end_line": 251
+      },
+      {
+        "level": 3,
+        "text": "ResourceSlice",
+        "raw_text": "ResourceSlice {#resourceslice}",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceSlice"
+        ],
+        "anchor_id": "resourceslice",
+        "start_line": 373,
+        "end_line": 373
+      },
+      {
+        "level": 4,
+        "text": "Naming and prioritization",
+        "raw_text": "Naming and prioritization {#resourceslice-naming-and-prioritization}",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceSlice",
+          "Naming and prioritization"
+        ],
+        "anchor_id": "resourceslice-naming-and-prioritization",
+        "start_line": 441,
+        "end_line": 441
+      },
+      {
+        "level": 2,
+        "text": "How resource allocation with DRA works",
+        "raw_text": "How resource allocation with DRA works {#how-it-works}",
+        "heading_path": [
+          "How resource allocation with DRA works"
+        ],
+        "anchor_id": "how-it-works",
+        "start_line": 457,
+        "end_line": 457
+      },
+      {
+        "level": 3,
+        "text": "Workflow for users",
+        "raw_text": "Workflow for users {#user-workflow}",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for users"
+        ],
+        "anchor_id": "user-workflow",
+        "start_line": 463,
+        "end_line": 463
+      },
+      {
+        "level": 3,
+        "text": "Workflow for Kubernetes",
+        "raw_text": "Workflow for Kubernetes {#kubernetes-workflow}",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for Kubernetes"
+        ],
+        "anchor_id": "kubernetes-workflow",
+        "start_line": 477,
+        "end_line": 477
+      },
+      {
+        "level": 2,
+        "text": "Observability of dynamic resources",
+        "raw_text": "Observability of dynamic resources {#observability-dynamic-resources}",
+        "heading_path": [
+          "Observability of dynamic resources"
+        ],
+        "anchor_id": "observability-dynamic-resources",
+        "start_line": 509,
+        "end_line": 509
+      },
+      {
+        "level": 3,
+        "text": "kubelet device metrics",
+        "raw_text": "kubelet device metrics {#monitoring-resources}",
+        "heading_path": [
+          "Observability of dynamic resources",
+          "kubelet device metrics"
+        ],
+        "anchor_id": "monitoring-resources",
+        "start_line": 518,
+        "end_line": 518
+      },
+      {
+        "level": 3,
+        "text": "ResourceClaim device status",
+        "raw_text": "ResourceClaim device status {#resourceclaim-device-status}",
+        "heading_path": [
+          "Observability of dynamic resources",
+          "ResourceClaim device status"
+        ],
+        "anchor_id": "resourceclaim-device-status",
+        "start_line": 526,
+        "end_line": 526
+      },
+      {
+        "level": 3,
+        "text": "Device Health Monitoring",
+        "raw_text": "Device Health Monitoring {#device-health-monitoring}",
+        "heading_path": [
+          "Observability of dynamic resources",
+          "Device Health Monitoring"
+        ],
+        "anchor_id": "device-health-monitoring",
+        "start_line": 554,
+        "end_line": 554
+      },
+      {
+        "level": 2,
+        "text": "Pre-scheduled Pods",
+        "raw_text": "Pre-scheduled Pods",
+        "heading_path": [
+          "Pre-scheduled Pods"
+        ],
+        "start_line": 574,
+        "end_line": 574
+      },
+      {
+        "level": 2,
+        "text": "Limitations",
+        "raw_text": "Limitations",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 608,
+        "end_line": 608
+      },
+      {
+        "level": 2,
+        "text": "DRA beta features",
+        "raw_text": "DRA beta features {#beta-features}",
+        "heading_path": [
+          "DRA beta features"
+        ],
+        "anchor_id": "beta-features",
+        "start_line": 618,
+        "end_line": 618
+      },
+      {
+        "level": 3,
+        "text": "Admin access",
+        "raw_text": "Admin access {#admin-access}",
+        "heading_path": [
+          "DRA beta features",
+          "Admin access"
+        ],
+        "anchor_id": "admin-access",
+        "start_line": 631,
+        "end_line": 631
+      },
+      {
+        "level": 3,
+        "text": "Granular status authorization",
+        "raw_text": "Granular status authorization {#granular-status-authorization}",
+        "heading_path": [
+          "DRA beta features",
+          "Granular status authorization"
+        ],
+        "anchor_id": "granular-status-authorization",
+        "start_line": 667,
+        "end_line": 667
+      },
+      {
+        "level": 2,
+        "text": "DRA alpha features",
+        "raw_text": "DRA alpha features {#alpha-features}",
+        "heading_path": [
+          "DRA alpha features"
+        ],
+        "anchor_id": "alpha-features",
+        "start_line": 681,
+        "end_line": 681
+      },
+      {
+        "level": 3,
+        "text": "Extended resource allocation by DRA",
+        "raw_text": "Extended resource allocation by DRA {#extended-resource}",
+        "heading_path": [
+          "DRA alpha features",
+          "Extended resource allocation by DRA"
+        ],
+        "anchor_id": "extended-resource",
+        "start_line": 690,
+        "end_line": 690
+      },
+      {
+        "level": 3,
+        "text": "Partitionable devices",
+        "raw_text": "Partitionable devices {#partitionable-devices}",
+        "heading_path": [
+          "DRA alpha features",
+          "Partitionable devices"
+        ],
+        "anchor_id": "partitionable-devices",
+        "start_line": 729,
+        "end_line": 729
+      },
+      {
+        "level": 3,
+        "text": "Consumable capacity",
+        "raw_text": "Consumable capacity",
+        "heading_path": [
+          "DRA alpha features",
+          "Consumable capacity"
+        ],
+        "start_line": 801,
+        "end_line": 801
+      },
+      {
+        "level": 4,
+        "text": "DistinctAttribute constraint",
+        "raw_text": "DistinctAttribute constraint",
+        "heading_path": [
+          "DRA alpha features",
+          "Consumable capacity",
+          "DistinctAttribute constraint"
+        ],
+        "start_line": 891,
+        "end_line": 891
+      },
+      {
+        "level": 3,
+        "text": "Device taints and tolerations",
+        "raw_text": "Device taints and tolerations {#device-taints-and-tolerations}",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations"
+        ],
+        "anchor_id": "device-taints-and-tolerations",
+        "start_line": 907,
+        "end_line": 907
+      },
+      {
+        "level": 4,
+        "text": "Taints set by the driver",
+        "raw_text": "Taints set by the driver",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by the driver"
+        ],
+        "start_line": 952,
+        "end_line": 952
+      },
+      {
+        "level": 4,
+        "text": "Taints set by an admin",
+        "raw_text": "Taints set by an admin",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 957,
+        "end_line": 957
+      },
+      {
+        "level": 3,
+        "text": "Resource pool status",
+        "raw_text": "Resource pool status {#resource-pool-status}",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "anchor_id": "resource-pool-status",
+        "start_line": 1078,
+        "end_line": 1078
+      },
+      {
+        "level": 3,
+        "text": "Device binding conditions",
+        "raw_text": "Device binding conditions",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions"
+        ],
+        "start_line": 1153,
+        "end_line": 1153
+      },
+      {
+        "level": 4,
+        "text": "Example",
+        "raw_text": "Example {#device-binding-conditions-example}",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions",
+          "Example"
+        ],
+        "anchor_id": "device-binding-conditions-example",
+        "start_line": 1215,
+        "end_line": 1215
+      },
+      {
+        "level": 3,
+        "text": "Node allocatable resources",
+        "raw_text": "Node allocatable resources {#node-allocatable-resources}",
+        "heading_path": [
+          "DRA alpha features",
+          "Node allocatable resources"
+        ],
+        "anchor_id": "node-allocatable-resources",
+        "start_line": 1267,
+        "end_line": 1267
+      },
+      {
+        "level": 4,
+        "text": "Details for DRA Driver Authors",
+        "raw_text": "Details for DRA Driver Authors",
+        "heading_path": [
+          "DRA alpha features",
+          "Node allocatable resources",
+          "Details for DRA Driver Authors"
+        ],
+        "start_line": 1292,
+        "end_line": 1292
+      },
+      {
+        "level": 5,
+        "text": "Example: CPU DRA Driver (Capacity-based scaling)",
+        "raw_text": "Example: CPU DRA Driver (Capacity-based scaling)",
+        "heading_path": [
+          "DRA alpha features",
+          "Node allocatable resources",
+          "Details for DRA Driver Authors",
+          "Example: CPU DRA Driver (Capacity-based scaling)"
+        ],
+        "start_line": 1314,
+        "end_line": 1314
+      },
+      {
+        "level": 5,
+        "text": "Example: Accelerator with Auxiliary Resources (Device-based scaling)",
+        "raw_text": "Example: Accelerator with Auxiliary Resources (Device-based scaling)",
+        "heading_path": [
+          "DRA alpha features",
+          "Node allocatable resources",
+          "Details for DRA Driver Authors",
+          "Example: Accelerator with Auxiliary Resources (Device-based scaling)"
+        ],
+        "start_line": 1352,
+        "end_line": 1352
+      },
+      {
+        "level": 3,
+        "text": "DRA device metadata in containers",
+        "raw_text": "DRA device metadata in containers {#device-metadata}",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers"
+        ],
+        "anchor_id": "device-metadata",
+        "start_line": 1389,
+        "end_line": 1389
+      },
+      {
+        "level": 4,
+        "text": "Device metadata protocol",
+        "raw_text": "Device metadata protocol {#device-metadata-protocol}",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "Device metadata protocol"
+        ],
+        "anchor_id": "device-metadata-protocol",
+        "start_line": 1413,
+        "end_line": 1413
+      },
+      {
+        "level": 4,
+        "text": "How device metadata works",
+        "raw_text": "How device metadata works {#device-metadata-how-it-works}",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "How device metadata works"
+        ],
+        "anchor_id": "device-metadata-how-it-works",
+        "start_line": 1451,
+        "end_line": 1451
+      },
+      {
+        "level": 4,
+        "text": "Metadata schema",
+        "raw_text": "Metadata schema {#device-metadata-schema}",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "Metadata schema"
+        ],
+        "anchor_id": "device-metadata-schema",
+        "start_line": 1478,
+        "end_line": 1478
+      },
+      {
+        "level": 4,
+        "text": "Immediate and deferred metadata",
+        "raw_text": "Immediate and deferred metadata {#device-metadata-lifecycle}",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "Immediate and deferred metadata"
+        ],
+        "anchor_id": "device-metadata-lifecycle",
+        "start_line": 1526,
+        "end_line": 1526
+      },
+      {
+        "level": 4,
+        "text": "Custom drivers",
+        "raw_text": "Custom drivers {#device-metadata-custom-drivers}",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "Custom drivers"
+        ],
+        "anchor_id": "device-metadata-custom-drivers",
+        "start_line": 1553,
+        "end_line": 1553
+      },
+      {
+        "level": 3,
+        "text": "List type attributes",
+        "raw_text": "List type attributes {#list-type-attributes}",
+        "heading_path": [
+          "DRA alpha features",
+          "List type attributes"
+        ],
+        "anchor_id": "list-type-attributes",
+        "start_line": 1561,
+        "end_line": 1561
+      },
+      {
+        "level": 4,
+        "text": "Details for DRA Driver Authors",
+        "raw_text": "Details for DRA Driver Authors",
+        "heading_path": [
+          "DRA alpha features",
+          "List type attributes",
+          "Details for DRA Driver Authors"
+        ],
+        "start_line": 1589,
+        "end_line": 1589
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 1635,
+        "end_line": 1635
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"DynamicResourceAllocation\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"DynamicResourceAllocation\" >}}"
+          }
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "This page describes _dynamic resource allocation (DRA)_ in Kubernetes.",
+        "heading_path": [],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< glossary_definition prepend=\"DRA is\" term_id=\"dra\" length=\"all\" >}}",
+        "heading_path": [
+          "About DRA"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_definition",
+            "syntax": "angle",
+            "raw": "{{< glossary_definition prepend=\"DRA is\" term_id=\"dra\" length=\"all\" >}}"
+          }
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "type": "paragraph",
+        "text": "Allocating resources with DRA is a similar experience to\n[dynamic volume provisioning](/docs/concepts/storage/dynamic-provisioning/),\nin which you use PersistentVolumeClaims to claim storage capacity from storage classes\nand request the claimed capacity in your Pods.",
+        "heading_path": [
+          "About DRA"
+        ],
+        "start_line": 45,
+        "end_line": 48
+      },
+      {
+        "type": "paragraph",
+        "text": "DRA provides a flexible way to categorize, request, and use devices in your cluster.\nUsing DRA provides benefits like the following:",
+        "heading_path": [
+          "About DRA",
+          "Benefits of DRA"
+        ],
+        "start_line": 52,
+        "end_line": 53
+      },
+      {
+        "type": "list_item",
+        "text": "**Flexible device filtering**: use common expression language (CEL) to perform\nfine-grained filtering for specific device attributes.",
+        "heading_path": [
+          "About DRA",
+          "Benefits of DRA"
+        ],
+        "start_line": 55,
+        "end_line": 56
+      },
+      {
+        "type": "list_item",
+        "text": "**Device sharing**: share the same resource with multiple containers or Pods\nby referencing the corresponding resource claim.",
+        "heading_path": [
+          "About DRA",
+          "Benefits of DRA"
+        ],
+        "start_line": 57,
+        "end_line": 58
+      },
+      {
+        "type": "list_item",
+        "text": "**Centralized device categorization**: device drivers and cluster admins can\nuse device classes to provide app operators with hardware categories that are\noptimized for various use cases. For example, you can create a cost-optimized\ndevice class for general-purpose workloads, and a high-performance device\nclass for critical jobs.",
+        "heading_path": [
+          "About DRA",
+          "Benefits of DRA"
+        ],
+        "start_line": 59,
+        "end_line": 63
+      },
+      {
+        "type": "list_item",
+        "text": "**Simplified Pod requests**: with DRA, app operators don't need to specify\ndevice quantities in Pod resource requests. Instead, the Pod references a\nresource claim, and the device configuration in that claim applies to the Pod.",
+        "heading_path": [
+          "About DRA",
+          "Benefits of DRA"
+        ],
+        "start_line": 64,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "These benefits provide significant improvements in the device allocation\nworkflow when compared to\n[device plugins](/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/),\nwhich require per-container device requests, don't support device sharing, and\ndon't support expression-based device filtering.",
+        "heading_path": [
+          "About DRA",
+          "Benefits of DRA"
+        ],
+        "start_line": 68,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "The workflow of using DRA to allocate devices involves the following types of users:",
+        "heading_path": [
+          "About DRA",
+          "Types of DRA users"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "type": "list_item",
+        "text": "**Device owner**: responsible for devices. Device owners might be commercial\nvendors, the cluster operator, or another entity. To use DRA, devices must\nhave DRA-compatible drivers that do the following:",
+        "heading_path": [
+          "About DRA",
+          "Types of DRA users"
+        ],
+        "start_line": 78,
+        "end_line": 80
+      },
+      {
+        "type": "list_item",
+        "text": "Create ResourceSlices that provide Kubernetes with information about\nnodes and resources.",
+        "heading_path": [
+          "About DRA",
+          "Types of DRA users"
+        ],
+        "start_line": 82,
+        "end_line": 83
+      },
+      {
+        "type": "list_item",
+        "text": "Update ResourceSlices when resource capacity in the cluster changes.",
+        "heading_path": [
+          "About DRA",
+          "Types of DRA users"
+        ],
+        "start_line": 84,
+        "end_line": 84
+      },
+      {
+        "type": "list_item",
+        "text": "Optionally, create DeviceClasses that workload operators can use to\nclaim devices.",
+        "heading_path": [
+          "About DRA",
+          "Types of DRA users"
+        ],
+        "start_line": 85,
+        "end_line": 86
+      },
+      {
+        "type": "list_item",
+        "text": "**Cluster admin**: responsible for configuring clusters and nodes,\nattaching devices, installing drivers, and similar tasks. To use DRA,\ncluster admins do the following:",
+        "heading_path": [
+          "About DRA",
+          "Types of DRA users"
+        ],
+        "start_line": 88,
+        "end_line": 90
+      },
+      {
+        "type": "list_item",
+        "text": "Attach devices to nodes.",
+        "heading_path": [
+          "About DRA",
+          "Types of DRA users"
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "type": "list_item",
+        "text": "Install device drivers that support DRA.",
+        "heading_path": [
+          "About DRA",
+          "Types of DRA users"
+        ],
+        "start_line": 93,
+        "end_line": 93
+      },
+      {
+        "type": "list_item",
+        "text": "Optionally, create DeviceClasses that workload operators can use to claim devices.",
+        "heading_path": [
+          "About DRA",
+          "Types of DRA users"
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "type": "list_item",
+        "text": "**Workload operator**: responsible for deploying and managing workloads in the\ncluster. To use DRA to allocate devices to Pods, workload operators do the following:",
+        "heading_path": [
+          "About DRA",
+          "Types of DRA users"
+        ],
+        "start_line": 96,
+        "end_line": 97
+      },
+      {
+        "type": "list_item",
+        "text": "Create ResourceClaims or ResourceClaimTemplates to request specific\nconfigurations within DeviceClasses.",
+        "heading_path": [
+          "About DRA",
+          "Types of DRA users"
+        ],
+        "start_line": 99,
+        "end_line": 100
+      },
+      {
+        "type": "list_item",
+        "text": "Deploy workloads that use specific ResourceClaims or ResourceClaimTemplates.",
+        "heading_path": [
+          "About DRA",
+          "Types of DRA users"
+        ],
+        "start_line": 101,
+        "end_line": 101
+      },
+      {
+        "type": "paragraph",
+        "text": "DRA uses the following Kubernetes API kinds to provide the core allocation\nfunctionality. All of these API kinds are included in the `resource.k8s.io/v1`\n{{< glossary_tooltip text=\"API group\" term_id=\"api-group\" >}}.",
+        "heading_path": [
+          "DRA terminology"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"API group\" term_id=\"api-group\" >}}"
+          }
+        ],
+        "start_line": 105,
+        "end_line": 107
+      },
+      {
+        "type": "paragraph",
+        "text": "DeviceClass\n: Defines a category of devices that can be claimed and how to select specific\n  device attributes in claims. The DeviceClass parameters can match zero or\n  more devices in ResourceSlices. To claim devices from a DeviceClass,\n  ResourceClaims select specific device attributes.",
+        "heading_path": [
+          "DRA terminology"
+        ],
+        "start_line": 109,
+        "end_line": 113
+      },
+      {
+        "type": "paragraph",
+        "text": "ResourceClaim\n: Describes a request for access to attached resources, such as\n  devices, in the cluster. ResourceClaims provide Pods with access to\n  a specific resource. ResourceClaims can be created by workload operators\n  or generated by Kubernetes based on a ResourceClaimTemplate.",
+        "heading_path": [
+          "DRA terminology"
+        ],
+        "start_line": 115,
+        "end_line": 119
+      },
+      {
+        "type": "paragraph",
+        "text": "ResourceClaimTemplate\n: Defines a template that Kubernetes uses to create per-Pod\n  ResourceClaims for a workload. ResourceClaimTemplates provide Pods with\n  access to separate, similar resources. Each ResourceClaim that Kubernetes\n  generates from the template is bound to a specific Pod. When the Pod\n  terminates, Kubernetes deletes the corresponding ResourceClaim.",
+        "heading_path": [
+          "DRA terminology"
+        ],
+        "start_line": 121,
+        "end_line": 126
+      },
+      {
+        "type": "paragraph",
+        "text": "ResourceSlice\n: Represents one or more resources that are attached to nodes, such as devices.\n  Drivers create and manage ResourceSlices in the cluster. When a ResourceClaim\n  is created and used in a Pod, Kubernetes uses ResourceSlices to find nodes\n  that have access to the claimed resources. Kubernetes allocates resources to\n  the ResourceClaim and schedules the Pod onto a node that can access the\n  resources.",
+        "heading_path": [
+          "DRA terminology"
+        ],
+        "start_line": 128,
+        "end_line": 134
+      },
+      {
+        "type": "paragraph",
+        "text": "A DeviceClass lets cluster admins or device drivers define categories of devices\nin the cluster. DeviceClasses tell operators what devices they can request and\nhow they can request those devices. You can use\n[common expression language (CEL)](https://cel.dev) to select devices based on\nspecific attributes. A ResourceClaim that references the DeviceClass can then\nrequest specific configurations within the DeviceClass.",
+        "heading_path": [
+          "DRA terminology",
+          "DeviceClass"
+        ],
+        "start_line": 138,
+        "end_line": 143
+      },
+      {
+        "type": "paragraph",
+        "text": "To create a DeviceClass, see\n[Set Up DRA in a Cluster](/docs/tasks/configure-pod-container/assign-resources/set-up-dra-cluster).",
+        "heading_path": [
+          "DRA terminology",
+          "DeviceClass"
+        ],
+        "start_line": 145,
+        "end_line": 146
+      },
+      {
+        "type": "paragraph",
+        "text": "A ResourceClaim defines the resources that a workload needs. Every ResourceClaim\nhas _requests_ that reference a DeviceClass and select devices from that\nDeviceClass. ResourceClaims can also use _selectors_ to filter for devices that\nmeet specific requirements, and can use _constraints_ to limit the devices that\ncan satisfy a request. ResourceClaims can be created by workload operators or\ncan be generated by Kubernetes based on a ResourceClaimTemplate. A\nResourceClaimTemplate defines a template that Kubernetes can use to\nauto-generate ResourceClaims for Pods.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates"
+        ],
+        "start_line": 150,
+        "end_line": 157
+      },
+      {
+        "type": "paragraph",
+        "text": "The method that you use depends on your requirements, as follows:",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Use cases for ResourceClaims and ResourceClaimTemplates"
+        ],
+        "start_line": 161,
+        "end_line": 161
+      },
+      {
+        "type": "list_item",
+        "text": "**ResourceClaim**: you want multiple Pods to share access to specific\ndevices. You manually manage the lifecycle of ResourceClaims that you create.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Use cases for ResourceClaims and ResourceClaimTemplates"
+        ],
+        "start_line": 163,
+        "end_line": 164
+      },
+      {
+        "type": "list_item",
+        "text": "**ResourceClaimTemplate**: you want Pods to have independent access to\nseparate, similarly-configured devices. Kubernetes generates ResourceClaims\nfrom the specification in the ResourceClaimTemplate. The lifetime of each\ngenerated ResourceClaim is bound to the lifetime of the corresponding Pod.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Use cases for ResourceClaims and ResourceClaimTemplates"
+        ],
+        "start_line": 165,
+        "end_line": 168
+      },
+      {
+        "type": "list_item",
+        "text": "[**PodGroup ResourceClaimTemplate**](#workload-resourceclaims): you want\n{{< glossary_tooltip text=\"PodGroups\" term_id=\"podgroup\" >}} to have\nindependent access to separate, similarly-configured devices that can be\nshared by their Pods. Kubernetes generates one ResourceClaim for the PodGroup\nfrom the specification in the ResourceClaimTemplate. The lifetime of each\ngenerated ResourceClaim is bound to the lifetime of the corresponding\nPodGroup. This requires the\n[`DRAWorkloadResourceClaims`](/docs/reference/command-line-tools-reference/feature-gates/#DRAWorkloadResourceClaims)\nfeature to be enabled.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Use cases for ResourceClaims and ResourceClaimTemplates"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"PodGroups\" term_id=\"podgroup\" >}}"
+          }
+        ],
+        "start_line": 169,
+        "end_line": 177
+      },
+      {
+        "type": "paragraph",
+        "text": "When you define a workload, you can use\n{{< glossary_tooltip term_id=\"cel\" text=\"Common Expression Language (CEL)\" >}}\nto filter for specific device attributes or capacity. The available parameters\nfor filtering depend on the device and the drivers.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Use cases for ResourceClaims and ResourceClaimTemplates"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"cel\" text=\"Common Expression Language (CEL)\" >}}"
+          }
+        ],
+        "start_line": 179,
+        "end_line": 182
+      },
+      {
+        "type": "paragraph",
+        "text": "If you directly reference a specific ResourceClaim in a Pod, that ResourceClaim\nmust already exist in the same namespace as the Pod. If the ResourceClaim\ndoesn't exist in the namespace, the Pod won't schedule. This behavior is similar\nto how a PersistentVolumeClaim must exist in the same namespace as a Pod that\nreferences it.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Use cases for ResourceClaims and ResourceClaimTemplates"
+        ],
+        "start_line": 184,
+        "end_line": 188
+      },
+      {
+        "type": "paragraph",
+        "text": "You can reference an auto-generated ResourceClaim in a Pod, but this isn't\nrecommended because auto-generated ResourceClaims are bound to the lifetime of\nthe Pod or PodGroup that triggered the generation.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Use cases for ResourceClaims and ResourceClaimTemplates"
+        ],
+        "start_line": 190,
+        "end_line": 192
+      },
+      {
+        "type": "paragraph",
+        "text": "To learn how to claim resources using one of these methods, see\n[Allocate Devices to Workloads with DRA](/docs/tasks/configure-pod-container/assign-resources/allocate-devices-dra/).",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Use cases for ResourceClaims and ResourceClaimTemplates"
+        ],
+        "start_line": 194,
+        "end_line": 195
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"DRAPrioritizedList\" >}}",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Prioritized list"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"DRAPrioritizedList\" >}}"
+          }
+        ],
+        "start_line": 199,
+        "end_line": 199
+      },
+      {
+        "type": "paragraph",
+        "text": "You can provide a prioritized list of subrequests for requests in a ResourceClaim or\nResourceClaimTemplate. The scheduler will then select the first subrequest that can be allocated.\nThis allows users to specify alternative devices that can be used by the workload if the primary\nchoice is not available.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Prioritized list"
+        ],
+        "start_line": 201,
+        "end_line": 204
+      },
+      {
+        "type": "paragraph",
+        "text": "In the example below, the ResourceClaimTemplate requested a device with the color black\nand the size large. If a device with those attributes is not available, the pod cannot\nbe scheduled. With the prioritized list feature, a second alternative can be specified, which\nrequests two devices with the color white and size small. The large black device will be\nallocated if it is available. If it is not, but two small white devices are available,\nthe pod will still be able to run.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Prioritized list"
+        ],
+        "start_line": 206,
+        "end_line": 211
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: resource.k8s.io/v1\nkind: ResourceClaimTemplate\nmetadata:\n  name: prioritized-list-claim-template\nspec:\n  spec:\n    devices:\n      requests:\n      - name: req-0\n        firstAvailable:\n        - name: large-black\n          deviceClassName: resource.example.com\n          selectors:\n          - cel:\n              expression: |-\n                device.attributes[\"resource-driver.example.com\"].color == \"black\" &&\n                device.attributes[\"resource-driver.example.com\"].size == \"large\"\n        - name: small-white\n          deviceClassName: resource.example.com\n          selectors:\n          - cel:\n              expression: |-\n                device.attributes[\"resource-driver.example.com\"].color == \"white\" &&\n                device.attributes[\"resource-driver.example.com\"].size == \"small\"\n          count: 2\n",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Prioritized list"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 213,
+        "end_line": 239
+      },
+      {
+        "type": "paragraph",
+        "text": "If the pod is eligible for multiple nodes in the cluster, the scheduler will use the\nindex of chosen subrequests from any prioritized lists as one of the inputs when it\nscores each node. So nodes that can allocate devices requested in a higher ranked\nsubrequest are more likely to be chosen than nodes that can only allocate devices for\nlower ranked subrequests.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Prioritized list"
+        ],
+        "start_line": 241,
+        "end_line": 245
+      },
+      {
+        "type": "paragraph",
+        "text": "The decision is made on a per-Pod basis, so if the Pod is a member of a ReplicaSet or\nsimilar grouping, you cannot rely on all the members of the group having the same subrequest\nchosen. Your workload must be able to accommodate this.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Prioritized list"
+        ],
+        "start_line": 247,
+        "end_line": 249
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"DRAWorkloadResourceClaims\" >}}",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Workload ResourceClaims"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"DRAWorkloadResourceClaims\" >}}"
+          }
+        ],
+        "start_line": 253,
+        "end_line": 253
+      },
+      {
+        "type": "paragraph",
+        "text": "When you organize Pods with the\n[Workload API](/docs/concepts/workloads/workload-api/),\nyou can reserve ResourceClaims for entire\n{{< glossary_tooltip text=\"PodGroups\" term_id=\"podgroup\" >}}\ninstead of individual Pods and generate ResourceClaimTemplates for a\nPodGroup instead of a single Pod, allowing the Pods within a PodGroup to share\naccess to devices allocated to the generated ResourceClaim.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Workload ResourceClaims"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"PodGroups\" term_id=\"podgroup\" >}}"
+          }
+        ],
+        "start_line": 255,
+        "end_line": 261
+      },
+      {
+        "type": "paragraph",
+        "text": "This feature targets two problems:",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Workload ResourceClaims"
+        ],
+        "start_line": 263,
+        "end_line": 263
+      },
+      {
+        "type": "list_item",
+        "text": "The ResourceClaim API's `status.reservedFor` list can only contain 256 items.\nSince kube-scheduler only records individual Pods in that list, only 256 Pods\ncan share a ResourceClaim. By allowing PodGroups to be recorded in\n`status.reservedFor`, many more than 256 Pods can share a ResourceClaim.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Workload ResourceClaims"
+        ],
+        "start_line": 265,
+        "end_line": 268
+      },
+      {
+        "type": "list_item",
+        "text": "Pods can only share a ResourceClaim when its exact name is known. For complex\nworkloads that replicate _groups_ of Pods, ResourceClaims shared by the Pods\nin each group need to be created and deleted explicitly when the set of\ngroups scales up and down. By generating ResourceClaims for each PodGroup, a\nsingle ResourceClaimTemplate can form the basis for ResourceClaims that are\nboth replicated automatically and shareable among the Pods in a PodGroup.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Workload ResourceClaims"
+        ],
+        "start_line": 269,
+        "end_line": 274
+      },
+      {
+        "type": "paragraph",
+        "text": "The PodGroup API defines a `spec.resourceClaims` field with the same structure\nand similar meaning as the `spec.resourceClaims` field in the Pod API:",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Workload ResourceClaims"
+        ],
+        "start_line": 276,
+        "end_line": 277
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: scheduling.k8s.io/v1alpha2\nkind: PodGroup\nmetadata:\n  name: training-group\n  namespace: some-ns\nspec:\n  ...\n  resourceClaims:\n  - name: pg-claim\n    resourceClaimName: my-pg-claim\n  - name: pg-claim-template\n    resourceClaimTemplateName: my-pg-template\n",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Workload ResourceClaims"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 279,
+        "end_line": 292
+      },
+      {
+        "type": "paragraph",
+        "text": "Like claims made by Pods, claims for PodGroups defining a `resourceClaimName`\nrefer to a ResourceClaim by name. Claims defining a `resourceClaimTemplateName`\nrefer to a ResourceClaimTemplate which replicates into one ResourceClaim for the\nentire PodGroup that can be shared amongst its Pods.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Workload ResourceClaims"
+        ],
+        "start_line": 294,
+        "end_line": 297
+      },
+      {
+        "type": "paragraph",
+        "text": "When a Pod defines a claim with a `name`, `resourceClaimName`, and\n`resourceClaimTemplateName` that all match one of its PodGroup's\n`spec.resourceClaims`, then kube-scheduler reserves the ResourceClaim for the\nPodGroup instead of the Pod. If the Pod's claim does not match one made by its\nPodGroup, then kube-scheduler reserves the ResourceClaim for the Pod. In either\ncase, reservation is recorded in the ResourceClaim's `status.reservedFor`.\nPodGroup reservations and the corresponding resource allocation persist in the\nResourceClaim until the PodGroup is deleted, even if the group no longer has any\nPods.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Workload ResourceClaims"
+        ],
+        "start_line": 299,
+        "end_line": 307
+      },
+      {
+        "type": "paragraph",
+        "text": "When a Pod claim matching a PodGroup claim defines a\n`resourceClaimTemplateName`, then one ResourceClaim is generated for the\nPodGroup. Other Pods in the group defining the same claim will share that\ngenerated ResourceClaim instead of prompting a new ResourceClaim to be generated\nfor each Pod. Whether or not a `resourceClaimTemplateName` claim matches a\nPodGroup claim, the name of the generated ResourceClaim is recorded in the Pod's\n`status.resourceClaimStatuses`.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Workload ResourceClaims"
+        ],
+        "start_line": 309,
+        "end_line": 315
+      },
+      {
+        "type": "paragraph",
+        "text": "ResourceClaims generated from a ResourceClaimTemplate for a\nPodGroup follow the lifecycle of the PodGroup. The ResourceClaim is first\ncreated when both the PodGroup and its ResourceClaimTemplate exist. The\nResourceClaim is deleted after the PodGroup has been deleted and the\nResourceClaim is no longer reserved.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Workload ResourceClaims"
+        ],
+        "start_line": 317,
+        "end_line": 321
+      },
+      {
+        "type": "paragraph",
+        "text": "Consider the following example:",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Workload ResourceClaims"
+        ],
+        "start_line": 323,
+        "end_line": 323
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: scheduling.k8s.io/v1alpha2\nkind: PodGroup\nmetadata:\n  name: training-group\n  namespace: some-ns\nspec:\n  ...\n  resourceClaims:\n  - name: pg-claim\n    resourceClaimName: my-pg-claim\n  - name: pg-claim-template\n    resourceClaimTemplateName: my-pg-template\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: training-group-pod-1\n  namespace: some-ns\nspec:\n  ...\n  schedulingGroup:\n    podGroupName: training-group\n  resourceClaims:\n  - name: pod-claim\n    resourceClaimName: my-pod-claim\n  - name: pod-claim-template\n    resourceClaimTemplateName: my-pod-template\n  - name: pg-claim\n    resourceClaimName: my-pg-claim\n  - name: pg-claim-template\n    resourceClaimTemplateName: my-pg-template\n",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Workload ResourceClaims"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 325,
+        "end_line": 357
+      },
+      {
+        "type": "paragraph",
+        "text": "In this example, the `training-group` PodGroup has one Pod named `training-group-pod-1`.\nThe Pod's `pod-claim` and `pod-claim-template` claims do not match\nany claim made by the PodGroup, so those claims are not affected by the\nPodGroup: ResourceClaim `my-pod-claim` becomes reserved for the Pod and a\nResourceClaim is generated from ResourceClaimTemplate `my-pod-template` and also\nbecomes reserved for the Pod. The `pg-claim` and `pg-claim-template` do match\nclaims made by the PodGroup. ResourceClaim `my-pg-claim` becomes reserved for\nthe PodGroup and a ResourceClaim is generated from ResourceClaimTemplate\n`my-pg-template` and also becomes reserved for the PodGroup.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Workload ResourceClaims"
+        ],
+        "start_line": 359,
+        "end_line": 367
+      },
+      {
+        "type": "paragraph",
+        "text": "Associating ResourceClaims with Workload API resources is an *alpha feature* and\nonly enabled when the [`DRAWorkloadResourceClaims` feature gate](/docs/reference/command-line-tools-reference/feature-gates/#DRAWorkloadResourceClaims)\nis enabled in the kube-apiserver, kube-controller-manager, kube-scheduler, and kubelet.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceClaims and ResourceClaimTemplates",
+          "Workload ResourceClaims"
+        ],
+        "start_line": 369,
+        "end_line": 371
+      },
+      {
+        "type": "paragraph",
+        "text": "Each ResourceSlice represents one or more\n{{< glossary_tooltip term_id=\"device\" text=\"devices\" >}} in a pool. The pool is\nmanaged by a device driver, which creates and manages ResourceSlices. The\nresources in a pool might be represented by a single ResourceSlice or span\nmultiple ResourceSlices.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceSlice"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"device\" text=\"devices\" >}}"
+          }
+        ],
+        "start_line": 375,
+        "end_line": 379
+      },
+      {
+        "type": "paragraph",
+        "text": "ResourceSlices provide useful information to device users and to the scheduler,\nand are crucial for dynamic resource allocation. Every ResourceSlice must include\nthe following information:",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceSlice"
+        ],
+        "start_line": 381,
+        "end_line": 383
+      },
+      {
+        "type": "list_item",
+        "text": "**Resource pool**: a group of one or more resources that the driver manages.\nThe pool can span more than one ResourceSlice. Changes to the resources in a\npool must be propagated across all of the ResourceSlices in that pool. The\ndevice driver that manages the pool is responsible for ensuring that this\npropagation happens.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceSlice"
+        ],
+        "start_line": 385,
+        "end_line": 389
+      },
+      {
+        "type": "list_item",
+        "text": "**Devices**: devices in the managed pool. A ResourceSlice can list every\ndevice in a pool or a subset of the devices in a pool. The ResourceSlice\ndefines device information like attributes, versions, and capacity. Device\nusers can select devices for allocation by filtering for device information\nin ResourceClaims or in DeviceClasses.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceSlice"
+        ],
+        "start_line": 390,
+        "end_line": 394
+      },
+      {
+        "type": "list_item",
+        "text": "**Nodes**: the nodes that can access the resources. Drivers can choose which\nnodes can access the resources, whether that's all of the nodes in the\ncluster, a single named node, or nodes that have specific node labels.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceSlice"
+        ],
+        "start_line": 395,
+        "end_line": 397
+      },
+      {
+        "type": "paragraph",
+        "text": "Drivers use a {{< glossary_tooltip text=\"controller\" term_id=\"controller\" >}} to\nreconcile ResourceSlices in the cluster with the information that the driver has\nto publish. This controller overwrites any manual changes, such as cluster users\ncreating or modifying ResourceSlices.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceSlice"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"controller\" term_id=\"controller\" >}}"
+          }
+        ],
+        "start_line": 399,
+        "end_line": 402
+      },
+      {
+        "type": "paragraph",
+        "text": "Consider the following example ResourceSlice:",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceSlice"
+        ],
+        "start_line": 404,
+        "end_line": 404
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: resource.k8s.io/v1\nkind: ResourceSlice\nmetadata:\n  name: cat-slice\nspec:\n  driver: \"resource-driver.example.com\"\n  pool:\n    generation: 1\n    name: \"black-cat-pool\"\n    resourceSliceCount: 1\n  # The allNodes field defines whether any node in the cluster can access the device.\n  allNodes: true\n  devices:\n  - name: \"large-black-cat\"\n    attributes:\n      color:\n        string: \"black\"\n      size:\n        string: \"large\"\n      cat:\n        bool: true\n",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceSlice"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 406,
+        "end_line": 428
+      },
+      {
+        "type": "paragraph",
+        "text": "This ResourceSlice is managed by the `resource-driver.example.com` driver in the\n`black-cat-pool` pool. The `allNodes: true` field indicates that any node in the\ncluster can access the devices. There's one device in the ResourceSlice, named\n`large-black-cat`, with the following attributes:",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceSlice"
+        ],
+        "start_line": 429,
+        "end_line": 432
+      },
+      {
+        "type": "list_item",
+        "text": "`color`: `black`",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceSlice"
+        ],
+        "start_line": 434,
+        "end_line": 434
+      },
+      {
+        "type": "list_item",
+        "text": "`size`: `large`",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceSlice"
+        ],
+        "start_line": 435,
+        "end_line": 435
+      },
+      {
+        "type": "list_item",
+        "text": "`cat`: `true`",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceSlice"
+        ],
+        "start_line": 436,
+        "end_line": 436
+      },
+      {
+        "type": "paragraph",
+        "text": "A DeviceClass could select this ResourceSlice by using these attributes, and a\nResourceClaim could filter for specific devices in that DeviceClass.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceSlice"
+        ],
+        "start_line": 438,
+        "end_line": 439
+      },
+      {
+        "type": "paragraph",
+        "text": "The order in which the Kubernetes scheduler evaluates devices for allocation is\ndetermined by the lexicographical sorting of ResourceSlice and resource pool names.\nThe scheduler uses a first-fit strategy, meaning it selects the first available device\nthat satisfies the claim's requirements.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceSlice",
+          "Naming and prioritization"
+        ],
+        "start_line": 443,
+        "end_line": 446
+      },
+      {
+        "type": "paragraph",
+        "text": "This allows the priority of resource allocation to be influenced by the names\nassigned to pools and ResourceSlices. Note that pools without\n[binding conditions](#device-binding-conditions) are always evaluated before those\nwith binding conditions, regardless of their names.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceSlice",
+          "Naming and prioritization"
+        ],
+        "start_line": 448,
+        "end_line": 451
+      },
+      {
+        "type": "paragraph",
+        "text": "For drivers built using the `k8s.io/dynamic-resources/kubeletplugin` Go package or\nthe ResourceSlice controller from that module, these components automatically handle\nResourceSlice naming to ensure they are evaluated in the order specified by the driver.",
+        "heading_path": [
+          "DRA terminology",
+          "ResourceSlice",
+          "Naming and prioritization"
+        ],
+        "start_line": 453,
+        "end_line": 455
+      },
+      {
+        "type": "paragraph",
+        "text": "The following sections describe the workflow for the various\n[types of DRA users](#dra-user-types) and for the Kubernetes system during\ndynamic resource allocation.",
+        "heading_path": [
+          "How resource allocation with DRA works"
+        ],
+        "start_line": 459,
+        "end_line": 461
+      },
+      {
+        "type": "list_item",
+        "text": "**Driver creation**: device owners or third-party entities create drivers\nthat can create and manage ResourceSlices in the cluster. These drivers\noptionally also create DeviceClasses that define a category of devices and\nhow to request them.",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for users"
+        ],
+        "start_line": 465,
+        "end_line": 468
+      },
+      {
+        "type": "list_item",
+        "text": "**Cluster configuration**: cluster admins create clusters, attach devices to\nnodes, and install the DRA device drivers. Cluster admins optionally create\nDeviceClasses that define categories of devices and how to request them.",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for users"
+        ],
+        "start_line": 469,
+        "end_line": 471
+      },
+      {
+        "type": "list_item",
+        "text": "**Resource claims**: workload operators create ResourceClaimTemplates or\nResourceClaims that request specific device configurations within a\nDeviceClass. In the same step, workload operators modify their Kubernetes\nmanifests to request those ResourceClaimTemplates or ResourceClaims.",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for users"
+        ],
+        "start_line": 472,
+        "end_line": 475
+      },
+      {
+        "type": "list_item",
+        "text": "**ResourceSlice creation**: drivers in the cluster create ResourceSlices that\nrepresent one or more devices in a managed pool of similar devices.",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for Kubernetes"
+        ],
+        "start_line": 479,
+        "end_line": 480
+      },
+      {
+        "type": "list_item",
+        "text": "**Workload creation**: the cluster control plane checks new workloads for\nreferences to ResourceClaimTemplates or to specific ResourceClaims.",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for Kubernetes"
+        ],
+        "start_line": 481,
+        "end_line": 482
+      },
+      {
+        "type": "list_item",
+        "text": "If the workload uses a ResourceClaimTemplate, a controller named the\n`resourceclaim-controller` generates ResourceClaims for the workload.",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for Kubernetes"
+        ],
+        "start_line": 484,
+        "end_line": 485
+      },
+      {
+        "type": "list_item",
+        "text": "If the workload uses a specific ResourceClaim, Kubernetes checks whether\nthat ResourceClaim exists in the cluster. If the ResourceClaim doesn't\nexist, the Pods won't deploy.",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for Kubernetes"
+        ],
+        "start_line": 486,
+        "end_line": 488
+      },
+      {
+        "type": "list_item",
+        "text": "**ResourceSlice filtering**: for every Pod, Kubernetes checks the\nResourceSlices in the cluster to find a device that satisfies all of the\nfollowing criteria:",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for Kubernetes"
+        ],
+        "start_line": 490,
+        "end_line": 492
+      },
+      {
+        "type": "list_item",
+        "text": "The nodes that can access the resources are eligible to run the Pod.",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for Kubernetes"
+        ],
+        "start_line": 494,
+        "end_line": 494
+      },
+      {
+        "type": "list_item",
+        "text": "The ResourceSlice has unallocated resources that match the requirements of\nthe Pod's ResourceClaim.",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for Kubernetes"
+        ],
+        "start_line": 495,
+        "end_line": 496
+      },
+      {
+        "type": "list_item",
+        "text": "**Resource allocation**: after finding an eligible ResourceSlice for a\nPod's ResourceClaim, the Kubernetes scheduler updates the ResourceClaim\nwith the allocation details. The scheduler uses a first-fit strategy and\nevaluates pools and ResourceSlices in lexicographical order by their names.\nDrivers can prioritize specific slices or pools by naming them appropriately.\nFor details, see [Naming and prioritization](#resourceslice-naming-and-prioritization).",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for Kubernetes"
+        ],
+        "start_line": 498,
+        "end_line": 503
+      },
+      {
+        "type": "list_item",
+        "text": "**Pod scheduling**: when resource allocation is complete, the scheduler\nplaces the Pod on a node that can access the allocated resource. The device\ndriver and the kubelet on that node configure the device and the Pod's access\nto the device.",
+        "heading_path": [
+          "How resource allocation with DRA works",
+          "Workflow for Kubernetes"
+        ],
+        "start_line": 504,
+        "end_line": 507
+      },
+      {
+        "type": "paragraph",
+        "text": "You can check the status of dynamically allocated resources by using any of the\nfollowing methods:",
+        "heading_path": [
+          "Observability of dynamic resources"
+        ],
+        "start_line": 511,
+        "end_line": 512
+      },
+      {
+        "type": "list_item",
+        "text": "[kubelet device metrics](#monitoring-resources)",
+        "heading_path": [
+          "Observability of dynamic resources"
+        ],
+        "start_line": 514,
+        "end_line": 514
+      },
+      {
+        "type": "list_item",
+        "text": "[ResourceClaim status](#resourceclaim-device-status)",
+        "heading_path": [
+          "Observability of dynamic resources"
+        ],
+        "start_line": 515,
+        "end_line": 515
+      },
+      {
+        "type": "list_item",
+        "text": "[Device health monitoring](#device-health-monitoring)",
+        "heading_path": [
+          "Observability of dynamic resources"
+        ],
+        "start_line": 516,
+        "end_line": 516
+      },
+      {
+        "type": "paragraph",
+        "text": "The `PodResourcesLister` kubelet gRPC service lets you monitor in-use devices.\nThe `DynamicResource` message provides information that's specific to dynamic\nresource allocation, such as the device name and the claim name. For details,\nsee\n[Monitoring device plugin resources](/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/#monitoring-device-plugin-resources).",
+        "heading_path": [
+          "Observability of dynamic resources",
+          "kubelet device metrics"
+        ],
+        "start_line": 520,
+        "end_line": 524
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"DRAResourceClaimDeviceStatus\" >}}",
+        "heading_path": [
+          "Observability of dynamic resources",
+          "ResourceClaim device status"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"DRAResourceClaimDeviceStatus\" >}}"
+          }
+        ],
+        "start_line": 528,
+        "end_line": 528
+      },
+      {
+        "type": "paragraph",
+        "text": "DRA drivers can report driver-specific\n[device status](/docs/concepts/overview/working-with-objects/#object-spec-and-status)\ndata for each allocated device in the `status.devices` field of a ResourceClaim.\nFor example, the driver might list the IP addresses that are assigned to a\nnetwork interface device. Updating this field requires specific synthetic RBAC permissions,\nsee\n[Hardening Guide - Dynamic Resource Allocation](/docs/concepts/security/hardening-guide/dynamic-resource-allocation/)\nand\n[Harden Dynamic Resource Allocation in Your Cluster](/docs/tasks/administer-cluster/hardening-dra/).",
+        "heading_path": [
+          "Observability of dynamic resources",
+          "ResourceClaim device status"
+        ],
+        "start_line": 530,
+        "end_line": 538
+      },
+      {
+        "type": "paragraph",
+        "text": "The accuracy of the information that a driver adds to a ResourceClaim\n`status.devices` field depends on the driver. Evaluate drivers to decide whether\nyou can rely on this field as the only source of device information.",
+        "heading_path": [
+          "Observability of dynamic resources",
+          "ResourceClaim device status"
+        ],
+        "start_line": 540,
+        "end_line": 542
+      },
+      {
+        "type": "paragraph",
+        "text": "If you disable the\n[`DRAResourceClaimDeviceStatus` feature gate](/docs/reference/command-line-tools-reference/feature-gates/#DRAResourceClaimDeviceStatus), the\n`status.devices` field automatically gets cleared when storing the ResourceClaim.\nA ResourceClaim device status is supported when it is possible, from a DRA\ndriver, to update an existing ResourceClaim where the `status.devices` field is\nset.",
+        "heading_path": [
+          "Observability of dynamic resources",
+          "ResourceClaim device status"
+        ],
+        "start_line": 544,
+        "end_line": 549
+      },
+      {
+        "type": "paragraph",
+        "text": "For details about the `status.devices` field, see the\n{{< api-reference page=\"workload-resources/resource-claim-v1beta1\" anchor=\"ResourceClaimStatus\" text=\"ResourceClaim\" >}} API reference.",
+        "heading_path": [
+          "Observability of dynamic resources",
+          "ResourceClaim device status"
+        ],
+        "shortcodes": [
+          {
+            "name": "api-reference",
+            "syntax": "angle",
+            "raw": "{{< api-reference page=\"workload-resources/resource-claim-v1beta1\" anchor=\"ResourceClaimStatus\" text=\"ResourceClaim\" >}}"
+          }
+        ],
+        "start_line": 551,
+        "end_line": 552
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"ResourceHealthStatus\" >}}",
+        "heading_path": [
+          "Observability of dynamic resources",
+          "Device Health Monitoring"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"ResourceHealthStatus\" >}}"
+          }
+        ],
+        "start_line": 556,
+        "end_line": 556
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes provides a mechanism for monitoring and reporting the health of dynamically allocated infrastructure resources.\nFor stateful applications running on specialized hardware, it is critical to know when a device has failed or become unhealthy. It is also helpful to find out if the device recovers.",
+        "heading_path": [
+          "Observability of dynamic resources",
+          "Device Health Monitoring"
+        ],
+        "start_line": 558,
+        "end_line": 559
+      },
+      {
+        "type": "paragraph",
+        "text": "To use this functionality, the `ResourceHealthStatus` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/resource-health-status/) must be enabled (beta and enabled by default since v1.36), and the DRA driver must implement the `DRAResourceHealth` gRPC service.",
+        "heading_path": [
+          "Observability of dynamic resources",
+          "Device Health Monitoring"
+        ],
+        "start_line": 561,
+        "end_line": 561
+      },
+      {
+        "type": "paragraph",
+        "text": "When a DRA driver detects that an allocated device has become unhealthy, it reports this status back to the kubelet. This health information is then exposed directly in the Pod's status. The kubelet populates the `allocatedResourcesStatus` field in the status of each container, detailing the health of each device assigned to that container. Each resource health entry can include an optional `message` field with additional human-readable context about the health status, such as error details or failure reasons.",
+        "heading_path": [
+          "Observability of dynamic resources",
+          "Device Health Monitoring"
+        ],
+        "start_line": 563,
+        "end_line": 563
+      },
+      {
+        "type": "paragraph",
+        "text": "If the kubelet does not receive a health update from a DRA driver within a timeout period, the device's health status is marked as \"Unknown\". DRA drivers can configure this timeout on a per-device basis by setting the `health_check_timeout_seconds` field in the `DeviceHealth` gRPC message. If not specified, the kubelet uses a default timeout of 30 seconds. This allows different hardware types (for example, GPUs, FPGAs, or storage devices) to use appropriate timeout values based on their health-reporting characteristics.",
+        "heading_path": [
+          "Observability of dynamic resources",
+          "Device Health Monitoring"
+        ],
+        "start_line": 565,
+        "end_line": 565
+      },
+      {
+        "type": "paragraph",
+        "text": "This provides crucial visibility for users and controllers to react to hardware failures.\nFor a Pod that is failing, you can inspect this status to determine if the failure was related to an unhealthy device.",
+        "heading_path": [
+          "Observability of dynamic resources",
+          "Device Health Monitoring"
+        ],
+        "start_line": 567,
+        "end_line": 568
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nDevice health status is not updated in the Pod status after a Pod has terminated (for example, in Failed state).\n{{< /note >}}",
+        "heading_path": [
+          "Observability of dynamic resources",
+          "Device Health Monitoring"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 570,
+        "end_line": 572
+      },
+      {
+        "type": "paragraph",
+        "text": "When you - or another API client - create a Pod with `spec.nodeName` already set, the scheduler gets bypassed.\nIf some ResourceClaim needed by that Pod does not exist yet, is not allocated\nor not reserved for the Pod, then the kubelet will fail to run the Pod and\nre-check periodically because those requirements might still get fulfilled later.",
+        "heading_path": [
+          "Pre-scheduled Pods"
+        ],
+        "start_line": 576,
+        "end_line": 579
+      },
+      {
+        "type": "paragraph",
+        "text": "Such a situation can also arise when support for dynamic resource allocation\nwas not enabled in the scheduler at the time when the Pod got scheduled\n(version skew, configuration, feature gate, etc.). kube-controller-manager\ndetects this and tries to make the Pod runnable by reserving the required\nResourceClaims. However, this only works if those were allocated by\nthe scheduler for some other pod.",
+        "heading_path": [
+          "Pre-scheduled Pods"
+        ],
+        "start_line": 581,
+        "end_line": 586
+      },
+      {
+        "type": "paragraph",
+        "text": "It is better to avoid bypassing the scheduler because a Pod that is assigned to a node\nblocks normal resources (RAM, CPU) that then cannot be used for other Pods\nwhile the Pod is stuck. To make a Pod run on a specific node while still going\nthrough the normal scheduling flow, create the Pod with a node selector that\nexactly matches the desired node:",
+        "heading_path": [
+          "Pre-scheduled Pods"
+        ],
+        "start_line": 588,
+        "end_line": 592
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: pod-with-cats\nspec:\n  nodeSelector:\n    kubernetes.io/hostname: name-of-the-intended-node\n  ...\n",
+        "heading_path": [
+          "Pre-scheduled Pods"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 594,
+        "end_line": 603
+      },
+      {
+        "type": "paragraph",
+        "text": "You may also be able to mutate the incoming Pod, at admission time, to unset\nthe `.spec.nodeName` field and to use a node selector instead.",
+        "heading_path": [
+          "Pre-scheduled Pods"
+        ],
+        "start_line": 605,
+        "end_line": 606
+      },
+      {
+        "type": "list_item",
+        "text": "The Kubernetes scheduler doesn't support\n[preemption](/docs/concepts/scheduling-eviction/pod-priority-preemption/) for\nDRA resources. This means that an existing Pod that's running on a node and is\nusing DRA resources can't be preempted by a higher-priority Pod that also needs\nDRA resources. The high-priority Pod will remain in a pending state until the device\nbecomes available, which happens when the conflicting Pod terminates or is\nmanually deleted.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 610,
+        "end_line": 616
+      },
+      {
+        "type": "paragraph",
+        "text": "The following sections describe DRA features that support advanced use\ncases. Usage of them is optional and may only be relevant with DRA\ndrivers that support them.",
+        "heading_path": [
+          "DRA beta features"
+        ],
+        "start_line": 620,
+        "end_line": 622
+      },
+      {
+        "type": "paragraph",
+        "text": "Some of them are available in the Alpha or Beta\n[feature stage](/docs/reference/command-line-tools-reference/feature-gates/#feature-stages).\nThose depend on feature gates and may depend on additional\n{{< glossary_tooltip text=\"API groups\" term_id=\"api-group\" >}}.\nFor more information, see\n[Set up DRA in the cluster](/docs/tasks/configure-pod-container/assign-resources/set-up-dra-cluster/).",
+        "heading_path": [
+          "DRA beta features"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"API groups\" term_id=\"api-group\" >}}"
+          }
+        ],
+        "start_line": 624,
+        "end_line": 629
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"DRAAdminAccess\" >}}",
+        "heading_path": [
+          "DRA beta features",
+          "Admin access"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"DRAAdminAccess\" >}}"
+          }
+        ],
+        "start_line": 633,
+        "end_line": 633
+      },
+      {
+        "type": "paragraph",
+        "text": "You can mark a request in a ResourceClaim or ResourceClaimTemplate as having\nprivileged features for maintenance and troubleshooting tasks. A request with\nadmin access grants access to in-use devices and may enable additional\npermissions when making the device available in a container:",
+        "heading_path": [
+          "DRA beta features",
+          "Admin access"
+        ],
+        "start_line": 635,
+        "end_line": 638
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: resource.k8s.io/v1\nkind: ResourceClaimTemplate\nmetadata:\n  name: large-black-cat-claim-template\nspec:\n  spec:\n    devices:\n      requests:\n      - name: req-0\n        exactly:\n          deviceClassName: resource.example.com\n          allocationMode: All\n          adminAccess: true\n",
+        "heading_path": [
+          "DRA beta features",
+          "Admin access"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 640,
+        "end_line": 654
+      },
+      {
+        "type": "paragraph",
+        "text": "Admin access is a privileged mode and should not be granted to regular users in\nmulti-tenant clusters. Only users authorized to\ncreate ResourceClaim or ResourceClaimTemplate objects in namespaces labeled with\n`resource.kubernetes.io/admin-access: \"true\"` (case-sensitive) can use the\n`adminAccess` field. This ensures that non-admin users cannot misuse the\nfeature.",
+        "heading_path": [
+          "DRA beta features",
+          "Admin access"
+        ],
+        "start_line": 656,
+        "end_line": 661
+      },
+      {
+        "type": "paragraph",
+        "text": "Admin access is a *beta feature* and is enabled by default with the\n[`DRAAdminAccess` feature gate](/docs/reference/command-line-tools-reference/feature-gates/#DRAAdminAccess)\nin the kube-apiserver, kube-scheduler, and kubelet.",
+        "heading_path": [
+          "DRA beta features",
+          "Admin access"
+        ],
+        "start_line": 663,
+        "end_line": 665
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"DRAResourceClaimGranularStatusAuthorization\" >}}",
+        "heading_path": [
+          "DRA beta features",
+          "Granular status authorization"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"DRAResourceClaimGranularStatusAuthorization\" >}}"
+          }
+        ],
+        "start_line": 669,
+        "end_line": 669
+      },
+      {
+        "type": "paragraph",
+        "text": "Starting in Kubernetes v1.36, DRA enforces fine-grained authorization checks for updates\nto `ResourceClaim` status by using synthetic subresources and node-aware verbs.",
+        "heading_path": [
+          "DRA beta features",
+          "Granular status authorization"
+        ],
+        "start_line": 671,
+        "end_line": 672
+      },
+      {
+        "type": "paragraph",
+        "text": "For security hardening guidance, including RBAC examples for scheduler and DRA\ndrivers, see\n[Hardening Guide - Dynamic Resource Allocation](/docs/concepts/security/hardening-guide/dynamic-resource-allocation/).",
+        "heading_path": [
+          "DRA beta features",
+          "Granular status authorization"
+        ],
+        "start_line": 674,
+        "end_line": 676
+      },
+      {
+        "type": "paragraph",
+        "text": "For a step-by-step cluster administrator procedure, see\n[Harden Dynamic Resource Allocation in Your Cluster](/docs/tasks/administer-cluster/hardening-dra/).",
+        "heading_path": [
+          "DRA beta features",
+          "Granular status authorization"
+        ],
+        "start_line": 678,
+        "end_line": 679
+      },
+      {
+        "type": "paragraph",
+        "text": "The following sections describe DRA features that are available in the Alpha\n[feature stage](/docs/reference/command-line-tools-reference/feature-gates/#feature-stages).\nThey depend on enabling feature gates and may depend on additional\n{{< glossary_tooltip text=\"API groups\" term_id=\"api-group\" >}}.\nFor more information, see\n[Set up DRA in the cluster](/docs/tasks/configure-pod-container/assign-resources/set-up-dra-cluster/).",
+        "heading_path": [
+          "DRA alpha features"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"API groups\" term_id=\"api-group\" >}}"
+          }
+        ],
+        "start_line": 683,
+        "end_line": 688
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"DRAExtendedResource\" >}}",
+        "heading_path": [
+          "DRA alpha features",
+          "Extended resource allocation by DRA"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"DRAExtendedResource\" >}}"
+          }
+        ],
+        "start_line": 692,
+        "end_line": 692
+      },
+      {
+        "type": "paragraph",
+        "text": "You can provide an extended resource name for a DeviceClass. The scheduler will then\nselect the devices matching the class for the extended resource requests.\nThis allows users to continue using extended resource requests in a pod to request\neither extended resources provided by device plugin, or DRA devices.\nThe same extended resource can be provided either by device plugin, or DRA on one single cluster node.\nThe same extended resource can be provided by device plugin on some nodes, and DRA on other nodes in the same cluster.",
+        "heading_path": [
+          "DRA alpha features",
+          "Extended resource allocation by DRA"
+        ],
+        "start_line": 694,
+        "end_line": 699
+      },
+      {
+        "type": "paragraph",
+        "text": "In the example below, the DeviceClass is given an extendedResourceName `example.com/gpu`.\nIf a pod requested for the extended resource `example.com/gpu: 2`, it can be scheduled to\na node with two or more devices matching the DeviceClass.",
+        "heading_path": [
+          "DRA alpha features",
+          "Extended resource allocation by DRA"
+        ],
+        "start_line": 701,
+        "end_line": 703
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: resource.k8s.io/v1\nkind: DeviceClass\nmetadata:\n  name: gpu.example.com\nspec:\n  selectors:\n  - cel:\n      expression: device.driver == 'gpu.example.com' && device.attributes['gpu.example.com'].type\n        == 'gpu'\n  extendedResourceName: example.com/gpu\n",
+        "heading_path": [
+          "DRA alpha features",
+          "Extended resource allocation by DRA"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 705,
+        "end_line": 716
+      },
+      {
+        "type": "paragraph",
+        "text": "In addition, users can use a special extended resource to allocate devices without\nhaving to explicitly create a ResourceClaim. Using the extended resource name\nprefix `deviceclass.resource.kubernetes.io/` and the DeviceClass name.\nThis works for any DeviceClass, even if it does not specify an extended resource name.\nThe resulting ResourceClaim will contain a request for an `ExactCount` of the\nspecified number of devices of that DeviceClass.",
+        "heading_path": [
+          "DRA alpha features",
+          "Extended resource allocation by DRA"
+        ],
+        "start_line": 718,
+        "end_line": 723
+      },
+      {
+        "type": "paragraph",
+        "text": "Extended resource allocation by DRA is a *beta feature* and is enabled by default with the \n[`DRAExtendedResource` feature gate](/docs/reference/command-line-tools-reference/feature-gates/#DRAExtendedResource)\nin the kube-apiserver, kube-scheduler, kube-controller-manager, and kubelet.",
+        "heading_path": [
+          "DRA alpha features",
+          "Extended resource allocation by DRA"
+        ],
+        "start_line": 725,
+        "end_line": 727
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"DRAPartitionableDevices\" >}}",
+        "heading_path": [
+          "DRA alpha features",
+          "Partitionable devices"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"DRAPartitionableDevices\" >}}"
+          }
+        ],
+        "start_line": 731,
+        "end_line": 731
+      },
+      {
+        "type": "paragraph",
+        "text": "Devices represented in DRA don't necessarily have to be a single unit connected to a single machine,\nbut can also be a logical device comprised of multiple devices connected to multiple machines.\nThese devices might consume overlapping resources of the underlying phyical devices,\nmeaning that when one logical device is allocated other devices will no longer be available.",
+        "heading_path": [
+          "DRA alpha features",
+          "Partitionable devices"
+        ],
+        "start_line": 733,
+        "end_line": 736
+      },
+      {
+        "type": "paragraph",
+        "text": "In the ResourceSlice API, this is represented as a list of named CounterSets, each of which\ncontains a set of named counters. The counters represent the resources available on the physical\ndevice that are used by the logical devices advertised through DRA.",
+        "heading_path": [
+          "DRA alpha features",
+          "Partitionable devices"
+        ],
+        "start_line": 738,
+        "end_line": 740
+      },
+      {
+        "type": "paragraph",
+        "text": "Logical devices can specify the ConsumesCounters list. Each entry contains a reference to a CounterSet\nand a set of named counters with the amounts they will consume. So for a device to be allocatable,\nthe referenced counter sets must have sufficient quantity for the counters referenced by the device.",
+        "heading_path": [
+          "DRA alpha features",
+          "Partitionable devices"
+        ],
+        "start_line": 742,
+        "end_line": 744
+      },
+      {
+        "type": "paragraph",
+        "text": "CounterSets must be specified in separate ResourceSlices from devices.\nDevices can consume counters from any CounterSet defined in the same resource pool as the device.",
+        "heading_path": [
+          "DRA alpha features",
+          "Partitionable devices"
+        ],
+        "start_line": 746,
+        "end_line": 747
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is an example of two devices, each consuming 6Gi of memory from a shared counter with 8Gi of memory.\nThus, only one of the devices can be allocated at any point in time.\nThe scheduler handles this and it is transparent to the consumer as the ResourceClaim API is not affected.",
+        "heading_path": [
+          "DRA alpha features",
+          "Partitionable devices"
+        ],
+        "start_line": 749,
+        "end_line": 751
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: resource.k8s.io/v1\nkind: ResourceSlice\nmetadata:\n  name: resourceslice-with-countersets\nspec:\n  nodeName: worker-1\n  pool:\n    name: pool\n    generation: 1\n    resourceSliceCount: 2\n  driver: dra.example.com\n  sharedCounters:\n  - name: gpu-1-counters\n    counters:\n      memory:\n        value: 8Gi\n---\napiVersion: resource.k8s.io/v1\nkind: ResourceSlice\nmetadata:\n  name: resourceslice-with-devices\nspec:\n  nodeName: worker-1\n  pool:\n    name: pool\n    generation: 1\n    resourceSliceCount: 2\n  driver: dra.example.com\n  devices:\n  - name: device-1\n    consumesCounters:\n    - counterSet: gpu-1-counters\n      counters:\n        memory:\n          value: 6Gi\n  - name: device-2\n    consumesCounters:\n    - counterSet: gpu-1-counters\n      counters:\n        memory:\n          value: 6Gi\n",
+        "heading_path": [
+          "DRA alpha features",
+          "Partitionable devices"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 753,
+        "end_line": 795
+      },
+      {
+        "type": "paragraph",
+        "text": "Partitionable devices is a *beta feature* and enabled when the\n[`DRAPartitionableDevices` feature gate](/docs/reference/command-line-tools-reference/feature-gates/#DRAPartitionableDevices)\nis kept enabled in the kube-apiserver and kube-scheduler.",
+        "heading_path": [
+          "DRA alpha features",
+          "Partitionable devices"
+        ],
+        "start_line": 797,
+        "end_line": 799
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"DRAConsumableCapacity\" >}}",
+        "heading_path": [
+          "DRA alpha features",
+          "Consumable capacity"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"DRAConsumableCapacity\" >}}"
+          }
+        ],
+        "start_line": 803,
+        "end_line": 803
+      },
+      {
+        "type": "paragraph",
+        "text": "The consumable capacity feature allows the same devices to be consumed by multiple independent ResourceClaims,\nwith the Kubernetes scheduler managing how much of the device's capacity is used up by each claim.\nThis is analogous to how Pods can share the resources on a Node; ResourceClaims can share the resources on a Device.",
+        "heading_path": [
+          "DRA alpha features",
+          "Consumable capacity"
+        ],
+        "start_line": 805,
+        "end_line": 807
+      },
+      {
+        "type": "paragraph",
+        "text": "The device driver can set `allowMultipleAllocations` field added in `.spec.devices` of `ResourceSlice`\nto allow allocating that device to multiple independent ResourceClaims or to multiple requests within a ResourceClaim.",
+        "heading_path": [
+          "DRA alpha features",
+          "Consumable capacity"
+        ],
+        "start_line": 809,
+        "end_line": 810
+      },
+      {
+        "type": "paragraph",
+        "text": "Users can set `capacity` field added in `spec.devices.requests` of `ResourceClaim` to specify the device resource requirements for each allocation.",
+        "heading_path": [
+          "DRA alpha features",
+          "Consumable capacity"
+        ],
+        "start_line": 812,
+        "end_line": 812
+      },
+      {
+        "type": "paragraph",
+        "text": "For the device that allows multiple allocations, the requested capacity is drawn from — or consumed from — its total capacity,\na concept known as **consumable capacity**.\nThen, the scheduler ensures that the aggregate consumed capacity across all claims does not exceed the device’s overall capacity.\nFurthermore, driver authors can use the `requestPolicy` constraints on individual device capacities to control\nhow those capacities are consumed.\nFor example, the driver author can specify that a given capacity is only consumed in increments of 1Gi.",
+        "heading_path": [
+          "DRA alpha features",
+          "Consumable capacity"
+        ],
+        "start_line": 814,
+        "end_line": 819
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is an example of a network device which allows multiple allocations and contains a consumable bandwidth capacity.",
+        "heading_path": [
+          "DRA alpha features",
+          "Consumable capacity"
+        ],
+        "start_line": 821,
+        "end_line": 821
+      },
+      {
+        "type": "code_block",
+        "text": "kind: ResourceSlice\napiVersion: resource.k8s.io/v1\nmetadata:\n  name: resourceslice\nspec:\n  nodeName: worker-1\n  pool:\n    name: pool\n    generation: 1\n    resourceSliceCount: 1\n  driver: dra.example.com\n  devices:\n  - name: eth1\n    allowMultipleAllocations: true\n    attributes:\n      name:\n        string: \"eth1\"\n    capacity:\n      bandwidth:\n        requestPolicy:\n          default: \"1M\"\n          validRange:\n            min: \"1M\"\n            step: \"8\"\n        value: \"10G\"\n",
+        "heading_path": [
+          "DRA alpha features",
+          "Consumable capacity"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 823,
+        "end_line": 849
+      },
+      {
+        "type": "paragraph",
+        "text": "The consumable capacity can be requested as shown in the below example.",
+        "heading_path": [
+          "DRA alpha features",
+          "Consumable capacity"
+        ],
+        "start_line": 851,
+        "end_line": 851
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: resource.k8s.io/v1\nkind: ResourceClaimTemplate\nmetadata:\n  name: bandwidth-claim-template\nspec:\n  spec:\n    devices:\n      requests:\n      - name: req-0\n        exactly:\n          deviceClassName: resource.example.com\n          capacity:\n            requests:\n              bandwidth: 1G\n",
+        "heading_path": [
+          "DRA alpha features",
+          "Consumable capacity"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 853,
+        "end_line": 868
+      },
+      {
+        "type": "paragraph",
+        "text": "The allocation result will include the consumed capacity and the identifier of the share.",
+        "heading_path": [
+          "DRA alpha features",
+          "Consumable capacity"
+        ],
+        "start_line": 870,
+        "end_line": 870
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: resource.k8s.io/v1\nkind: ResourceClaim\n...\nstatus:\n  allocation:\n    devices:\n      results:\n      - consumedCapacity:\n          bandwidth: 1G\n        device: eth1\n        shareID: \"a671734a-e8e5-11e4-8fde-42010af09327\"\n",
+        "heading_path": [
+          "DRA alpha features",
+          "Consumable capacity"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 872,
+        "end_line": 884
+      },
+      {
+        "type": "paragraph",
+        "text": "In this example, a multiply-allocatable device was chosen. However, any `resource.example.com` device\nwith at least the requested 1G bandwidth could have met the requirement.\nIf a non-multiply-allocatable device were chosen, the allocation would have resulted in the entire device.\nTo force the use of a only multiply-allocatable devices, you can use the CEL criteria `device.allowMultipleAllocations == true`.",
+        "heading_path": [
+          "DRA alpha features",
+          "Consumable capacity"
+        ],
+        "start_line": 886,
+        "end_line": 889
+      },
+      {
+        "type": "paragraph",
+        "text": "When requesting multiple devices in a ResourceClaim, you can use the DistinctAttribute\nconstraint to ensure that each allocated device has a different value for a specified\nattribute. This constraint was introduced with the consumable capacity feature.",
+        "heading_path": [
+          "DRA alpha features",
+          "Consumable capacity",
+          "DistinctAttribute constraint"
+        ],
+        "start_line": 893,
+        "end_line": 895
+      },
+      {
+        "type": "paragraph",
+        "text": "The DistinctAttribute constraint is particularly useful when working with\nmultiply-allocatable devices. It prevents the scheduler from allocating the same\ndevice multiple times within a single ResourceClaim, even when that device allows\nmultiple allocations.",
+        "heading_path": [
+          "DRA alpha features",
+          "Consumable capacity",
+          "DistinctAttribute constraint"
+        ],
+        "start_line": 897,
+        "end_line": 900
+      },
+      {
+        "type": "paragraph",
+        "text": "Beyond preventing duplicate allocations, this constraint helps optimize performance\nby ensuring devices are distributed based on their attributes. For example, you can\nuse it to distribute devices across different NUMA nodes to optimize memory bandwidth\nand reduce contention.",
+        "heading_path": [
+          "DRA alpha features",
+          "Consumable capacity",
+          "DistinctAttribute constraint"
+        ],
+        "start_line": 902,
+        "end_line": 905
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"DRADeviceTaints\" >}}",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"DRADeviceTaints\" >}}"
+          }
+        ],
+        "start_line": 909,
+        "end_line": 909
+      },
+      {
+        "type": "paragraph",
+        "text": "Device taints are similar to node taints: a taint has a string key, a string value, and an effect.\nThe effect is applied to the ResourceClaim which is using a tainted device and to all Pods referencing that ResourceClaim.\nThe \"NoSchedule\" effect prevents scheduling those Pods.\nTainted devices are ignored when trying to allocate a ResourceClaim because using them would prevent scheduling of Pods.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations"
+        ],
+        "start_line": 911,
+        "end_line": 914
+      },
+      {
+        "type": "paragraph",
+        "text": "The \"NoExecute\" effect implies \"NoSchedule\" and in addition causes eviction of all Pods\nwhich have been scheduled already.\nThis eviction is implemented in the device taint eviction controller in kube-controller-manager by deleting affected Pods.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations"
+        ],
+        "start_line": 916,
+        "end_line": 918
+      },
+      {
+        "type": "paragraph",
+        "text": "The \"None\" effect is ignored by the scheduler and eviction controller.\nDRA drivers can use it to communicate exceptions to admins or other controllers,\nlike for example degraded health of a device. Admins can also use it to\ndo dry-runs of pod eviction in DeviceTaintRules (more on that below).",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations"
+        ],
+        "start_line": 920,
+        "end_line": 923
+      },
+      {
+        "type": "paragraph",
+        "text": "ResourceClaims can tolerate taints. If a taint is tolerated, its effect does not apply.\nAn empty toleration matches all taints. A toleration can be limited to certain effects\nand/or match certain key/value pairs.\nA toleration can check that a certain key exists, regardless which value it has, or it can check\nfor specific values of a key.\nFor more information on this matching see the\n[node taint concepts](/docs/concepts/scheduling-eviction/taint-and-toleration#concepts).",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations"
+        ],
+        "start_line": 925,
+        "end_line": 931
+      },
+      {
+        "type": "paragraph",
+        "text": "Eviction can be delayed by tolerating a taint for a certain duration.\nThat delay starts at the time when a taint gets added to a device, which is recorded in a field of the taint.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations"
+        ],
+        "start_line": 933,
+        "end_line": 934
+      },
+      {
+        "type": "paragraph",
+        "text": "Taints apply as described above also to ResourceClaims allocating \"all\" devices on a node.\nAll devices must be untainted or all of their taints must be tolerated.\nAllocating a device with admin access (described [above](#admin-access))\nis not exempt either. An admin using that mode must explicitly tolerate all taints\nto access tainted devices.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations"
+        ],
+        "start_line": 936,
+        "end_line": 940
+      },
+      {
+        "type": "paragraph",
+        "text": "Device taints and tolerations is a *beta feature* and enabled when the\n[`DRADeviceTaints` feature gate](/docs/reference/command-line-tools-reference/feature-gates/#DRADeviceTaints)\nis kept enabled in the kube-apiserver, kube-controller-manager and kube-scheduler.\nTo use DeviceTaintRules, the `resource.k8s.io/v1beta2` API version must be\nenabled together with the [`DRADeviceTaintRules` feature gate](/docs/reference/command-line-tools-reference/feature-gates/#DRADeviceTaintRules).\nIn contrast to `DRADeviceTaints`, `DRADeviceTaintRules` is off by default because of this dependency\non the beta API group, which has to be off by default.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations"
+        ],
+        "start_line": 942,
+        "end_line": 948
+      },
+      {
+        "type": "paragraph",
+        "text": "You can add taints to devices in the following ways, by using the DeviceTaintRule API kind.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations"
+        ],
+        "start_line": 950,
+        "end_line": 950
+      },
+      {
+        "type": "paragraph",
+        "text": "A DRA driver can add taints to the device information that it publishes in ResourceSlices.\nConsult the documentation of a DRA driver to learn whether the driver uses taints and what their keys and values are.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by the driver"
+        ],
+        "start_line": 954,
+        "end_line": 955
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"DRADeviceTaintRules\" >}}",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"DRADeviceTaintRules\" >}}"
+          }
+        ],
+        "start_line": 959,
+        "end_line": 959
+      },
+      {
+        "type": "paragraph",
+        "text": "An admin or a control plane component can taint devices without having to tell\nthe DRA driver to include taints in its device information in ResourceSlices.\nThey do that by creating DeviceTaintRules.\nEach DeviceTaintRule adds one taint to devices which match the device selector.\nWithout such a selector, no devices are tainted.\nThis makes it harder to accidentally evict all pods using ResourceClaims when leaving out the selector by mistake.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 961,
+        "end_line": 966
+      },
+      {
+        "type": "paragraph",
+        "text": "Devices can be selected by giving the name of a DeviceClass, driver, pool, and/or device.\nThe DeviceClass selects all devices that are selected by the selectors in that DeviceClass.\nWith just the driver name, an admin can taint all devices managed by that driver,\nfor example while doing some kind of maintenance of that driver across the entire cluster.\nAdding a pool name can limit the taint to a single node, if the driver manages node-local devices.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 968,
+        "end_line": 972
+      },
+      {
+        "type": "paragraph",
+        "text": "Finally, adding the device name can select one specific device.\nThe device name and pool name can also be used alone, if desired.\nFor example, drivers for node-local devices are encouraged to use the node name as their pool name.\nThen tainting with that pool name automatically taints all devices on a node.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 974,
+        "end_line": 977
+      },
+      {
+        "type": "paragraph",
+        "text": "Drivers might use stable names like \"gpu-0\" that hide which specific device is currently assigned to that name.\nTo support tainting a specific hardware instance, CEL selectors can be used in a DeviceTaintRule\nto match a vendor-specific unique ID attribute, if the driver supports one for its hardware.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 979,
+        "end_line": 981
+      },
+      {
+        "type": "paragraph",
+        "text": "The taint applies as long as the DeviceTaintRule exists.\nIt can be modified and and removed at any time.\nHere is one example of a DeviceTaintRule for a fictional DRA driver:",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 983,
+        "end_line": 985
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: resource.k8s.io/v1beta2\nkind: DeviceTaintRule\nmetadata:\n  name: example\nspec:\n  # The entire hardware installation for this\n  # particular driver is broken.\n  # Evict all pods and don't schedule new ones.\n  deviceSelector:\n    driver: dra.example.com\n  taint:\n    key: dra.example.com/unhealthy\n    value: Broken\n    effect: NoExecute\n",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 987,
+        "end_line": 1002
+      },
+      {
+        "type": "paragraph",
+        "text": "The kube-apiserver automatically tracks when this taint was created by setting the\n`timeAdded` field in the `spec`. The toleration period starts at that time\nstamp. During updates which change the effect (see simulated eviction flow\nbelow), the kube-apiserver automatically updates the time stamp. Users can control\nthe time stamp explicitly by setting the field when creating a DeviceTaintRule and\nby changing it to some different value when updating.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 1004,
+        "end_line": 1009
+      },
+      {
+        "type": "paragraph",
+        "text": "The status contains a condition added by the eviction controller:",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 1011,
+        "end_line": 1011
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe devicetaintrules\n",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "info": "",
+        "start_line": 1013,
+        "end_line": 1015
+      },
+      {
+        "type": "code_block",
+        "text": "Name:         example\n...\nSpec:\n  Device Selector:\n    Driver:  dra.example.com\n  Taint:\n    Effect:      NoExecute\n    Key:         dra.example.com/unhealthy\n    Time Added:  2025-11-05T18:15:37Z\n    Value:       Broken\nStatus:\n  Conditions:\n    Last Transition Time:  2025-11-05T18:15:37Z\n    Message:               1 pod evicted since starting the controller.\n    Observed Generation:   1\n    Reason:                Completed\n    Status:                False\n    Type:                  EvictionInProgress\nEvents:                    <none>\n",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "info": "",
+        "start_line": 1017,
+        "end_line": 1037
+      },
+      {
+        "type": "paragraph",
+        "text": "Pods get evicted by deleting them. Usually this happens very quickly,\nexcept when a toleration for the taint delays it for a certain period or\nwhen there are very many pods which need to be evicted. When it takes\nlonger, the message provides information about the current status:",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 1039,
+        "end_line": 1042
+      },
+      {
+        "type": "code_block",
+        "text": "2 pods need to be evicted in 2 different namespaces. 1 pod evicted since starting the controller.\n",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "info": "",
+        "start_line": 1044,
+        "end_line": 1044
+      },
+      {
+        "type": "paragraph",
+        "text": "The condition can be used to check whether an eviction is currently active:",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 1046,
+        "end_line": 1046
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl wait --for=condition=EvictionInProgress=false DeviceTaintRule/example\n",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "info": "",
+        "start_line": 1048,
+        "end_line": 1048
+      },
+      {
+        "type": "paragraph",
+        "text": "Beware of the potential race between scheduler and controller observing the new\ntaint at different times, which can lead to pods still being scheduled at a\ntime when the controller thinks that there are none which need to be evicted\nand thus sets this condition to `False`. In practice, this race is made very\nunlikely by updating the status only after an intentional delay of a few\nseconds.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 1050,
+        "end_line": 1055
+      },
+      {
+        "type": "paragraph",
+        "text": "For `effect: None`, the message provides information about the number of\naffected devices, how many of those are allocated, and how many pods would be\nevicted if the effect was `NoExecute`. This can be used to do a dry-run before\nactually triggering eviction:",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 1057,
+        "end_line": 1060
+      },
+      {
+        "type": "list_item",
+        "text": "Create a DeviceTaintRule with the desired selectors and `effect: None`.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 1062,
+        "end_line": 1062
+      },
+      {
+        "type": "list_item",
+        "text": "Review the message:",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 1064,
+        "end_line": 1064
+      },
+      {
+        "type": "code_block",
+        "text": "3 published devices selected. 1 allocated device selected.\n1 pod would be evicted in 1 namespace if the effect was NoExecute.\nThis information will not be updated again. Recreate the DeviceTaintRule to trigger an update.\n",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "info": "",
+        "start_line": 1066,
+        "end_line": 1070
+      },
+      {
+        "type": "list_item",
+        "text": "Published devices are those listed in ResourceSlices. Tainting them\nprevents allocation for new pods. Only allocated devices cause\neviction of the pods using them.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 1072,
+        "end_line": 1074
+      },
+      {
+        "type": "list_item",
+        "text": "Edit the DeviceTaintRule and change the effect into `NoExecute`.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device taints and tolerations",
+          "Taints set by an admin"
+        ],
+        "start_line": 1076,
+        "end_line": 1076
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"DRAResourcePoolStatus\" >}}",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"DRAResourcePoolStatus\" >}}"
+          }
+        ],
+        "start_line": 1080,
+        "end_line": 1080
+      },
+      {
+        "type": "paragraph",
+        "text": "You can query the availability of devices in resource pools using the\nResourcePoolStatusRequest API. This provides visibility into how many devices\nare available, allocated, or unavailable across your cluster's DRA resource pools.",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "start_line": 1082,
+        "end_line": 1084
+      },
+      {
+        "type": "paragraph",
+        "text": "To check resource pool status:",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "start_line": 1086,
+        "end_line": 1086
+      },
+      {
+        "type": "list_item",
+        "text": "Create a ResourcePoolStatusRequest specifying the driver name (required) and\noptionally a limit on the number of pools returned. You can also limit it to a single pool by specifying a pool name:",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "start_line": 1088,
+        "end_line": 1089
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: resource.k8s.io/v1beta2\nkind: ResourcePoolStatusRequest\nmetadata:\n  name: check-gpus\nspec:\n  driver: example.com/gpu\n  # Optional: filter to a specific pool\n  # poolName: my-pool\n  # Optional: limit number of pools returned (default: 100, max: 1000)\n  # limit: 10\n",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 1091,
+        "end_line": 1102
+      },
+      {
+        "type": "list_item",
+        "text": "Wait for the controller to process the request:",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "start_line": 1104,
+        "end_line": 1104
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl wait --for=condition=Complete resourcepoolstatusrequest/check-gpus --timeout=30s\n",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1106,
+        "end_line": 1108
+      },
+      {
+        "type": "list_item",
+        "text": "Read the status to see pool availability:",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "start_line": 1110,
+        "end_line": 1110
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get resourcepoolstatusrequest/check-gpus -o yaml\n",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1112,
+        "end_line": 1114
+      },
+      {
+        "type": "list_item",
+        "text": "The status includes:",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "start_line": 1116,
+        "end_line": 1116
+      },
+      {
+        "type": "list_item",
+        "text": "`poolCount`: total number of pools matching the filter (may exceed the number\nof pools listed if truncated by the limit).",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "start_line": 1117,
+        "end_line": 1118
+      },
+      {
+        "type": "list_item",
+        "text": "`pools`: a list of pool details, each containing:",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "start_line": 1119,
+        "end_line": 1119
+      },
+      {
+        "type": "list_item",
+        "text": "`driver` and `poolName`: identify the pool.",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "start_line": 1120,
+        "end_line": 1120
+      },
+      {
+        "type": "list_item",
+        "text": "`generation`: the latest pool generation observed across ResourceSlices.",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "start_line": 1121,
+        "end_line": 1121
+      },
+      {
+        "type": "list_item",
+        "text": "`resourceSliceCount`: the number of ResourceSlices making up the pool.",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "start_line": 1122,
+        "end_line": 1122
+      },
+      {
+        "type": "list_item",
+        "text": "`totalDevices`: total devices in the pool.",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "start_line": 1123,
+        "end_line": 1123
+      },
+      {
+        "type": "list_item",
+        "text": "`allocatedDevices`: devices currently allocated to claims.",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "start_line": 1124,
+        "end_line": 1124
+      },
+      {
+        "type": "list_item",
+        "text": "`availableDevices`: devices available for allocation\n(totalDevices - allocatedDevices - unavailableDevices).",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "start_line": 1125,
+        "end_line": 1126
+      },
+      {
+        "type": "list_item",
+        "text": "`unavailableDevices`: devices not available due to taints or other conditions.",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "start_line": 1127,
+        "end_line": 1127
+      },
+      {
+        "type": "list_item",
+        "text": "`nodeName`: the node associated with the pool, if any.",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "start_line": 1128,
+        "end_line": 1128
+      },
+      {
+        "type": "list_item",
+        "text": "`validationError`: set when the pool's data could not be fully validated\n(for example, during a generation rollout). When set, device count fields\nmay be unset.",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "start_line": 1129,
+        "end_line": 1131
+      },
+      {
+        "type": "list_item",
+        "text": "`conditions`: includes `Complete` (success) or `Failed` (error) condition types.",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "start_line": 1132,
+        "end_line": 1132
+      },
+      {
+        "type": "list_item",
+        "text": "Delete the request when done:",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "start_line": 1134,
+        "end_line": 1134
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete resourcepoolstatusrequest/check-gpus\n",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1136,
+        "end_line": 1138
+      },
+      {
+        "type": "paragraph",
+        "text": "ResourcePoolStatusRequest objects are processed once by a controller in\nkube-controller-manager. The spec is immutable once created, and the entire\nobject becomes immutable once the status is populated. To get updated\navailability data, delete and recreate the request. Completed requests are\nautomatically cleaned up after 1 hour.",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "start_line": 1140,
+        "end_line": 1144
+      },
+      {
+        "type": "paragraph",
+        "text": "This feature requires explicit RBAC permissions on the ResourcePoolStatusRequest\nresource. No default ClusterRoles include this permission.",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "start_line": 1146,
+        "end_line": 1147
+      },
+      {
+        "type": "paragraph",
+        "text": "Resource pool status is an *alpha feature* and only enabled when the\n[`DRAResourcePoolStatus` feature gate](/docs/reference/command-line-tools-reference/feature-gates/#DRAResourcePoolStatus)\nis enabled in the kube-apiserver and kube-controller-manager.",
+        "heading_path": [
+          "DRA alpha features",
+          "Resource pool status"
+        ],
+        "start_line": 1149,
+        "end_line": 1151
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"DRADeviceBindingConditions\" >}}",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"DRADeviceBindingConditions\" >}}"
+          }
+        ],
+        "start_line": 1155,
+        "end_line": 1155
+      },
+      {
+        "type": "paragraph",
+        "text": "Device Binding Conditions allow the Kubernetes scheduler to delay Pod binding until\nexternal resources, such as fabric-attached GPUs or reprogrammable FPGAs, are confirmed\nto be ready.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions"
+        ],
+        "start_line": 1157,
+        "end_line": 1159
+      },
+      {
+        "type": "paragraph",
+        "text": "This waiting behavior is implemented in the \n[PreBind phase](/docs/concepts/scheduling-eviction/scheduling-framework/#pre-bind)\nof the scheduling framework.\nDuring this phase, the scheduler checks whether all required device conditions are\nsatisfied before proceeding with binding.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions"
+        ],
+        "start_line": 1161,
+        "end_line": 1165
+      },
+      {
+        "type": "paragraph",
+        "text": "This improves scheduling reliability by avoiding premature binding and enables coordination\nwith external device controllers.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions"
+        ],
+        "start_line": 1167,
+        "end_line": 1168
+      },
+      {
+        "type": "paragraph",
+        "text": "To use this feature, device drivers (typically managed by driver owners) must publish the\nfollowing fields in the `Device` section of a `ResourceSlice`. Cluster administrators\nmust enable the `DRADeviceBindingConditions` and `DRAResourceClaimDeviceStatus` feature\ngates for the scheduler to honor these fields.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions"
+        ],
+        "start_line": 1170,
+        "end_line": 1173
+      },
+      {
+        "type": "paragraph",
+        "text": "`bindingConditions`\n: A list of _condition types_ that must be set to True (in the `.status.conditions` field of the associated ResourceClaim) before the Pod can be bound. These conditions typically represent readiness signals, such as DeviceAttached or DeviceInitialized.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions"
+        ],
+        "start_line": 1175,
+        "end_line": 1176
+      },
+      {
+        "type": "paragraph",
+        "text": "`bindingFailureConditions`\n: A list of condition types that, if set to True in\n  status.conditions field of the associated ResourceClaim, indicate a failure state.\n  If any of these conditions are True, the scheduler will abort binding and reschedule the Pod.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions"
+        ],
+        "start_line": 1178,
+        "end_line": 1181
+      },
+      {
+        "type": "paragraph",
+        "text": "`bindsToNode`\n: if set to `true`, the scheduler records the selected node name in the\n  `status.allocation.nodeSelector` field of the ResourceClaim.\n  This does not affect the Pod's `spec.nodeSelector`. Instead, it sets a node selector\n  inside the ResourceClaim, which external controllers can use to perform node-specific\n  operations such as device attachment or preparation.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions"
+        ],
+        "start_line": 1183,
+        "end_line": 1188
+      },
+      {
+        "type": "paragraph",
+        "text": "All condition types listed in bindingConditions and bindingFailureConditions are evaluated\nfrom the `status.conditions` field of the ResourceClaim.\nExternal controllers are responsible for updating these conditions using standard Kubernetes\ncondition semantics (`type`, `status`, `reason`, `message`, `lastTransitionTime`).",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions"
+        ],
+        "start_line": 1190,
+        "end_line": 1193
+      },
+      {
+        "type": "paragraph",
+        "text": "The scheduler waits up to **600 seconds** (default) for all `bindingConditions` to become `True`.\nIf the timeout is reached or any `bindingFailureConditions` are `True`, the scheduler\nclears the allocation and reschedules the Pod.\nA cluster administration can configure this timeout duration by editing the kube-scheduler configuration file.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions"
+        ],
+        "start_line": 1195,
+        "end_line": 1198
+      },
+      {
+        "type": "paragraph",
+        "text": "An example of configuring this timeout in `KubeSchedulerConfiguration` is given below:",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions"
+        ],
+        "start_line": 1200,
+        "end_line": 1200
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: kubescheduler.config.k8s.io/v1\nkind: KubeSchedulerConfiguration\nprofiles:\n- schedulerName: default-scheduler\n  pluginConfig:\n  - name: DynamicResources\n    args:\n      apiVersion: kubescheduler.config.k8s.io/v1\n      kind: DynamicResourcesArgs\n      bindingTimeout: 60s\n",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 1202,
+        "end_line": 1213
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is an example of a ResourceSlice that you might see in a cluster where there's a DRA driver in use, and that driver supports binding conditions:",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions",
+          "Example"
+        ],
+        "start_line": 1217,
+        "end_line": 1217
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: resource.k8s.io/v1\nkind: ResourceSlice\nmetadata:\n  name: gpu-slice-1\nspec:\n  driver: dra.example.com\n  nodeSelector:\n    nodeSelectorTerms:\n    - matchExpressions:\n      - key: accelerator-type\n        operator: In\n        values:\n        - \"high-performance\"\n  pool:\n    name: gpu-pool\n    generation: 1\n    resourceSliceCount: 1\n  devices:\n    - name: gpu-1\n      attributes:\n        vendor:\n          string: \"example\"\n        model:\n          string: \"example-gpu\"\n      bindsToNode: true\n      bindingConditions:\n        - dra.example.com/is-prepared\n      bindingFailureConditions:\n        - dra.example.com/preparing-failed\n",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions",
+          "Example"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 1219,
+        "end_line": 1249
+      },
+      {
+        "type": "paragraph",
+        "text": "This example ResourceSlice has the following properties:",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions",
+          "Example"
+        ],
+        "start_line": 1250,
+        "end_line": 1250
+      },
+      {
+        "type": "list_item",
+        "text": "The ResourceSlice targets nodes labeled with `accelerator-type=high-performance`, \nso that the scheduler uses only a specific set of eligible nodes.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions",
+          "Example"
+        ],
+        "start_line": 1252,
+        "end_line": 1253
+      },
+      {
+        "type": "list_item",
+        "text": "The scheduler selects one node from the selected group (for example, `node-3`) and sets \nthe `status.allocation.nodeSelector` field in the ResourceClaim to that node name.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions",
+          "Example"
+        ],
+        "start_line": 1254,
+        "end_line": 1255
+      },
+      {
+        "type": "list_item",
+        "text": "The `dra.example.com/is-prepared` binding condition indicates that the device `gpu-1`\nmust be prepared (the `is-prepared` condition has a status of `True`) before binding.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions",
+          "Example"
+        ],
+        "start_line": 1256,
+        "end_line": 1257
+      },
+      {
+        "type": "list_item",
+        "text": "If the `gpu-1` device preparation fails (the `preparing-failed` condition has a status of `True`), the scheduler aborts binding.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions",
+          "Example"
+        ],
+        "start_line": 1258,
+        "end_line": 1258
+      },
+      {
+        "type": "list_item",
+        "text": "The scheduler waits up to 600 seconds (default) for the device to become ready.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions",
+          "Example"
+        ],
+        "start_line": 1259,
+        "end_line": 1259
+      },
+      {
+        "type": "list_item",
+        "text": "External controllers can use the node selector in the ResourceClaim to perform\nnode-specific setup on the selected node.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions",
+          "Example"
+        ],
+        "start_line": 1260,
+        "end_line": 1261
+      },
+      {
+        "type": "paragraph",
+        "text": "Device binding conditions is a *beta feature* and is enabled by default, controlled by the\n[`DRADeviceBindingConditions` feature gate](/docs/reference/command-line-tools-reference/feature-gates/#DRADeviceBindingConditions)\nin the kube-apiserver and kube-scheduler.",
+        "heading_path": [
+          "DRA alpha features",
+          "Device binding conditions",
+          "Example"
+        ],
+        "start_line": 1263,
+        "end_line": 1265
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"DRANodeAllocatableResources\" >}}",
+        "heading_path": [
+          "DRA alpha features",
+          "Node allocatable resources"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"DRANodeAllocatableResources\" >}}"
+          }
+        ],
+        "start_line": 1269,
+        "end_line": 1269
+      },
+      {
+        "type": "paragraph",
+        "text": "Devices managed by DRA can have an underlying footprint composed of node-allocatable\nresources, such as `cpu`, `memory`, `hugepages`, or `ephemeral-storage`.\nThis feature integrates these DRA-based requests into the scheduler's standard\naccounting alongside regular Pod `spec` requests for these resources.",
+        "heading_path": [
+          "DRA alpha features",
+          "Node allocatable resources"
+        ],
+        "start_line": 1271,
+        "end_line": 1274
+      },
+      {
+        "type": "paragraph",
+        "text": "Users (PodSpec authors) can use a mixture of Pod-level resources, container-level resources, \nand resource claims with associated node-allocatable resources. These devices represent \nresources like CPUs or memory directly, or they could be accelerators, network interface cards,\nor other devices that require some host resources when allocated. The DRA driver will \npopulate information in the ResourceSlice that tells the scheduler how to calculate the\nnode allocatable resources when the device is allocated to a ResourceClaim.\nPodSpec authors do not need to make that calculation themselves.",
+        "heading_path": [
+          "DRA alpha features",
+          "Node allocatable resources"
+        ],
+        "start_line": 1276,
+        "end_line": 1282
+      },
+      {
+        "type": "paragraph",
+        "text": "When authoring a PodSpec using claims for these types of devices, there are a few things to be aware of:",
+        "heading_path": [
+          "DRA alpha features",
+          "Node allocatable resources"
+        ],
+        "start_line": 1284,
+        "end_line": 1284
+      },
+      {
+        "type": "list_item",
+        "text": "When Pod-level resources are used, the sum of all container and claim resources \nmust not exceed the Pod-level resources; otherwise, the Pod will fail to schedule.",
+        "heading_path": [
+          "DRA alpha features",
+          "Node allocatable resources"
+        ],
+        "start_line": 1286,
+        "end_line": 1287
+      },
+      {
+        "type": "list_item",
+        "text": "A container's total resource requirement is the sum of its container-level resources\nand any node-allocatable resources from its associated resource claims.",
+        "heading_path": [
+          "DRA alpha features",
+          "Node allocatable resources"
+        ],
+        "start_line": 1288,
+        "end_line": 1289
+      },
+      {
+        "type": "list_item",
+        "text": "Claims that consume node allocatable resources cannot be shared between Pods.",
+        "heading_path": [
+          "DRA alpha features",
+          "Node allocatable resources"
+        ],
+        "start_line": 1290,
+        "end_line": 1290
+      },
+      {
+        "type": "paragraph",
+        "text": "DRA drivers declare this node allocatable resource footprint using the\n`nodeAllocatableResourceMappings` field on devices within a ResourceSlice.\nThis mapping translates the requested DRA device or capacity into standard\nresources that are tracked in the node's `status.allocatable` (note that extended\nresources are not supported for this mapping). This is useful both for drivers that directly\nexpose native resources (like a CPU or Memory DRA driver) and for devices that\nrequire auxiliary node dependencies (like an accelerator that needs host memory).",
+        "heading_path": [
+          "DRA alpha features",
+          "Node allocatable resources",
+          "Details for DRA Driver Authors"
+        ],
+        "start_line": 1294,
+        "end_line": 1300
+      },
+      {
+        "type": "paragraph",
+        "text": "This mapping defines the translation of the requested DRA device or capacity\nunits to the corresponding quantity of the node-allocatable resource. The\nscheduler calculates the exact quantity using:",
+        "heading_path": [
+          "DRA alpha features",
+          "Node allocatable resources",
+          "Details for DRA Driver Authors"
+        ],
+        "start_line": 1302,
+        "end_line": 1304
+      },
+      {
+        "type": "list_item",
+        "text": "**Device-based scaling:** If `capacityKey` is not set, the\n`allocationMultiplier` multiplies the device count allocated to the claim.\nThe `allocationMultiplier` defaults to 1 if not specified.",
+        "heading_path": [
+          "DRA alpha features",
+          "Node allocatable resources",
+          "Details for DRA Driver Authors"
+        ],
+        "start_line": 1306,
+        "end_line": 1308
+      },
+      {
+        "type": "list_item",
+        "text": "**Capacity-based scaling:** If `capacityKey` is set, it references a\ncapacity name defined in the device's `capacity` map. The scheduler looks\nup the amount of that capacity consumed by the claim and multiplies it by\nthe `allocationMultiplier`.",
+        "heading_path": [
+          "DRA alpha features",
+          "Node allocatable resources",
+          "Details for DRA Driver Authors"
+        ],
+        "start_line": 1309,
+        "end_line": 1312
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is an example where a CPU DRA driver exposes a CPU socket as a pool of 128\nCPUs using [DRA consumable capacity](#consumable-capacity). The `capacityKey` links the consumed\n`cpu.example.com/cpu` capacity directly to the node's standard `cpu`\nallocatable resource:",
+        "heading_path": [
+          "DRA alpha features",
+          "Node allocatable resources",
+          "Details for DRA Driver Authors",
+          "Example: CPU DRA Driver (Capacity-based scaling)"
+        ],
+        "start_line": 1316,
+        "end_line": 1319
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: resource.k8s.io/v1\nkind: ResourceSlice\nmetadata:\n  name: my-node-cpus\nspec:\n  driver: cpu.example.com\n  nodeName: my-node\n  pool:\n    name: socket-cpus\n    generation: 1\n    resourceSliceCount: 1\n  devices:\n  - name: socket0cpus\n    allowMultipleAllocations: true\n    capacity:\n      \"cpu.example.com/cpu\": \"128\"\n    nodeAllocatableResourceMappings:\n      cpu:\n        capacityKey: \"cpu.example.com/cpu\"\n        # allocationMultiplier defaults to 1 if omitted\n  - name: socket1cpus\n    allowMultipleAllocations: true\n    capacity:\n      \"cpu.example.com/cpu\": \"128\"\n    nodeAllocatableResourceMappings:\n      cpu:\n        capacityKey: \"cpu.example.com/cpu\"\n        # allocationMultiplier defaults to 1 if omitted\n",
+        "heading_path": [
+          "DRA alpha features",
+          "Node allocatable resources",
+          "Details for DRA Driver Authors",
+          "Example: CPU DRA Driver (Capacity-based scaling)"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 1321,
+        "end_line": 1350
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is an example of a resource slice where an accelerator requires an\nadditional 8Gi of memory per device instance to function:",
+        "heading_path": [
+          "DRA alpha features",
+          "Node allocatable resources",
+          "Details for DRA Driver Authors",
+          "Example: Accelerator with Auxiliary Resources (Device-based scaling)"
+        ],
+        "start_line": 1354,
+        "end_line": 1355
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: resource.k8s.io/v1\nkind: ResourceSlice\nmetadata:\n  name: my-node-xpus\nspec:\n  driver: xpu.example.com\n  nodeName: my-node\n  pool:\n    name: xpu-pool\n    generation: 1\n    resourceSliceCount: 1\n  devices:\n  - name: xpu-model-x-001\n    attributes:\n      example.com/model:\n        string: \"model-x\"\n    nodeAllocatableResourceMappings:\n      memory:\n        allocationMultiplier: \"8Gi\"\n",
+        "heading_path": [
+          "DRA alpha features",
+          "Node allocatable resources",
+          "Details for DRA Driver Authors",
+          "Example: Accelerator with Auxiliary Resources (Device-based scaling)"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 1357,
+        "end_line": 1377
+      },
+      {
+        "type": "paragraph",
+        "text": "After a Pod is successfully bound to the node, the exact quantities of \nnode-allocatable resources allocated via DRA are included in the Pod's\n`status.nodeAllocatableResourceClaimStatuses` field.",
+        "heading_path": [
+          "DRA alpha features",
+          "Node allocatable resources",
+          "Details for DRA Driver Authors",
+          "Example: Accelerator with Auxiliary Resources (Device-based scaling)"
+        ],
+        "start_line": 1379,
+        "end_line": 1381
+      },
+      {
+        "type": "paragraph",
+        "text": "Node-allocatable resources is an alpha feature and is enabled when the\n[`DRANodeAllocatableResources` feature gate](/docs/reference/command-line-tools-reference/feature-gates/#DRANodeAllocatableResources) is enabled in the kube-apiserver,\nkube-scheduler, and kubelet. In the alpha phase, the kubelet does not account\nfor these resources when determining QoS classes, configuring cgroups, or making\neviction decisions.",
+        "heading_path": [
+          "DRA alpha features",
+          "Node allocatable resources",
+          "Details for DRA Driver Authors",
+          "Example: Accelerator with Auxiliary Resources (Device-based scaling)"
+        ],
+        "start_line": 1383,
+        "end_line": 1387
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state state=\"alpha\" for_k8s_version=\"v1.36\" >}}",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state state=\"alpha\" for_k8s_version=\"v1.36\" >}}"
+          }
+        ],
+        "start_line": 1391,
+        "end_line": 1391
+      },
+      {
+        "type": "paragraph",
+        "text": "DRA drivers can expose device metadata such as device attributes (PCI bus\naddresses or mdevUUID for mediated devices) or network configuration directly\nto containers as JSON files.\nThis lets applications inside the container discover information about allocated\ndevices without querying the Kubernetes API or building custom controllers.",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers"
+        ],
+        "start_line": 1393,
+        "end_line": 1397
+      },
+      {
+        "type": "paragraph",
+        "text": "KEP-5304 defines a\n[device metadata protocol](#device-metadata-protocol) that drivers must\nfollow so applications inside the container see a consistent layout across\ndrivers and clusters. The\n[DRA kubelet plugin library](https://pkg.go.dev/k8s.io/dynamic-resource-allocation/kubeletplugin)\nimplements this protocol for you; the rest of this section describes how to\nuse it.",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers"
+        ],
+        "start_line": 1399,
+        "end_line": 1405
+      },
+      {
+        "type": "paragraph",
+        "text": "Device metadata follows the same rules as device access: it is available inside\na container only when that container requests the device in its container\nspecification, and not otherwise. For how to request DRA devices in Pods and\ncontainers, see\n[Request devices in workloads using DRA](/docs/tasks/configure-pod-container/assign-resources/allocate-devices-dra/#request-devices-workloads).",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers"
+        ],
+        "start_line": 1407,
+        "end_line": 1411
+      },
+      {
+        "type": "paragraph",
+        "text": "The protocol consists of four rules:",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "Device metadata protocol"
+        ],
+        "start_line": 1415,
+        "end_line": 1415
+      },
+      {
+        "type": "list_item",
+        "text": "**File paths.** Metadata files live inside containers under\n`/var/run/kubernetes.io/dra-device-attributes`. For a directly referenced\nResourceClaim the path is\n`resourceclaims/<claimName>/<requestName>/<driverName>-metadata.json`; for a\nclaim created from a ResourceClaimTemplate the path is\n`resourceclaimtemplates/<podClaimName>/<requestName>/<driverName>-metadata.json`\n(where `podClaimName` is `pod.spec.resourceClaims[].name`).",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "Device metadata protocol"
+        ],
+        "start_line": 1417,
+        "end_line": 1423
+      },
+      {
+        "type": "list_item",
+        "text": "In cases where the ResourceClaim request uses the\n[prioritized list](#prioritized-list) feature, only the top-level request\nname is used for the `<requestName>` segment in the file path (that is,\nthe `/<subrequest>` portion is dropped). Inside the\nJSON file, the `requests[].name` field carries the full\n`<request>/<subrequest>` reference (for example, `gpu/high-memory`) so\nthat consumers can identify which alternative was allocated.",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "Device metadata protocol"
+        ],
+        "start_line": 1425,
+        "end_line": 1431
+      },
+      {
+        "type": "list_item",
+        "text": "The path constants are defined in\n[`k8s.io/dynamic-resource-allocation/api/metadata`](https://pkg.go.dev/k8s.io/dynamic-resource-allocation/api/metadata).",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "Device metadata protocol"
+        ],
+        "start_line": 1433,
+        "end_line": 1434
+      },
+      {
+        "type": "list_item",
+        "text": "**JSON API.** Each file is a stream of one or more\n[`DeviceMetadata`](https://pkg.go.dev/k8s.io/dynamic-resource-allocation/api/metadata/v1alpha1#DeviceMetadata)\nobjects serialized as versioned JSON with `apiVersion` and `kind`, following\nKubernetes API conventions. The same metadata is encoded once per supported\nAPI version (newest first). All objects in the stream are semantically\nequivalent; consumers should use the first object they can decode.",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "Device metadata protocol"
+        ],
+        "start_line": 1436,
+        "end_line": 1441
+      },
+      {
+        "type": "list_item",
+        "text": "**Generation.** When a driver updates a metadata file the embedded\n`metadata.generation` field must increase so consumers can detect changes.",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "Device metadata protocol"
+        ],
+        "start_line": 1443,
+        "end_line": 1444
+      },
+      {
+        "type": "list_item",
+        "text": "**Container exposure.** Files are typically exposed via\n{{< glossary_tooltip text=\"CDI\" term_id=\"cdi\" >}} bind-mounts, but other\nmechanisms are permitted as long as the file appears at the correct path and\nis read-only inside the container.",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "Device metadata protocol"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"CDI\" term_id=\"cdi\" >}}"
+          }
+        ],
+        "start_line": 1446,
+        "end_line": 1449
+      },
+      {
+        "type": "paragraph",
+        "text": "Device metadata is a driver-side feature that does not require any Kubernetes\nAPI changes or feature gates. Using the DRA kubelet plugin library is a common\nway to implement a driver, but drivers can be built in other ways as well.\nDrivers that use the kubelet plugin enable this feature by passing the\n`EnableDeviceMetadata` and `MetadataVersions`\n[options](https://pkg.go.dev/k8s.io/dynamic-resource-allocation/kubeletplugin#Option)\nwhen starting the plugin. `MetadataVersions` specifies which API versions are\nserialized into the metadata file and must be set explicitly by the driver.\nCheck the documentation of your DRA driver to learn whether device metadata is\nsupported and how to enable it.",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "How device metadata works"
+        ],
+        "start_line": 1453,
+        "end_line": 1462
+      },
+      {
+        "type": "paragraph",
+        "text": "When device metadata is enabled, the driver generates metadata files and CDI\nbind-mount specifications while preparing the allocated devices for the pod,\nbefore the consuming containers start. The metadata appears inside containers at\nthe well-known paths as [defined above](#device-metadata-protocol).",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "How device metadata works"
+        ],
+        "start_line": 1464,
+        "end_line": 1467
+      },
+      {
+        "type": "paragraph",
+        "text": "When a single request allocates devices from multiple DRA drivers, each driver\nwrites its own metadata file. Containers enumerate `*-metadata.json` files in\nthe request directory to discover all devices.",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "How device metadata works"
+        ],
+        "start_line": 1469,
+        "end_line": 1471
+      },
+      {
+        "type": "paragraph",
+        "text": "The Go package\n[`k8s.io/dynamic-resource-allocation/devicemetadata`](https://pkg.go.dev/k8s.io/dynamic-resource-allocation/devicemetadata)\nprovides utilities for reading and decoding these metadata files by applications\ninside the container.",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "How device metadata works"
+        ],
+        "start_line": 1473,
+        "end_line": 1476
+      },
+      {
+        "type": "paragraph",
+        "text": "Each metadata file conforms to the\n[`DeviceMetadata`](https://pkg.go.dev/k8s.io/dynamic-resource-allocation/api/metadata/v1alpha1#DeviceMetadata)\nAPI (`metadata.resource.k8s.io/v1alpha1`).\nThe following example shows a metadata file for a GPU device allocated through\na ResourceClaimTemplate:",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "Metadata schema"
+        ],
+        "start_line": 1480,
+        "end_line": 1484
+      },
+      {
+        "type": "code_block",
+        "text": "{\n  \"kind\": \"DeviceMetadata\",\n  \"apiVersion\": \"metadata.resource.k8s.io/v1alpha1\",\n  \"metadata\": {\n    \"name\": \"pod0-gpu-2kqrd\",\n    \"namespace\": \"gpu-test1\",\n    \"uid\": \"c7e7b22e-239b-4498-b27c-7f1344481e14\",\n    \"generation\": 1\n  },\n  \"podClaimName\": \"gpu\",\n  \"requests\": [\n    {\n      \"name\": \"gpu\",\n      \"devices\": [\n        {\n          \"driver\": \"gpu.example.com\",\n          \"pool\": \"worker-0\",\n          \"name\": \"gpu-0\",\n          \"attributes\": {\n            \"driverVersion\": {\n              \"version\": \"1.0.0\"\n            },\n            \"index\": {\n              \"int\": 0\n            },\n            \"model\": {\n              \"string\": \"LATEST-GPU-MODEL\"\n            },\n            \"uuid\": {\n              \"string\": \"gpu-18db0e85-99e9-c746-8531-ffeb86328b39\"\n            }\n          }\n        }\n      ]\n    }\n  ]\n}\n",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "Metadata schema"
+        ],
+        "info": "json",
+        "language": "json",
+        "start_line": 1486,
+        "end_line": 1524
+      },
+      {
+        "type": "paragraph",
+        "text": "Drivers provide metadata in one of two ways:",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "Immediate and deferred metadata"
+        ],
+        "start_line": 1528,
+        "end_line": 1528
+      },
+      {
+        "type": "paragraph",
+        "text": "Immediate\n: The driver populates metadata while preparing the claim on the\n  node and writes the metadata file before the container starts. This is\n  typical for GPU drivers where device information is known at preparation time.",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "Immediate and deferred metadata"
+        ],
+        "start_line": 1530,
+        "end_line": 1533
+      },
+      {
+        "type": "paragraph",
+        "text": "Deferred\n: In some cases, for example a network driver, the device information is\n  not available during device allocation time but becomes available after the\n  pod sandbox is created. In those cases the driver creates the CDI mount with\n  an empty metadata file and writes the actual metadata later via an NRI hook\n  that runs before the container starts. This ensures applications never see a\n  missing or partially written file. Each update must increment\n  `metadata.generation` so consumers can detect changes. The `MetadataUpdater`\n  API in the DRA kubelet plugin library handles generation bookkeeping\n  automatically for driver authors.",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "Immediate and deferred metadata"
+        ],
+        "start_line": 1535,
+        "end_line": 1544
+      },
+      {
+        "type": "paragraph",
+        "text": "In both cases, metadata remains available to each consuming container for the\nlifetime of that container. Metadata files are cleaned up after all containers\nin the Pod have terminated.",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "Immediate and deferred metadata"
+        ],
+        "start_line": 1546,
+        "end_line": 1548
+      },
+      {
+        "type": "paragraph",
+        "text": "To learn how to use device metadata in your workloads, see\n[Access DRA device metadata](/docs/tasks/configure-pod-container/assign-resources/access-dra-device-metadata/).",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "Immediate and deferred metadata"
+        ],
+        "start_line": 1550,
+        "end_line": 1551
+      },
+      {
+        "type": "paragraph",
+        "text": "Custom, hand-crafted drivers that do not use the DRA kubelet plugin library\nmust implement the [device metadata protocol](#device-metadata-protocol)\nthemselves. That means writing `DeviceMetadata` JSON at the correct file paths,\nincrementing `metadata.generation` on every update, and exposing the files\nread-only inside the container through CDI or an equivalent mechanism.",
+        "heading_path": [
+          "DRA alpha features",
+          "DRA device metadata in containers",
+          "Custom drivers"
+        ],
+        "start_line": 1555,
+        "end_line": 1559
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"DRAListTypeAttributes\" >}}",
+        "heading_path": [
+          "DRA alpha features",
+          "List type attributes"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"DRAListTypeAttributes\" >}}"
+          }
+        ],
+        "start_line": 1563,
+        "end_line": 1563
+      },
+      {
+        "type": "paragraph",
+        "text": "This feature improves the ResourceSlice API, allowing DRA drivers to specify list values for device attributes instead of only scalars.\nThis is useful for modeling more complex internal node topologies, for example when a CPU has adjacency to multiple PCIe roots.",
+        "heading_path": [
+          "DRA alpha features",
+          "List type attributes"
+        ],
+        "start_line": 1565,
+        "end_line": 1566
+      },
+      {
+        "type": "paragraph",
+        "text": "For ResourceClaim authors (end users), this means that the `matchAttribute` and `distinctAttribute` work better for these cases.",
+        "heading_path": [
+          "DRA alpha features",
+          "List type attributes"
+        ],
+        "start_line": 1568,
+        "end_line": 1568
+      },
+      {
+        "type": "list_item",
+        "text": "`matchAttribute` — the two attributes must have a *non-empty list intersection*, rather than be identical (scalar values are treated as single-item lists). \nThis just means that if one driver publishes a single value for, say, the PCIe root, and another driver publishes a list, the constraint is met as long as \nthe single value appears somewhere in the list.",
+        "heading_path": [
+          "DRA alpha features",
+          "List type attributes"
+        ],
+        "start_line": 1570,
+        "end_line": 1572
+      },
+      {
+        "type": "list_item",
+        "text": "`distinctAttribute` — the attribute values must be *pairwise-disjoint* (no value shared between any two devices)",
+        "heading_path": [
+          "DRA alpha features",
+          "List type attributes"
+        ],
+        "start_line": 1573,
+        "end_line": 1573
+      },
+      {
+        "type": "paragraph",
+        "text": "To help ResourceClaim authors use attributes that may be lists inside CEL expressions, this feature also introduces an `includes()` CEL function.",
+        "heading_path": [
+          "DRA alpha features",
+          "List type attributes"
+        ],
+        "start_line": 1575,
+        "end_line": 1575
+      },
+      {
+        "type": "code_block",
+        "text": "# Scalar attribute (backward compatible)\n# assume: device.attributes[\"dra.example.com\"].model = \"model-a\"\ndevice.attributes[\"dra.example.com\"].model.includes(\"model-a\")  # true\ndevice.attributes[\"dra.example.com\"].model.includes(\"model-b\")  # false\n\n# List-type attribute (requires DRAListTypeAttributes)\n# assume: device.attributes[\"dra.example.com\"].supported-models= [\"model-a\", \"model-b\"]\ndevice.attributes[\"dra.example.com\"].supported-models.includes(\"model-a\")  # true\ndevice.attributes[\"dra.example.com\"].supported-models.includes(\"model-c\")  # false\n",
+        "heading_path": [
+          "DRA alpha features",
+          "List type attributes"
+        ],
+        "info": "",
+        "start_line": 1577,
+        "end_line": 1587
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, each `DeviceAttribute` holds exactly one scalar value: a boolean, an integer,\na string, or a semantic version string. The `DRAListTypeAttributes` feature gate extends\n`DeviceAttribute` with four list-type fields, allowing a device to advertise multiple\nvalues for a single attribute:",
+        "heading_path": [
+          "DRA alpha features",
+          "List type attributes",
+          "Details for DRA Driver Authors"
+        ],
+        "start_line": 1591,
+        "end_line": 1594
+      },
+      {
+        "type": "list_item",
+        "text": "**`bools`** — a list of boolean values",
+        "heading_path": [
+          "DRA alpha features",
+          "List type attributes",
+          "Details for DRA Driver Authors"
+        ],
+        "start_line": 1596,
+        "end_line": 1596
+      },
+      {
+        "type": "list_item",
+        "text": "**`ints`** — a list of 64-bit integer values",
+        "heading_path": [
+          "DRA alpha features",
+          "List type attributes",
+          "Details for DRA Driver Authors"
+        ],
+        "start_line": 1597,
+        "end_line": 1597
+      },
+      {
+        "type": "list_item",
+        "text": "**`strings`** — a list of strings (each at most 64 characters)",
+        "heading_path": [
+          "DRA alpha features",
+          "List type attributes",
+          "Details for DRA Driver Authors"
+        ],
+        "start_line": 1598,
+        "end_line": 1598
+      },
+      {
+        "type": "list_item",
+        "text": "**`versions`** — a list of semantic version strings per semver.org spec 2.0.0\n(each at most 64 characters)",
+        "heading_path": [
+          "DRA alpha features",
+          "List type attributes",
+          "Details for DRA Driver Authors"
+        ],
+        "start_line": 1599,
+        "end_line": 1600
+      },
+      {
+        "type": "paragraph",
+        "text": "The total number of individual attribute values per device (scalar fields plus all list\nelements combined) is limited to **48**. When any device in a ResourceSlice uses this feature or other advanced features such as taints,\nthe ResourceSlice will be limited to at most **64** devices.\nuse list-type attributes or other advanced features such as taints.",
+        "heading_path": [
+          "DRA alpha features",
+          "List type attributes",
+          "Details for DRA Driver Authors"
+        ],
+        "start_line": 1602,
+        "end_line": 1605
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is an example of a device advertising multiple supported models using a list-type\nstring attribute:",
+        "heading_path": [
+          "DRA alpha features",
+          "List type attributes",
+          "Details for DRA Driver Authors"
+        ],
+        "start_line": 1607,
+        "end_line": 1608
+      },
+      {
+        "type": "code_block",
+        "text": "kind: ResourceSlice\napiVersion: resource.k8s.io/v1\nmetadata:\n  name: example-resourceslice\nspec:\n  nodeName: worker-1\n  pool:\n    name: pool\n    generation: 1\n    resourceSliceCount: 1\n  driver: dra.example.com\n  devices:\n  - name: gpu-0\n    attributes:\n      dra.example.com/supported-models:\n        strings:\n        - model-a\n        - model-b\n",
+        "heading_path": [
+          "DRA alpha features",
+          "List type attributes",
+          "Details for DRA Driver Authors"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 1610,
+        "end_line": 1629
+      },
+      {
+        "type": "paragraph",
+        "text": "List type attributes is an *alpha feature* and only enabled when the\n`DRAListTypeAttributes` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/)\nis enabled in the kube-apiserver and kube-scheduler.",
+        "heading_path": [
+          "DRA alpha features",
+          "List type attributes",
+          "Details for DRA Driver Authors"
+        ],
+        "start_line": 1631,
+        "end_line": 1633
+      },
+      {
+        "type": "list_item",
+        "text": "[Set Up DRA in a Cluster](/docs/tasks/configure-pod-container/assign-resources/set-up-dra-cluster/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 1637,
+        "end_line": 1637
+      },
+      {
+        "type": "list_item",
+        "text": "[Allocate devices to workloads using DRA](/docs/tasks/configure-pod-container/assign-resources/allocate-devices-dra/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 1638,
+        "end_line": 1638
+      },
+      {
+        "type": "list_item",
+        "text": "[Access DRA device metadata](/docs/tasks/configure-pod-container/assign-resources/access-dra-device-metadata/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 1639,
+        "end_line": 1639
+      },
+      {
+        "type": "list_item",
+        "text": "For more information on the design, see the\n[Dynamic Resource Allocation with Structured Parameters](https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/4381-dra-structured-parameters)\nKEP.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 1640,
+        "end_line": 1642
+      }
+    ]
+  }
+}

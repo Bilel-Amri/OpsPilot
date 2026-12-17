@@ -122,13 +122,14 @@ universal TTL (spec §10.5, R-05).
 |---|---|---|---|
 | `k8s/kind-config.yaml` | Kind cluster definition (kind v0.33.0; Kubernetes 1.37.0 node, `@sha256`-pinned from the kind v0.33.0 release notes) | S0 | pin verified vs release notes, **cluster creation pending G0** |
 | `k8s/rbac/*` | namespace `opspilot-lab`, ServiceAccount `opspilot-mcp`, Role, RoleBinding | S0 | implemented, apply untested |
-| `scenarios/*` | SC-01 CrashLoopBackOff, SC-02 ImagePullBackOff, SC-04 OOMKilled manifests + scenario contracts | S0/S1 | implemented, generation untested until G1 |
-| `demo-app/*` | small **FastAPI** app whose three behaviors generate the incidents (this is *not* the backend) | S1 | implemented, image build untested until Docker runs |
-| `scripts/*.ps1` | environment check, cluster create, image build/load, scenario run/reset, manual evidence collect | S0/S1 | implemented, executions pending |
+| `scenarios/*` | SC-01 CrashLoopBackOff, SC-02 ImagePullBackOff, SC-03 Pending Pod, SC-04 OOMKilled, SC-05 Missing ConfigMap, SC-06 Failed liveness manifests + contracts | S0–S3 | implemented; SC-01/02/04 live-validated, SC-03/05/06 unit-tested |
+| `demo-app/*` | small **FastAPI** app whose behaviors generate the incidents (this is *not* the backend) | S1 | implemented and used by live collections |
+| `scripts/*.ps1` | environment check, cluster create, image build/load, scenario run/reset, manual evidence collect | S0/S1 | implemented for SC-01…SC-06 |
 | `backend/` | FastAPI modular monolith (API + EQG service + RAG + workflow) | S5 | **not created yet** — kept from the repo until S5 to avoid placeholder modules |
-| `mcp_server/` | MCP read-only server | S2 | not created yet |
+| `mcp/` | MCP read-only server (4 tools) | S2 | implemented; live calls recorded |
+| `eqg/` | evidence normalization, collector, scenario loader, deterministic evaluation | S3 | implemented; unit tests + live reports |
 | `evaluation/` | RAG / EQG / end-to-end benchmark runners | S6 | not created yet |
-| `tests/` | basic validations now; unit/integration/security suites per stage | S0+ | basic suite **runs** (no cluster needed) |
+| `tests/` | repository, MCP contract, EQG and scenario tests | S0+ | runs without a cluster |
 
 ## 6. MCP server design (S2, spec §9)
 
@@ -142,6 +143,31 @@ universal TTL (spec §10.5, R-05).
   once chosen; no mixing of v1 examples (spec §9.5).
 - A *real* MCP call from the workflow is required to satisfy the course requirement —
   the existence of a schema file is not sufficient (spec §9.1).
+
+### 6.1 Incident scenario layer (S1–S3)
+
+- A `scenarios/<dir>/scenario.yaml` is a **test contract**, not a gate on user
+  requests. It declares `scenario_id`, `title`, `family`, and
+  `required_observations` (`field`, `source_type`, `criticality`, optional
+  `expected_value` / `expected_condition` / `expected_absence`). Optional catalog
+  metadata (`category`, `priority`, `deployment`, `cleanup`) is validated by
+  `eqg/scenario.py`; older contracts stay loadable.
+- Only four evidence source types exist: `pod_inventory`, `pod_status`,
+  `pod_logs`, `pod_events`. New scenarios may not invent other sources; missing
+  capabilities are tracked in `docs/scenarios/MCP_GAPS.md`.
+- Scenario-aware collection (`eqg/mcp_collector.py`) reuses the EQG's own field
+  extraction and completeness rules to decide when critical observations are
+  satisfied. It stops early only on satisfied criticals and records
+  `missing_critical_observations`; it never drops required temporal samples.
+- **Mode A (known scenario):** a matching contract supplies evidence
+  requirements and tests. **Mode B (unrecognized incident):** no contract is
+  matched; the system must still collect supported evidence, report only what it
+  proves, list missing sources, and keep hypotheses tentative. A scenario is
+  never invented to make an unknown incident look recognized.
+- The catalog (`docs/scenarios/SCENARIO_CATALOG.md`) separates planned,
+  implemented, unit-tested, live-reproduced, MCP-collected and EQG-validated
+  states. SC-07…SC-17 are blocked on read-only MCP tools, not implemented with
+  Pod-only substitutes.
 
 ## 7. RAG pipeline design (S4, spec §8)
 

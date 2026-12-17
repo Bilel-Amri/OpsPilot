@@ -1,0 +1,278 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-workloads-controllers-ttlafterfinished",
+  "topic": "ttlafterfinished",
+  "domain_ids": [
+    "workloads-and-containers"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/workloads/controllers/ttlafterfinished.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/workloads/controllers/ttlafterfinished.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/workloads/controllers/ttlafterfinished.md",
+  "git_blob_sha": "2f3c8d48228a5493bb3571d5d23ee67794e7a0a1",
+  "size_bytes": 4008,
+  "retrieved_at_utc": "2026-11-20T21:55:09+00:00",
+  "sha256": "ce1f476bd9bc596535efed8e57b292ae475931baa14d2496112dee1717b19c41",
+  "front_matter": {
+    "reviewers": [
+      "janetkuo"
+    ],
+    "title": "Automatic Cleanup for Finished Jobs",
+    "content_type": "concept",
+    "weight": 70,
+    "description": "A time-to-live mechanism to clean up old Jobs that have finished execution."
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Automatic Cleanup for Finished Jobs",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Cleanup for finished Jobs",
+        "raw_text": "Cleanup for finished Jobs",
+        "heading_path": [
+          "Cleanup for finished Jobs"
+        ],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "level": 2,
+        "text": "Caveats",
+        "raw_text": "Caveats",
+        "heading_path": [
+          "Caveats"
+        ],
+        "start_line": 62,
+        "end_line": 62
+      },
+      {
+        "level": 3,
+        "text": "Updating TTL for finished Jobs",
+        "raw_text": "Updating TTL for finished Jobs",
+        "heading_path": [
+          "Caveats",
+          "Updating TTL for finished Jobs"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "level": 3,
+        "text": "Time skew",
+        "raw_text": "Time skew",
+        "heading_path": [
+          "Caveats",
+          "Time skew"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 82,
+        "end_line": 82
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.23\" state=\"stable\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.23\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "When your Job has finished, it's useful to keep that Job in the API (and not immediately delete the Job)\nso that you can tell whether the Job succeeded or failed.",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 16
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes' TTL-after-finished {{<glossary_tooltip text=\"controller\" term_id=\"controller\">}} provides a\nTTL (time to live) mechanism to limit the lifetime of Job objects that\nhave finished execution.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"controller\" term_id=\"controller\">}}"
+          }
+        ],
+        "start_line": 18,
+        "end_line": 20
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "type": "paragraph",
+        "text": "The TTL-after-finished controller is only supported for Jobs. You can use this mechanism to clean\nup finished Jobs (either `Complete` or `Failed`) automatically by specifying the\n`.spec.ttlSecondsAfterFinished` field of a Job, as in this\n[example](/docs/concepts/workloads/controllers/job/#clean-up-finished-jobs-automatically).",
+        "heading_path": [
+          "Cleanup for finished Jobs"
+        ],
+        "start_line": 26,
+        "end_line": 29
+      },
+      {
+        "type": "paragraph",
+        "text": "The TTL-after-finished controller assumes that a Job is eligible to be cleaned up\nTTL seconds after the Job has finished. The timer starts once the\nstatus condition of the Job changes to show that the Job is either `Complete` or `Failed`; once the TTL has\nexpired, that Job becomes eligible for\n[cascading](/docs/concepts/architecture/garbage-collection/#cascading-deletion) removal. When the\nTTL-after-finished controller cleans up a job, it will delete it cascadingly, that is to say it will delete\nits dependent objects together with it.",
+        "heading_path": [
+          "Cleanup for finished Jobs"
+        ],
+        "start_line": 31,
+        "end_line": 37
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes honors object lifecycle guarantees on the Job, such as waiting for\n[finalizers](/docs/concepts/overview/working-with-objects/finalizers/).",
+        "heading_path": [
+          "Cleanup for finished Jobs"
+        ],
+        "start_line": 39,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "You can set the TTL seconds at any time. Here are some examples for setting the\n`.spec.ttlSecondsAfterFinished` field of a Job:",
+        "heading_path": [
+          "Cleanup for finished Jobs"
+        ],
+        "start_line": 42,
+        "end_line": 43
+      },
+      {
+        "type": "list_item",
+        "text": "Specify this field in the Job manifest, so that a Job can be cleaned up\nautomatically some time after it finishes.",
+        "heading_path": [
+          "Cleanup for finished Jobs"
+        ],
+        "start_line": 45,
+        "end_line": 46
+      },
+      {
+        "type": "list_item",
+        "text": "Manually set this field of existing, already finished Jobs, so that they become eligible\nfor cleanup.",
+        "heading_path": [
+          "Cleanup for finished Jobs"
+        ],
+        "start_line": 47,
+        "end_line": 48
+      },
+      {
+        "type": "list_item",
+        "text": "Use a\n[mutating admission webhook](/docs/reference/access-authn-authz/admission-controllers/#mutatingadmissionwebhook)\nto set this field dynamically at Job creation time. Cluster administrators can\nuse this to enforce a TTL policy for finished jobs.",
+        "heading_path": [
+          "Cleanup for finished Jobs"
+        ],
+        "start_line": 49,
+        "end_line": 52
+      },
+      {
+        "type": "list_item",
+        "text": "Use a\n[mutating admission webhook](/docs/reference/access-authn-authz/admission-controllers/#mutatingadmissionwebhook)\nto set this field dynamically after the Job has finished, and choose\ndifferent TTL values based on job status, labels. For this case, the webhook needs\nto detect changes to the `.status` of the Job and only set a TTL when the Job\nis being marked as completed.",
+        "heading_path": [
+          "Cleanup for finished Jobs"
+        ],
+        "start_line": 53,
+        "end_line": 58
+      },
+      {
+        "type": "list_item",
+        "text": "Write your own controller to manage the cleanup TTL for Jobs that match a particular\n{{< glossary_tooltip term_id=\"selector\" text=\"selector\" >}}.",
+        "heading_path": [
+          "Cleanup for finished Jobs"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"selector\" text=\"selector\" >}}"
+          }
+        ],
+        "start_line": 59,
+        "end_line": 60
+      },
+      {
+        "type": "paragraph",
+        "text": "You can modify the TTL period, e.g. `.spec.ttlSecondsAfterFinished` field of Jobs,\nafter the job is created or has finished. If you extend the TTL period after the\nexisting `ttlSecondsAfterFinished` period has expired, Kubernetes doesn't guarantee\nto retain that Job, even if an update to extend the TTL returns a successful API\nresponse.",
+        "heading_path": [
+          "Caveats",
+          "Updating TTL for finished Jobs"
+        ],
+        "start_line": 66,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "Because the TTL-after-finished controller uses timestamps stored in the Kubernetes jobs to\ndetermine whether the TTL has expired or not, this feature is sensitive to time\nskew in your cluster, which may cause the control plane to clean up Job objects\nat the wrong time.",
+        "heading_path": [
+          "Caveats",
+          "Time skew"
+        ],
+        "start_line": 74,
+        "end_line": 77
+      },
+      {
+        "type": "paragraph",
+        "text": "Clocks aren't always correct, but the difference should be\nvery small. Please be aware of this risk when setting a non-zero TTL.",
+        "heading_path": [
+          "Caveats",
+          "Time skew"
+        ],
+        "start_line": 79,
+        "end_line": 80
+      },
+      {
+        "type": "list_item",
+        "text": "Read [Clean up Jobs automatically](/docs/concepts/workloads/controllers/job/#clean-up-finished-jobs-automatically)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 84,
+        "end_line": 84
+      },
+      {
+        "type": "list_item",
+        "text": "Refer to the [Kubernetes Enhancement Proposal](https://github.com/kubernetes/enhancements/blob/master/keps/sig-apps/592-ttl-after-finish/README.md)\n(KEP) for adding this mechanism.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 86,
+        "end_line": 87
+      }
+    ]
+  }
+}

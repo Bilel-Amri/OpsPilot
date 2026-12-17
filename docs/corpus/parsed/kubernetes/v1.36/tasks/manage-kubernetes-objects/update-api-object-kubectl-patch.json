@@ -1,0 +1,1520 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-manage-kubernetes-objects-update-api-object-kubectl-patch",
+  "topic": "update-api-object-kubectl-patch",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/manage-kubernetes-objects/update-api-object-kubectl-patch.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/manage-kubernetes-objects/update-api-object-kubectl-patch.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/manage-kubernetes-objects/update-api-object-kubectl-patch.md",
+  "git_blob_sha": "96dca7d4d32e56427bc355597394d15fffed39e5",
+  "size_bytes": 16017,
+  "retrieved_at_utc": "2026-11-20T21:56:34+00:00",
+  "sha256": "f7cbba7fe74d9d6ad0d1fd60aaa62d0c8010f94afc567140fb5cdfecbe32c283",
+  "front_matter": {
+    "title": "Update API Objects in Place Using kubectl patch",
+    "description": "Use kubectl patch to update Kubernetes API objects in place. Do a strategic merge patch or a JSON merge patch.",
+    "content_type": "task",
+    "weight": 50
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 6
+  },
+  "title": "Update API Objects in Place Using kubectl patch",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "level": 2,
+        "text": "Use a strategic merge patch to update a Deployment",
+        "raw_text": "Use a strategic merge patch to update a Deployment",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "level": 3,
+        "text": "Notes on the strategic merge patch",
+        "raw_text": "Notes on the strategic merge patch",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment",
+          "Notes on the strategic merge patch"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "level": 2,
+        "text": "Use a JSON merge patch to update a Deployment",
+        "raw_text": "Use a JSON merge patch to update a Deployment",
+        "heading_path": [
+          "Use a JSON merge patch to update a Deployment"
+        ],
+        "start_line": 214,
+        "end_line": 214
+      },
+      {
+        "level": 2,
+        "text": "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+        "raw_text": "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy"
+        ],
+        "start_line": 287,
+        "end_line": 287
+      },
+      {
+        "level": 3,
+        "text": "Notes on the strategic merge patch using the retainKeys strategy",
+        "raw_text": "Notes on the strategic merge patch using the retainKeys strategy",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Notes on the strategic merge patch using the retainKeys strategy"
+        ],
+        "start_line": 356,
+        "end_line": 356
+      },
+      {
+        "level": 3,
+        "text": "Alternate forms of the kubectl patch command",
+        "raw_text": "Alternate forms of the kubectl patch command",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Alternate forms of the kubectl patch command"
+        ],
+        "start_line": 395,
+        "end_line": 395
+      },
+      {
+        "level": 3,
+        "text": "Update an object's replica count using `kubectl patch` with `--subresource`",
+        "raw_text": "Update an object's replica count using `kubectl patch` with `--subresource` {#scale-kubectl-patch}",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Update an object's replica count using `kubectl patch` with `--subresource`"
+        ],
+        "anchor_id": "scale-kubectl-patch",
+        "start_line": 430,
+        "end_line": 430
+      },
+      {
+        "level": 2,
+        "text": "Summary",
+        "raw_text": "Summary",
+        "heading_path": [
+          "Summary"
+        ],
+        "start_line": 514,
+        "end_line": 514
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 532,
+        "end_line": 532
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "paragraph",
+        "text": "This task shows how to use `kubectl patch` to update an API object in place. The exercises\nin this task demonstrate a strategic merge patch and a JSON merge patch.",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 11
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 18,
+        "end_line": 18
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's the configuration file for a Deployment that has two replicas. Each replica\nis a Pod that has one container:",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "start_line": 27,
+        "end_line": 28
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/deployment-patch.yaml\" %}}",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/deployment-patch.yaml\" %}}"
+          }
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Deployment:",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/deployment-patch.yaml\n",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 34,
+        "end_line": 36
+      },
+      {
+        "type": "paragraph",
+        "text": "View the Pods associated with your Deployment:",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods\n",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 40,
+        "end_line": 42
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the Deployment has two Pods. The `1/1` indicates that\neach Pod has one container:",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "start_line": 44,
+        "end_line": 45
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                        READY     STATUS    RESTARTS   AGE\npatch-demo-28633765-670qr   1/1       Running   0          23s\npatch-demo-28633765-j5qs3   1/1       Running   0          23s\n",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "info": "",
+        "start_line": 48,
+        "end_line": 52
+      },
+      {
+        "type": "paragraph",
+        "text": "Make a note of the names of the running Pods. Later, you will see that these Pods\nget terminated and replaced by new ones.",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "start_line": 54,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "At this point, each Pod has one Container that runs the nginx image. Now suppose\nyou want each Pod to have two containers: one that runs nginx and one that runs redis.",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "start_line": 57,
+        "end_line": 58
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a file named `patch-file.yaml` that has this content:",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "start_line": 60,
+        "end_line": 60
+      },
+      {
+        "type": "code_block",
+        "text": "spec:\n  template:\n    spec:\n      containers:\n      - name: patch-demo-ctr-2\n        image: redis\n",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 62,
+        "end_line": 69
+      },
+      {
+        "type": "paragraph",
+        "text": "Patch your Deployment:",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "start_line": 71,
+        "end_line": 71
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch deployment patch-demo --patch-file patch-file.yaml\n",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 73,
+        "end_line": 75
+      },
+      {
+        "type": "paragraph",
+        "text": "View the patched Deployment:",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deployment patch-demo --output yaml\n",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 79,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the PodSpec in the Deployment has two Containers:",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "start_line": 83,
+        "end_line": 83
+      },
+      {
+        "type": "code_block",
+        "text": "containers:\n- image: redis\n  imagePullPolicy: Always\n  name: patch-demo-ctr-2\n  ...\n- image: nginx\n  imagePullPolicy: Always\n  name: patch-demo-ctr\n  ...\n",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 85,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "View the Pods associated with your patched Deployment:",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "start_line": 97,
+        "end_line": 97
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods\n",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 99,
+        "end_line": 101
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the running Pods have different names from the Pods that\nwere running previously. The Deployment terminated the old Pods and created two\nnew Pods that comply with the updated Deployment spec. The `2/2` indicates that\neach Pod has two Containers:",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "start_line": 103,
+        "end_line": 106
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                          READY     STATUS    RESTARTS   AGE\npatch-demo-1081991389-2wrn5   2/2       Running   0          1m\npatch-demo-1081991389-jmg7b   2/2       Running   0          1m\n",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "info": "",
+        "start_line": 108,
+        "end_line": 112
+      },
+      {
+        "type": "paragraph",
+        "text": "Take a closer look at one of the patch-demo Pods:",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod <your-pod-name> --output yaml\n",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 116,
+        "end_line": 118
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the Pod has two Containers: one running nginx and one running redis:",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "code_block",
+        "text": "containers:\n- image: redis\n  ...\n- image: nginx\n  ...\n",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment"
+        ],
+        "info": "",
+        "start_line": 122,
+        "end_line": 128
+      },
+      {
+        "type": "paragraph",
+        "text": "The patch you did in the preceding exercise is called a *strategic merge patch*.\nNotice that the patch did not replace the `containers` list. Instead it added a new\nContainer to the list. In other words, the list in the patch was merged with the\nexisting list. This is not always what happens when you use a strategic merge patch on a list.\nIn some cases, the list is replaced, not merged.",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment",
+          "Notes on the strategic merge patch"
+        ],
+        "start_line": 132,
+        "end_line": 136
+      },
+      {
+        "type": "paragraph",
+        "text": "With a strategic merge patch, a list is either replaced or merged depending on its\npatch strategy. The patch strategy is specified by the value of the `patchStrategy` key\nin a field tag in the Kubernetes source code. For example, the `Containers` field of `PodSpec`\nstruct has a `patchStrategy` of `merge`:",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment",
+          "Notes on the strategic merge patch"
+        ],
+        "start_line": 138,
+        "end_line": 141
+      },
+      {
+        "type": "code_block",
+        "text": "type PodSpec struct {\n  ...\n  Containers []Container `json:\"containers\" patchStrategy:\"merge\" patchMergeKey:\"name\" ...`\n  ...\n}\n",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment",
+          "Notes on the strategic merge patch"
+        ],
+        "info": "go",
+        "language": "go",
+        "start_line": 143,
+        "end_line": 149
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also see the patch strategy in the\n[OpenApi spec](https://raw.githubusercontent.com/kubernetes/kubernetes/master/api/openapi-spec/swagger.json):",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment",
+          "Notes on the strategic merge patch"
+        ],
+        "start_line": 151,
+        "end_line": 152
+      },
+      {
+        "type": "code_block",
+        "text": "\"io.k8s.api.core.v1.PodSpec\": {\n    ...,\n    \"containers\": {\n        \"description\": \"List of containers belonging to the pod.  ....\"\n    },\n    \"x-kubernetes-patch-merge-key\": \"name\",\n    \"x-kubernetes-patch-strategy\": \"merge\"\n}\n",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment",
+          "Notes on the strategic merge patch"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 154,
+        "end_line": 163
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- for editors: intentionally use yaml instead of json here, to prevent syntax highlight error. -->\n",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment",
+          "Notes on the strategic merge patch"
+        ],
+        "start_line": 164,
+        "end_line": 164
+      },
+      {
+        "type": "paragraph",
+        "text": "And you can see the patch strategy in the\n[Kubernetes API documentation](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#podspec-v1-core).",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment",
+          "Notes on the strategic merge patch"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 166,
+        "end_line": 167
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a file named `patch-file-tolerations.yaml` that has this content:",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment",
+          "Notes on the strategic merge patch"
+        ],
+        "start_line": 169,
+        "end_line": 169
+      },
+      {
+        "type": "code_block",
+        "text": "spec:\n  template:\n    spec:\n      tolerations:\n      - effect: NoSchedule\n        key: disktype\n        value: ssd\n",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment",
+          "Notes on the strategic merge patch"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 171,
+        "end_line": 179
+      },
+      {
+        "type": "paragraph",
+        "text": "Patch your Deployment:",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment",
+          "Notes on the strategic merge patch"
+        ],
+        "start_line": 181,
+        "end_line": 181
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch deployment patch-demo --patch-file patch-file-tolerations.yaml\n",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment",
+          "Notes on the strategic merge patch"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 183,
+        "end_line": 185
+      },
+      {
+        "type": "paragraph",
+        "text": "View the patched Deployment:",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment",
+          "Notes on the strategic merge patch"
+        ],
+        "start_line": 187,
+        "end_line": 187
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deployment patch-demo --output yaml\n",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment",
+          "Notes on the strategic merge patch"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 189,
+        "end_line": 191
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the PodSpec in the Deployment has only one Toleration:",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment",
+          "Notes on the strategic merge patch"
+        ],
+        "start_line": 193,
+        "end_line": 193
+      },
+      {
+        "type": "code_block",
+        "text": "tolerations:\n- effect: NoSchedule\n  key: disktype\n  value: ssd\n",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment",
+          "Notes on the strategic merge patch"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 195,
+        "end_line": 200
+      },
+      {
+        "type": "paragraph",
+        "text": "Notice that the `tolerations` list in the PodSpec was replaced, not merged. This is because\nthe Tolerations field of PodSpec does not have a `patchStrategy` key in its field tag. So the\nstrategic merge patch uses the default patch strategy, which is `replace`.",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment",
+          "Notes on the strategic merge patch"
+        ],
+        "start_line": 202,
+        "end_line": 204
+      },
+      {
+        "type": "code_block",
+        "text": "type PodSpec struct {\n  ...\n  Tolerations []Toleration `json:\"tolerations,omitempty\" protobuf:\"bytes,22,opt,name=tolerations\"`\n  ...\n}\n",
+        "heading_path": [
+          "Use a strategic merge patch to update a Deployment",
+          "Notes on the strategic merge patch"
+        ],
+        "info": "go",
+        "language": "go",
+        "start_line": 206,
+        "end_line": 212
+      },
+      {
+        "type": "paragraph",
+        "text": "A strategic merge patch is different from a\n[JSON merge patch](https://tools.ietf.org/html/rfc7386).\nWith a JSON merge patch, if you\nwant to update a list, you have to specify the entire new list. And the new list completely\nreplaces the existing list.",
+        "heading_path": [
+          "Use a JSON merge patch to update a Deployment"
+        ],
+        "start_line": 216,
+        "end_line": 220
+      },
+      {
+        "type": "paragraph",
+        "text": "The `kubectl patch` command has a `type` parameter that you can set to one of these values:",
+        "heading_path": [
+          "Use a JSON merge patch to update a Deployment"
+        ],
+        "start_line": 222,
+        "end_line": 222
+      },
+      {
+        "type": "html_block",
+        "text": "<table>\n  <tr><th>Parameter value</th><th>Merge type</th></tr>\n  <tr><td>json</td><td><a href=\"https://tools.ietf.org/html/rfc6902\">JSON Patch, RFC 6902</a></td></tr>\n  <tr><td>merge</td><td><a href=\"https://tools.ietf.org/html/rfc7386\">JSON Merge Patch, RFC 7386</a></td></tr>\n  <tr><td>strategic</td><td>Strategic merge patch</td></tr>\n</table>\n",
+        "heading_path": [
+          "Use a JSON merge patch to update a Deployment"
+        ],
+        "start_line": 224,
+        "end_line": 229
+      },
+      {
+        "type": "paragraph",
+        "text": "For a comparison of JSON patch and JSON merge patch, see\n[JSON Patch and JSON Merge Patch](https://erosb.github.io/post/json-patch-vs-merge-patch/).",
+        "heading_path": [
+          "Use a JSON merge patch to update a Deployment"
+        ],
+        "start_line": 231,
+        "end_line": 232
+      },
+      {
+        "type": "paragraph",
+        "text": "The default value for the `type` parameter is `strategic`. So in the preceding exercise, you\ndid a strategic merge patch.",
+        "heading_path": [
+          "Use a JSON merge patch to update a Deployment"
+        ],
+        "start_line": 234,
+        "end_line": 235
+      },
+      {
+        "type": "paragraph",
+        "text": "Next, do a JSON merge patch on your same Deployment. Create a file named `patch-file-2.yaml`\nthat has this content:",
+        "heading_path": [
+          "Use a JSON merge patch to update a Deployment"
+        ],
+        "start_line": 237,
+        "end_line": 238
+      },
+      {
+        "type": "code_block",
+        "text": "spec:\n  template:\n    spec:\n      containers:\n      - name: patch-demo-ctr-3\n        image: gcr.io/google-samples/hello-app:2.0\n",
+        "heading_path": [
+          "Use a JSON merge patch to update a Deployment"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 240,
+        "end_line": 247
+      },
+      {
+        "type": "paragraph",
+        "text": "In your patch command, set `type` to `merge`:",
+        "heading_path": [
+          "Use a JSON merge patch to update a Deployment"
+        ],
+        "start_line": 249,
+        "end_line": 249
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch deployment patch-demo --type merge --patch-file patch-file-2.yaml\n",
+        "heading_path": [
+          "Use a JSON merge patch to update a Deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 251,
+        "end_line": 253
+      },
+      {
+        "type": "paragraph",
+        "text": "View the patched Deployment:",
+        "heading_path": [
+          "Use a JSON merge patch to update a Deployment"
+        ],
+        "start_line": 255,
+        "end_line": 255
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deployment patch-demo --output yaml\n",
+        "heading_path": [
+          "Use a JSON merge patch to update a Deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 257,
+        "end_line": 259
+      },
+      {
+        "type": "paragraph",
+        "text": "The `containers` list that you specified in the patch has only one Container.\nThe output shows that your list of one Container replaced the existing `containers` list.",
+        "heading_path": [
+          "Use a JSON merge patch to update a Deployment"
+        ],
+        "start_line": 261,
+        "end_line": 262
+      },
+      {
+        "type": "code_block",
+        "text": "spec:\n  containers:\n  - image: gcr.io/google-samples/hello-app:2.0\n    ...\n    name: patch-demo-ctr-3\n",
+        "heading_path": [
+          "Use a JSON merge patch to update a Deployment"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 264,
+        "end_line": 270
+      },
+      {
+        "type": "paragraph",
+        "text": "List the running Pods:",
+        "heading_path": [
+          "Use a JSON merge patch to update a Deployment"
+        ],
+        "start_line": 272,
+        "end_line": 272
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods\n",
+        "heading_path": [
+          "Use a JSON merge patch to update a Deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 274,
+        "end_line": 276
+      },
+      {
+        "type": "paragraph",
+        "text": "In the output, you can see that the existing Pods were terminated, and new Pods\nwere created. The `1/1` indicates that each new Pod is running only one Container.",
+        "heading_path": [
+          "Use a JSON merge patch to update a Deployment"
+        ],
+        "start_line": 278,
+        "end_line": 279
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                          READY     STATUS    RESTARTS   AGE\npatch-demo-1307768864-69308   1/1       Running   0          1m\npatch-demo-1307768864-c86dc   1/1       Running   0          1m\n",
+        "heading_path": [
+          "Use a JSON merge patch to update a Deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 281,
+        "end_line": 285
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's the configuration file for a Deployment that uses the `RollingUpdate` strategy:",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy"
+        ],
+        "start_line": 289,
+        "end_line": 289
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/deployment-retainkeys.yaml\" %}}",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/deployment-retainkeys.yaml\" %}}"
+          }
+        ],
+        "start_line": 291,
+        "end_line": 291
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the deployment:",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy"
+        ],
+        "start_line": 293,
+        "end_line": 293
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/deployment-retainkeys.yaml\n",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 295,
+        "end_line": 297
+      },
+      {
+        "type": "paragraph",
+        "text": "At this point, the deployment is created and is using the `RollingUpdate` strategy.",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy"
+        ],
+        "start_line": 299,
+        "end_line": 299
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a file named `patch-file-no-retainkeys.yaml` that has this content:",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy"
+        ],
+        "start_line": 301,
+        "end_line": 301
+      },
+      {
+        "type": "code_block",
+        "text": "spec:\n  strategy:\n    type: Recreate\n",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 303,
+        "end_line": 307
+      },
+      {
+        "type": "paragraph",
+        "text": "Patch your Deployment:",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy"
+        ],
+        "start_line": 309,
+        "end_line": 309
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch deployment retainkeys-demo --type strategic --patch-file patch-file-no-retainkeys.yaml\n",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 311,
+        "end_line": 313
+      },
+      {
+        "type": "paragraph",
+        "text": "In the output, you can see that it is not possible to set `type` as `Recreate` when a value is defined for `spec.strategy.rollingUpdate`:",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy"
+        ],
+        "start_line": 315,
+        "end_line": 315
+      },
+      {
+        "type": "code_block",
+        "text": "The Deployment \"retainkeys-demo\" is invalid: spec.strategy.rollingUpdate: Forbidden: may not be specified when strategy `type` is 'Recreate'\n",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy"
+        ],
+        "info": "",
+        "start_line": 317,
+        "end_line": 319
+      },
+      {
+        "type": "paragraph",
+        "text": "The way to remove the value for `spec.strategy.rollingUpdate` when updating the value for `type` is to use the `retainKeys` strategy for the strategic merge.",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy"
+        ],
+        "start_line": 321,
+        "end_line": 321
+      },
+      {
+        "type": "paragraph",
+        "text": "Create another file named `patch-file-retainkeys.yaml` that has this content:",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy"
+        ],
+        "start_line": 323,
+        "end_line": 323
+      },
+      {
+        "type": "code_block",
+        "text": "spec:\n  strategy:\n    $retainKeys:\n    - type\n    type: Recreate\n",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 325,
+        "end_line": 331
+      },
+      {
+        "type": "paragraph",
+        "text": "With this patch, we indicate that we want to retain only the `type` key of the `strategy` object. Thus, the `rollingUpdate` will be removed during the patch operation.",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy"
+        ],
+        "start_line": 333,
+        "end_line": 333
+      },
+      {
+        "type": "paragraph",
+        "text": "Patch your Deployment again with this new patch:",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy"
+        ],
+        "start_line": 335,
+        "end_line": 335
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch deployment retainkeys-demo --type strategic --patch-file patch-file-retainkeys.yaml\n",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 337,
+        "end_line": 339
+      },
+      {
+        "type": "paragraph",
+        "text": "Examine the content of the Deployment:",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy"
+        ],
+        "start_line": 341,
+        "end_line": 341
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deployment retainkeys-demo --output yaml\n",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 343,
+        "end_line": 345
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the strategy object in the Deployment does not contain the `rollingUpdate` key anymore:",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy"
+        ],
+        "start_line": 347,
+        "end_line": 347
+      },
+      {
+        "type": "code_block",
+        "text": "spec:\n  strategy:\n    type: Recreate\n  template:\n",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 349,
+        "end_line": 354
+      },
+      {
+        "type": "paragraph",
+        "text": "The patch you did in the preceding exercise is called a *strategic merge patch with retainKeys strategy*. This method introduces a new directive `$retainKeys` that has the following strategies:",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Notes on the strategic merge patch using the retainKeys strategy"
+        ],
+        "start_line": 358,
+        "end_line": 358
+      },
+      {
+        "type": "list_item",
+        "text": "It contains a list of strings.",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Notes on the strategic merge patch using the retainKeys strategy"
+        ],
+        "start_line": 360,
+        "end_line": 360
+      },
+      {
+        "type": "list_item",
+        "text": "All fields needing to be preserved must be present in the `$retainKeys` list.",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Notes on the strategic merge patch using the retainKeys strategy"
+        ],
+        "start_line": 361,
+        "end_line": 361
+      },
+      {
+        "type": "list_item",
+        "text": "The fields that are present will be merged with live object.",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Notes on the strategic merge patch using the retainKeys strategy"
+        ],
+        "start_line": 362,
+        "end_line": 362
+      },
+      {
+        "type": "list_item",
+        "text": "All of the missing fields will be cleared when patching.",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Notes on the strategic merge patch using the retainKeys strategy"
+        ],
+        "start_line": 363,
+        "end_line": 363
+      },
+      {
+        "type": "list_item",
+        "text": "All fields in the `$retainKeys` list must be a superset or the same as the fields present in the patch.",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Notes on the strategic merge patch using the retainKeys strategy"
+        ],
+        "start_line": 364,
+        "end_line": 364
+      },
+      {
+        "type": "paragraph",
+        "text": "The `retainKeys` strategy does not work for all objects. It only works when the value of the `patchStrategy` key in a field tag in the Kubernetes source code contains `retainKeys`. For example, the `Strategy` field of the `DeploymentSpec` struct has a `patchStrategy` of `retainKeys`:",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Notes on the strategic merge patch using the retainKeys strategy"
+        ],
+        "start_line": 366,
+        "end_line": 366
+      },
+      {
+        "type": "code_block",
+        "text": "type DeploymentSpec struct {\n  ...\n  // +patchStrategy=retainKeys\n  Strategy DeploymentStrategy `json:\"strategy,omitempty\" patchStrategy:\"retainKeys\" ...`\n  ...\n}\n",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Notes on the strategic merge patch using the retainKeys strategy"
+        ],
+        "info": "go",
+        "language": "go",
+        "start_line": 368,
+        "end_line": 375
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also see the `retainKeys` strategy in the [OpenApi spec](https://raw.githubusercontent.com/kubernetes/kubernetes/master/api/openapi-spec/swagger.json):",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Notes on the strategic merge patch using the retainKeys strategy"
+        ],
+        "start_line": 377,
+        "end_line": 377
+      },
+      {
+        "type": "code_block",
+        "text": "\"io.k8s.api.apps.v1.DeploymentSpec\": {\n    ...,\n    \"strategy\": {\n        \"$ref\": \"#/definitions/io.k8s.api.apps.v1.DeploymentStrategy\",\n        \"description\": \"The deployment strategy to use to replace existing pods with new ones.\",\n        \"x-kubernetes-patch-strategy\": \"retainKeys\"\n    },\n    ....\n}\n",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Notes on the strategic merge patch using the retainKeys strategy"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 379,
+        "end_line": 389
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- for editors: intentionally use yaml instead of json here, to prevent syntax highlight error. -->\n",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Notes on the strategic merge patch using the retainKeys strategy"
+        ],
+        "start_line": 390,
+        "end_line": 390
+      },
+      {
+        "type": "paragraph",
+        "text": "And you can see the `retainKeys` strategy in the\n[Kubernetes API documentation](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#deploymentspec-v1-apps).",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Notes on the strategic merge patch using the retainKeys strategy"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 392,
+        "end_line": 393
+      },
+      {
+        "type": "paragraph",
+        "text": "The `kubectl patch` command takes YAML or JSON. It can take the patch as a file or\ndirectly on the command line.",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Alternate forms of the kubectl patch command"
+        ],
+        "start_line": 397,
+        "end_line": 398
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a file named `patch-file.json` that has this content:",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Alternate forms of the kubectl patch command"
+        ],
+        "start_line": 400,
+        "end_line": 400
+      },
+      {
+        "type": "code_block",
+        "text": "{\n   \"spec\": {\n      \"template\": {\n         \"spec\": {\n            \"containers\": [\n               {\n                  \"name\": \"patch-demo-ctr-2\",\n                  \"image\": \"redis\"\n               }\n            ]\n         }\n      }\n   }\n}\n",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Alternate forms of the kubectl patch command"
+        ],
+        "info": "json",
+        "language": "json",
+        "start_line": 402,
+        "end_line": 417
+      },
+      {
+        "type": "paragraph",
+        "text": "The following commands are equivalent:",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Alternate forms of the kubectl patch command"
+        ],
+        "start_line": 419,
+        "end_line": 419
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch deployment patch-demo --patch-file patch-file.yaml\nkubectl patch deployment patch-demo --patch 'spec:\\n template:\\n  spec:\\n   containers:\\n   - name: patch-demo-ctr-2\\n     image: redis'\n\nkubectl patch deployment patch-demo --patch-file patch-file.json\nkubectl patch deployment patch-demo --patch '{\"spec\": {\"template\": {\"spec\": {\"containers\": [{\"name\": \"patch-demo-ctr-2\",\"image\": \"redis\"}]}}}}'\n",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Alternate forms of the kubectl patch command"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 422,
+        "end_line": 428
+      },
+      {
+        "type": "paragraph",
+        "text": "The flag `--subresource=[subresource-name]` is used with kubectl commands like get, patch,\nedit, apply and replace to fetch and update `status`, `scale` and `resize` subresource of the\nresources you specify. You can specify a subresource for any of the Kubernetes API resources\n(built-in and CRs) that have `status`, `scale` or `resize` subresource.",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Update an object's replica count using `kubectl patch` with `--subresource`"
+        ],
+        "start_line": 432,
+        "end_line": 435
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, a Deployment has a `status` subresource and a `scale` subresource, so you can\nuse `kubectl` to get or modify just the `status` subresource of a Deployment.",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Update an object's replica count using `kubectl patch` with `--subresource`"
+        ],
+        "start_line": 437,
+        "end_line": 438
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's a manifest for a Deployment that has two replicas:",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Update an object's replica count using `kubectl patch` with `--subresource`"
+        ],
+        "start_line": 440,
+        "end_line": 440
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/deployment.yaml\" %}}",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Update an object's replica count using `kubectl patch` with `--subresource`"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/deployment.yaml\" %}}"
+          }
+        ],
+        "start_line": 442,
+        "end_line": 442
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Deployment:",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Update an object's replica count using `kubectl patch` with `--subresource`"
+        ],
+        "start_line": 444,
+        "end_line": 444
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/deployment.yaml\n",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Update an object's replica count using `kubectl patch` with `--subresource`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 446,
+        "end_line": 448
+      },
+      {
+        "type": "paragraph",
+        "text": "View the Pods associated with your Deployment:",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Update an object's replica count using `kubectl patch` with `--subresource`"
+        ],
+        "start_line": 450,
+        "end_line": 450
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l app=nginx\n",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Update an object's replica count using `kubectl patch` with `--subresource`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 452,
+        "end_line": 454
+      },
+      {
+        "type": "paragraph",
+        "text": "In the output, you can see that Deployment has two Pods. For example:",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Update an object's replica count using `kubectl patch` with `--subresource`"
+        ],
+        "start_line": 456,
+        "end_line": 456
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                                READY   STATUS    RESTARTS   AGE\nnginx-deployment-7fb96c846b-22567   1/1     Running   0          47s\nnginx-deployment-7fb96c846b-mlgns   1/1     Running   0          47s\n",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Update an object's replica count using `kubectl patch` with `--subresource`"
+        ],
+        "info": "",
+        "start_line": 458,
+        "end_line": 462
+      },
+      {
+        "type": "paragraph",
+        "text": "Now, patch that Deployment with `--subresource=[subresource-name]` flag:",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Update an object's replica count using `kubectl patch` with `--subresource`"
+        ],
+        "start_line": 464,
+        "end_line": 464
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch deployment nginx-deployment --subresource='scale' --type='merge' -p '{\"spec\":{\"replicas\":3}}'\n",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Update an object's replica count using `kubectl patch` with `--subresource`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 466,
+        "end_line": 468
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is:",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Update an object's replica count using `kubectl patch` with `--subresource`"
+        ],
+        "start_line": 470,
+        "end_line": 470
+      },
+      {
+        "type": "code_block",
+        "text": "scale.autoscaling/nginx-deployment patched\n",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Update an object's replica count using `kubectl patch` with `--subresource`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 472,
+        "end_line": 474
+      },
+      {
+        "type": "paragraph",
+        "text": "View the Pods associated with your patched Deployment:",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Update an object's replica count using `kubectl patch` with `--subresource`"
+        ],
+        "start_line": 476,
+        "end_line": 476
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l app=nginx\n",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Update an object's replica count using `kubectl patch` with `--subresource`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 478,
+        "end_line": 480
+      },
+      {
+        "type": "paragraph",
+        "text": "In the output, you can see one new pod is created, so now you have 3 running pods.",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Update an object's replica count using `kubectl patch` with `--subresource`"
+        ],
+        "start_line": 482,
+        "end_line": 482
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                                READY   STATUS    RESTARTS   AGE\nnginx-deployment-7fb96c846b-22567   1/1     Running   0          107s\nnginx-deployment-7fb96c846b-lxfr2   1/1     Running   0          14s\nnginx-deployment-7fb96c846b-mlgns   1/1     Running   0          107s\n",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Update an object's replica count using `kubectl patch` with `--subresource`"
+        ],
+        "info": "",
+        "start_line": 484,
+        "end_line": 489
+      },
+      {
+        "type": "paragraph",
+        "text": "View the patched Deployment:",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Update an object's replica count using `kubectl patch` with `--subresource`"
+        ],
+        "start_line": 491,
+        "end_line": 491
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deployment nginx-deployment -o yaml\n",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Update an object's replica count using `kubectl patch` with `--subresource`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 493,
+        "end_line": 495
+      },
+      {
+        "type": "code_block",
+        "text": "...\nspec:\n  replicas: 3\n  ...\nstatus:\n  ...\n  availableReplicas: 3\n  readyReplicas: 3\n  replicas: 3\n",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Update an object's replica count using `kubectl patch` with `--subresource`"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 497,
+        "end_line": 507
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIf you run `kubectl patch` and specify `--subresource` flag for resource that doesn't support that\nparticular subresource, the API server returns a 404 Not Found error.\n{{< /note >}}",
+        "heading_path": [
+          "Use strategic merge patch to update a Deployment using the retainKeys strategy",
+          "Update an object's replica count using `kubectl patch` with `--subresource`"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 509,
+        "end_line": 512
+      },
+      {
+        "type": "paragraph",
+        "text": "In this exercise, you used `kubectl patch` to change the live configuration\nof a Deployment object. You did not change the configuration file that you originally used to\ncreate the Deployment object. Other commands for updating API objects include\n[kubectl annotate](/docs/reference/generated/kubectl/kubectl-commands/#annotate),\n[kubectl edit](/docs/reference/generated/kubectl/kubectl-commands/#edit),\n[kubectl replace](/docs/reference/generated/kubectl/kubectl-commands/#replace),\n[kubectl scale](/docs/reference/generated/kubectl/kubectl-commands/#scale),\nand\n[kubectl apply](/docs/reference/generated/kubectl/kubectl-commands/#apply).",
+        "heading_path": [
+          "Summary"
+        ],
+        "start_line": 516,
+        "end_line": 524
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nStrategic merge patch is not supported for custom resources.\n{{< /note >}}",
+        "heading_path": [
+          "Summary"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 527,
+        "end_line": 529
+      },
+      {
+        "type": "list_item",
+        "text": "[Kubernetes Object Management](/docs/concepts/overview/working-with-objects/object-management/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 535,
+        "end_line": 535
+      },
+      {
+        "type": "list_item",
+        "text": "[Managing Kubernetes Objects Using Imperative Commands](/docs/tasks/manage-kubernetes-objects/imperative-command/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 536,
+        "end_line": 536
+      },
+      {
+        "type": "list_item",
+        "text": "[Imperative Management of Kubernetes Objects Using Configuration Files](/docs/tasks/manage-kubernetes-objects/imperative-config/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 537,
+        "end_line": 537
+      },
+      {
+        "type": "list_item",
+        "text": "[Declarative Management of Kubernetes Objects Using Configuration Files](/docs/tasks/manage-kubernetes-objects/declarative-config/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 538,
+        "end_line": 538
+      }
+    ]
+  }
+}

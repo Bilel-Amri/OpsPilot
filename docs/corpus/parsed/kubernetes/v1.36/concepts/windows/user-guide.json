@@ -1,0 +1,770 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-windows-user-guide",
+  "topic": "user-guide",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/windows/user-guide.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/windows/user-guide.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/windows/user-guide.md",
+  "git_blob_sha": "0f6329b1bb3df3db1cfe93e10411d62af82c849f",
+  "size_bytes": 13126,
+  "retrieved_at_utc": "2026-11-20T21:55:03+00:00",
+  "sha256": "727ed6e99afd3f1a99aa5a00ef976fa92fca90cddb0a48437eff3ae823cdd1c9",
+  "front_matter": {
+    "reviewers": [
+      "jayunit100",
+      "jsturtevant",
+      "marosset"
+    ],
+    "title": "Guide for Running Windows Containers in Kubernetes",
+    "content_type": "tutorial",
+    "weight": 75
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Guide for Running Windows Containers in Kubernetes",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Objectives",
+        "raw_text": "Objectives",
+        "heading_path": [
+          "Objectives"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "level": 2,
+        "text": "Getting Started: Deploying a Windows workload",
+        "raw_text": "Getting Started: Deploying a Windows workload",
+        "heading_path": [
+          "Getting Started: Deploying a Windows workload"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "level": 2,
+        "text": "Observability",
+        "raw_text": "Observability",
+        "heading_path": [
+          "Observability"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "level": 3,
+        "text": "Capturing logs from workloads",
+        "raw_text": "Capturing logs from workloads",
+        "heading_path": [
+          "Observability",
+          "Capturing logs from workloads"
+        ],
+        "start_line": 126,
+        "end_line": 126
+      },
+      {
+        "level": 2,
+        "text": "Configuring container user",
+        "raw_text": "Configuring container user",
+        "heading_path": [
+          "Configuring container user"
+        ],
+        "start_line": 142,
+        "end_line": 142
+      },
+      {
+        "level": 3,
+        "text": "Using configurable Container usernames",
+        "raw_text": "Using configurable Container usernames",
+        "heading_path": [
+          "Configuring container user",
+          "Using configurable Container usernames"
+        ],
+        "start_line": 144,
+        "end_line": 144
+      },
+      {
+        "level": 3,
+        "text": "Managing Workload Identity with Group Managed Service Accounts",
+        "raw_text": "Managing Workload Identity with Group Managed Service Accounts",
+        "heading_path": [
+          "Configuring container user",
+          "Managing Workload Identity with Group Managed Service Accounts"
+        ],
+        "start_line": 150,
+        "end_line": 150
+      },
+      {
+        "level": 2,
+        "text": "Taints and tolerations",
+        "raw_text": "Taints and tolerations",
+        "heading_path": [
+          "Taints and tolerations"
+        ],
+        "start_line": 158,
+        "end_line": 158
+      },
+      {
+        "level": 3,
+        "text": "Ensuring OS-specific workloads land on the appropriate container host",
+        "raw_text": "Ensuring OS-specific workloads land on the appropriate container host",
+        "heading_path": [
+          "Taints and tolerations",
+          "Ensuring OS-specific workloads land on the appropriate container host"
+        ],
+        "start_line": 186,
+        "end_line": 186
+      },
+      {
+        "level": 3,
+        "text": "Handling multiple Windows versions in the same cluster",
+        "raw_text": "Handling multiple Windows versions in the same cluster",
+        "heading_path": [
+          "Taints and tolerations",
+          "Handling multiple Windows versions in the same cluster"
+        ],
+        "start_line": 222,
+        "end_line": 222
+      },
+      {
+        "level": 3,
+        "text": "Simplifying with RuntimeClass",
+        "raw_text": "Simplifying with RuntimeClass",
+        "heading_path": [
+          "Taints and tolerations",
+          "Simplifying with RuntimeClass"
+        ],
+        "start_line": 239,
+        "end_line": 239
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "This page provides a walkthrough for some steps you can follow to run\nWindows containers using Kubernetes.\nThe page also highlights some Windows specific functionality within Kubernetes.",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "It is important to note that creating and deploying services and workloads on Kubernetes\nbehaves in much the same way for Linux and Windows containers.\nThe [kubectl commands](/docs/reference/kubectl/) to interface with the cluster are identical.\nThe examples in this page are provided to jumpstart your experience with Windows containers.",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 20
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "paragraph",
+        "text": "Configure an example deployment to run Windows containers on a Windows node.",
+        "heading_path": [
+          "Objectives"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "You should already have access to a Kubernetes cluster that includes a\nworker node running Windows Server.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 31,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "The example YAML file below deploys a simple webserver application running inside a Windows container.",
+        "heading_path": [
+          "Getting Started: Deploying a Windows workload"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a manifest named `win-webserver.yaml` with the contents below:",
+        "heading_path": [
+          "Getting Started: Deploying a Windows workload"
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "type": "code_block",
+        "text": "---\napiVersion: v1\nkind: Service\nmetadata:\n  name: win-webserver\n  labels:\n    app: win-webserver\nspec:\n  ports:\n    # the port that this service should serve on\n    - port: 80\n      targetPort: 80\n  selector:\n    app: win-webserver\n  type: NodePort\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  labels:\n    app: win-webserver\n  name: win-webserver\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: win-webserver\n  template:\n    metadata:\n      labels:\n        app: win-webserver\n      name: win-webserver\n    spec:\n     containers:\n      - name: windowswebserver\n        image: mcr.microsoft.com/windows/servercore:ltsc2019\n        command:\n        - powershell.exe\n        - -command\n        - \"<#code used from https://gist.github.com/19WAS85/5424431#> ; $$listener = New-Object System.Net.HttpListener ; $$listener.Prefixes.Add('http://*:80/') ; $$listener.Start() ; $$callerCounts = @{} ; Write-Host('Listening at http://*:80/') ; while ($$listener.IsListening) { ;$$context = $$listener.GetContext() ;$$requestUrl = $$context.Request.Url ;$$clientIP = $$context.Request.RemoteEndPoint.Address ;$$response = $$context.Response ;Write-Host '' ;Write-Host('> {0}' -f $$requestUrl) ;  ;$$count = 1 ;$$k=$$callerCounts.Get_Item($$clientIP) ;if ($$k -ne $$null) { $$count += $$k } ;$$callerCounts.Set_Item($$clientIP, $$count) ;$$ip=(Get-NetAdapter | Get-NetIpAddress); $$header='<html><body><H1>Windows Container Web Server</H1>' ;$$callerCountsString='' ;$$callerCounts.Keys | % { $$callerCountsString+='<p>IP {0} callerCount {1} ' -f $$ip[1].IPAddress,$$callerCounts.Item($$_) } ;$$footer='</body></html>' ;$$content='{0}{1}{2}' -f $$header,$$callerCountsString,$$footer ;Write-Output $$content ;$$buffer = [System.Text.Encoding]::UTF8.GetBytes($$content) ;$$response.ContentLength64 = $$buffer.Length ;$$response.OutputStream.Write($$buffer, 0, $$buffer.Length) ;$$response.Close() ;$$responseStatus = $$response.StatusCode ;Write-Host('< {0}' -f $$responseStatus)  } ; \"\n     nodeSelector:\n      kubernetes.io/os: windows\n",
+        "heading_path": [
+          "Getting Started: Deploying a Windows workload"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 41,
+        "end_line": 84
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nPort mapping is also supported, but for simplicity this example exposes\nport 80 of the container directly to the Service.\n{{< /note >}}",
+        "heading_path": [
+          "Getting Started: Deploying a Windows workload"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 86,
+        "end_line": 89
+      },
+      {
+        "type": "list_item",
+        "text": "Check that all nodes are healthy:",
+        "heading_path": [
+          "Getting Started: Deploying a Windows workload"
+        ],
+        "start_line": 91,
+        "end_line": 91
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get nodes\n",
+        "heading_path": [
+          "Getting Started: Deploying a Windows workload"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 93,
+        "end_line": 95
+      },
+      {
+        "type": "list_item",
+        "text": "Deploy the service and watch for pod updates:",
+        "heading_path": [
+          "Getting Started: Deploying a Windows workload"
+        ],
+        "start_line": 97,
+        "end_line": 97
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f win-webserver.yaml\nkubectl get pods -o wide -w\n",
+        "heading_path": [
+          "Getting Started: Deploying a Windows workload"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 99,
+        "end_line": 102
+      },
+      {
+        "type": "list_item",
+        "text": "When the service is deployed correctly both Pods are marked as Ready. To exit the watch command, press Ctrl+C.",
+        "heading_path": [
+          "Getting Started: Deploying a Windows workload"
+        ],
+        "start_line": 104,
+        "end_line": 104
+      },
+      {
+        "type": "list_item",
+        "text": "Check that the deployment succeeded. To verify:",
+        "heading_path": [
+          "Getting Started: Deploying a Windows workload"
+        ],
+        "start_line": 106,
+        "end_line": 106
+      },
+      {
+        "type": "list_item",
+        "text": "Several pods listed from the Linux control plane node, use `kubectl get pods`",
+        "heading_path": [
+          "Getting Started: Deploying a Windows workload"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "type": "list_item",
+        "text": "Node-to-pod communication across the network, `curl` port 80 of your pod IPs from the Linux control plane node\nto check for a web server response",
+        "heading_path": [
+          "Getting Started: Deploying a Windows workload"
+        ],
+        "start_line": 109,
+        "end_line": 110
+      },
+      {
+        "type": "list_item",
+        "text": "Pod-to-pod communication, ping between pods (and across hosts, if you have more than one Windows node)\nusing `kubectl exec`",
+        "heading_path": [
+          "Getting Started: Deploying a Windows workload"
+        ],
+        "start_line": 111,
+        "end_line": 112
+      },
+      {
+        "type": "list_item",
+        "text": "Service-to-pod communication, `curl` the virtual service IP (seen under `kubectl get services`)\nfrom the Linux control plane node and from individual pods",
+        "heading_path": [
+          "Getting Started: Deploying a Windows workload"
+        ],
+        "start_line": 113,
+        "end_line": 114
+      },
+      {
+        "type": "list_item",
+        "text": "Service discovery, `curl` the service name with the Kubernetes [default DNS suffix](/docs/concepts/services-networking/dns-pod-service/#services)",
+        "heading_path": [
+          "Getting Started: Deploying a Windows workload"
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "type": "list_item",
+        "text": "Inbound connectivity, `curl` the NodePort from the Linux control plane node or machines outside of the cluster",
+        "heading_path": [
+          "Getting Started: Deploying a Windows workload"
+        ],
+        "start_line": 116,
+        "end_line": 116
+      },
+      {
+        "type": "list_item",
+        "text": "Outbound connectivity, `curl` external IPs from inside the pod using `kubectl exec`",
+        "heading_path": [
+          "Getting Started: Deploying a Windows workload"
+        ],
+        "start_line": 117,
+        "end_line": 117
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nWindows container hosts are not able to access the IP of services scheduled on them due to current platform limitations of the Windows networking stack.\nOnly Windows pods are able to access service IPs.\n{{< /note >}}",
+        "heading_path": [
+          "Getting Started: Deploying a Windows workload"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 119,
+        "end_line": 122
+      },
+      {
+        "type": "paragraph",
+        "text": "Logs are an important element of observability; they enable users to gain insights\ninto the operational aspect of workloads and are a key ingredient to troubleshooting issues.\nBecause Windows containers and workloads inside Windows containers behave differently from Linux containers,\nusers had a hard time collecting logs, limiting operational visibility.\nWindows workloads for example are usually configured to log to ETW (Event Tracing for Windows)\nor push entries to the application event log.\n[LogMonitor](https://github.com/microsoft/windows-container-tools/tree/master/LogMonitor), an open source tool by Microsoft,\nis the recommended way to monitor configured log sources inside a Windows container.\nLogMonitor supports monitoring event logs, ETW providers, and custom application logs,\npiping them to STDOUT for consumption by `kubectl logs <pod>`.",
+        "heading_path": [
+          "Observability",
+          "Capturing logs from workloads"
+        ],
+        "start_line": 128,
+        "end_line": 137
+      },
+      {
+        "type": "paragraph",
+        "text": "Follow the instructions in the LogMonitor GitHub page to copy its binaries and configuration files\nto all your containers and add the necessary entrypoints for LogMonitor to push your logs to STDOUT.",
+        "heading_path": [
+          "Observability",
+          "Capturing logs from workloads"
+        ],
+        "start_line": 139,
+        "end_line": 140
+      },
+      {
+        "type": "paragraph",
+        "text": "Windows containers can be configured to run their entrypoints and processes\nwith different usernames than the image defaults.\nLearn more about it [here](/docs/tasks/configure-pod-container/configure-runasusername/).",
+        "heading_path": [
+          "Configuring container user",
+          "Using configurable Container usernames"
+        ],
+        "start_line": 146,
+        "end_line": 148
+      },
+      {
+        "type": "paragraph",
+        "text": "Windows container workloads can be configured to use Group Managed Service Accounts (GMSA).\nGroup Managed Service Accounts are a specific type of Active Directory account that provide automatic password management,\nsimplified service principal name (SPN) management, and the ability to delegate the management to other administrators across multiple servers.\nContainers configured with a GMSA can access external Active Directory Domain resources while carrying the identity configured with the GMSA.\nLearn more about configuring and using GMSA for Windows containers [here](/docs/tasks/configure-pod-container/configure-gmsa/).",
+        "heading_path": [
+          "Configuring container user",
+          "Managing Workload Identity with Group Managed Service Accounts"
+        ],
+        "start_line": 152,
+        "end_line": 156
+      },
+      {
+        "type": "paragraph",
+        "text": "Users need to use some combination of {{<glossary_tooltip text=\"taint\" term_id=\"taint\" >}}\nand node selectors in order to schedule Linux and Windows workloads to their respective OS-specific nodes.\nThe recommended approach is outlined below,\nwith one of its main goals being that this approach should not break compatibility for existing Linux workloads.",
+        "heading_path": [
+          "Taints and tolerations"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"taint\" term_id=\"taint\" >}}"
+          }
+        ],
+        "start_line": 160,
+        "end_line": 163
+      },
+      {
+        "type": "paragraph",
+        "text": "You can (and should) set `.spec.os.name` for each Pod, to indicate the operating system\nthat the containers in that Pod are designed for. For Pods that run Linux containers, set\n`.spec.os.name` to `linux`. For Pods that run Windows containers, set `.spec.os.name`\nto `windows`.",
+        "heading_path": [
+          "Taints and tolerations"
+        ],
+        "start_line": 165,
+        "end_line": 168
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIf you are running a version of Kubernetes older than 1.24, you may need to enable\nthe `IdentifyPodOS` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/)\nto be able to set a value for `.spec.pod.os`.\n{{< /note >}}",
+        "heading_path": [
+          "Taints and tolerations"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 170,
+        "end_line": 174
+      },
+      {
+        "type": "paragraph",
+        "text": "The scheduler does not use the value of `.spec.os.name` when assigning Pods to nodes. You should\nuse normal Kubernetes mechanisms for\n[assigning pods to nodes](/docs/concepts/scheduling-eviction/assign-pod-node/)\nto ensure that the control plane for your cluster places pods onto nodes that are running the\nappropriate operating system.",
+        "heading_path": [
+          "Taints and tolerations"
+        ],
+        "start_line": 176,
+        "end_line": 180
+      },
+      {
+        "type": "paragraph",
+        "text": "The `.spec.os.name` value has no effect on the scheduling of the Windows pods,\nso taints and tolerations (or node selectors) are still required\n to ensure that the Windows pods land onto appropriate Windows nodes.",
+        "heading_path": [
+          "Taints and tolerations"
+        ],
+        "start_line": 182,
+        "end_line": 184
+      },
+      {
+        "type": "paragraph",
+        "text": "Users can ensure Windows containers can be scheduled on the appropriate host using taints and tolerations.\nAll Kubernetes nodes running Kubernetes {{< skew currentVersion >}} have the following default labels:",
+        "heading_path": [
+          "Taints and tolerations",
+          "Ensuring OS-specific workloads land on the appropriate container host"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 188,
+        "end_line": 189
+      },
+      {
+        "type": "list_item",
+        "text": "kubernetes.io/os = [windows|linux]",
+        "heading_path": [
+          "Taints and tolerations",
+          "Ensuring OS-specific workloads land on the appropriate container host"
+        ],
+        "start_line": 191,
+        "end_line": 191
+      },
+      {
+        "type": "list_item",
+        "text": "kubernetes.io/arch = [amd64|arm64|...]",
+        "heading_path": [
+          "Taints and tolerations",
+          "Ensuring OS-specific workloads land on the appropriate container host"
+        ],
+        "start_line": 192,
+        "end_line": 192
+      },
+      {
+        "type": "paragraph",
+        "text": "If a Pod specification does not specify a `nodeSelector` such as `\"kubernetes.io/os\": windows`,\nit is possible the Pod can be scheduled on any host, Windows or Linux.\nThis can be problematic since a Windows container can only run on Windows and a Linux container can only run on Linux.\nThe best practice for Kubernetes {{< skew currentVersion >}} is to use a `nodeSelector`.",
+        "heading_path": [
+          "Taints and tolerations",
+          "Ensuring OS-specific workloads land on the appropriate container host"
+        ],
+        "shortcodes": [
+          {
+            "name": "skew",
+            "syntax": "angle",
+            "raw": "{{< skew currentVersion >}}"
+          }
+        ],
+        "start_line": 194,
+        "end_line": 197
+      },
+      {
+        "type": "paragraph",
+        "text": "However, in many cases users have a pre-existing large number of deployments for Linux containers,\nas well as an ecosystem of off-the-shelf configurations, such as community Helm charts, and programmatic Pod generation cases, such as with operators.\nIn those situations, you may be hesitant to make the configuration change to add `nodeSelector` fields to all Pods and Pod templates.\nThe alternative is to use taints. Because the kubelet can set taints during registration,\nit could easily be modified to automatically add a taint when running on Windows only.",
+        "heading_path": [
+          "Taints and tolerations",
+          "Ensuring OS-specific workloads land on the appropriate container host"
+        ],
+        "start_line": 199,
+        "end_line": 203
+      },
+      {
+        "type": "paragraph",
+        "text": "For example:  `--register-with-taints='os=windows:NoSchedule'`",
+        "heading_path": [
+          "Taints and tolerations",
+          "Ensuring OS-specific workloads land on the appropriate container host"
+        ],
+        "start_line": 205,
+        "end_line": 205
+      },
+      {
+        "type": "paragraph",
+        "text": "By adding a taint to all Windows nodes, nothing will be scheduled on them (that includes existing Linux Pods).\nIn order for a Windows Pod to be scheduled on a Windows node,\nit would need both the `nodeSelector` and the appropriate matching toleration to choose Windows.",
+        "heading_path": [
+          "Taints and tolerations",
+          "Ensuring OS-specific workloads land on the appropriate container host"
+        ],
+        "start_line": 207,
+        "end_line": 209
+      },
+      {
+        "type": "code_block",
+        "text": "nodeSelector:\n    kubernetes.io/os: windows\n    node.kubernetes.io/windows-build: '10.0.20348'\ntolerations:\n    - key: \"os\"\n      operator: \"Equal\"\n      value: \"windows\"\n      effect: \"NoSchedule\"\n",
+        "heading_path": [
+          "Taints and tolerations",
+          "Ensuring OS-specific workloads land on the appropriate container host"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 211,
+        "end_line": 220
+      },
+      {
+        "type": "paragraph",
+        "text": "The Windows Server version used by each pod must match that of the node. If you want to use multiple Windows\nServer versions in the same cluster, then you should set additional node labels and `nodeSelector` fields.",
+        "heading_path": [
+          "Taints and tolerations",
+          "Handling multiple Windows versions in the same cluster"
+        ],
+        "start_line": 224,
+        "end_line": 225
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes automatically adds a label,\n[`node.kubernetes.io/windows-build`](/docs/reference/labels-annotations-taints/#nodekubernetesiowindows-build)\nto simplify this.",
+        "heading_path": [
+          "Taints and tolerations",
+          "Handling multiple Windows versions in the same cluster"
+        ],
+        "start_line": 227,
+        "end_line": 229
+      },
+      {
+        "type": "paragraph",
+        "text": "This label reflects the Windows major, minor, and build number that need to match for compatibility.\nHere are values used for each Windows Server version:",
+        "heading_path": [
+          "Taints and tolerations",
+          "Handling multiple Windows versions in the same cluster"
+        ],
+        "start_line": 231,
+        "end_line": 232
+      },
+      {
+        "type": "table_cell",
+        "text": "Product Name",
+        "heading_path": [
+          "Taints and tolerations",
+          "Handling multiple Windows versions in the same cluster"
+        ],
+        "start_line": 234,
+        "end_line": 234
+      },
+      {
+        "type": "table_cell",
+        "text": "Version",
+        "heading_path": [
+          "Taints and tolerations",
+          "Handling multiple Windows versions in the same cluster"
+        ],
+        "start_line": 234,
+        "end_line": 234
+      },
+      {
+        "type": "table_cell",
+        "text": "Windows Server 2022",
+        "heading_path": [
+          "Taints and tolerations",
+          "Handling multiple Windows versions in the same cluster"
+        ],
+        "start_line": 236,
+        "end_line": 236
+      },
+      {
+        "type": "table_cell",
+        "text": "10.0.20348",
+        "heading_path": [
+          "Taints and tolerations",
+          "Handling multiple Windows versions in the same cluster"
+        ],
+        "start_line": 236,
+        "end_line": 236
+      },
+      {
+        "type": "table_cell",
+        "text": "Windows Server 2025",
+        "heading_path": [
+          "Taints and tolerations",
+          "Handling multiple Windows versions in the same cluster"
+        ],
+        "start_line": 237,
+        "end_line": 237
+      },
+      {
+        "type": "table_cell",
+        "text": "10.0.26100",
+        "heading_path": [
+          "Taints and tolerations",
+          "Handling multiple Windows versions in the same cluster"
+        ],
+        "start_line": 237,
+        "end_line": 237
+      },
+      {
+        "type": "paragraph",
+        "text": "[RuntimeClass] can be used to simplify the process of using taints and tolerations.\nA cluster administrator can create a `RuntimeClass` object which is used to encapsulate these taints and tolerations.",
+        "heading_path": [
+          "Taints and tolerations",
+          "Simplifying with RuntimeClass"
+        ],
+        "start_line": 241,
+        "end_line": 242
+      },
+      {
+        "type": "list_item",
+        "text": "Save this file to `runtimeClasses.yml`. It includes the appropriate `nodeSelector`\nfor the Windows OS, architecture, and version.",
+        "heading_path": [
+          "Taints and tolerations",
+          "Simplifying with RuntimeClass"
+        ],
+        "start_line": 244,
+        "end_line": 245
+      },
+      {
+        "type": "code_block",
+        "text": "---\napiVersion: node.k8s.io/v1\nkind: RuntimeClass\nmetadata:\n  name: windows-2019\nhandler: example-container-runtime-handler\nscheduling:\n  nodeSelector:\n    kubernetes.io/os: 'windows'\n    kubernetes.io/arch: 'amd64'\n    node.kubernetes.io/windows-build: '10.0.20348'\n  tolerations:\n  - effect: NoSchedule\n    key: os\n    operator: Equal\n    value: \"windows\"\n",
+        "heading_path": [
+          "Taints and tolerations",
+          "Simplifying with RuntimeClass"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 247,
+        "end_line": 264
+      },
+      {
+        "type": "list_item",
+        "text": "Run `kubectl create -f runtimeClasses.yml` using as a cluster administrator",
+        "heading_path": [
+          "Taints and tolerations",
+          "Simplifying with RuntimeClass"
+        ],
+        "start_line": 266,
+        "end_line": 266
+      },
+      {
+        "type": "list_item",
+        "text": "Add `runtimeClassName: windows-2019` as appropriate to Pod specs",
+        "heading_path": [
+          "Taints and tolerations",
+          "Simplifying with RuntimeClass"
+        ],
+        "start_line": 267,
+        "end_line": 267
+      },
+      {
+        "type": "list_item",
+        "text": "For example:",
+        "heading_path": [
+          "Taints and tolerations",
+          "Simplifying with RuntimeClass"
+        ],
+        "start_line": 269,
+        "end_line": 269
+      },
+      {
+        "type": "code_block",
+        "text": "---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: iis-2019\n  labels:\n    app: iis-2019\nspec:\n  replicas: 1\n  template:\n    metadata:\n      name: iis-2019\n      labels:\n        app: iis-2019\n    spec:\n      runtimeClassName: windows-2019\n      containers:\n      - name: iis\n        image: mcr.microsoft.com/windows/servercore/iis:windowsservercore-ltsc2019\n        resources:\n          limits:\n            cpu: 1\n            memory: 800Mi\n          requests:\n            cpu: .1\n            memory: 300Mi\n        ports:\n          - containerPort: 80\n selector:\n    matchLabels:\n      app: iis-2019\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: iis\nspec:\n  type: LoadBalancer\n  ports:\n  - protocol: TCP\n    port: 80\n  selector:\n    app: iis-2019\n",
+        "heading_path": [
+          "Taints and tolerations",
+          "Simplifying with RuntimeClass"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 271,
+        "end_line": 315
+      }
+    ]
+  }
+}

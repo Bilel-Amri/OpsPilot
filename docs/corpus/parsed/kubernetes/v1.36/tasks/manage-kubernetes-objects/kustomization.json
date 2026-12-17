@@ -1,0 +1,1893 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-manage-kubernetes-objects-kustomization",
+  "topic": "kustomization",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/manage-kubernetes-objects/kustomization.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/manage-kubernetes-objects/kustomization.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/manage-kubernetes-objects/kustomization.md",
+  "git_blob_sha": "3e178697f57bdf82242e9f03769b60aa0abc8c8a",
+  "size_bytes": 24482,
+  "retrieved_at_utc": "2026-11-20T21:56:33+00:00",
+  "sha256": "28b043ac41dfbc1918d73ef55da5024bd602124bc2eb627ab158f438fc4f6280",
+  "front_matter": {
+    "title": "Declarative Management of Kubernetes Objects Using Kustomize",
+    "content_type": "task",
+    "weight": 20
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Declarative Management of Kubernetes Objects Using Kustomize",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "level": 2,
+        "text": "Overview of Kustomize",
+        "raw_text": "Overview of Kustomize",
+        "heading_path": [
+          "Overview of Kustomize"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "level": 3,
+        "text": "Generating Resources",
+        "raw_text": "Generating Resources",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "level": 4,
+        "text": "configMapGenerator",
+        "raw_text": "configMapGenerator",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "level": 4,
+        "text": "secretGenerator",
+        "raw_text": "secretGenerator",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "secretGenerator"
+        ],
+        "start_line": 251,
+        "end_line": 251
+      },
+      {
+        "level": 4,
+        "text": "generatorOptions",
+        "raw_text": "generatorOptions",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "generatorOptions"
+        ],
+        "start_line": 357,
+        "end_line": 357
+      },
+      {
+        "level": 3,
+        "text": "Setting cross-cutting fields",
+        "raw_text": "Setting cross-cutting fields",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Setting cross-cutting fields"
+        ],
+        "start_line": 394,
+        "end_line": 394
+      },
+      {
+        "level": 3,
+        "text": "Composing and Customizing Resources",
+        "raw_text": "Composing and Customizing Resources",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources"
+        ],
+        "start_line": 472,
+        "end_line": 472
+      },
+      {
+        "level": 4,
+        "text": "Composing",
+        "raw_text": "Composing",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Composing"
+        ],
+        "start_line": 477,
+        "end_line": 477
+      },
+      {
+        "level": 4,
+        "text": "Customizing",
+        "raw_text": "Customizing",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Customizing"
+        ],
+        "start_line": 533,
+        "end_line": 533
+      },
+      {
+        "level": 2,
+        "text": "Bases and Overlays",
+        "raw_text": "Bases and Overlays",
+        "heading_path": [
+          "Bases and Overlays"
+        ],
+        "start_line": 863,
+        "end_line": 863
+      },
+      {
+        "level": 2,
+        "text": "How to apply/view/delete objects using Kustomize",
+        "raw_text": "How to apply/view/delete objects using Kustomize",
+        "heading_path": [
+          "How to apply/view/delete objects using Kustomize"
+        ],
+        "start_line": 942,
+        "end_line": 942
+      },
+      {
+        "level": 2,
+        "text": "Kustomize Feature List",
+        "raw_text": "Kustomize Feature List",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1020,
+        "end_line": 1020
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 1042,
+        "end_line": 1042
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "[Kustomize](https://github.com/kubernetes-sigs/kustomize) is a standalone tool\nto customize Kubernetes objects\nthrough a [kustomization file](https://kubectl.docs.kubernetes.io/references/kustomize/glossary/#kustomization).",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "Since 1.14, kubectl also\nsupports the management of Kubernetes objects using a kustomization file.\nTo view resources found in a directory containing a kustomization file, run the following command:",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 15
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl kustomize <kustomization_directory>\n",
+        "heading_path": [],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 17,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "To apply those resources, run `kubectl apply` with `--kustomize` or `-k` flag:",
+        "heading_path": [],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -k <kustomization_directory>\n",
+        "heading_path": [],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 23,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "Install [`kubectl`](/docs/tasks/tools/).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "paragraph",
+        "text": "Kustomize is a tool for customizing Kubernetes configurations. It has the following\nfeatures to manage application configuration files:",
+        "heading_path": [
+          "Overview of Kustomize"
+        ],
+        "start_line": 37,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "generating resources from other sources",
+        "heading_path": [
+          "Overview of Kustomize"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "list_item",
+        "text": "setting cross-cutting fields for resources",
+        "heading_path": [
+          "Overview of Kustomize"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "list_item",
+        "text": "composing and customizing collections of resources",
+        "heading_path": [
+          "Overview of Kustomize"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "paragraph",
+        "text": "ConfigMaps and Secrets hold configuration or sensitive data that are used by other Kubernetes\nobjects, such as Pods. The source of truth of ConfigMaps or Secrets are usually external to\na cluster, such as a `.properties` file or an SSH keyfile.\nKustomize has `secretGenerator` and `configMapGenerator`, which generate Secret and ConfigMap from files or literals.",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources"
+        ],
+        "start_line": 46,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "To generate a ConfigMap from a file, add an entry to the `files` list in `configMapGenerator`.\nHere is an example of generating a ConfigMap with a data item from a `.properties` file:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "start_line": 53,
+        "end_line": 54
+      },
+      {
+        "type": "code_block",
+        "text": "# Create a application.properties file\ncat <<EOF >application.properties\nFOO=Bar\nEOF\n\ncat <<EOF >./kustomization.yaml\nconfigMapGenerator:\n- name: example-configmap-1\n  files:\n  - application.properties\nEOF\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 56,
+        "end_line": 68
+      },
+      {
+        "type": "paragraph",
+        "text": "The generated ConfigMap can be examined with the following command:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "start_line": 70,
+        "end_line": 70
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl kustomize ./\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 72,
+        "end_line": 74
+      },
+      {
+        "type": "paragraph",
+        "text": "The generated ConfigMap is:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\ndata:\n  application.properties: |\n    FOO=Bar\nkind: ConfigMap\nmetadata:\n  name: example-configmap-1-8mbdf7882g\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 78,
+        "end_line": 86
+      },
+      {
+        "type": "paragraph",
+        "text": "To generate a ConfigMap from an env file, add an entry to the `envs` list in `configMapGenerator`.\nHere is an example of generating a ConfigMap with a data item from a `.env` file:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "start_line": 88,
+        "end_line": 89
+      },
+      {
+        "type": "code_block",
+        "text": "# Create a .env file\ncat <<EOF >.env\nFOO=Bar\nEOF\n\ncat <<EOF >./kustomization.yaml\nconfigMapGenerator:\n- name: example-configmap-1\n  envs:\n  - .env\nEOF\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 91,
+        "end_line": 103
+      },
+      {
+        "type": "paragraph",
+        "text": "The generated ConfigMap can be examined with the following command:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "start_line": 105,
+        "end_line": 105
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl kustomize ./\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 107,
+        "end_line": 109
+      },
+      {
+        "type": "paragraph",
+        "text": "The generated ConfigMap is:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "start_line": 111,
+        "end_line": 111
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\ndata:\n  FOO: Bar\nkind: ConfigMap\nmetadata:\n  name: example-configmap-1-42cfbf598f\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 113,
+        "end_line": 120
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nEach variable in the `.env` file becomes a separate key in the ConfigMap that you generate.\nThis is different from the previous example which embeds a file named `application.properties`\n(and all its entries) as the value for a single key.\n{{< /note >}}",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 122,
+        "end_line": 126
+      },
+      {
+        "type": "paragraph",
+        "text": "ConfigMaps can also be generated from literal key-value pairs. To generate a ConfigMap from\na literal key-value pair, add an entry to the `literals` list in configMapGenerator.\nHere is an example of generating a ConfigMap with a data item from a key-value pair:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "start_line": 128,
+        "end_line": 130
+      },
+      {
+        "type": "code_block",
+        "text": "cat <<EOF >./kustomization.yaml\nconfigMapGenerator:\n- name: example-configmap-2\n  literals:\n  - FOO=Bar\nEOF\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 132,
+        "end_line": 139
+      },
+      {
+        "type": "paragraph",
+        "text": "The generated ConfigMap can be checked by the following command:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "start_line": 141,
+        "end_line": 141
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl kustomize ./\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 143,
+        "end_line": 145
+      },
+      {
+        "type": "paragraph",
+        "text": "The generated ConfigMap is:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "start_line": 147,
+        "end_line": 147
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\ndata:\n  FOO: Bar\nkind: ConfigMap\nmetadata:\n  name: example-configmap-2-g2hdhfc6tk\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 149,
+        "end_line": 156
+      },
+      {
+        "type": "paragraph",
+        "text": "To use a generated ConfigMap in a Deployment, reference it by the name of the configMapGenerator.\nKustomize will automatically replace this name with the generated name.",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "start_line": 158,
+        "end_line": 159
+      },
+      {
+        "type": "paragraph",
+        "text": "This is an example deployment that uses a generated ConfigMap:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "start_line": 161,
+        "end_line": 161
+      },
+      {
+        "type": "code_block",
+        "text": "# Create an application.properties file\ncat <<EOF >application.properties\nFOO=Bar\nEOF\n\ncat <<EOF >deployment.yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: my-app\n  labels:\n    app: my-app\nspec:\n  selector:\n    matchLabels:\n      app: my-app\n  template:\n    metadata:\n      labels:\n        app: my-app\n    spec:\n      containers:\n      - name: app\n        image: my-app\n        volumeMounts:\n        - name: config\n          mountPath: /config\n      volumes:\n      - name: config\n        configMap:\n          name: example-configmap-1\nEOF\n\ncat <<EOF >./kustomization.yaml\nresources:\n- deployment.yaml\nconfigMapGenerator:\n- name: example-configmap-1\n  files:\n  - application.properties\nEOF\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 163,
+        "end_line": 205
+      },
+      {
+        "type": "paragraph",
+        "text": "Generate the ConfigMap and Deployment:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "start_line": 207,
+        "end_line": 207
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl kustomize ./\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 209,
+        "end_line": 211
+      },
+      {
+        "type": "paragraph",
+        "text": "The generated Deployment will refer to the generated ConfigMap by name:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "start_line": 213,
+        "end_line": 213
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\ndata:\n  application.properties: |\n    FOO=Bar\nkind: ConfigMap\nmetadata:\n  name: example-configmap-1-g4hk9g2ff8\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  labels:\n    app: my-app\n  name: my-app\nspec:\n  selector:\n    matchLabels:\n      app: my-app\n  template:\n    metadata:\n      labels:\n        app: my-app\n    spec:\n      containers:\n      - image: my-app\n        name: app\n        volumeMounts:\n        - mountPath: /config\n          name: config\n      volumes:\n      - configMap:\n          name: example-configmap-1-g4hk9g2ff8\n        name: config\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "configMapGenerator"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 215,
+        "end_line": 249
+      },
+      {
+        "type": "paragraph",
+        "text": "You can generate Secrets from files or literal key-value pairs.\nTo generate a Secret from a file, add an entry to the `files` list in `secretGenerator`.\nHere is an example of generating a Secret with a data item from a file:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "secretGenerator"
+        ],
+        "start_line": 253,
+        "end_line": 255
+      },
+      {
+        "type": "code_block",
+        "text": "# Create a password.txt file\ncat <<EOF >./password.txt\nusername=admin\npassword=secret\nEOF\n\ncat <<EOF >./kustomization.yaml\nsecretGenerator:\n- name: example-secret-1\n  files:\n  - password.txt\nEOF\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "secretGenerator"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 257,
+        "end_line": 270
+      },
+      {
+        "type": "paragraph",
+        "text": "The generated Secret is as follows:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "secretGenerator"
+        ],
+        "start_line": 272,
+        "end_line": 272
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\ndata:\n  password.txt: dXNlcm5hbWU9YWRtaW4KcGFzc3dvcmQ9c2VjcmV0Cg==\nkind: Secret\nmetadata:\n  name: example-secret-1-t2kt65hgtb\ntype: Opaque\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "secretGenerator"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 274,
+        "end_line": 282
+      },
+      {
+        "type": "paragraph",
+        "text": "To generate a Secret from a literal key-value pair, add an entry to `literals` list\nin `secretGenerator`. Here is an example of generating a Secret with a data item from a key-value pair:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "secretGenerator"
+        ],
+        "start_line": 284,
+        "end_line": 285
+      },
+      {
+        "type": "code_block",
+        "text": "cat <<EOF >./kustomization.yaml\nsecretGenerator:\n- name: example-secret-2\n  literals:\n  - username=admin\n  - password=secret\nEOF\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "secretGenerator"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 287,
+        "end_line": 295
+      },
+      {
+        "type": "paragraph",
+        "text": "The generated Secret is as follows:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "secretGenerator"
+        ],
+        "start_line": 297,
+        "end_line": 297
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\ndata:\n  password: c2VjcmV0\n  username: YWRtaW4=\nkind: Secret\nmetadata:\n  name: example-secret-2-t52t6g96d8\ntype: Opaque\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "secretGenerator"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 299,
+        "end_line": 308
+      },
+      {
+        "type": "paragraph",
+        "text": "Like ConfigMaps, generated Secrets can be used in Deployments by referring to the name of the secretGenerator:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "secretGenerator"
+        ],
+        "start_line": 310,
+        "end_line": 310
+      },
+      {
+        "type": "code_block",
+        "text": "# Create a password.txt file\ncat <<EOF >./password.txt\nusername=admin\npassword=secret\nEOF\n\ncat <<EOF >deployment.yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: my-app\n  labels:\n    app: my-app\nspec:\n  selector:\n    matchLabels:\n      app: my-app\n  template:\n    metadata:\n      labels:\n        app: my-app\n    spec:\n      containers:\n      - name: app\n        image: my-app\n        volumeMounts:\n        - name: password\n          mountPath: /secrets\n      volumes:\n      - name: password\n        secret:\n          secretName: example-secret-1\nEOF\n\ncat <<EOF >./kustomization.yaml\nresources:\n- deployment.yaml\nsecretGenerator:\n- name: example-secret-1\n  files:\n  - password.txt\nEOF\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "secretGenerator"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 312,
+        "end_line": 355
+      },
+      {
+        "type": "paragraph",
+        "text": "The generated ConfigMaps and Secrets have a content hash suffix appended. This ensures that\na new ConfigMap or Secret is generated when the contents are changed. To disable the behavior\nof appending a suffix, one can use `generatorOptions`. Besides that, it is also possible to\nspecify cross-cutting options for generated ConfigMaps and Secrets.",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "generatorOptions"
+        ],
+        "start_line": 359,
+        "end_line": 362
+      },
+      {
+        "type": "code_block",
+        "text": "cat <<EOF >./kustomization.yaml\nconfigMapGenerator:\n- name: example-configmap-3\n  literals:\n  - FOO=Bar\ngeneratorOptions:\n  disableNameSuffixHash: true\n  labels:\n    type: generated\n  annotations:\n    note: generated\nEOF\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "generatorOptions"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 364,
+        "end_line": 377
+      },
+      {
+        "type": "paragraph",
+        "text": "Run`kubectl kustomize ./` to view the generated ConfigMap:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "generatorOptions"
+        ],
+        "start_line": 379,
+        "end_line": 379
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\ndata:\n  FOO: Bar\nkind: ConfigMap\nmetadata:\n  annotations:\n    note: generated\n  labels:\n    type: generated\n  name: example-configmap-3\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Generating Resources",
+          "generatorOptions"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 381,
+        "end_line": 392
+      },
+      {
+        "type": "paragraph",
+        "text": "It is quite common to set cross-cutting fields for all Kubernetes resources in a project.\nSome use cases for setting cross-cutting fields:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Setting cross-cutting fields"
+        ],
+        "start_line": 396,
+        "end_line": 397
+      },
+      {
+        "type": "list_item",
+        "text": "setting the same namespace for all resources",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Setting cross-cutting fields"
+        ],
+        "start_line": 399,
+        "end_line": 399
+      },
+      {
+        "type": "list_item",
+        "text": "adding the same name prefix or suffix",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Setting cross-cutting fields"
+        ],
+        "start_line": 400,
+        "end_line": 400
+      },
+      {
+        "type": "list_item",
+        "text": "adding the same set of labels",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Setting cross-cutting fields"
+        ],
+        "start_line": 401,
+        "end_line": 401
+      },
+      {
+        "type": "list_item",
+        "text": "adding the same set of annotations",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Setting cross-cutting fields"
+        ],
+        "start_line": 402,
+        "end_line": 402
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is an example:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Setting cross-cutting fields"
+        ],
+        "start_line": 404,
+        "end_line": 404
+      },
+      {
+        "type": "code_block",
+        "text": "# Create a deployment.yaml\ncat <<EOF >./deployment.yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: nginx-deployment\n  labels:\n    app: nginx\nspec:\n  selector:\n    matchLabels:\n      app: nginx\n  template:\n    metadata:\n      labels:\n        app: nginx\n    spec:\n      containers:\n      - name: nginx\n        image: nginx\nEOF\n\ncat <<EOF >./kustomization.yaml\nnamespace: my-namespace\nnamePrefix: dev-\nnameSuffix: \"-001\"\nlabels:\n  - pairs:\n      app: bingo\n    includeSelectors: true \ncommonAnnotations:\n  oncallPager: 800-555-1212\nresources:\n- deployment.yaml\nEOF\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Setting cross-cutting fields"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 406,
+        "end_line": 442
+      },
+      {
+        "type": "paragraph",
+        "text": "Run `kubectl kustomize ./` to view those fields are all set in the Deployment Resource:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Setting cross-cutting fields"
+        ],
+        "start_line": 444,
+        "end_line": 444
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  annotations:\n    oncallPager: 800-555-1212\n  labels:\n    app: bingo\n  name: dev-nginx-deployment-001\n  namespace: my-namespace\nspec:\n  selector:\n    matchLabels:\n      app: bingo\n  template:\n    metadata:\n      annotations:\n        oncallPager: 800-555-1212\n      labels:\n        app: bingo\n    spec:\n      containers:\n      - image: nginx\n        name: nginx\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Setting cross-cutting fields"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 446,
+        "end_line": 470
+      },
+      {
+        "type": "paragraph",
+        "text": "It is common to compose a set of resources in a project and manage them inside the same file or directory.\nKustomize offers composing resources from different files and applying patches or other customization to them.",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources"
+        ],
+        "start_line": 474,
+        "end_line": 475
+      },
+      {
+        "type": "paragraph",
+        "text": "Kustomize supports composition of different resources. The `resources` field, in the `kustomization.yaml` file,\ndefines the list of resources to include in a configuration. Set the path to a resource's configuration file in the `resources` list.\nHere is an example of an NGINX application comprised of a Deployment and a Service:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Composing"
+        ],
+        "start_line": 479,
+        "end_line": 481
+      },
+      {
+        "type": "code_block",
+        "text": "# Create a deployment.yaml file\ncat <<EOF > deployment.yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: my-nginx\nspec:\n  selector:\n    matchLabels:\n      run: my-nginx\n  replicas: 2\n  template:\n    metadata:\n      labels:\n        run: my-nginx\n    spec:\n      containers:\n      - name: my-nginx\n        image: nginx\n        ports:\n        - containerPort: 80\nEOF\n\n# Create a service.yaml file\ncat <<EOF > service.yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: my-nginx\n  labels:\n    run: my-nginx\nspec:\n  ports:\n  - port: 80\n    protocol: TCP\n  selector:\n    run: my-nginx\nEOF\n\n# Create a kustomization.yaml composing them\ncat <<EOF >./kustomization.yaml\nresources:\n- deployment.yaml\n- service.yaml\nEOF\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Composing"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 483,
+        "end_line": 529
+      },
+      {
+        "type": "paragraph",
+        "text": "The resources from `kubectl kustomize ./` contain both the Deployment and the Service objects.",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Composing"
+        ],
+        "start_line": 531,
+        "end_line": 531
+      },
+      {
+        "type": "paragraph",
+        "text": "Patches can be used to apply different customizations to resources. Kustomize supports different patching\nmechanisms through `StrategicMerge` and `Json6902` using the `patches` field. `patches` may be a file or\nan inline string, targeting a single or multiple resources.",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Customizing"
+        ],
+        "start_line": 535,
+        "end_line": 537
+      },
+      {
+        "type": "paragraph",
+        "text": "The `patches` field contains a list of patches applied in the order they are specified. The patch target\nselects resources by `group`, `version`, `kind`, `name`, `namespace`, `labelSelector` and `annotationSelector`.",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Customizing"
+        ],
+        "start_line": 539,
+        "end_line": 540
+      },
+      {
+        "type": "paragraph",
+        "text": "Small patches that do one thing are recommended. For example, create one patch for increasing the deployment\nreplica number and another patch for setting the memory limit. The target resource is matched using `group`, `version`,\n`kind`, and `name` fields from the patch file.",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Customizing"
+        ],
+        "start_line": 542,
+        "end_line": 544
+      },
+      {
+        "type": "code_block",
+        "text": "# Create a deployment.yaml file\ncat <<EOF > deployment.yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: my-nginx\nspec:\n  selector:\n    matchLabels:\n      run: my-nginx\n  replicas: 2\n  template:\n    metadata:\n      labels:\n        run: my-nginx\n    spec:\n      containers:\n      - name: my-nginx\n        image: nginx\n        ports:\n        - containerPort: 80\nEOF\n\n# Create a patch increase_replicas.yaml\ncat <<EOF > increase_replicas.yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: my-nginx\nspec:\n  replicas: 3\nEOF\n\n# Create another patch set_memory.yaml\ncat <<EOF > set_memory.yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: my-nginx\nspec:\n  template:\n    spec:\n      containers:\n      - name: my-nginx\n        resources:\n          limits:\n            memory: 512Mi\nEOF\n\ncat <<EOF >./kustomization.yaml\nresources:\n- deployment.yaml\npatches:\n  - path: increase_replicas.yaml\n  - path: set_memory.yaml\nEOF\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Customizing"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 546,
+        "end_line": 603
+      },
+      {
+        "type": "paragraph",
+        "text": "Run `kubectl kustomize ./` to view the Deployment:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Customizing"
+        ],
+        "start_line": 605,
+        "end_line": 605
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: my-nginx\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      run: my-nginx\n  template:\n    metadata:\n      labels:\n        run: my-nginx\n    spec:\n      containers:\n      - image: nginx\n        name: my-nginx\n        ports:\n        - containerPort: 80\n        resources:\n          limits:\n            memory: 512Mi\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Customizing"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 607,
+        "end_line": 630
+      },
+      {
+        "type": "paragraph",
+        "text": "Not all resources or fields support `strategicMerge` patches. To support modifying arbitrary fields in arbitrary resources,\nKustomize offers applying [JSON patch](https://tools.ietf.org/html/rfc6902) through `Json6902`.\nTo find the correct Resource for a `Json6902` patch, it is mandatory to specify the `target` field in `kustomization.yaml`.",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Customizing"
+        ],
+        "start_line": 632,
+        "end_line": 634
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, increasing the replica number of a Deployment object can also be done through `Json6902` patch. The target resource\nis matched using `group`, `version`, `kind`, and `name` from the `target` field.",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Customizing"
+        ],
+        "start_line": 636,
+        "end_line": 637
+      },
+      {
+        "type": "code_block",
+        "text": "# Create a deployment.yaml file\ncat <<EOF > deployment.yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: my-nginx\nspec:\n  selector:\n    matchLabels:\n      run: my-nginx\n  replicas: 2\n  template:\n    metadata:\n      labels:\n        run: my-nginx\n    spec:\n      containers:\n      - name: my-nginx\n        image: nginx\n        ports:\n        - containerPort: 80\nEOF\n\n# Create a json patch\ncat <<EOF > patch.yaml\n- op: replace\n  path: /spec/replicas\n  value: 3\nEOF\n\n# Create a kustomization.yaml\ncat <<EOF >./kustomization.yaml\nresources:\n- deployment.yaml\n\npatches:\n- target:\n    group: apps\n    version: v1\n    kind: Deployment\n    name: my-nginx\n  path: patch.yaml\nEOF\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Customizing"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 639,
+        "end_line": 683
+      },
+      {
+        "type": "paragraph",
+        "text": "Run `kubectl kustomize ./` to see the `replicas` field is updated:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Customizing"
+        ],
+        "start_line": 685,
+        "end_line": 685
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: my-nginx\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      run: my-nginx\n  template:\n    metadata:\n      labels:\n        run: my-nginx\n    spec:\n      containers:\n      - image: nginx\n        name: my-nginx\n        ports:\n        - containerPort: 80\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Customizing"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 687,
+        "end_line": 707
+      },
+      {
+        "type": "paragraph",
+        "text": "In addition to patches, Kustomize also offers customizing container images or injecting field values from other objects into containers\nwithout creating patches. For example, you can change the image used inside containers by specifying the new image in the `images` field\nin `kustomization.yaml`.",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Customizing"
+        ],
+        "start_line": 709,
+        "end_line": 711
+      },
+      {
+        "type": "code_block",
+        "text": "cat <<EOF > deployment.yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: my-nginx\nspec:\n  selector:\n    matchLabels:\n      run: my-nginx\n  replicas: 2\n  template:\n    metadata:\n      labels:\n        run: my-nginx\n    spec:\n      containers:\n      - name: my-nginx\n        image: nginx\n        ports:\n        - containerPort: 80\nEOF\n\ncat <<EOF >./kustomization.yaml\nresources:\n- deployment.yaml\nimages:\n- name: nginx\n  newName: my.image.registry/nginx\n  newTag: \"1.4.0\"\nEOF\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Customizing"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 713,
+        "end_line": 744
+      },
+      {
+        "type": "paragraph",
+        "text": "Run `kubectl kustomize ./` to see that the image being used is updated:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Customizing"
+        ],
+        "start_line": 746,
+        "end_line": 746
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: my-nginx\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      run: my-nginx\n  template:\n    metadata:\n      labels:\n        run: my-nginx\n    spec:\n      containers:\n      - image: my.image.registry/nginx:1.4.0\n        name: my-nginx\n        ports:\n        - containerPort: 80\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Customizing"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 748,
+        "end_line": 768
+      },
+      {
+        "type": "paragraph",
+        "text": "Sometimes, the application running in a Pod may need to use configuration values from other objects. For example,\na Pod from a Deployment object need to read the corresponding Service name from Env or as a command argument.\nSince the Service name may change as `namePrefix` or `nameSuffix` is added in the `kustomization.yaml` file. It is\nnot recommended to hard code the Service name in the command argument. For this usage, Kustomize can inject\nthe Service name into containers through `replacements`.",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Customizing"
+        ],
+        "start_line": 770,
+        "end_line": 774
+      },
+      {
+        "type": "code_block",
+        "text": "# Create a deployment.yaml file (quoting the here doc delimiter)\ncat <<'EOF' > deployment.yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: my-nginx\nspec:\n  selector:\n    matchLabels:\n      run: my-nginx\n  replicas: 2\n  template:\n    metadata:\n      labels:\n        run: my-nginx\n    spec:\n      containers:\n      - name: my-nginx\n        image: nginx\n        command: [\"start\", \"--host\", \"MY_SERVICE_NAME_PLACEHOLDER\"]\nEOF\n\n# Create a service.yaml file\ncat <<EOF > service.yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: my-nginx\n  labels:\n    run: my-nginx\nspec:\n  ports:\n  - port: 80\n    protocol: TCP\n  selector:\n    run: my-nginx\nEOF\n\ncat <<EOF >./kustomization.yaml\nnamePrefix: dev-\nnameSuffix: \"-001\"\n\nresources:\n- deployment.yaml\n- service.yaml\n\nreplacements:\n- source:\n    kind: Service\n    name: my-nginx\n    fieldPath: metadata.name\n  targets:\n  - select:\n      kind: Deployment\n      name: my-nginx\n    fieldPaths:\n    - spec.template.spec.containers.0.command.2\nEOF\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Customizing"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 776,
+        "end_line": 835
+      },
+      {
+        "type": "paragraph",
+        "text": "Run `kubectl kustomize ./` to see that the Service name injected into containers is `dev-my-nginx-001`:",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Customizing"
+        ],
+        "start_line": 837,
+        "end_line": 837
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: dev-my-nginx-001\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      run: my-nginx\n  template:\n    metadata:\n      labels:\n        run: my-nginx\n    spec:\n      containers:\n      - command:\n        - start\n        - --host\n        - dev-my-nginx-001\n        image: nginx\n        name: my-nginx\n",
+        "heading_path": [
+          "Overview of Kustomize",
+          "Composing and Customizing Resources",
+          "Customizing"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 839,
+        "end_line": 861
+      },
+      {
+        "type": "paragraph",
+        "text": "Kustomize has the concepts of **bases** and **overlays**. A **base** is a directory with a `kustomization.yaml`, which contains a\nset of resources and associated customization. A base could be either a local directory or a directory from a remote repo,\nas long as a `kustomization.yaml` is present inside. An **overlay** is a directory with a `kustomization.yaml` that refers to other\nkustomization directories as its `bases`. A **base** has no knowledge of an overlay and can be used in multiple overlays.",
+        "heading_path": [
+          "Bases and Overlays"
+        ],
+        "start_line": 865,
+        "end_line": 868
+      },
+      {
+        "type": "paragraph",
+        "text": "The `kustomization.yaml` in an **overlay** directory may refer to multiple `bases`, combining all the resources defined\nin these bases into a unified configuration. Additionally, it can apply customizations on top of these resources to meet specific\nrequirements.",
+        "heading_path": [
+          "Bases and Overlays"
+        ],
+        "start_line": 870,
+        "end_line": 872
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is an example of a base:",
+        "heading_path": [
+          "Bases and Overlays"
+        ],
+        "start_line": 874,
+        "end_line": 874
+      },
+      {
+        "type": "code_block",
+        "text": "# Create a directory to hold the base\nmkdir base\n# Create a base/deployment.yaml\ncat <<EOF > base/deployment.yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: my-nginx\nspec:\n  selector:\n    matchLabels:\n      run: my-nginx\n  replicas: 2\n  template:\n    metadata:\n      labels:\n        run: my-nginx\n    spec:\n      containers:\n      - name: my-nginx\n        image: nginx\nEOF\n\n# Create a base/service.yaml file\ncat <<EOF > base/service.yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: my-nginx\n  labels:\n    run: my-nginx\nspec:\n  ports:\n  - port: 80\n    protocol: TCP\n  selector:\n    run: my-nginx\nEOF\n# Create a base/kustomization.yaml\ncat <<EOF > base/kustomization.yaml\nresources:\n- deployment.yaml\n- service.yaml\nEOF\n",
+        "heading_path": [
+          "Bases and Overlays"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 876,
+        "end_line": 921
+      },
+      {
+        "type": "paragraph",
+        "text": "This base can be used in multiple overlays. You can add different `namePrefix` or other cross-cutting fields\nin different overlays. Here are two overlays using the same base.",
+        "heading_path": [
+          "Bases and Overlays"
+        ],
+        "start_line": 923,
+        "end_line": 924
+      },
+      {
+        "type": "code_block",
+        "text": "mkdir dev\ncat <<EOF > dev/kustomization.yaml\nresources:\n- ../base\nnamePrefix: dev-\nEOF\n\nmkdir prod\ncat <<EOF > prod/kustomization.yaml\nresources:\n- ../base\nnamePrefix: prod-\nEOF\n",
+        "heading_path": [
+          "Bases and Overlays"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 926,
+        "end_line": 940
+      },
+      {
+        "type": "paragraph",
+        "text": "Use `--kustomize` or `-k` in `kubectl` commands to recognize resources managed by `kustomization.yaml`.\nNote that `-k` should point to a kustomization directory, such as",
+        "heading_path": [
+          "How to apply/view/delete objects using Kustomize"
+        ],
+        "start_line": 944,
+        "end_line": 945
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -k <kustomization directory>/\n",
+        "heading_path": [
+          "How to apply/view/delete objects using Kustomize"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 947,
+        "end_line": 949
+      },
+      {
+        "type": "paragraph",
+        "text": "Given the following `kustomization.yaml`,",
+        "heading_path": [
+          "How to apply/view/delete objects using Kustomize"
+        ],
+        "start_line": 951,
+        "end_line": 951
+      },
+      {
+        "type": "code_block",
+        "text": "# Create a deployment.yaml file\ncat <<EOF > deployment.yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: my-nginx\nspec:\n  selector:\n    matchLabels:\n      run: my-nginx\n  replicas: 2\n  template:\n    metadata:\n      labels:\n        run: my-nginx\n    spec:\n      containers:\n      - name: my-nginx\n        image: nginx\n        ports:\n        - containerPort: 80\nEOF\n\n# Create a kustomization.yaml\ncat <<EOF >./kustomization.yaml\nnamePrefix: dev-\nlabels:\n  - pairs:\n      app: my-nginx\n    includeSelectors: true \nresources:\n- deployment.yaml\nEOF\n",
+        "heading_path": [
+          "How to apply/view/delete objects using Kustomize"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 953,
+        "end_line": 987
+      },
+      {
+        "type": "paragraph",
+        "text": "Run the following command to apply the Deployment object `dev-my-nginx`:",
+        "heading_path": [
+          "How to apply/view/delete objects using Kustomize"
+        ],
+        "start_line": 989,
+        "end_line": 989
+      },
+      {
+        "type": "code_block",
+        "text": "> kubectl apply -k ./\ndeployment.apps/dev-my-nginx created\n",
+        "heading_path": [
+          "How to apply/view/delete objects using Kustomize"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 991,
+        "end_line": 994
+      },
+      {
+        "type": "paragraph",
+        "text": "Run one of the following commands to view the Deployment object `dev-my-nginx`:",
+        "heading_path": [
+          "How to apply/view/delete objects using Kustomize"
+        ],
+        "start_line": 996,
+        "end_line": 996
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get -k ./\n",
+        "heading_path": [
+          "How to apply/view/delete objects using Kustomize"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 998,
+        "end_line": 1000
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe -k ./\n",
+        "heading_path": [
+          "How to apply/view/delete objects using Kustomize"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1002,
+        "end_line": 1004
+      },
+      {
+        "type": "paragraph",
+        "text": "Run the following command to compare the Deployment object `dev-my-nginx` against the state\nthat the cluster would be in if the manifest was applied:",
+        "heading_path": [
+          "How to apply/view/delete objects using Kustomize"
+        ],
+        "start_line": 1006,
+        "end_line": 1007
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl diff -k ./\n",
+        "heading_path": [
+          "How to apply/view/delete objects using Kustomize"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1009,
+        "end_line": 1011
+      },
+      {
+        "type": "paragraph",
+        "text": "Run the following command to delete the Deployment object `dev-my-nginx`:",
+        "heading_path": [
+          "How to apply/view/delete objects using Kustomize"
+        ],
+        "start_line": 1013,
+        "end_line": 1013
+      },
+      {
+        "type": "code_block",
+        "text": "> kubectl delete -k ./\ndeployment.apps \"dev-my-nginx\" deleted\n",
+        "heading_path": [
+          "How to apply/view/delete objects using Kustomize"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 1015,
+        "end_line": 1018
+      },
+      {
+        "type": "table_cell",
+        "text": "Field",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1022,
+        "end_line": 1022
+      },
+      {
+        "type": "table_cell",
+        "text": "Type",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1022,
+        "end_line": 1022
+      },
+      {
+        "type": "table_cell",
+        "text": "Explanation",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1022,
+        "end_line": 1022
+      },
+      {
+        "type": "table_cell",
+        "text": "bases",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1024,
+        "end_line": 1024
+      },
+      {
+        "type": "table_cell",
+        "text": "[]string",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1024,
+        "end_line": 1024
+      },
+      {
+        "type": "table_cell",
+        "text": "Each entry in this list should resolve to a directory containing a kustomization.yaml file",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1024,
+        "end_line": 1024
+      },
+      {
+        "type": "table_cell",
+        "text": "commonAnnotations",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1025,
+        "end_line": 1025
+      },
+      {
+        "type": "table_cell",
+        "text": "map[string]string",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1025,
+        "end_line": 1025
+      },
+      {
+        "type": "table_cell",
+        "text": "annotations to add to all resources",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1025,
+        "end_line": 1025
+      },
+      {
+        "type": "table_cell",
+        "text": "commonLabels",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1026,
+        "end_line": 1026
+      },
+      {
+        "type": "table_cell",
+        "text": "map[string]string",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1026,
+        "end_line": 1026
+      },
+      {
+        "type": "table_cell",
+        "text": "labels to add to all resources and selectors",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1026,
+        "end_line": 1026
+      },
+      {
+        "type": "table_cell",
+        "text": "configMapGenerator",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1027,
+        "end_line": 1027
+      },
+      {
+        "type": "table_cell",
+        "text": "[][ConfigMapArgs](https://github.com/kubernetes-sigs/kustomize/blob/master/api/types/configmapargs.go#L7)",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1027,
+        "end_line": 1027
+      },
+      {
+        "type": "table_cell",
+        "text": "Each entry in this list generates a ConfigMap",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1027,
+        "end_line": 1027
+      },
+      {
+        "type": "table_cell",
+        "text": "configurations",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1028,
+        "end_line": 1028
+      },
+      {
+        "type": "table_cell",
+        "text": "[]string",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1028,
+        "end_line": 1028
+      },
+      {
+        "type": "table_cell",
+        "text": "Each entry in this list should resolve to a file containing [Kustomize transformer configurations](https://github.com/kubernetes-sigs/kustomize/tree/master/examples/transformerconfigs)",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1028,
+        "end_line": 1028
+      },
+      {
+        "type": "table_cell",
+        "text": "crds",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1029,
+        "end_line": 1029
+      },
+      {
+        "type": "table_cell",
+        "text": "[]string",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1029,
+        "end_line": 1029
+      },
+      {
+        "type": "table_cell",
+        "text": "Each entry in this list should resolve to an OpenAPI definition file for Kubernetes types",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1029,
+        "end_line": 1029
+      },
+      {
+        "type": "table_cell",
+        "text": "generatorOptions",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1030,
+        "end_line": 1030
+      },
+      {
+        "type": "table_cell",
+        "text": "[GeneratorOptions](https://github.com/kubernetes-sigs/kustomize/blob/master/api/types/generatoroptions.go#L7)",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1030,
+        "end_line": 1030
+      },
+      {
+        "type": "table_cell",
+        "text": "Modify behaviors of all ConfigMap and Secret generator",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1030,
+        "end_line": 1030
+      },
+      {
+        "type": "table_cell",
+        "text": "images",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1031,
+        "end_line": 1031
+      },
+      {
+        "type": "table_cell",
+        "text": "[][Image](https://github.com/kubernetes-sigs/kustomize/blob/master/api/types/image.go#L8)",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1031,
+        "end_line": 1031
+      },
+      {
+        "type": "table_cell",
+        "text": "Each entry is to modify the name, tags and/or digest for one image without creating patches",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1031,
+        "end_line": 1031
+      },
+      {
+        "type": "table_cell",
+        "text": "labels",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1032,
+        "end_line": 1032
+      },
+      {
+        "type": "table_cell",
+        "text": "map[string]string",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1032,
+        "end_line": 1032
+      },
+      {
+        "type": "table_cell",
+        "text": "Add labels without automatically injecting corresponding selectors",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1032,
+        "end_line": 1032
+      },
+      {
+        "type": "table_cell",
+        "text": "namePrefix",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1033,
+        "end_line": 1033
+      },
+      {
+        "type": "table_cell",
+        "text": "string",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1033,
+        "end_line": 1033
+      },
+      {
+        "type": "table_cell",
+        "text": "value of this field is prepended to the names of all resources",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1033,
+        "end_line": 1033
+      },
+      {
+        "type": "table_cell",
+        "text": "nameSuffix",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1034,
+        "end_line": 1034
+      },
+      {
+        "type": "table_cell",
+        "text": "string",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1034,
+        "end_line": 1034
+      },
+      {
+        "type": "table_cell",
+        "text": "value of this field is appended to the names of all resources",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1034,
+        "end_line": 1034
+      },
+      {
+        "type": "table_cell",
+        "text": "patchesJson6902",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1035,
+        "end_line": 1035
+      },
+      {
+        "type": "table_cell",
+        "text": "[][Patch](https://github.com/kubernetes-sigs/kustomize/blob/master/api/types/patch.go#L10)",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1035,
+        "end_line": 1035
+      },
+      {
+        "type": "table_cell",
+        "text": "Each entry in this list should resolve to a Kubernetes object and a Json Patch",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1035,
+        "end_line": 1035
+      },
+      {
+        "type": "table_cell",
+        "text": "patchesStrategicMerge",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1036,
+        "end_line": 1036
+      },
+      {
+        "type": "table_cell",
+        "text": "[]string",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1036,
+        "end_line": 1036
+      },
+      {
+        "type": "table_cell",
+        "text": "Each entry in this list should resolve a strategic merge patch of a Kubernetes object",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1036,
+        "end_line": 1036
+      },
+      {
+        "type": "table_cell",
+        "text": "replacements",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1037,
+        "end_line": 1037
+      },
+      {
+        "type": "table_cell",
+        "text": "[][Replacements](https://github.com/kubernetes-sigs/kustomize/blob/master/api/types/replacement.go#L15)",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1037,
+        "end_line": 1037
+      },
+      {
+        "type": "table_cell",
+        "text": "copy the value from a resource's field into any number of specified targets.",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1037,
+        "end_line": 1037
+      },
+      {
+        "type": "table_cell",
+        "text": "resources",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1038,
+        "end_line": 1038
+      },
+      {
+        "type": "table_cell",
+        "text": "[]string",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1038,
+        "end_line": 1038
+      },
+      {
+        "type": "table_cell",
+        "text": "Each entry in this list must resolve to an existing resource configuration file",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1038,
+        "end_line": 1038
+      },
+      {
+        "type": "table_cell",
+        "text": "secretGenerator",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1039,
+        "end_line": 1039
+      },
+      {
+        "type": "table_cell",
+        "text": "[][SecretArgs](https://github.com/kubernetes-sigs/kustomize/blob/master/api/types/secretargs.go#L7)",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1039,
+        "end_line": 1039
+      },
+      {
+        "type": "table_cell",
+        "text": "Each entry in this list generates a Secret",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1039,
+        "end_line": 1039
+      },
+      {
+        "type": "table_cell",
+        "text": "vars",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1040,
+        "end_line": 1040
+      },
+      {
+        "type": "table_cell",
+        "text": "[][Var](https://github.com/kubernetes-sigs/kustomize/blob/master/api/types/var.go#L19)",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1040,
+        "end_line": 1040
+      },
+      {
+        "type": "table_cell",
+        "text": "Each entry is to capture text from one resource's field",
+        "heading_path": [
+          "Kustomize Feature List"
+        ],
+        "start_line": 1040,
+        "end_line": 1040
+      },
+      {
+        "type": "list_item",
+        "text": "[Kustomize](https://github.com/kubernetes-sigs/kustomize)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 1044,
+        "end_line": 1044
+      },
+      {
+        "type": "list_item",
+        "text": "[Kubectl Book](https://kubectl.docs.kubernetes.io)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 1045,
+        "end_line": 1045
+      },
+      {
+        "type": "list_item",
+        "text": "[Kubectl Command Reference](/docs/reference/generated/kubectl/kubectl-commands/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 1046,
+        "end_line": 1046
+      },
+      {
+        "type": "list_item",
+        "text": "[Kubernetes API Reference](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 1047,
+        "end_line": 1047
+      }
+    ]
+  }
+}

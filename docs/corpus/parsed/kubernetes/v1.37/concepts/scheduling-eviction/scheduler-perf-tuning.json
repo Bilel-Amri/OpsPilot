@@ -1,0 +1,638 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-scheduling-eviction-scheduler-perf-tuning",
+  "topic": "scheduler-perf-tuning",
+  "domain_ids": [
+    "scheduling-and-resources"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/scheduling-eviction/scheduler-perf-tuning.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/scheduling-eviction/scheduler-perf-tuning.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/scheduling-eviction/scheduler-perf-tuning.md",
+  "git_blob_sha": "c8da325e627ab1a37473c54d715f9a3ab756e1f2",
+  "size_bytes": 8792,
+  "retrieved_at_utc": "2026-11-20T21:57:32+00:00",
+  "sha256": "4d97a1446a58b92da884411953c1067296339c345e23977cd6a87742ba9d84a6",
+  "front_matter": {
+    "reviewers": [
+      "bsalamat"
+    ],
+    "title": "Scheduler Performance Tuning",
+    "content_type": "concept",
+    "weight": 70
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 7
+  },
+  "title": "Scheduler Performance Tuning",
+  "content": {
+    "headings": [
+      {
+        "level": 3,
+        "text": "Setting the threshold",
+        "raw_text": "Setting the threshold",
+        "heading_path": [
+          "Setting the threshold"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "level": 2,
+        "text": "Node scoring threshold",
+        "raw_text": "Node scoring threshold {#percentage-of-nodes-to-score}",
+        "heading_path": [
+          "Node scoring threshold"
+        ],
+        "anchor_id": "percentage-of-nodes-to-score",
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "level": 3,
+        "text": "Default threshold",
+        "raw_text": "Default threshold",
+        "heading_path": [
+          "Node scoring threshold",
+          "Default threshold"
+        ],
+        "start_line": 74,
+        "end_line": 74
+      },
+      {
+        "level": 2,
+        "text": "Example",
+        "raw_text": "Example",
+        "heading_path": [
+          "Example"
+        ],
+        "start_line": 87,
+        "end_line": 87
+      },
+      {
+        "level": 2,
+        "text": "Tuning percentageOfNodesToScore",
+        "raw_text": "Tuning percentageOfNodesToScore",
+        "heading_path": [
+          "Tuning percentageOfNodesToScore"
+        ],
+        "start_line": 102,
+        "end_line": 102
+      },
+      {
+        "level": 2,
+        "text": "How the scheduler iterates over Nodes",
+        "raw_text": "How the scheduler iterates over Nodes",
+        "heading_path": [
+          "How the scheduler iterates over Nodes"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "level": 2,
+        "text": "Enabling Opportunistic Batching",
+        "raw_text": "Enabling Opportunistic Batching",
+        "heading_path": [
+          "Enabling Opportunistic Batching"
+        ],
+        "start_line": 162,
+        "end_line": 162
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 199,
+        "end_line": 199
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.14\" state=\"beta\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.14\" state=\"beta\" >}}"
+          }
+        ],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "[kube-scheduler](/docs/concepts/scheduling-eviction/kube-scheduler/#kube-scheduler)\nis the Kubernetes default scheduler. It is responsible for placement of Pods\non Nodes in a cluster.",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "Nodes in a cluster that meet the scheduling requirements of a Pod are\ncalled _feasible_ Nodes for the Pod. The scheduler finds feasible Nodes\nfor a Pod and then runs a set of functions to score the feasible Nodes,\npicking a Node with the highest score among the feasible ones to run\nthe Pod. The scheduler then notifies the API server about this decision\nin a process called _Binding_.",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 22
+      },
+      {
+        "type": "paragraph",
+        "text": "This page explains performance tuning optimizations that are relevant for\nlarge Kubernetes clusters.",
+        "heading_path": [],
+        "start_line": 24,
+        "end_line": 25
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "In large clusters, you can tune the scheduler's behaviour balancing\nscheduling outcomes between latency (new Pods are placed quickly) and\naccuracy (the scheduler rarely makes poor placement decisions).",
+        "heading_path": [],
+        "start_line": 29,
+        "end_line": 31
+      },
+      {
+        "type": "paragraph",
+        "text": "You configure this tuning setting via kube-scheduler setting\n`percentageOfNodesToScore`. This KubeSchedulerConfiguration setting determines\na threshold for scheduling nodes in your cluster.",
+        "heading_path": [],
+        "start_line": 33,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "The `percentageOfNodesToScore` option accepts whole numeric values between 0\nand 100. The value 0 is a special number which indicates that the kube-scheduler\nshould use its compiled-in default.\nIf you set `percentageOfNodesToScore` above 100, kube-scheduler acts as if you\nhad set a value of 100.",
+        "heading_path": [
+          "Setting the threshold"
+        ],
+        "start_line": 39,
+        "end_line": 43
+      },
+      {
+        "type": "paragraph",
+        "text": "To change the value, edit the\n[kube-scheduler configuration file](/docs/reference/config-api/kube-scheduler-config.v1/)\nand then restart the scheduler.\nIn many cases, the configuration file can be found at `/etc/kubernetes/config/kube-scheduler.yaml`.",
+        "heading_path": [
+          "Setting the threshold"
+        ],
+        "start_line": 45,
+        "end_line": 48
+      },
+      {
+        "type": "paragraph",
+        "text": "After you have made this change, you can run",
+        "heading_path": [
+          "Setting the threshold"
+        ],
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -n kube-system | grep kube-scheduler\n",
+        "heading_path": [
+          "Setting the threshold"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 52,
+        "end_line": 54
+      },
+      {
+        "type": "paragraph",
+        "text": "to verify that the kube-scheduler component is healthy.",
+        "heading_path": [
+          "Setting the threshold"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "To improve scheduling performance, the kube-scheduler can stop looking for\nfeasible nodes once it has found enough of them. In large clusters, this saves\ntime compared to a naive approach that would consider every node.",
+        "heading_path": [
+          "Node scoring threshold"
+        ],
+        "start_line": 60,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "You specify a threshold for how many nodes are enough, as a whole number percentage\nof all the nodes in your cluster. The kube-scheduler converts this into an\ninteger number of nodes. During scheduling, if the kube-scheduler has identified\nenough feasible nodes to exceed the configured percentage, the kube-scheduler\nstops searching for more feasible nodes and moves on to the\n[scoring phase](/docs/concepts/scheduling-eviction/kube-scheduler/#kube-scheduler-implementation).",
+        "heading_path": [
+          "Node scoring threshold"
+        ],
+        "start_line": 64,
+        "end_line": 69
+      },
+      {
+        "type": "paragraph",
+        "text": "[How the scheduler iterates over Nodes](#how-the-scheduler-iterates-over-nodes)\ndescribes the process in detail.",
+        "heading_path": [
+          "Node scoring threshold"
+        ],
+        "start_line": 71,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "If you don't specify a threshold, Kubernetes calculates a figure using a\nlinear formula that yields 50% for a 100-node cluster and yields 10%\nfor a 5000-node cluster. The lower bound for the automatic value is 5%.",
+        "heading_path": [
+          "Node scoring threshold",
+          "Default threshold"
+        ],
+        "start_line": 76,
+        "end_line": 78
+      },
+      {
+        "type": "paragraph",
+        "text": "This means that the kube-scheduler always scores at least 5% of your cluster no\nmatter how large the cluster is, unless you have explicitly set\n`percentageOfNodesToScore` to be smaller than 5.",
+        "heading_path": [
+          "Node scoring threshold",
+          "Default threshold"
+        ],
+        "start_line": 80,
+        "end_line": 82
+      },
+      {
+        "type": "paragraph",
+        "text": "If you want the scheduler to score all nodes in your cluster, set\n`percentageOfNodesToScore` to 100.",
+        "heading_path": [
+          "Node scoring threshold",
+          "Default threshold"
+        ],
+        "start_line": 84,
+        "end_line": 85
+      },
+      {
+        "type": "paragraph",
+        "text": "Below is an example configuration that sets `percentageOfNodesToScore` to 50%.",
+        "heading_path": [
+          "Example"
+        ],
+        "start_line": 89,
+        "end_line": 89
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: kubescheduler.config.k8s.io/v1alpha1\nkind: KubeSchedulerConfiguration\nalgorithmSource:\n  provider: DefaultProvider\n\n...\n\npercentageOfNodesToScore: 50\n",
+        "heading_path": [
+          "Example"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 91,
+        "end_line": 100
+      },
+      {
+        "type": "paragraph",
+        "text": "`percentageOfNodesToScore` must be a value between 1 and 100 with the default\nvalue being calculated based on the cluster size. There is also a hardcoded\nminimum value of 100 nodes.",
+        "heading_path": [
+          "Tuning percentageOfNodesToScore"
+        ],
+        "start_line": 104,
+        "end_line": 106
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}In clusters with less than 100 feasible nodes, the scheduler still\nchecks all the nodes because there are not enough feasible nodes to stop\nthe scheduler's search early.",
+        "heading_path": [
+          "Tuning percentageOfNodesToScore"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 108,
+        "end_line": 110
+      },
+      {
+        "type": "paragraph",
+        "text": "In a small cluster, if you set a low value for `percentageOfNodesToScore`, your\nchange will have no or little effect, for a similar reason.",
+        "heading_path": [
+          "Tuning percentageOfNodesToScore"
+        ],
+        "start_line": 112,
+        "end_line": 113
+      },
+      {
+        "type": "paragraph",
+        "text": "If your cluster has several hundred Nodes or fewer, leave this configuration option\nat its default value. Making changes is unlikely to improve the\nscheduler's performance significantly.\n{{< /note >}}",
+        "heading_path": [
+          "Tuning percentageOfNodesToScore"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 115,
+        "end_line": 118
+      },
+      {
+        "type": "paragraph",
+        "text": "An important detail to consider when setting this value is that when a smaller\nnumber of nodes in a cluster are checked for feasibility, some nodes are not\nsent to be scored for a given Pod. As a result, a Node which could possibly\nscore a higher value for running the given Pod might not even be passed to the\nscoring phase. This would result in a less than ideal placement of the Pod.",
+        "heading_path": [
+          "Tuning percentageOfNodesToScore"
+        ],
+        "start_line": 120,
+        "end_line": 124
+      },
+      {
+        "type": "paragraph",
+        "text": "You should avoid setting `percentageOfNodesToScore` very low so that kube-scheduler\ndoes not make frequent, poor Pod placement decisions. Avoid setting the\npercentage to anything below 10%, unless the scheduler's throughput is critical\nfor your application and the score of nodes is not important. In other words, you\nprefer to run the Pod on any Node as long as it is feasible.",
+        "heading_path": [
+          "Tuning percentageOfNodesToScore"
+        ],
+        "start_line": 126,
+        "end_line": 130
+      },
+      {
+        "type": "paragraph",
+        "text": "This section is intended for those who want to understand the internal details\nof this feature.",
+        "heading_path": [
+          "How the scheduler iterates over Nodes"
+        ],
+        "start_line": 134,
+        "end_line": 135
+      },
+      {
+        "type": "paragraph",
+        "text": "In order to give all the Nodes in a cluster a fair chance of being considered\nfor running Pods, the scheduler iterates over the nodes in a round robin\nfashion. You can imagine that Nodes are in an array. The scheduler starts from\nthe start of the array and checks feasibility of the nodes until it finds enough\nNodes as specified by `percentageOfNodesToScore`. For the next Pod, the\nscheduler continues from the point in the Node array that it stopped at when\nchecking feasibility of Nodes for the previous Pod.",
+        "heading_path": [
+          "How the scheduler iterates over Nodes"
+        ],
+        "start_line": 137,
+        "end_line": 143
+      },
+      {
+        "type": "paragraph",
+        "text": "If Nodes are in multiple zones, the scheduler iterates over Nodes in various\nzones to ensure that Nodes from different zones are considered in the\nfeasibility checks. As an example, consider six nodes in two zones:",
+        "heading_path": [
+          "How the scheduler iterates over Nodes"
+        ],
+        "start_line": 145,
+        "end_line": 147
+      },
+      {
+        "type": "code_block",
+        "text": "Zone 1: Node 1, Node 2, Node 3, Node 4\nZone 2: Node 5, Node 6\n",
+        "heading_path": [
+          "How the scheduler iterates over Nodes"
+        ],
+        "info": "",
+        "start_line": 149,
+        "end_line": 152
+      },
+      {
+        "type": "paragraph",
+        "text": "The Scheduler evaluates feasibility of the nodes in this order:",
+        "heading_path": [
+          "How the scheduler iterates over Nodes"
+        ],
+        "start_line": 154,
+        "end_line": 154
+      },
+      {
+        "type": "code_block",
+        "text": "Node 1, Node 5, Node 2, Node 6, Node 3, Node 4\n",
+        "heading_path": [
+          "How the scheduler iterates over Nodes"
+        ],
+        "info": "",
+        "start_line": 156,
+        "end_line": 158
+      },
+      {
+        "type": "paragraph",
+        "text": "After going over all the Nodes, it goes back to Node 1.",
+        "heading_path": [
+          "How the scheduler iterates over Nodes"
+        ],
+        "start_line": 160,
+        "end_line": 160
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"OpportunisticBatching\" >}}",
+        "heading_path": [
+          "Enabling Opportunistic Batching"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"OpportunisticBatching\" >}}"
+          }
+        ],
+        "start_line": 164,
+        "end_line": 164
+      },
+      {
+        "type": "paragraph",
+        "text": "When scheduling large workloads, Pods often have equivalent scheduling constraints and require the scheduler\nto perform the same operations over and over again. The [Opportunistic Batching](/docs/reference/command-line-tools-reference/feature-gates/#OpportunisticBatching)\nfeature allows the scheduler to reuse the filtering and scoring results between scheduling cycles\nwhich greatly speeds up the scheduling process.",
+        "heading_path": [
+          "Enabling Opportunistic Batching"
+        ],
+        "start_line": 166,
+        "end_line": 169
+      },
+      {
+        "type": "paragraph",
+        "text": "With rescoring, the scheduler can continue batching in that situation. When the next Pod can still fit on\nthe previously chosen Node, the scheduler updates that Node's score and puts it back into the cached candidate list.\nIf rescoring does not succeed, the scheduler falls back to the existing behavior and flushes the cache.",
+        "heading_path": [
+          "Enabling Opportunistic Batching"
+        ],
+        "start_line": 171,
+        "end_line": 173
+      },
+      {
+        "type": "paragraph",
+        "text": "Basically, this feature works like:",
+        "heading_path": [
+          "Enabling Opportunistic Batching"
+        ],
+        "start_line": 175,
+        "end_line": 175
+      },
+      {
+        "type": "list_item",
+        "text": "The scheduler schedules pod-1 and caches the scheduling result.",
+        "heading_path": [
+          "Enabling Opportunistic Batching"
+        ],
+        "start_line": 176,
+        "end_line": 176
+      },
+      {
+        "type": "list_item",
+        "text": "The scheduler schedules pod-2, 3, ... with the cached results.",
+        "heading_path": [
+          "Enabling Opportunistic Batching"
+        ],
+        "start_line": 177,
+        "end_line": 177
+      },
+      {
+        "type": "list_item",
+        "text": "The cache expires after 0.5 second. The scheduler schedules the next pod which builds a new cache.",
+        "heading_path": [
+          "Enabling Opportunistic Batching"
+        ],
+        "start_line": 178,
+        "end_line": 178
+      },
+      {
+        "type": "paragraph",
+        "text": "Pods with equivalent scheduling constraints have to come to the scheduling cycle back to back. When the scheduler schedules a pod with different constraints, the cache is not used, but replaced with a new one.",
+        "heading_path": [
+          "Enabling Opportunistic Batching"
+        ],
+        "start_line": 180,
+        "end_line": 180
+      },
+      {
+        "type": "paragraph",
+        "text": "We apply this batching scheduling to specific pods that:",
+        "heading_path": [
+          "Enabling Opportunistic Batching"
+        ],
+        "start_line": 182,
+        "end_line": 182
+      },
+      {
+        "type": "list_item",
+        "text": "Don't have inter pod affinity/anti-affinity",
+        "heading_path": [
+          "Enabling Opportunistic Batching"
+        ],
+        "start_line": 183,
+        "end_line": 183
+      },
+      {
+        "type": "list_item",
+        "text": "Don't have topology spread constraints",
+        "heading_path": [
+          "Enabling Opportunistic Batching"
+        ],
+        "start_line": 184,
+        "end_line": 184
+      },
+      {
+        "type": "list_item",
+        "text": "Don't have DRA (i.e., don't have any Resource Claims)",
+        "heading_path": [
+          "Enabling Opportunistic Batching"
+        ],
+        "start_line": 185,
+        "end_line": 185
+      },
+      {
+        "type": "list_item",
+        "text": "Don't request extended resources that are backed by DRA",
+        "heading_path": [
+          "Enabling Opportunistic Batching"
+        ],
+        "start_line": 186,
+        "end_line": 186
+      },
+      {
+        "type": "paragraph",
+        "text": "Also, to enable this feature, the scheduler configuration needs to:",
+        "heading_path": [
+          "Enabling Opportunistic Batching"
+        ],
+        "start_line": 188,
+        "end_line": 188
+      },
+      {
+        "type": "list_item",
+        "text": "Disable [default topology spread](/docs/concepts/scheduling-eviction/topology-spread-constraints/#internal-default-constraints) (set empty)",
+        "heading_path": [
+          "Enabling Opportunistic Batching"
+        ],
+        "start_line": 189,
+        "end_line": 189
+      },
+      {
+        "type": "list_item",
+        "text": "Set `IgnorePreferredTermsOfExistingPods` of [InterPodAffinityArgs](/docs/reference/config-api/kube-scheduler-config.v1/#kubescheduler-config-k8s-io-v1-InterPodAffinityArgs)\nto `true` to make the batching more efficient",
+        "heading_path": [
+          "Enabling Opportunistic Batching"
+        ],
+        "start_line": 190,
+        "end_line": 191
+      },
+      {
+        "type": "paragraph",
+        "text": "Note that whenever:",
+        "heading_path": [
+          "Enabling Opportunistic Batching"
+        ],
+        "start_line": 193,
+        "end_line": 193
+      },
+      {
+        "type": "list_item",
+        "text": "Existing pods use pod affinity constraints that match any of the scheduled pods' labels, the feature may bring no benefit",
+        "heading_path": [
+          "Enabling Opportunistic Batching"
+        ],
+        "start_line": 194,
+        "end_line": 194
+      },
+      {
+        "type": "list_item",
+        "text": "Custom plugins are used, they need to implement the Signature extension point",
+        "heading_path": [
+          "Enabling Opportunistic Batching"
+        ],
+        "start_line": 195,
+        "end_line": 195
+      },
+      {
+        "type": "paragraph",
+        "text": "The restrictions and conditions are expected to evolve in future releases.",
+        "heading_path": [
+          "Enabling Opportunistic Batching"
+        ],
+        "start_line": 197,
+        "end_line": 197
+      },
+      {
+        "type": "list_item",
+        "text": "Check the [kube-scheduler configuration reference (v1)](/docs/reference/config-api/kube-scheduler-config.v1/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 201,
+        "end_line": 201
+      }
+    ]
+  }
+}

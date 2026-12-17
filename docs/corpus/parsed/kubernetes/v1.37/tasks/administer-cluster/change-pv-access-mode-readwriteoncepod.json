@@ -1,0 +1,483 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-administer-cluster-change-pv-access-mode-readwriteoncepod",
+  "topic": "change-pv-access-mode-readwriteoncepod",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+  "git_blob_sha": "84c468e2e18b5e053c6f339a8872982f1edb857b",
+  "size_bytes": 6367,
+  "retrieved_at_utc": "2026-11-20T21:58:21+00:00",
+  "sha256": "a2789fbf7dd78e31f3ea46bf31298b87c87a508177bc1601a90fb406674f61da",
+  "front_matter": {
+    "title": "Change the Access Mode of a PersistentVolume to ReadWriteOncePod",
+    "content_type": "task",
+    "weight": 90,
+    "min-kubernetes-server-version": "v1.22"
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 6
+  },
+  "title": "Change the Access Mode of a PersistentVolume to ReadWriteOncePod",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "level": 2,
+        "text": "Why should I use `ReadWriteOncePod`?",
+        "raw_text": "Why should I use `ReadWriteOncePod`?",
+        "heading_path": [
+          "Why should I use `ReadWriteOncePod`?"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "level": 2,
+        "text": "Migrating existing PersistentVolumes",
+        "raw_text": "Migrating existing PersistentVolumes",
+        "heading_path": [
+          "Migrating existing PersistentVolumes"
+        ],
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 183,
+        "end_line": 183
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to change the access mode on an existing PersistentVolume to\nuse `ReadWriteOncePod`.",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 11
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe `ReadWriteOncePod` access mode graduated to stable in the Kubernetes v1.29\nrelease. If you are running a version of Kubernetes older than v1.29, you might\nneed to enable a feature gate. Check the documentation for your version of\nKubernetes.\n{{< /note >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 17,
+        "end_line": 22
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nThe `ReadWriteOncePod` access mode is only supported for\n{{< glossary_tooltip text=\"CSI\" term_id=\"csi\" >}} volumes.\nTo use this volume access mode you will need to update the following\n[CSI sidecars](https://kubernetes-csi.github.io/docs/sidecar-containers.html)\nto these versions or greater:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"CSI\" term_id=\"csi\" >}}"
+          }
+        ],
+        "start_line": 24,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "[csi-provisioner:v3.0.0+](https://github.com/kubernetes-csi/external-provisioner/releases/tag/v3.0.0)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "list_item",
+        "text": "[csi-attacher:v3.3.0+](https://github.com/kubernetes-csi/external-attacher/releases/tag/v3.3.0)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "[csi-resizer:v1.3.0+](https://github.com/kubernetes-csi/external-resizer/releases/tag/v1.3.0)\n{{< /note >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 33,
+        "end_line": 34
+      },
+      {
+        "type": "paragraph",
+        "text": "Prior to Kubernetes v1.22, the `ReadWriteOnce` access mode was commonly used to\nrestrict PersistentVolume access for workloads that required single-writer\naccess to storage. However, this access mode had a limitation: it restricted\nvolume access to a single *node*, allowing multiple pods on the same node to\nread from and write to the same volume simultaneously. This could pose a risk\nfor applications that demand strict single-writer access for data safety.",
+        "heading_path": [
+          "Why should I use `ReadWriteOncePod`?"
+        ],
+        "start_line": 38,
+        "end_line": 43
+      },
+      {
+        "type": "paragraph",
+        "text": "If ensuring single-writer access is critical for your workloads, consider\nmigrating your volumes to `ReadWriteOncePod`.",
+        "heading_path": [
+          "Why should I use `ReadWriteOncePod`?"
+        ],
+        "start_line": 45,
+        "end_line": 46
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "Why should I use `ReadWriteOncePod`?"
+        ],
+        "start_line": 48,
+        "end_line": 48
+      },
+      {
+        "type": "paragraph",
+        "text": "If you have existing PersistentVolumes, they can be migrated to use\n`ReadWriteOncePod`. Only migrations from `ReadWriteOnce` to `ReadWriteOncePod`\nare supported.",
+        "heading_path": [
+          "Migrating existing PersistentVolumes"
+        ],
+        "start_line": 52,
+        "end_line": 54
+      },
+      {
+        "type": "paragraph",
+        "text": "In this example, there is already a `ReadWriteOnce` \"cat-pictures-pvc\"\nPersistentVolumeClaim that is bound to a \"cat-pictures-pv\" PersistentVolume,\nand a \"cat-pictures-writer\" Deployment that uses this PersistentVolumeClaim.",
+        "heading_path": [
+          "Migrating existing PersistentVolumes"
+        ],
+        "start_line": 56,
+        "end_line": 58
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nIf your storage plugin supports\n[Dynamic provisioning](/docs/concepts/storage/dynamic-provisioning/),\nthe \"cat-pictures-pv\" will be created for you, but its name may differ. To get\nyour PersistentVolume's name run:",
+        "heading_path": [
+          "Migrating existing PersistentVolumes"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 60,
+        "end_line": 64
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pvc cat-pictures-pvc -o jsonpath='{.spec.volumeName}'\n",
+        "heading_path": [
+          "Migrating existing PersistentVolumes"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 66,
+        "end_line": 68
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< /note >}}",
+        "heading_path": [
+          "Migrating existing PersistentVolumes"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 69,
+        "end_line": 69
+      },
+      {
+        "type": "paragraph",
+        "text": "And you can view the PVC before you make changes. Either view the manifest\nlocally, or run `kubectl get pvc <name-of-pvc> -o yaml`. The output is similar\nto:",
+        "heading_path": [
+          "Migrating existing PersistentVolumes"
+        ],
+        "start_line": 71,
+        "end_line": 73
+      },
+      {
+        "type": "code_block",
+        "text": "# cat-pictures-pvc.yaml\nkind: PersistentVolumeClaim\napiVersion: v1\nmetadata:\n  name: cat-pictures-pvc\nspec:\n  accessModes:\n  - ReadWriteOnce\n  resources:\n    requests:\n      storage: 1Gi\n",
+        "heading_path": [
+          "Migrating existing PersistentVolumes"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 75,
+        "end_line": 87
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's an example Deployment that relies on that PersistentVolumeClaim:",
+        "heading_path": [
+          "Migrating existing PersistentVolumes"
+        ],
+        "start_line": 89,
+        "end_line": 89
+      },
+      {
+        "type": "code_block",
+        "text": "# cat-pictures-writer-deployment.yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: cat-pictures-writer\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: cat-pictures-writer\n  template:\n    metadata:\n      labels:\n        app: cat-pictures-writer\n    spec:\n      containers:\n      - name: nginx\n        image: nginx:1.14.2\n        ports:\n        - containerPort: 80\n        volumeMounts:\n        - name: cat-pictures\n          mountPath: /mnt\n      volumes:\n      - name: cat-pictures\n        persistentVolumeClaim:\n          claimName: cat-pictures-pvc\n          readOnly: false\n",
+        "heading_path": [
+          "Migrating existing PersistentVolumes"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 91,
+        "end_line": 120
+      },
+      {
+        "type": "paragraph",
+        "text": "As a first step, you need to edit your PersistentVolume's\n`spec.persistentVolumeReclaimPolicy` and set it to `Retain`. This ensures your\nPersistentVolume will not be deleted when you delete the corresponding\nPersistentVolumeClaim:",
+        "heading_path": [
+          "Migrating existing PersistentVolumes"
+        ],
+        "start_line": 122,
+        "end_line": 125
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch pv cat-pictures-pv -p '{\"spec\":{\"persistentVolumeReclaimPolicy\":\"Retain\"}}'\n",
+        "heading_path": [
+          "Migrating existing PersistentVolumes"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 127,
+        "end_line": 129
+      },
+      {
+        "type": "paragraph",
+        "text": "Next you need to stop any workloads that are using the PersistentVolumeClaim\nbound to the PersistentVolume you want to migrate, and then delete the\nPersistentVolumeClaim. Avoid making any other changes to the\nPersistentVolumeClaim, such as volume resizes, until after the migration is\ncomplete.",
+        "heading_path": [
+          "Migrating existing PersistentVolumes"
+        ],
+        "start_line": 131,
+        "end_line": 135
+      },
+      {
+        "type": "paragraph",
+        "text": "Once that is done, you need to clear your PersistentVolume's `spec.claimRef.uid`\nto ensure PersistentVolumeClaims can bind to it upon recreation:",
+        "heading_path": [
+          "Migrating existing PersistentVolumes"
+        ],
+        "start_line": 137,
+        "end_line": 138
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl scale --replicas=0 deployment cat-pictures-writer\nkubectl delete pvc cat-pictures-pvc\nkubectl patch pv cat-pictures-pv -p '{\"spec\":{\"claimRef\":{\"uid\":\"\"}}}'\n",
+        "heading_path": [
+          "Migrating existing PersistentVolumes"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 140,
+        "end_line": 144
+      },
+      {
+        "type": "paragraph",
+        "text": "After that, replace the PersistentVolume's list of valid access modes to be\n(only) `ReadWriteOncePod`:",
+        "heading_path": [
+          "Migrating existing PersistentVolumes"
+        ],
+        "start_line": 146,
+        "end_line": 147
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch pv cat-pictures-pv -p '{\"spec\":{\"accessModes\":[\"ReadWriteOncePod\"]}}'\n",
+        "heading_path": [
+          "Migrating existing PersistentVolumes"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 149,
+        "end_line": 151
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe `ReadWriteOncePod` access mode cannot be combined with other access modes.\nMake sure `ReadWriteOncePod` is the only access mode on the PersistentVolume\nwhen updating, otherwise the request will fail.\n{{< /note >}}",
+        "heading_path": [
+          "Migrating existing PersistentVolumes"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 153,
+        "end_line": 157
+      },
+      {
+        "type": "paragraph",
+        "text": "Next you need to modify your PersistentVolumeClaim to set `ReadWriteOncePod` as\nthe only access mode. You should also set the PersistentVolumeClaim's\n`spec.volumeName` to the name of your PersistentVolume to ensure it binds to\nthis specific PersistentVolume.",
+        "heading_path": [
+          "Migrating existing PersistentVolumes"
+        ],
+        "start_line": 159,
+        "end_line": 162
+      },
+      {
+        "type": "paragraph",
+        "text": "Once this is done, you can recreate your PersistentVolumeClaim and start up your\nworkloads:",
+        "heading_path": [
+          "Migrating existing PersistentVolumes"
+        ],
+        "start_line": 164,
+        "end_line": 165
+      },
+      {
+        "type": "code_block",
+        "text": "# IMPORTANT: Make sure to edit your PVC in cat-pictures-pvc.yaml before applying. You need to:\n# - Set ReadWriteOncePod as the only access mode\n# - Set spec.volumeName to \"cat-pictures-pv\"\n\nkubectl apply -f cat-pictures-pvc.yaml\nkubectl apply -f cat-pictures-writer-deployment.yaml\n",
+        "heading_path": [
+          "Migrating existing PersistentVolumes"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 167,
+        "end_line": 174
+      },
+      {
+        "type": "paragraph",
+        "text": "Lastly you may edit your PersistentVolume's `spec.persistentVolumeReclaimPolicy`\nand set to it back to `Delete` if you previously changed it.",
+        "heading_path": [
+          "Migrating existing PersistentVolumes"
+        ],
+        "start_line": 176,
+        "end_line": 177
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch pv cat-pictures-pv -p '{\"spec\":{\"persistentVolumeReclaimPolicy\":\"Delete\"}}'\n",
+        "heading_path": [
+          "Migrating existing PersistentVolumes"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 179,
+        "end_line": 181
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [PersistentVolumes](/docs/concepts/storage/persistent-volumes/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 185,
+        "end_line": 185
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [PersistentVolumeClaims](/docs/concepts/storage/persistent-volumes/#persistentvolumeclaims).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 186,
+        "end_line": 186
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [Configuring a Pod to Use a PersistentVolume for Storage](/docs/tutorials/configuration/configure-persistent-volume-storage/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 187,
+        "end_line": 187
+      }
+    ]
+  }
+}

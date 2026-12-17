@@ -1,0 +1,493 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-policy-limit-range",
+  "topic": "limit-range",
+  "domain_ids": [
+    "scheduling-and-resources"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/policy/limit-range.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/policy/limit-range.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/policy/limit-range.md",
+  "git_blob_sha": "b4cbcdc40394a4ff9a00af2ba215442a0a928cbb",
+  "size_bytes": 6910,
+  "retrieved_at_utc": "2026-11-20T21:57:23+00:00",
+  "sha256": "ee46e4ae69ab77b799f3e8e9d12c11a713529ac8172bb7710d6b6cb1e92dc717",
+  "front_matter": {
+    "reviewers": [
+      "nelvadas"
+    ],
+    "title": "Limit Ranges",
+    "api_metadata": [
+      {
+        "apiVersion": "v1",
+        "kind": "LimitRange"
+      }
+    ],
+    "content_type": "concept",
+    "weight": 10
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 10
+  },
+  "title": "Limit Ranges",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Constraints on resource limits and requests",
+        "raw_text": "Constraints on resource limits and requests",
+        "heading_path": [
+          "Constraints on resource limits and requests"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "level": 2,
+        "text": "LimitRange and admission checks for Pods",
+        "raw_text": "LimitRange and admission checks for Pods",
+        "heading_path": [
+          "LimitRange and admission checks for Pods"
+        ],
+        "start_line": 65,
+        "end_line": 65
+      },
+      {
+        "level": 2,
+        "text": "Example resource constraints",
+        "raw_text": "Example resource constraints",
+        "heading_path": [
+          "Example resource constraints"
+        ],
+        "start_line": 97,
+        "end_line": 97
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 113,
+        "end_line": 113
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, containers run with unbounded\n[compute resources](/docs/concepts/configuration/manage-resources-containers/) on a Kubernetes cluster.\nUsing  Kubernetes [resource quotas](/docs/concepts/policy/resource-quotas/),\nadministrators (also termed _cluster operators_) can restrict consumption and creation\nof cluster resources (such as CPU time, memory, and persistent storage) within a specified\n{{< glossary_tooltip text=\"namespace\" term_id=\"namespace\" >}}.\nWithin a namespace, a {{< glossary_tooltip text=\"Pod\" term_id=\"Pod\" >}} can consume as much CPU and memory as is allowed by the ResourceQuotas that apply to that namespace.\nAs a cluster operator, or as a namespace-level administrator, you might also be concerned\nabout making sure that a single object cannot monopolize all available resources within a namespace.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"namespace\" term_id=\"namespace\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Pod\" term_id=\"Pod\" >}}"
+          }
+        ],
+        "start_line": 14,
+        "end_line": 22
+      },
+      {
+        "type": "paragraph",
+        "text": "A LimitRange is a policy to constrain the resource allocations (limits and requests) that you can specify for\neach applicable object kind (such as Pod or {{< glossary_tooltip text=\"PersistentVolumeClaim\" term_id=\"persistent-volume-claim\" >}}) in a namespace.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"PersistentVolumeClaim\" term_id=\"persistent-volume-claim\" >}}"
+          }
+        ],
+        "start_line": 24,
+        "end_line": 25
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "A _LimitRange_ provides constraints that can:",
+        "heading_path": [],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "Enforce minimum and maximum compute resources usage per Pod or Container in a namespace.",
+        "heading_path": [],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "list_item",
+        "text": "Enforce minimum and maximum storage request per\n{{< glossary_tooltip text=\"PersistentVolumeClaim\" term_id=\"persistent-volume-claim\" >}} in a namespace.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"PersistentVolumeClaim\" term_id=\"persistent-volume-claim\" >}}"
+          }
+        ],
+        "start_line": 32,
+        "end_line": 33
+      },
+      {
+        "type": "list_item",
+        "text": "Enforce a ratio between request and limit for a resource in a namespace.",
+        "heading_path": [],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "Set default request/limit for compute resources in a namespace and automatically\ninject them to Containers at runtime.",
+        "heading_path": [],
+        "start_line": 35,
+        "end_line": 36
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes constrains resource allocations to Pods in a particular namespace\nwhenever there is at least one LimitRange object in that namespace.",
+        "heading_path": [],
+        "start_line": 38,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "The name of a LimitRange object must be a valid\n[DNS subdomain name](/docs/concepts/overview/working-with-objects/names#dns-subdomain-names).",
+        "heading_path": [],
+        "start_line": 41,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "The administrator creates a LimitRange in a namespace.",
+        "heading_path": [
+          "Constraints on resource limits and requests"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "type": "list_item",
+        "text": "Users create (or try to create) objects in that namespace, such as Pods or\nPersistentVolumeClaims.",
+        "heading_path": [
+          "Constraints on resource limits and requests"
+        ],
+        "start_line": 47,
+        "end_line": 48
+      },
+      {
+        "type": "list_item",
+        "text": "First, the LimitRange admission controller applies default request and limit values\nfor all Pods (and their containers) that do not set compute resource requirements.",
+        "heading_path": [
+          "Constraints on resource limits and requests"
+        ],
+        "start_line": 49,
+        "end_line": 50
+      },
+      {
+        "type": "list_item",
+        "text": "Second, the LimitRange tracks usage to ensure it does not exceed resource minimum,\nmaximum and ratio defined in any LimitRange present in the namespace.",
+        "heading_path": [
+          "Constraints on resource limits and requests"
+        ],
+        "start_line": 51,
+        "end_line": 52
+      },
+      {
+        "type": "list_item",
+        "text": "If you attempt to create or update an object (Pod or PersistentVolumeClaim) that violates\na LimitRange constraint, your request to the API server will fail with an HTTP status\ncode `403 Forbidden` and a message explaining the constraint that has been violated.",
+        "heading_path": [
+          "Constraints on resource limits and requests"
+        ],
+        "start_line": 53,
+        "end_line": 55
+      },
+      {
+        "type": "list_item",
+        "text": "If you add a LimitRange in a namespace that applies to compute-related resources\nsuch as `cpu` and `memory`, you must specify requests or limits for those values.\nOtherwise, the system may reject Pod creation.",
+        "heading_path": [
+          "Constraints on resource limits and requests"
+        ],
+        "start_line": 56,
+        "end_line": 58
+      },
+      {
+        "type": "list_item",
+        "text": "LimitRange validations occur only at Pod admission stage, not on running Pods.\nIf you add or modify a LimitRange, the Pods that already exist in that namespace\ncontinue unchanged.",
+        "heading_path": [
+          "Constraints on resource limits and requests"
+        ],
+        "start_line": 59,
+        "end_line": 61
+      },
+      {
+        "type": "list_item",
+        "text": "If two or more LimitRange objects exist in the namespace, it is not deterministic\nwhich default value will be applied.",
+        "heading_path": [
+          "Constraints on resource limits and requests"
+        ],
+        "start_line": 62,
+        "end_line": 63
+      },
+      {
+        "type": "paragraph",
+        "text": "A LimitRange does **not** check the consistency of the default values it applies.\nThis means that a default value for the _limit_ that is set by LimitRange may be\nless than the _request_ value specified for the container in the spec that a client\nsubmits to the API server. If that happens, the final Pod will not be schedulable.",
+        "heading_path": [
+          "LimitRange and admission checks for Pods"
+        ],
+        "start_line": 67,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, you define a LimitRange with below manifest:\n{{< note >}}\nThe following examples operate within the default namespace of your cluster, as the namespace\nparameter is undefined and the LimitRange scope is limited to the namespace level.\nThis implies that any references or operations within these examples will interact\nwith elements within the default namespace of your cluster. You can override the\noperating namespace by configuring namespace in the `metadata.namespace` field.\n{{< /note >}}",
+        "heading_path": [
+          "LimitRange and admission checks for Pods"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 72,
+        "end_line": 79
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"concepts/policy/limit-range/problematic-limit-range.yaml\" %}}",
+        "heading_path": [
+          "LimitRange and admission checks for Pods"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"concepts/policy/limit-range/problematic-limit-range.yaml\" %}}"
+          }
+        ],
+        "start_line": 81,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "along with a Pod that declares a CPU resource request of `700m`, but not a limit:",
+        "heading_path": [
+          "LimitRange and admission checks for Pods"
+        ],
+        "start_line": 83,
+        "end_line": 83
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"concepts/policy/limit-range/example-conflict-with-limitrange-cpu.yaml\" %}}",
+        "heading_path": [
+          "LimitRange and admission checks for Pods"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"concepts/policy/limit-range/example-conflict-with-limitrange-cpu.yaml\" %}}"
+          }
+        ],
+        "start_line": 85,
+        "end_line": 85
+      },
+      {
+        "type": "paragraph",
+        "text": "then that Pod will not be scheduled, failing with an error similar to:",
+        "heading_path": [
+          "LimitRange and admission checks for Pods"
+        ],
+        "start_line": 87,
+        "end_line": 87
+      },
+      {
+        "type": "code_block",
+        "text": "Pod \"example-conflict-with-limitrange-cpu\" is invalid: spec.containers[0].resources.requests: Invalid value: \"700m\": must be less than or equal to cpu limit\n",
+        "heading_path": [
+          "LimitRange and admission checks for Pods"
+        ],
+        "info": "",
+        "start_line": 88,
+        "end_line": 90
+      },
+      {
+        "type": "paragraph",
+        "text": "If you set both `request` and `limit`, then that new Pod will be scheduled successfully\neven with the same LimitRange in place:",
+        "heading_path": [
+          "LimitRange and admission checks for Pods"
+        ],
+        "start_line": 92,
+        "end_line": 93
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"concepts/policy/limit-range/example-no-conflict-with-limitrange-cpu.yaml\" %}}",
+        "heading_path": [
+          "LimitRange and admission checks for Pods"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"concepts/policy/limit-range/example-no-conflict-with-limitrange-cpu.yaml\" %}}"
+          }
+        ],
+        "start_line": 95,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "Examples of policies that could be created using LimitRange are:",
+        "heading_path": [
+          "Example resource constraints"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "type": "list_item",
+        "text": "In a 2 node cluster with a capacity of 8 GiB RAM and 16 cores, constrain Pods in a\nnamespace to request 100m of CPU with a max limit of 500m for CPU and request 200Mi\nfor Memory with a max limit of 600Mi for Memory.",
+        "heading_path": [
+          "Example resource constraints"
+        ],
+        "start_line": 101,
+        "end_line": 103
+      },
+      {
+        "type": "list_item",
+        "text": "Define default CPU limit and request to 150m and memory default request to 300Mi for\nContainers started with no cpu and memory requests in their specs.",
+        "heading_path": [
+          "Example resource constraints"
+        ],
+        "start_line": 104,
+        "end_line": 105
+      },
+      {
+        "type": "paragraph",
+        "text": "In the case where the total limits of the namespace is less than the sum of the limits\nof the Pods/Containers, there may be contention for resources. In this case, the\nContainers or Pods will not be created.",
+        "heading_path": [
+          "Example resource constraints"
+        ],
+        "start_line": 107,
+        "end_line": 109
+      },
+      {
+        "type": "paragraph",
+        "text": "Neither contention nor changes to a LimitRange will affect already created resources.",
+        "heading_path": [
+          "Example resource constraints"
+        ],
+        "start_line": 111,
+        "end_line": 111
+      },
+      {
+        "type": "paragraph",
+        "text": "For examples on using limits, see:",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 115,
+        "end_line": 115
+      },
+      {
+        "type": "list_item",
+        "text": "[how to configure minimum and maximum CPU constraints per namespace](/docs/tasks/administer-cluster/manage-resources/cpu-constraint-namespace/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 117,
+        "end_line": 117
+      },
+      {
+        "type": "list_item",
+        "text": "[how to configure minimum and maximum Memory constraints per namespace](/docs/tasks/administer-cluster/manage-resources/memory-constraint-namespace/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      },
+      {
+        "type": "list_item",
+        "text": "[how to configure default CPU Requests and Limits per namespace](/docs/tasks/administer-cluster/manage-resources/cpu-default-namespace/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 119,
+        "end_line": 119
+      },
+      {
+        "type": "list_item",
+        "text": "[how to configure default Memory Requests and Limits per namespace](/docs/tasks/administer-cluster/manage-resources/memory-default-namespace/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "list_item",
+        "text": "[how to configure minimum and maximum Storage consumption per namespace](/docs/tasks/administer-cluster/limit-storage-consumption/#limitrange-to-limit-requests-for-storage).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 121,
+        "end_line": 121
+      },
+      {
+        "type": "list_item",
+        "text": "a [detailed example on configuring quota per namespace](/docs/tasks/administer-cluster/manage-resources/quota-memory-cpu-namespace/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 122,
+        "end_line": 122
+      },
+      {
+        "type": "paragraph",
+        "text": "Refer to the [LimitRanger design document](https://git.k8s.io/design-proposals-archive/resource-management/admission_control_limit_range.md)\nfor context and historical information.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 124,
+        "end_line": 125
+      }
+    ]
+  }
+}

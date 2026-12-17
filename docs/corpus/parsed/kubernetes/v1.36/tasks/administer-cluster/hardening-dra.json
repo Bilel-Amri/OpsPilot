@@ -1,0 +1,382 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-administer-cluster-hardening-dra",
+  "topic": "hardening-dra",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/administer-cluster/hardening-dra.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/administer-cluster/hardening-dra.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/administer-cluster/hardening-dra.md",
+  "git_blob_sha": "c72c7de0799e4d54ed1c00f515871ac8f9d63d46",
+  "size_bytes": 3433,
+  "retrieved_at_utc": "2026-11-20T21:55:38+00:00",
+  "sha256": "c0f06638c80a87ee9d2f91c68a1fffd16d4cdb3c41d886a8ac1f67ac922a08ed",
+  "front_matter": {
+    "title": "Harden Dynamic Resource Allocation in Your Cluster",
+    "content_type": "task",
+    "weight": 330
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Harden Dynamic Resource Allocation in Your Cluster",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "level": 2,
+        "text": "Identify DRA components that write status",
+        "raw_text": "Identify DRA components that write status",
+        "heading_path": [
+          "Identify DRA components that write status"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "level": 2,
+        "text": "Grant least-privilege permissions for synthetic subresources",
+        "raw_text": "Grant least-privilege permissions for synthetic subresources",
+        "heading_path": [
+          "Grant least-privilege permissions for synthetic subresources"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "level": 3,
+        "text": "Grant scheduler and allocation-controller permissions",
+        "raw_text": "Grant scheduler and allocation-controller permissions",
+        "heading_path": [
+          "Grant least-privilege permissions for synthetic subresources",
+          "Grant scheduler and allocation-controller permissions"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "level": 3,
+        "text": "Grant node-local driver permissions",
+        "raw_text": "Grant node-local driver permissions",
+        "heading_path": [
+          "Grant least-privilege permissions for synthetic subresources",
+          "Grant node-local driver permissions"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "level": 3,
+        "text": "Grant multi-node controller permissions only when needed",
+        "raw_text": "Grant multi-node controller permissions only when needed",
+        "heading_path": [
+          "Grant least-privilege permissions for synthetic subresources",
+          "Grant multi-node controller permissions only when needed"
+        ],
+        "start_line": 74,
+        "end_line": 74
+      },
+      {
+        "level": 2,
+        "text": "Bind roles to explicit identities",
+        "raw_text": "Bind roles to explicit identities",
+        "heading_path": [
+          "Bind roles to explicit identities"
+        ],
+        "start_line": 93,
+        "end_line": 93
+      },
+      {
+        "level": 2,
+        "text": "Validate and monitor",
+        "raw_text": "Validate and monitor",
+        "heading_path": [
+          "Validate and monitor"
+        ],
+        "start_line": 101,
+        "end_line": 101
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows cluster administrators how to harden authorization for\nDynamic Resource Allocation (DRA), with a focus on least-privilege access for\n`ResourceClaim` status updates.",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 11
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- prerequisites -->\n",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "list_item",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "type": "list_item",
+        "text": "Dynamic Resource Allocation is configured in your cluster.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 18,
+        "end_line": 18
+      },
+      {
+        "type": "list_item",
+        "text": "You can edit RBAC resources and restart or roll out DRA components.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "Document which identities (usually ServiceAccounts) update ResourceClaim\nstatus in your cluster. Typical writers are:",
+        "heading_path": [
+          "Identify DRA components that write status"
+        ],
+        "start_line": 25,
+        "end_line": 26
+      },
+      {
+        "type": "list_item",
+        "text": "kube-scheduler or a custom allocation controller",
+        "heading_path": [
+          "Identify DRA components that write status"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "node-local DRA drivers",
+        "heading_path": [
+          "Identify DRA components that write status"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "multi-node DRA status controllers",
+        "heading_path": [
+          "Identify DRA components that write status"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "paragraph",
+        "text": "Starting in Kubernetes v1.36, DRA status updates require synthetic subresource\npermissions in addition to `resourceclaims/status`.",
+        "heading_path": [
+          "Grant least-privilege permissions for synthetic subresources"
+        ],
+        "start_line": 34,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "Apply a role that allows binding-related updates:",
+        "heading_path": [
+          "Grant least-privilege permissions for synthetic subresources",
+          "Grant scheduler and allocation-controller permissions"
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRole\nmetadata:\n  name: dra-binding-updater\nrules:\n  - apiGroups: [\"resource.k8s.io\"]\n    resources: [\"resourceclaims/status\"]\n    verbs: [\"get\", \"patch\", \"update\"]\n  - apiGroups: [\"resource.k8s.io\"]\n    resources: [\"resourceclaims/binding\"]\n    verbs: [\"patch\", \"update\"]\n",
+        "heading_path": [
+          "Grant least-privilege permissions for synthetic subresources",
+          "Grant scheduler and allocation-controller permissions"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 41,
+        "end_line": 53
+      },
+      {
+        "type": "paragraph",
+        "text": "Use node-aware verbs for node-local drivers:",
+        "heading_path": [
+          "Grant least-privilege permissions for synthetic subresources",
+          "Grant node-local driver permissions"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRole\nmetadata:\n  name: dra-node-driver-status-updater\nrules:\n  - apiGroups: [\"resource.k8s.io\"]\n    resources: [\"resourceclaims/status\"]\n    verbs: [\"get\", \"patch\", \"update\"]\n  - apiGroups: [\"resource.k8s.io\"]\n    resources: [\"resourceclaims/driver\"]\n    verbs: [\"associated-node:patch\", \"associated-node:update\"]\n    resourceNames: [\"dra.example.com\"]\n",
+        "heading_path": [
+          "Grant least-privilege permissions for synthetic subresources",
+          "Grant node-local driver permissions"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 59,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "Use `arbitrary-node:*` only for components that must update from any node:",
+        "heading_path": [
+          "Grant least-privilege permissions for synthetic subresources",
+          "Grant multi-node controller permissions only when needed"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRole\nmetadata:\n  name: dra-multinode-status-updater\nrules:\n  - apiGroups: [\"resource.k8s.io\"]\n    resources: [\"resourceclaims/status\"]\n    verbs: [\"get\", \"patch\", \"update\"]\n  - apiGroups: [\"resource.k8s.io\"]\n    resources: [\"resourceclaims/driver\"]\n    verbs: [\"arbitrary-node:patch\", \"arbitrary-node:update\"]\n    resourceNames: [\"dra.example.com\"]\n",
+        "heading_path": [
+          "Grant least-privilege permissions for synthetic subresources",
+          "Grant multi-node controller permissions only when needed"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 78,
+        "end_line": 91
+      },
+      {
+        "type": "paragraph",
+        "text": "Create `ClusterRoleBinding` objects for each component identity, and avoid\nsharing a broad role across unrelated DRA components.",
+        "heading_path": [
+          "Bind roles to explicit identities"
+        ],
+        "start_line": 95,
+        "end_line": 96
+      },
+      {
+        "type": "paragraph",
+        "text": "Restrict `resourceclaims/driver` rules with `resourceNames` where possible so\nan identity can only write status for the specific DRA driver it operates.",
+        "heading_path": [
+          "Bind roles to explicit identities"
+        ],
+        "start_line": 98,
+        "end_line": 99
+      },
+      {
+        "type": "list_item",
+        "text": "Verify each identity has only the required verbs and subresources.",
+        "heading_path": [
+          "Validate and monitor"
+        ],
+        "start_line": 103,
+        "end_line": 103
+      },
+      {
+        "type": "list_item",
+        "text": "Confirm DRA status updates work after rollout.",
+        "heading_path": [
+          "Validate and monitor"
+        ],
+        "start_line": 104,
+        "end_line": 104
+      },
+      {
+        "type": "list_item",
+        "text": "Watch API server audit events for denied `resourceclaims/binding` and\n`resourceclaims/driver` requests.",
+        "heading_path": [
+          "Validate and monitor"
+        ],
+        "start_line": 105,
+        "end_line": 106
+      },
+      {
+        "type": "list_item",
+        "text": "[Hardening Guide - Dynamic Resource Allocation](/docs/concepts/security/hardening-guide/dynamic-resource-allocation/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 110,
+        "end_line": 110
+      },
+      {
+        "type": "list_item",
+        "text": "[Securing a Cluster](/docs/tasks/administer-cluster/securing-a-cluster/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 111,
+        "end_line": 111
+      },
+      {
+        "type": "list_item",
+        "text": "[Authorization](/docs/reference/access-authn-authz/authorization/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      }
+    ]
+  }
+}

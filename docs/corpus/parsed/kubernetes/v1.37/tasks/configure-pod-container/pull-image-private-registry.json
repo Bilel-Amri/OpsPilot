@@ -1,0 +1,882 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-configure-pod-container-pull-image-private-registry",
+  "topic": "pull-image-private-registry",
+  "domain_ids": [
+    "configuration"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/configure-pod-container/pull-image-private-registry.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/configure-pod-container/pull-image-private-registry.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/configure-pod-container/pull-image-private-registry.md",
+  "git_blob_sha": "dd2c31eaa4053c7c6827a34435999b7fc87fb531",
+  "size_bytes": 9022,
+  "retrieved_at_utc": "2026-11-20T21:59:00+00:00",
+  "sha256": "e033c88e79c4d815fbb82f40c8d7492e5db1ffdbbb794cdf83b4cb6b7543b242",
+  "front_matter": {
+    "title": "Pull an Image from a Private Registry",
+    "weight": 130
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 4
+  },
+  "title": "Pull an Image from a Private Registry",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "level": 2,
+        "text": "Log in to Docker Hub",
+        "raw_text": "Log in to Docker Hub",
+        "heading_path": [
+          "Log in to Docker Hub"
+        ],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "level": 2,
+        "text": "Create a Secret based on existing credentials",
+        "raw_text": "Create a Secret based on existing credentials {#registry-secret-existing-credentials}",
+        "heading_path": [
+          "Create a Secret based on existing credentials"
+        ],
+        "anchor_id": "registry-secret-existing-credentials",
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "level": 2,
+        "text": "Create a Secret by providing credentials on the command line",
+        "raw_text": "Create a Secret by providing credentials on the command line",
+        "heading_path": [
+          "Create a Secret by providing credentials on the command line"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "level": 2,
+        "text": "Inspecting the Secret `regcred`",
+        "raw_text": "Inspecting the Secret `regcred`",
+        "heading_path": [
+          "Inspecting the Secret `regcred`"
+        ],
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "level": 2,
+        "text": "Create a Pod that uses your Secret",
+        "raw_text": "Create a Pod that uses your Secret",
+        "heading_path": [
+          "Create a Pod that uses your Secret"
+        ],
+        "start_line": 186,
+        "end_line": 186
+      },
+      {
+        "level": 2,
+        "text": "Using images from multiple registries",
+        "raw_text": "Using images from multiple registries",
+        "heading_path": [
+          "Using images from multiple registries"
+        ],
+        "start_line": 239,
+        "end_line": 239
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 247,
+        "end_line": 247
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 6,
+        "end_line": 6
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to create a Pod that uses a\n{{< glossary_tooltip text=\"Secret\" term_id=\"secret\" >}} to pull an image\nfrom a private container image registry or repository. There are many private\nregistries in use. This task uses [Docker Hub](https://www.docker.com/products/docker-hub)\nas an example registry.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Secret\" term_id=\"secret\" >}}"
+          }
+        ],
+        "start_line": 8,
+        "end_line": 12
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% thirdparty-content single=\"true\" %}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "thirdparty-content",
+            "syntax": "percent",
+            "raw": "{{% thirdparty-content single=\"true\" %}}"
+          }
+        ],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "list_item",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 18,
+        "end_line": 18
+      },
+      {
+        "type": "list_item",
+        "text": "To do this exercise, you need the `docker` command line tool, and a\n[Docker ID](https://docs.docker.com/docker-id/) for which you know the password.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 20,
+        "end_line": 21
+      },
+      {
+        "type": "list_item",
+        "text": "If you are using a different private container registry, you need the command\nline tool for that registry and any login information for the registry.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 22,
+        "end_line": 23
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "On your laptop, you must authenticate with a registry in order to pull a private image.",
+        "heading_path": [
+          "Log in to Docker Hub"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the `docker` tool to log in to Docker Hub. See the _log in_ section of\n[Docker ID accounts](https://docs.docker.com/docker-id/#log-in) for more information.",
+        "heading_path": [
+          "Log in to Docker Hub"
+        ],
+        "start_line": 31,
+        "end_line": 32
+      },
+      {
+        "type": "code_block",
+        "text": "docker login\n",
+        "heading_path": [
+          "Log in to Docker Hub"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 34,
+        "end_line": 36
+      },
+      {
+        "type": "paragraph",
+        "text": "When prompted, enter your Docker ID, and then the credential you want to use (access token,\nor the password for your Docker ID).",
+        "heading_path": [
+          "Log in to Docker Hub"
+        ],
+        "start_line": 38,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "The login process creates or updates a `config.json` file that holds an authorization token.\nReview [how Kubernetes interprets this file](/docs/concepts/containers/images#config-json).",
+        "heading_path": [
+          "Log in to Docker Hub"
+        ],
+        "start_line": 41,
+        "end_line": 42
+      },
+      {
+        "type": "paragraph",
+        "text": "View the `config.json` file:",
+        "heading_path": [
+          "Log in to Docker Hub"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "code_block",
+        "text": "cat ~/.docker/config.json\n",
+        "heading_path": [
+          "Log in to Docker Hub"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 46,
+        "end_line": 48
+      },
+      {
+        "type": "paragraph",
+        "text": "The output contains a section similar to this:",
+        "heading_path": [
+          "Log in to Docker Hub"
+        ],
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "type": "code_block",
+        "text": "{\n    \"auths\": {\n        \"https://index.docker.io/v1/\": {\n            \"auth\": \"c3R...zE2\"\n        }\n    }\n}\n",
+        "heading_path": [
+          "Log in to Docker Hub"
+        ],
+        "info": "json",
+        "language": "json",
+        "start_line": 52,
+        "end_line": 60
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIf you use a Docker credentials store, you won't see that `auth` entry but a `credsStore` entry with the name of the store as value.\nIn that case, you can create a secret directly.\nSee [Create a Secret by providing credentials on the command line](#create-a-secret-by-providing-credentials-on-the-command-line).\n{{< /note >}}",
+        "heading_path": [
+          "Log in to Docker Hub"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 62,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "A Kubernetes cluster uses the Secret of `kubernetes.io/dockerconfigjson` type to authenticate with\na container registry to pull a private image.",
+        "heading_path": [
+          "Create a Secret based on existing credentials"
+        ],
+        "start_line": 70,
+        "end_line": 71
+      },
+      {
+        "type": "paragraph",
+        "text": "If you already ran `docker login`, you can copy\nthat credential into Kubernetes:",
+        "heading_path": [
+          "Create a Secret based on existing credentials"
+        ],
+        "start_line": 73,
+        "end_line": 74
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create secret generic regcred \\\n    --from-file=.dockerconfigjson=<path/to/.docker/config.json> \\\n    --type=kubernetes.io/dockerconfigjson\n",
+        "heading_path": [
+          "Create a Secret based on existing credentials"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 76,
+        "end_line": 80
+      },
+      {
+        "type": "paragraph",
+        "text": "If you need more control (for example, to set a namespace or a label on the new\nsecret) then you can customise the Secret before storing it.\nBe sure to:",
+        "heading_path": [
+          "Create a Secret based on existing credentials"
+        ],
+        "start_line": 82,
+        "end_line": 84
+      },
+      {
+        "type": "list_item",
+        "text": "set the name of the data item to `.dockerconfigjson`",
+        "heading_path": [
+          "Create a Secret based on existing credentials"
+        ],
+        "start_line": 86,
+        "end_line": 86
+      },
+      {
+        "type": "list_item",
+        "text": "base64 encode the Docker configuration file and then paste that string, unbroken\nas the value for field `data[\".dockerconfigjson\"]`",
+        "heading_path": [
+          "Create a Secret based on existing credentials"
+        ],
+        "start_line": 87,
+        "end_line": 88
+      },
+      {
+        "type": "list_item",
+        "text": "set `type` to `kubernetes.io/dockerconfigjson`",
+        "heading_path": [
+          "Create a Secret based on existing credentials"
+        ],
+        "start_line": 89,
+        "end_line": 89
+      },
+      {
+        "type": "paragraph",
+        "text": "Example:",
+        "heading_path": [
+          "Create a Secret based on existing credentials"
+        ],
+        "start_line": 91,
+        "end_line": 91
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Secret\nmetadata:\n  name: myregistrykey\n  namespace: awesomeapps\ndata:\n  .dockerconfigjson: UmVhbGx5IHJlYWxseSByZWVlZWVlZWVlZWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGx5eXl5eXl5eXl5eXl5eXl5eXl5eSBsbGxsbGxsbGxsbGxsbG9vb29vb29vb29vb29vb29vb29vb29vb29vb25ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubmdnZ2dnZ2dnZ2dnZ2dnZ2dnZ2cgYXV0aCBrZXlzCg==\ntype: kubernetes.io/dockerconfigjson\n",
+        "heading_path": [
+          "Create a Secret based on existing credentials"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 93,
+        "end_line": 102
+      },
+      {
+        "type": "paragraph",
+        "text": "If you get the error message `error: no objects passed to create`, it may mean the base64 encoded string is invalid.\nIf you get an error message like `Secret \"myregistrykey\" is invalid: data[.dockerconfigjson]: invalid value ...`, it means\nthe base64 encoded string in the data was successfully decoded, but could not be parsed as a `.docker/config.json` file.",
+        "heading_path": [
+          "Create a Secret based on existing credentials"
+        ],
+        "start_line": 104,
+        "end_line": 106
+      },
+      {
+        "type": "paragraph",
+        "text": "Create this Secret, naming it `regcred`:",
+        "heading_path": [
+          "Create a Secret by providing credentials on the command line"
+        ],
+        "start_line": 110,
+        "end_line": 110
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create secret docker-registry regcred --docker-server=<your-registry-server> --docker-username=<your-name> --docker-password=<your-pword> --docker-email=<your-email>\n",
+        "heading_path": [
+          "Create a Secret by providing credentials on the command line"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 112,
+        "end_line": 114
+      },
+      {
+        "type": "paragraph",
+        "text": "where:",
+        "heading_path": [
+          "Create a Secret by providing credentials on the command line"
+        ],
+        "start_line": 116,
+        "end_line": 116
+      },
+      {
+        "type": "list_item",
+        "text": "`<your-registry-server>` is your Private Docker Registry FQDN.\nUse `https://index.docker.io/v1/` for DockerHub.",
+        "heading_path": [
+          "Create a Secret by providing credentials on the command line"
+        ],
+        "start_line": 118,
+        "end_line": 119
+      },
+      {
+        "type": "list_item",
+        "text": "`<your-name>` is your Docker username.",
+        "heading_path": [
+          "Create a Secret by providing credentials on the command line"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "list_item",
+        "text": "`<your-pword>` is your Docker password.",
+        "heading_path": [
+          "Create a Secret by providing credentials on the command line"
+        ],
+        "start_line": 121,
+        "end_line": 121
+      },
+      {
+        "type": "list_item",
+        "text": "`<your-email>` is your Docker email.",
+        "heading_path": [
+          "Create a Secret by providing credentials on the command line"
+        ],
+        "start_line": 122,
+        "end_line": 122
+      },
+      {
+        "type": "paragraph",
+        "text": "You have successfully set your Docker credentials in the cluster as a Secret called `regcred`.",
+        "heading_path": [
+          "Create a Secret by providing credentials on the command line"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nTyping secrets on the command line may store them in your shell history unprotected, and\nthose secrets might also be visible to other users on your PC during the time that\n`kubectl` is running.\n{{< /note >}}",
+        "heading_path": [
+          "Create a Secret by providing credentials on the command line"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 126,
+        "end_line": 130
+      },
+      {
+        "type": "paragraph",
+        "text": "To understand the contents of the `regcred` Secret you created, start by viewing the Secret in YAML format:",
+        "heading_path": [
+          "Inspecting the Secret `regcred`"
+        ],
+        "start_line": 135,
+        "end_line": 135
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get secret regcred --output=yaml\n",
+        "heading_path": [
+          "Inspecting the Secret `regcred`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 137,
+        "end_line": 139
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Inspecting the Secret `regcred`"
+        ],
+        "start_line": 141,
+        "end_line": 141
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Secret\nmetadata:\n  ...\n  name: regcred\n  ...\ndata:\n  .dockerconfigjson: eyJodHRwczovL2luZGV4L ... J0QUl6RTIifX0=\ntype: kubernetes.io/dockerconfigjson\n",
+        "heading_path": [
+          "Inspecting the Secret `regcred`"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 143,
+        "end_line": 153
+      },
+      {
+        "type": "paragraph",
+        "text": "The value of the `.dockerconfigjson` field is a base64 representation of your Docker credentials.",
+        "heading_path": [
+          "Inspecting the Secret `regcred`"
+        ],
+        "start_line": 155,
+        "end_line": 155
+      },
+      {
+        "type": "paragraph",
+        "text": "To understand what is in the `.dockerconfigjson` field, convert the secret data to a\nreadable format:",
+        "heading_path": [
+          "Inspecting the Secret `regcred`"
+        ],
+        "start_line": 157,
+        "end_line": 158
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get secret regcred --output=\"jsonpath={.data.\\.dockerconfigjson}\" | base64 --decode\n",
+        "heading_path": [
+          "Inspecting the Secret `regcred`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 160,
+        "end_line": 162
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Inspecting the Secret `regcred`"
+        ],
+        "start_line": 164,
+        "end_line": 164
+      },
+      {
+        "type": "code_block",
+        "text": "{\"auths\":{\"your.private.registry.example.com\":{\"username\":\"janedoe\",\"password\":\"xxxxxxxxxxx\",\"email\":\"jdoe@example.com\",\"auth\":\"c3R...zE2\"}}}\n",
+        "heading_path": [
+          "Inspecting the Secret `regcred`"
+        ],
+        "info": "json",
+        "language": "json",
+        "start_line": 166,
+        "end_line": 168
+      },
+      {
+        "type": "paragraph",
+        "text": "To understand what is in the `auth` field, convert the base64-encoded data to a readable format:",
+        "heading_path": [
+          "Inspecting the Secret `regcred`"
+        ],
+        "start_line": 170,
+        "end_line": 170
+      },
+      {
+        "type": "code_block",
+        "text": "echo \"c3R...zE2\" | base64 --decode\n",
+        "heading_path": [
+          "Inspecting the Secret `regcred`"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 172,
+        "end_line": 174
+      },
+      {
+        "type": "paragraph",
+        "text": "The output, username and password concatenated with a `:`, is similar to this:",
+        "heading_path": [
+          "Inspecting the Secret `regcred`"
+        ],
+        "start_line": 176,
+        "end_line": 176
+      },
+      {
+        "type": "code_block",
+        "text": "janedoe:xxxxxxxxxxx\n",
+        "heading_path": [
+          "Inspecting the Secret `regcred`"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 178,
+        "end_line": 180
+      },
+      {
+        "type": "paragraph",
+        "text": "Notice that the Secret data contains the authorization token similar to your local `~/.docker/config.json` file.",
+        "heading_path": [
+          "Inspecting the Secret `regcred`"
+        ],
+        "start_line": 182,
+        "end_line": 182
+      },
+      {
+        "type": "paragraph",
+        "text": "You have successfully set your Docker credentials as a Secret called `regcred` in the cluster.",
+        "heading_path": [
+          "Inspecting the Secret `regcred`"
+        ],
+        "start_line": 184,
+        "end_line": 184
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is a manifest for an example Pod that needs access to your Docker credentials in `regcred`:",
+        "heading_path": [
+          "Create a Pod that uses your Secret"
+        ],
+        "start_line": 188,
+        "end_line": 188
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/private-reg-pod.yaml\" %}}",
+        "heading_path": [
+          "Create a Pod that uses your Secret"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/private-reg-pod.yaml\" %}}"
+          }
+        ],
+        "start_line": 190,
+        "end_line": 190
+      },
+      {
+        "type": "paragraph",
+        "text": "Download the above file onto your computer:",
+        "heading_path": [
+          "Create a Pod that uses your Secret"
+        ],
+        "start_line": 192,
+        "end_line": 192
+      },
+      {
+        "type": "code_block",
+        "text": "curl -L -o my-private-reg-pod.yaml https://k8s.io/examples/pods/private-reg-pod.yaml\n",
+        "heading_path": [
+          "Create a Pod that uses your Secret"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 194,
+        "end_line": 196
+      },
+      {
+        "type": "paragraph",
+        "text": "In file `my-private-reg-pod.yaml`, replace `<your-private-image>` with the path to an image in a private registry such as:",
+        "heading_path": [
+          "Create a Pod that uses your Secret"
+        ],
+        "start_line": 198,
+        "end_line": 198
+      },
+      {
+        "type": "code_block",
+        "text": "your.private.registry.example.com/janedoe/jdoe-private:v1\n",
+        "heading_path": [
+          "Create a Pod that uses your Secret"
+        ],
+        "info": "none",
+        "language": "none",
+        "start_line": 200,
+        "end_line": 202
+      },
+      {
+        "type": "paragraph",
+        "text": "To pull the image from the private registry, Kubernetes needs credentials.\nThe `imagePullSecrets` field in the configuration file specifies that\nKubernetes should get the credentials from a Secret named `regcred`.",
+        "heading_path": [
+          "Create a Pod that uses your Secret"
+        ],
+        "start_line": 204,
+        "end_line": 206
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a Pod that uses your Secret, and verify that the Pod is running:",
+        "heading_path": [
+          "Create a Pod that uses your Secret"
+        ],
+        "start_line": 208,
+        "end_line": 208
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f my-private-reg-pod.yaml\nkubectl get pod private-reg\n",
+        "heading_path": [
+          "Create a Pod that uses your Secret"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 210,
+        "end_line": 213
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nTo use image pull secrets for a Pod (or a Deployment, or other object that\nhas a pod template that you are using), you need to make sure that the appropriate\nSecret does exist in the right namespace. The namespace to use is the same\nnamespace where you defined the Pod.\n{{< /note >}}",
+        "heading_path": [
+          "Create a Pod that uses your Secret"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 215,
+        "end_line": 220
+      },
+      {
+        "type": "paragraph",
+        "text": "Also, in case the Pod fails to start with the status `ImagePullBackOff`, view the Pod events:",
+        "heading_path": [
+          "Create a Pod that uses your Secret"
+        ],
+        "start_line": 222,
+        "end_line": 222
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe pod private-reg\n",
+        "heading_path": [
+          "Create a Pod that uses your Secret"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 224,
+        "end_line": 226
+      },
+      {
+        "type": "paragraph",
+        "text": "If you then see an event with the reason set to `FailedToRetrieveImagePullSecret`,\nKubernetes can't find a Secret with name (`regcred`, in this example).",
+        "heading_path": [
+          "Create a Pod that uses your Secret"
+        ],
+        "start_line": 228,
+        "end_line": 229
+      },
+      {
+        "type": "paragraph",
+        "text": "Make sure that the Secret you have specified exists, and that its name is spelled properly.",
+        "heading_path": [
+          "Create a Pod that uses your Secret"
+        ],
+        "start_line": 231,
+        "end_line": 231
+      },
+      {
+        "type": "code_block",
+        "text": "Events:\n  ...  Reason                           ...  Message\n       ------                                -------\n  ...  FailedToRetrieveImagePullSecret  ...  Unable to retrieve some image pull secrets (<regcred>); attempting to pull the image may not succeed.\n",
+        "heading_path": [
+          "Create a Pod that uses your Secret"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 232,
+        "end_line": 237
+      },
+      {
+        "type": "paragraph",
+        "text": "A pod can have multiple containers, each container image can be from a different registry.\nYou can use multiple `imagePullSecrets` with one pod, and each can contain multiple credentials.",
+        "heading_path": [
+          "Using images from multiple registries"
+        ],
+        "start_line": 241,
+        "end_line": 242
+      },
+      {
+        "type": "paragraph",
+        "text": "The image pull will be attempted using each credential that matches the registry.\nIf no credentials match the registry, the image pull will be attempted without authorization or using custom runtime specific configuration.",
+        "heading_path": [
+          "Using images from multiple registries"
+        ],
+        "start_line": 244,
+        "end_line": 245
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [Secrets](/docs/concepts/configuration/secret/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 249,
+        "end_line": 249
+      },
+      {
+        "type": "list_item",
+        "text": "or read the API reference for {{< api-reference page=\"core/secret-v1\" >}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "api-reference",
+            "syntax": "angle",
+            "raw": "{{< api-reference page=\"core/secret-v1\" >}}"
+          }
+        ],
+        "start_line": 250,
+        "end_line": 250
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [using a private registry](/docs/concepts/containers/images/#using-a-private-registry).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 251,
+        "end_line": 251
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [adding image pull secrets to a service account](/docs/tasks/configure-pod-container/configure-service-account/#add-imagepullsecrets-to-a-service-account).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 252,
+        "end_line": 252
+      },
+      {
+        "type": "list_item",
+        "text": "See [kubectl create secret docker-registry](/docs/reference/generated/kubectl/kubectl-commands/#-em-secret-docker-registry-em-).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 253,
+        "end_line": 253
+      },
+      {
+        "type": "list_item",
+        "text": "See the `imagePullSecrets` field within the [container definitions](/docs/reference/kubernetes-api/workload-resources/pod-v1/#containers) of a Pod",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 254,
+        "end_line": 254
+      }
+    ]
+  }
+}

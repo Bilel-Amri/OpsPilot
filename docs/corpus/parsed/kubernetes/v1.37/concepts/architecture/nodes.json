@@ -1,0 +1,1106 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-architecture-nodes",
+  "topic": "nodes",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/architecture/nodes.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/architecture/nodes.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/architecture/nodes.md",
+  "git_blob_sha": "5a6046856d73718146ff8c884eaf3b0dc1d43ba2",
+  "size_bytes": 14884,
+  "retrieved_at_utc": "2026-11-20T21:57:02+00:00",
+  "sha256": "a30bae59d3269ce8a42a85fd89b3e57d0595656660e18eccec90b6e7873be5ac",
+  "front_matter": {
+    "reviewers": [
+      "caesarxuchao",
+      "dchen1107"
+    ],
+    "title": "Nodes",
+    "api_metadata": [
+      {
+        "apiVersion": "v1",
+        "kind": "Node"
+      }
+    ],
+    "content_type": "concept",
+    "weight": 10
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 11
+  },
+  "title": "Nodes",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Management",
+        "raw_text": "Management",
+        "heading_path": [
+          "Management"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "level": 3,
+        "text": "Node name uniqueness",
+        "raw_text": "Node name uniqueness",
+        "heading_path": [
+          "Management",
+          "Node name uniqueness"
+        ],
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "level": 3,
+        "text": "Self-registration of Nodes",
+        "raw_text": "Self-registration of Nodes",
+        "heading_path": [
+          "Management",
+          "Self-registration of Nodes"
+        ],
+        "start_line": 85,
+        "end_line": 85
+      },
+      {
+        "level": 3,
+        "text": "Manual Node administration",
+        "raw_text": "Manual Node administration",
+        "heading_path": [
+          "Management",
+          "Manual Node administration"
+        ],
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "level": 2,
+        "text": "Node status",
+        "raw_text": "Node status",
+        "heading_path": [
+          "Node status"
+        ],
+        "start_line": 171,
+        "end_line": 171
+      },
+      {
+        "level": 2,
+        "text": "Node heartbeats",
+        "raw_text": "Node heartbeats",
+        "heading_path": [
+          "Node heartbeats"
+        ],
+        "start_line": 188,
+        "end_line": 188
+      },
+      {
+        "level": 2,
+        "text": "Node controller",
+        "raw_text": "Node controller",
+        "heading_path": [
+          "Node controller"
+        ],
+        "start_line": 201,
+        "end_line": 201
+      },
+      {
+        "level": 3,
+        "text": "Rate limits on eviction",
+        "raw_text": "Rate limits on eviction",
+        "heading_path": [
+          "Node controller",
+          "Rate limits on eviction"
+        ],
+        "start_line": 231,
+        "end_line": 231
+      },
+      {
+        "level": 2,
+        "text": "Resource capacity tracking",
+        "raw_text": "Resource capacity tracking {#node-capacity}",
+        "heading_path": [
+          "Resource capacity tracking"
+        ],
+        "anchor_id": "node-capacity",
+        "start_line": 269,
+        "end_line": 269
+      },
+      {
+        "level": 2,
+        "text": "Node topology",
+        "raw_text": "Node topology",
+        "heading_path": [
+          "Node topology"
+        ],
+        "start_line": 289,
+        "end_line": 289
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 299,
+        "end_line": 299
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes runs your {{< glossary_tooltip text=\"workload\" term_id=\"workload\" >}}\nby placing {{< glossary_tooltip text=\"containers\" term_id=\"container\" >}} into Pods to run on _Nodes_.\nA node may be a virtual or physical machine, depending on the cluster. Each node\nis managed by the\n{{< glossary_tooltip text=\"control plane\" term_id=\"control-plane\" >}}\nand contains the services necessary to run\n{{< glossary_tooltip text=\"Pods\" term_id=\"pod\" >}}.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"workload\" term_id=\"workload\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"containers\" term_id=\"container\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"control plane\" term_id=\"control-plane\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Pods\" term_id=\"pod\" >}}"
+          }
+        ],
+        "start_line": 15,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "Typically you have several nodes in a cluster; in a learning or resource-limited\nenvironment, you might have only one node.",
+        "heading_path": [],
+        "start_line": 23,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "The [components](/docs/concepts/architecture/#node-components) on a node include the\n{{< glossary_tooltip text=\"kubelet\" term_id=\"kubelet\" >}}, a\n{{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}}, and the\n{{< glossary_tooltip text=\"kube-proxy\" term_id=\"kube-proxy\" >}}.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"kubelet\" term_id=\"kubelet\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"kube-proxy\" term_id=\"kube-proxy\" >}}"
+          }
+        ],
+        "start_line": 26,
+        "end_line": 29
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "paragraph",
+        "text": "There are two main ways to have Nodes added to the\n{{< glossary_tooltip text=\"API server\" term_id=\"kube-apiserver\" >}}:",
+        "heading_path": [
+          "Management"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"API server\" term_id=\"kube-apiserver\" >}}"
+          }
+        ],
+        "start_line": 35,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "The kubelet on a node self-registers to the control plane",
+        "heading_path": [
+          "Management"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "You (or another human user) manually add a Node object",
+        "heading_path": [
+          "Management"
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "After you create a Node {{< glossary_tooltip text=\"object\" term_id=\"object\" >}},\nor the kubelet on a node self-registers, the control plane checks whether the new Node object\nis valid. For example, if you try to create a Node from the following JSON manifest:",
+        "heading_path": [
+          "Management"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"object\" term_id=\"object\" >}}"
+          }
+        ],
+        "start_line": 41,
+        "end_line": 43
+      },
+      {
+        "type": "code_block",
+        "text": "{\n  \"kind\": \"Node\",\n  \"apiVersion\": \"v1\",\n  \"metadata\": {\n    \"name\": \"10.240.79.157\",\n    \"labels\": {\n      \"name\": \"my-first-k8s-node\"\n    }\n  }\n}\n",
+        "heading_path": [
+          "Management"
+        ],
+        "info": "json",
+        "language": "json",
+        "start_line": 45,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes creates a Node object internally (the representation). Kubernetes checks\nthat a kubelet has registered to the API server that matches the `metadata.name`\nfield of the Node. If the node is healthy (i.e. all necessary services are running),\nthen it is eligible to run a Pod. Otherwise, that node is ignored for any cluster activity\nuntil it becomes healthy.",
+        "heading_path": [
+          "Management"
+        ],
+        "start_line": 58,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nKubernetes keeps the object for the invalid Node and continues checking to see whether\nit becomes healthy.",
+        "heading_path": [
+          "Management"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 64,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "You, or a {{< glossary_tooltip term_id=\"controller\" text=\"controller\">}}, must explicitly\ndelete the Node object to stop that health checking.\n{{< /note >}}",
+        "heading_path": [
+          "Management"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"controller\" text=\"controller\">}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 68,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "The name of a Node object must be a valid\n[DNS subdomain name](/docs/concepts/overview/working-with-objects/names#dns-subdomain-names).",
+        "heading_path": [
+          "Management"
+        ],
+        "start_line": 72,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "The [name](/docs/concepts/overview/working-with-objects/names#names) identifies a Node. Two Nodes\ncannot have the same name at the same time. Kubernetes also assumes that a resource with the same\nname is the same object. In the case of a Node, it is implicitly assumed that an instance using the\nsame name will have the same state (e.g. network settings, root disk contents) and attributes like\nnode labels. This may lead to inconsistencies if an instance was modified without changing its name.\nIf the Node needs to be replaced or updated significantly, the existing Node object needs to be\nremoved from API server first and re-added after the update.",
+        "heading_path": [
+          "Management",
+          "Node name uniqueness"
+        ],
+        "start_line": 77,
+        "end_line": 83
+      },
+      {
+        "type": "paragraph",
+        "text": "When the kubelet flag `--register-node` is true (the default), the kubelet will attempt to\nregister itself with the API server. This is the preferred pattern, used by most distros.",
+        "heading_path": [
+          "Management",
+          "Self-registration of Nodes"
+        ],
+        "start_line": 87,
+        "end_line": 88
+      },
+      {
+        "type": "paragraph",
+        "text": "For self-registration, the kubelet is started with the following options:",
+        "heading_path": [
+          "Management",
+          "Self-registration of Nodes"
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "type": "list_item",
+        "text": "`--kubeconfig` - Path to credentials to authenticate itself to the API server.",
+        "heading_path": [
+          "Management",
+          "Self-registration of Nodes"
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "type": "list_item",
+        "text": "`--cloud-provider` - How to talk to a {{< glossary_tooltip text=\"cloud provider\" term_id=\"cloud-provider\" >}}\nto read metadata about itself.",
+        "heading_path": [
+          "Management",
+          "Self-registration of Nodes"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"cloud provider\" term_id=\"cloud-provider\" >}}"
+          }
+        ],
+        "start_line": 93,
+        "end_line": 94
+      },
+      {
+        "type": "list_item",
+        "text": "`--register-node` - Automatically register with the API server.",
+        "heading_path": [
+          "Management",
+          "Self-registration of Nodes"
+        ],
+        "start_line": 95,
+        "end_line": 95
+      },
+      {
+        "type": "list_item",
+        "text": "`--register-with-taints` - Register the node with the given list of\n{{< glossary_tooltip text=\"taints\" term_id=\"taint\" >}} (comma separated `<key>=<value>:<effect>`).",
+        "heading_path": [
+          "Management",
+          "Self-registration of Nodes"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"taints\" term_id=\"taint\" >}}"
+          }
+        ],
+        "start_line": 96,
+        "end_line": 97
+      },
+      {
+        "type": "list_item",
+        "text": "No-op if `register-node` is false.",
+        "heading_path": [
+          "Management",
+          "Self-registration of Nodes"
+        ],
+        "start_line": 99,
+        "end_line": 99
+      },
+      {
+        "type": "list_item",
+        "text": "`--node-ip` - Optional comma-separated list of the IP addresses for the node.\nYou can only specify a single address for each address family.\nFor example, in a single-stack IPv4 cluster, you set this value to be the IPv4 address that the\nkubelet should use for the node.\nSee [configure IPv4/IPv6 dual stack](/docs/concepts/services-networking/dual-stack/#configure-ipv4-ipv6-dual-stack)\nfor details of running a dual-stack cluster.",
+        "heading_path": [
+          "Management",
+          "Self-registration of Nodes"
+        ],
+        "start_line": 100,
+        "end_line": 105
+      },
+      {
+        "type": "list_item",
+        "text": "If you don't provide this argument, the kubelet uses the node's default IPv4 address, if any;\nif the node has no IPv4 addresses then the kubelet uses the node's default IPv6 address.",
+        "heading_path": [
+          "Management",
+          "Self-registration of Nodes"
+        ],
+        "start_line": 107,
+        "end_line": 108
+      },
+      {
+        "type": "list_item",
+        "text": "`--node-labels` - {{< glossary_tooltip text=\"Labels\" term_id=\"label\" >}} to add when registering the node\nin the cluster (see label restrictions enforced by the\n[NodeRestriction admission plugin](/docs/reference/access-authn-authz/admission-controllers/#noderestriction)).",
+        "heading_path": [
+          "Management",
+          "Self-registration of Nodes"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Labels\" term_id=\"label\" >}}"
+          }
+        ],
+        "start_line": 109,
+        "end_line": 111
+      },
+      {
+        "type": "list_item",
+        "text": "`--node-status-update-frequency` - Specifies how often kubelet posts its node status to the API server.",
+        "heading_path": [
+          "Management",
+          "Self-registration of Nodes"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "type": "paragraph",
+        "text": "When the [Node authorization mode](/docs/reference/access-authn-authz/node/) and\n[NodeRestriction admission plugin](/docs/reference/access-authn-authz/admission-controllers/#noderestriction)\nare enabled, kubelets are only authorized to create/modify their own Node resource.",
+        "heading_path": [
+          "Management",
+          "Self-registration of Nodes"
+        ],
+        "start_line": 114,
+        "end_line": 116
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nAs mentioned in the [Node name uniqueness](#node-name-uniqueness) section,\nwhen Node configuration needs to be updated, it is a good practice to re-register\nthe node with the API server. For example, if the kubelet is being restarted with\na new set of `--node-labels`, but the same Node name is used, the change will\nnot take effect, as labels are only set (or modified) upon Node registration with the API server.",
+        "heading_path": [
+          "Management",
+          "Self-registration of Nodes"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 118,
+        "end_line": 123
+      },
+      {
+        "type": "paragraph",
+        "text": "Pods already scheduled on the Node may misbehave or cause issues if the Node\nconfiguration will be changed on kubelet restart. For example, an already running\nPod may be tainted against the new labels assigned to the Node, while other\nPods, that are incompatible with that Pod will be scheduled based on this new\nlabel. Node re-registration ensures all Pods will be drained and properly\nre-scheduled.\n{{< /note >}}",
+        "heading_path": [
+          "Management",
+          "Self-registration of Nodes"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 125,
+        "end_line": 131
+      },
+      {
+        "type": "paragraph",
+        "text": "You can create and modify Node objects using\n{{< glossary_tooltip text=\"kubectl\" term_id=\"kubectl\" >}}.",
+        "heading_path": [
+          "Management",
+          "Manual Node administration"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"kubectl\" term_id=\"kubectl\" >}}"
+          }
+        ],
+        "start_line": 135,
+        "end_line": 136
+      },
+      {
+        "type": "paragraph",
+        "text": "When you want to create Node objects manually, set the kubelet flag `--register-node=false`.",
+        "heading_path": [
+          "Management",
+          "Manual Node administration"
+        ],
+        "start_line": 138,
+        "end_line": 138
+      },
+      {
+        "type": "paragraph",
+        "text": "You can modify Node objects regardless of the setting of `--register-node`.\nFor example, you can set labels on an existing Node or mark it unschedulable.",
+        "heading_path": [
+          "Management",
+          "Manual Node administration"
+        ],
+        "start_line": 140,
+        "end_line": 141
+      },
+      {
+        "type": "paragraph",
+        "text": "You can set optional node role(s) for nodes by adding one or more `node-role.kubernetes.io/<role>: <role>` labels to the node where characters of `<role>` \nare limited by the [syntax](/docs/concepts/overview/working-with-objects/labels/#syntax-and-character-set) rules for labels.",
+        "heading_path": [
+          "Management",
+          "Manual Node administration"
+        ],
+        "start_line": 143,
+        "end_line": 144
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes ignores the label value for node roles; by convention, you can set it to the same string you used for the node role in the label key.",
+        "heading_path": [
+          "Management",
+          "Manual Node administration"
+        ],
+        "start_line": 146,
+        "end_line": 146
+      },
+      {
+        "type": "paragraph",
+        "text": "You can use labels on Nodes in conjunction with node selectors on Pods to control\nscheduling. For example, you can constrain a Pod to only be eligible to run on\na subset of the available nodes.",
+        "heading_path": [
+          "Management",
+          "Manual Node administration"
+        ],
+        "start_line": 148,
+        "end_line": 150
+      },
+      {
+        "type": "paragraph",
+        "text": "Marking a node as unschedulable prevents the scheduler from placing new pods onto\nthat Node but does not affect existing Pods on the Node. This is useful as a\npreparatory step before a node reboot or other maintenance.",
+        "heading_path": [
+          "Management",
+          "Manual Node administration"
+        ],
+        "start_line": 152,
+        "end_line": 154
+      },
+      {
+        "type": "paragraph",
+        "text": "To mark a Node unschedulable, run:",
+        "heading_path": [
+          "Management",
+          "Manual Node administration"
+        ],
+        "start_line": 156,
+        "end_line": 156
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl cordon $NODENAME\n",
+        "heading_path": [
+          "Management",
+          "Manual Node administration"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 158,
+        "end_line": 160
+      },
+      {
+        "type": "paragraph",
+        "text": "See [Safely Drain a Node](/docs/tasks/administer-cluster/safely-drain-node/)\nfor more details.",
+        "heading_path": [
+          "Management",
+          "Manual Node administration"
+        ],
+        "start_line": 162,
+        "end_line": 163
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nPods that are part of a {{< glossary_tooltip term_id=\"daemonset\" >}} tolerate\nbeing run on an unschedulable Node. DaemonSets typically provide node-local services\nthat should run on the Node even if it is being drained of workload applications.\n{{< /note >}}",
+        "heading_path": [
+          "Management",
+          "Manual Node administration"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"daemonset\" >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 165,
+        "end_line": 169
+      },
+      {
+        "type": "paragraph",
+        "text": "A Node's status contains the following information:",
+        "heading_path": [
+          "Node status"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "list_item",
+        "text": "[Addresses](/docs/reference/node/node-status/#addresses)",
+        "heading_path": [
+          "Node status"
+        ],
+        "start_line": 175,
+        "end_line": 175
+      },
+      {
+        "type": "list_item",
+        "text": "[Conditions](/docs/reference/node/node-status/#condition)",
+        "heading_path": [
+          "Node status"
+        ],
+        "start_line": 176,
+        "end_line": 176
+      },
+      {
+        "type": "list_item",
+        "text": "[Capacity and Allocatable](/docs/reference/node/node-status/#capacity)",
+        "heading_path": [
+          "Node status"
+        ],
+        "start_line": 177,
+        "end_line": 177
+      },
+      {
+        "type": "list_item",
+        "text": "[Info](/docs/reference/node/node-status/#info)",
+        "heading_path": [
+          "Node status"
+        ],
+        "start_line": 178,
+        "end_line": 178
+      },
+      {
+        "type": "paragraph",
+        "text": "You can use `kubectl` to view a Node's status and other details:",
+        "heading_path": [
+          "Node status"
+        ],
+        "start_line": 180,
+        "end_line": 180
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe node <insert-node-name-here>\n",
+        "heading_path": [
+          "Node status"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 182,
+        "end_line": 184
+      },
+      {
+        "type": "paragraph",
+        "text": "See [Node Status](/docs/reference/node/node-status/) for more details.",
+        "heading_path": [
+          "Node status"
+        ],
+        "start_line": 186,
+        "end_line": 186
+      },
+      {
+        "type": "paragraph",
+        "text": "Heartbeats, sent by Kubernetes nodes, help your cluster determine the\navailability of each node, and to take action when failures are detected.",
+        "heading_path": [
+          "Node heartbeats"
+        ],
+        "start_line": 190,
+        "end_line": 191
+      },
+      {
+        "type": "paragraph",
+        "text": "For nodes there are two forms of heartbeats:",
+        "heading_path": [
+          "Node heartbeats"
+        ],
+        "start_line": 193,
+        "end_line": 193
+      },
+      {
+        "type": "list_item",
+        "text": "Updates to the [`.status`](/docs/reference/node/node-status/) of a Node.",
+        "heading_path": [
+          "Node heartbeats"
+        ],
+        "start_line": 195,
+        "end_line": 195
+      },
+      {
+        "type": "list_item",
+        "text": "[Lease](/docs/concepts/architecture/leases/) objects\nwithin the `kube-node-lease`\n{{< glossary_tooltip term_id=\"namespace\" text=\"namespace\">}}.\nEach Node has an associated Lease object.",
+        "heading_path": [
+          "Node heartbeats"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"namespace\" text=\"namespace\">}}"
+          }
+        ],
+        "start_line": 196,
+        "end_line": 199
+      },
+      {
+        "type": "paragraph",
+        "text": "The node {{< glossary_tooltip text=\"controller\" term_id=\"controller\" >}} is a\nKubernetes control plane component that manages various aspects of nodes.",
+        "heading_path": [
+          "Node controller"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"controller\" term_id=\"controller\" >}}"
+          }
+        ],
+        "start_line": 203,
+        "end_line": 204
+      },
+      {
+        "type": "paragraph",
+        "text": "The node controller has multiple roles in a node's life. The first is assigning a\nCIDR block to the node when it is registered (if CIDR assignment is turned on).",
+        "heading_path": [
+          "Node controller"
+        ],
+        "start_line": 206,
+        "end_line": 207
+      },
+      {
+        "type": "paragraph",
+        "text": "The second is keeping the node controller's internal list of nodes up to date with\nthe cloud provider's list of available machines. When running in a cloud\nenvironment and whenever a node is unhealthy, the node controller asks the cloud\nprovider if the VM for that node is still available. If not, the node\ncontroller deletes the node from its list of nodes.",
+        "heading_path": [
+          "Node controller"
+        ],
+        "start_line": 209,
+        "end_line": 213
+      },
+      {
+        "type": "paragraph",
+        "text": "The third is monitoring the nodes' health. The node controller is\nresponsible for:",
+        "heading_path": [
+          "Node controller"
+        ],
+        "start_line": 215,
+        "end_line": 216
+      },
+      {
+        "type": "list_item",
+        "text": "In the case that a node becomes unreachable, updating the `Ready` condition\nin the Node's `.status` field. In this case the node controller sets the\n`Ready` condition to `Unknown`.",
+        "heading_path": [
+          "Node controller"
+        ],
+        "start_line": 218,
+        "end_line": 220
+      },
+      {
+        "type": "list_item",
+        "text": "If a node remains unreachable: triggering\n[API-initiated eviction](/docs/concepts/scheduling-eviction/api-eviction/)\nfor all of the Pods on the unreachable node. By default, the node controller\nwaits 5 minutes between marking the node as `Unknown` and submitting\nthe first eviction request.",
+        "heading_path": [
+          "Node controller"
+        ],
+        "start_line": 221,
+        "end_line": 225
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, the node controller checks the state of each node every 5 seconds.\nThis period can be configured using the `--node-monitor-period` flag on the\n`kube-controller-manager` component.",
+        "heading_path": [
+          "Node controller"
+        ],
+        "start_line": 227,
+        "end_line": 229
+      },
+      {
+        "type": "paragraph",
+        "text": "In most cases, the node controller limits the eviction rate to\n`--node-eviction-rate` (default 0.1) per second, meaning it won't evict pods\nfrom more than 1 node per 10 seconds.",
+        "heading_path": [
+          "Node controller",
+          "Rate limits on eviction"
+        ],
+        "start_line": 233,
+        "end_line": 235
+      },
+      {
+        "type": "paragraph",
+        "text": "The node eviction behavior changes when a node in a given availability zone\nbecomes unhealthy. The node controller checks what percentage of nodes in the zone\nare unhealthy (the `Ready` condition is `Unknown` or `False`) at the same time:",
+        "heading_path": [
+          "Node controller",
+          "Rate limits on eviction"
+        ],
+        "start_line": 237,
+        "end_line": 239
+      },
+      {
+        "type": "list_item",
+        "text": "If the fraction of unhealthy nodes is at least `--unhealthy-zone-threshold`\n(default 0.55), then the eviction rate is reduced.",
+        "heading_path": [
+          "Node controller",
+          "Rate limits on eviction"
+        ],
+        "start_line": 241,
+        "end_line": 242
+      },
+      {
+        "type": "list_item",
+        "text": "If the cluster is small (i.e. has less than or equal to\n`--large-cluster-size-threshold` nodes - default 50), then evictions are stopped.",
+        "heading_path": [
+          "Node controller",
+          "Rate limits on eviction"
+        ],
+        "start_line": 243,
+        "end_line": 244
+      },
+      {
+        "type": "list_item",
+        "text": "Otherwise, the eviction rate is reduced to `--secondary-node-eviction-rate`\n(default 0.01) per second.",
+        "heading_path": [
+          "Node controller",
+          "Rate limits on eviction"
+        ],
+        "start_line": 245,
+        "end_line": 246
+      },
+      {
+        "type": "paragraph",
+        "text": "The reason these policies are implemented per availability zone is because one\navailability zone might become partitioned from the control plane while the others remain\nconnected. If your cluster does not span multiple cloud provider availability zones,\nthen the eviction mechanism does not take per-zone unavailability into account.",
+        "heading_path": [
+          "Node controller",
+          "Rate limits on eviction"
+        ],
+        "start_line": 248,
+        "end_line": 251
+      },
+      {
+        "type": "paragraph",
+        "text": "A key reason for spreading your nodes across availability zones is so that the\nworkload can be shifted to healthy zones when one entire zone goes down.\nTherefore, if all nodes in a zone are unhealthy, then the node controller evicts at\nthe normal rate of `--node-eviction-rate`. The corner case is when all zones are\ncompletely unhealthy (none of the nodes in the cluster are healthy). In such a\ncase, the node controller assumes that there is some problem with connectivity\nbetween the control plane and the nodes, and doesn't perform any evictions.\n(If there has been an outage and some nodes reappear, the node controller does\nevict pods from the remaining nodes that are unhealthy or unreachable).",
+        "heading_path": [
+          "Node controller",
+          "Rate limits on eviction"
+        ],
+        "start_line": 253,
+        "end_line": 261
+      },
+      {
+        "type": "paragraph",
+        "text": "The node controller is also responsible for evicting pods running on nodes with\n`NoExecute` taints, unless those pods tolerate that taint.\nThe node controller also adds {{< glossary_tooltip text=\"taints\" term_id=\"taint\" >}}\ncorresponding to node problems like node unreachable or not ready. This means\nthat the scheduler won't place Pods onto unhealthy nodes.",
+        "heading_path": [
+          "Node controller",
+          "Rate limits on eviction"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"taints\" term_id=\"taint\" >}}"
+          }
+        ],
+        "start_line": 263,
+        "end_line": 267
+      },
+      {
+        "type": "paragraph",
+        "text": "Node objects track information about the Node's resource capacity: for example, the amount\nof memory available and the number of CPUs.\nNodes that [self register](#self-registration-of-nodes) report their capacity during\nregistration. If you [manually](#manual-node-administration) add a Node, then\nyou need to set the node's capacity information when you add it.",
+        "heading_path": [
+          "Resource capacity tracking"
+        ],
+        "start_line": 271,
+        "end_line": 275
+      },
+      {
+        "type": "paragraph",
+        "text": "The Kubernetes {{< glossary_tooltip text=\"scheduler\" term_id=\"kube-scheduler\" >}} ensures that\nthere are enough resources for all the Pods on a Node. The scheduler checks that the sum\nof the requests of containers on the node is no greater than the node's capacity.\nThat sum of requests includes all containers managed by the kubelet, but excludes any\ncontainers started directly by the container runtime, and also excludes any\nprocesses running outside of the kubelet's control.",
+        "heading_path": [
+          "Resource capacity tracking"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"scheduler\" term_id=\"kube-scheduler\" >}}"
+          }
+        ],
+        "start_line": 277,
+        "end_line": 282
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIf you want to explicitly reserve resources for non-Pod processes, see\n[reserve resources for system daemons](/docs/tasks/administer-cluster/reserve-compute-resources/#system-reserved).\n{{< /note >}}",
+        "heading_path": [
+          "Resource capacity tracking"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 284,
+        "end_line": 287
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"TopologyManager\" >}}",
+        "heading_path": [
+          "Node topology"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"TopologyManager\" >}}"
+          }
+        ],
+        "start_line": 291,
+        "end_line": 291
+      },
+      {
+        "type": "paragraph",
+        "text": "If you have enabled the `TopologyManager`\n[feature gate](/docs/reference/command-line-tools-reference/feature-gates/), then\nthe kubelet can use topology hints when making resource assignment decisions.\nSee [Control Topology Management Policies on a Node](/docs/tasks/administer-cluster/topology-manager/)\nfor more information.",
+        "heading_path": [
+          "Node topology"
+        ],
+        "start_line": 293,
+        "end_line": 297
+      },
+      {
+        "type": "paragraph",
+        "text": "Learn more about the following:",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 301,
+        "end_line": 301
+      },
+      {
+        "type": "list_item",
+        "text": "[Components](/docs/concepts/architecture/#node-components) that make up a node.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 303,
+        "end_line": 303
+      },
+      {
+        "type": "list_item",
+        "text": "[API definition for Node](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#node-v1-core).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 304,
+        "end_line": 304
+      },
+      {
+        "type": "list_item",
+        "text": "[Node](https://git.k8s.io/design-proposals-archive/architecture/architecture.md#the-kubernetes-node)\nsection of the architecture design document.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 305,
+        "end_line": 306
+      },
+      {
+        "type": "list_item",
+        "text": "[Graceful/non-graceful node shutdown](/docs/concepts/cluster-administration/node-shutdown/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 307,
+        "end_line": 307
+      },
+      {
+        "type": "list_item",
+        "text": "[Node autoscaling](/docs/concepts/cluster-administration/node-autoscaling/) to\nmanage the number and size of nodes in your cluster.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 308,
+        "end_line": 309
+      },
+      {
+        "type": "list_item",
+        "text": "[Taints and Tolerations](/docs/concepts/scheduling-eviction/taint-and-toleration/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 310,
+        "end_line": 310
+      },
+      {
+        "type": "list_item",
+        "text": "[Node Resource Managers](/docs/concepts/policy/node-resource-managers/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 311,
+        "end_line": 311
+      },
+      {
+        "type": "list_item",
+        "text": "[Resource Management for Windows nodes](/docs/concepts/configuration/windows-resource-management/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 312,
+        "end_line": 312
+      }
+    ]
+  }
+}

@@ -1,0 +1,774 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-services-networking-gateway",
+  "topic": "gateway",
+  "domain_ids": [
+    "networking-and-services"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/services-networking/gateway.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/services-networking/gateway.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/services-networking/gateway.md",
+  "git_blob_sha": "5948d74a083200fdcd50cb58a5f4a02549b7b5ae",
+  "size_bytes": 12288,
+  "retrieved_at_utc": "2026-11-20T21:57:43+00:00",
+  "sha256": "7b79c969d0183ae9803da29c2bafa223a2486370a5dd39a8bfe6f526be7b1287",
+  "front_matter": {
+    "title": "Gateway API",
+    "content_type": "concept",
+    "description": "Gateway API is a family of API kinds that provide dynamic infrastructure provisioning and advanced traffic routing.",
+    "weight": 55
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 8
+  },
+  "title": "Gateway API",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Design principles",
+        "raw_text": "Design principles",
+        "heading_path": [
+          "Design principles"
+        ],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "level": 2,
+        "text": "Resource model",
+        "raw_text": "Resource model",
+        "heading_path": [
+          "Resource model"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "level": 3,
+        "text": "GatewayClass",
+        "raw_text": "GatewayClass {#api-kind-gateway-class}",
+        "heading_path": [
+          "Resource model",
+          "GatewayClass"
+        ],
+        "anchor_id": "api-kind-gateway-class",
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "level": 3,
+        "text": "Gateway",
+        "raw_text": "Gateway {#api-kind-gateway}",
+        "heading_path": [
+          "Resource model",
+          "Gateway"
+        ],
+        "anchor_id": "api-kind-gateway",
+        "start_line": 91,
+        "end_line": 91
+      },
+      {
+        "level": 3,
+        "text": "HTTPRoute",
+        "raw_text": "HTTPRoute {#api-kind-httproute}",
+        "heading_path": [
+          "Resource model",
+          "HTTPRoute"
+        ],
+        "anchor_id": "api-kind-httproute",
+        "start_line": 131,
+        "end_line": 131
+      },
+      {
+        "level": 3,
+        "text": "GRPCRoute",
+        "raw_text": "GRPCRoute {#api-kind-grpcroute}",
+        "heading_path": [
+          "Resource model",
+          "GRPCRoute"
+        ],
+        "anchor_id": "api-kind-grpcroute",
+        "start_line": 168,
+        "end_line": 168
+      },
+      {
+        "level": 2,
+        "text": "Request flow",
+        "raw_text": "Request flow",
+        "heading_path": [
+          "Request flow"
+        ],
+        "start_line": 230,
+        "end_line": 230
+      },
+      {
+        "level": 2,
+        "text": "Conformance",
+        "raw_text": "Conformance",
+        "heading_path": [
+          "Conformance"
+        ],
+        "start_line": 250,
+        "end_line": 250
+      },
+      {
+        "level": 2,
+        "text": "Migrating from Ingress",
+        "raw_text": "Migrating from Ingress",
+        "heading_path": [
+          "Migrating from Ingress"
+        ],
+        "start_line": 259,
+        "end_line": 259
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 268,
+        "end_line": 268
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "Make network services available by using an extensible, role-oriented, protocol-aware configuration\nmechanism. [Gateway API](https://gateway-api.sigs.k8s.io/) is an {{<glossary_tooltip text=\"add-on\" term_id=\"addons\">}}\ncontaining API [kinds](https://gateway-api.sigs.k8s.io/references/spec/) that provide dynamic infrastructure\nprovisioning and advanced traffic routing.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"add-on\" term_id=\"addons\">}}"
+          }
+        ],
+        "start_line": 12,
+        "end_line": 15
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "type": "paragraph",
+        "text": "The following principles shaped the design and architecture of Gateway API:",
+        "heading_path": [
+          "Design principles"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "list_item",
+        "text": "__Role-oriented:__ Gateway API kinds are modeled after organizational roles that are\nresponsible for managing Kubernetes service networking:",
+        "heading_path": [
+          "Design principles"
+        ],
+        "start_line": 23,
+        "end_line": 24
+      },
+      {
+        "type": "list_item",
+        "text": "__Infrastructure Provider:__ Manages infrastructure that allows multiple isolated clusters\nto serve multiple tenants, e.g. a cloud provider.",
+        "heading_path": [
+          "Design principles"
+        ],
+        "start_line": 25,
+        "end_line": 26
+      },
+      {
+        "type": "list_item",
+        "text": "__Cluster Operator:__ Manages clusters and is typically concerned with policies, network\naccess, application permissions, etc.",
+        "heading_path": [
+          "Design principles"
+        ],
+        "start_line": 27,
+        "end_line": 28
+      },
+      {
+        "type": "list_item",
+        "text": "__Application Developer:__ Manages an application running in a cluster and is typically\nconcerned with application-level configuration and [Service](/docs/concepts/services-networking/service/)\ncomposition.",
+        "heading_path": [
+          "Design principles"
+        ],
+        "start_line": 29,
+        "end_line": 31
+      },
+      {
+        "type": "list_item",
+        "text": "__Portable:__ Gateway API specifications are defined as [custom resources](/docs/concepts/extend-kubernetes/api-extension/custom-resources)\nand are supported by many [implementations](https://gateway-api.sigs.k8s.io/implementations/).",
+        "heading_path": [
+          "Design principles"
+        ],
+        "start_line": 32,
+        "end_line": 33
+      },
+      {
+        "type": "list_item",
+        "text": "__Expressive:__ Gateway API kinds support functionality for common traffic routing use cases\nsuch as header-based matching, traffic weighting, and others that were only possible in\n[Ingress](/docs/concepts/services-networking/ingress/) by using custom annotations.",
+        "heading_path": [
+          "Design principles"
+        ],
+        "start_line": 34,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "__Extensible:__ Gateway allows for custom resources to be linked at various layers of the API.\nThis makes granular customization possible at the appropriate places within the API structure.",
+        "heading_path": [
+          "Design principles"
+        ],
+        "start_line": 37,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "Gateway API has four stable API kinds:",
+        "heading_path": [
+          "Resource model"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "__GatewayClass:__ Defines a set of gateways with common configuration and managed by a controller\nthat implements the class.",
+        "heading_path": [
+          "Resource model"
+        ],
+        "start_line": 44,
+        "end_line": 45
+      },
+      {
+        "type": "list_item",
+        "text": "__Gateway:__ Defines an instance of traffic handling infrastructure, such as cloud load balancer.",
+        "heading_path": [
+          "Resource model"
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "type": "list_item",
+        "text": "__HTTPRoute:__ Defines HTTP-specific rules for mapping traffic from a Gateway listener to a\nrepresentation of backend network endpoints. These endpoints are often represented as a\n{{<glossary_tooltip text=\"Service\" term_id=\"service\">}}.",
+        "heading_path": [
+          "Resource model"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"Service\" term_id=\"service\">}}"
+          }
+        ],
+        "start_line": 49,
+        "end_line": 51
+      },
+      {
+        "type": "list_item",
+        "text": "__GRPCRoute:__ Defines gRPC-specific rules for mapping traffic from a Gateway listener to a\nrepresentation of backend network endpoints. These endpoints are often represented as a\n{{<glossary_tooltip text=\"Service\" term_id=\"service\">}}.",
+        "heading_path": [
+          "Resource model"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"Service\" term_id=\"service\">}}"
+          }
+        ],
+        "start_line": 53,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "Gateway API is organized into different API kinds that have interdependent relationships to support\nthe role-oriented nature of organizations. A Gateway object is associated with exactly one GatewayClass;\nthe GatewayClass describes the gateway controller responsible for managing Gateways of this class.\nOne or more route kinds such as HTTPRoute, are then associated to Gateways. A Gateway can filter the routes\nthat may be attached to its `listeners`, forming a bidirectional trust model with routes.",
+        "heading_path": [
+          "Resource model"
+        ],
+        "start_line": 57,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "The following figure illustrates the relationships of the three stable Gateway API kinds:",
+        "heading_path": [
+          "Resource model"
+        ],
+        "start_line": 63,
+        "end_line": 63
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< figure src=\"/docs/images/gateway-kind-relationships.svg\" alt=\"A figure illustrating the relationships of the three stable Gateway API kinds\" class=\"diagram-medium\" >}}",
+        "heading_path": [
+          "Resource model"
+        ],
+        "shortcodes": [
+          {
+            "name": "figure",
+            "syntax": "angle",
+            "raw": "{{< figure src=\"/docs/images/gateway-kind-relationships.svg\" alt=\"A figure illustrating the relationships of the three stable Gateway API kinds\" class=\"diagram-medium\" >}}"
+          }
+        ],
+        "start_line": 65,
+        "end_line": 65
+      },
+      {
+        "type": "paragraph",
+        "text": "Gateways can be implemented by different controllers, often with different configurations. A Gateway\nmust reference a GatewayClass that contains the name of the controller that implements the\nclass.",
+        "heading_path": [
+          "Resource model",
+          "GatewayClass"
+        ],
+        "start_line": 69,
+        "end_line": 71
+      },
+      {
+        "type": "paragraph",
+        "text": "A minimal GatewayClass example:",
+        "heading_path": [
+          "Resource model",
+          "GatewayClass"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: gateway.networking.k8s.io/v1\nkind: GatewayClass\nmetadata:\n  name: example-class\nspec:\n  controllerName: example.com/gateway-controller\n",
+        "heading_path": [
+          "Resource model",
+          "GatewayClass"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 75,
+        "end_line": 82
+      },
+      {
+        "type": "paragraph",
+        "text": "In this example, a controller that has implemented Gateway API is configured to manage GatewayClasses\nwith the controller name `example.com/gateway-controller`. Gateways of this class will be managed by\nthe implementation's controller.",
+        "heading_path": [
+          "Resource model",
+          "GatewayClass"
+        ],
+        "start_line": 84,
+        "end_line": 86
+      },
+      {
+        "type": "paragraph",
+        "text": "See the [GatewayClass](https://gateway-api.sigs.k8s.io/references/spec/#gateway.networking.k8s.io/v1.GatewayClass)\nreference for a full definition of this API kind.",
+        "heading_path": [
+          "Resource model",
+          "GatewayClass"
+        ],
+        "start_line": 88,
+        "end_line": 89
+      },
+      {
+        "type": "paragraph",
+        "text": "A Gateway describes an instance of traffic handling infrastructure. It defines a network endpoint\nthat can be used for processing traffic, i.e. filtering, balancing, splitting, etc. for backends\nsuch as a Service. For example, a Gateway may represent a cloud load balancer or an in-cluster proxy\nserver that is configured to accept HTTP traffic.",
+        "heading_path": [
+          "Resource model",
+          "Gateway"
+        ],
+        "start_line": 93,
+        "end_line": 96
+      },
+      {
+        "type": "paragraph",
+        "text": "A typical Gateway resource example:",
+        "heading_path": [
+          "Resource model",
+          "Gateway"
+        ],
+        "start_line": 98,
+        "end_line": 98
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: example-gateway\n  namespace: example-namespace\nspec:\n  gatewayClassName: example-class\n  listeners:\n  - name: http\n    protocol: HTTP\n    port: 80\n    hostname: \"www.example.com\"\n    allowedRoutes:\n      namespaces:\n        from: Same\n",
+        "heading_path": [
+          "Resource model",
+          "Gateway"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 100,
+        "end_line": 116
+      },
+      {
+        "type": "paragraph",
+        "text": "In this example, an instance of traffic handling infrastructure is programmed to listen for HTTP\ntraffic on port 80. Since the `addresses` field is unspecified, an address or hostname is assigned\nto the Gateway by the implementation's controller. This address is used as a network endpoint for\nprocessing traffic of backend network endpoints defined in routes.",
+        "heading_path": [
+          "Resource model",
+          "Gateway"
+        ],
+        "start_line": 118,
+        "end_line": 121
+      },
+      {
+        "type": "paragraph",
+        "text": "See the [Gateway](https://gateway-api.sigs.k8s.io/references/spec/#gateway.networking.k8s.io/v1.Gateway)\nreference for a full definition of this API kind. For guidance on configuring HTTPS/TLS listeners, see the\n[Gateway API TLS Guide](https://gateway-api.sigs.k8s.io/guides/tls/).",
+        "heading_path": [
+          "Resource model",
+          "Gateway"
+        ],
+        "start_line": 123,
+        "end_line": 125
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nBy default, a Gateway only accepts Routes from the same namespace. Cross-namespace Routes require configuring `allowedRoutes`.\n{{< /note >}}",
+        "heading_path": [
+          "Resource model",
+          "Gateway"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 127,
+        "end_line": 129
+      },
+      {
+        "type": "paragraph",
+        "text": "The HTTPRoute kind specifies routing behavior of HTTP requests from a Gateway listener to backend network\nendpoints. For a Service backend, an implementation may represent the backend network endpoint as a Service\nIP or the backing EndpointSlices of the Service. An HTTPRoute represents configuration that is applied to the\nunderlying Gateway implementation. For example, defining a new HTTPRoute may result in configuring additional\ntraffic routes in a cloud load balancer or in-cluster proxy server.",
+        "heading_path": [
+          "Resource model",
+          "HTTPRoute"
+        ],
+        "start_line": 133,
+        "end_line": 137
+      },
+      {
+        "type": "paragraph",
+        "text": "A typical HTTPRoute example:",
+        "heading_path": [
+          "Resource model",
+          "HTTPRoute"
+        ],
+        "start_line": 139,
+        "end_line": 139
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: gateway.networking.k8s.io/v1\nkind: HTTPRoute\nmetadata:\n  name: example-httproute\nspec:\n  parentRefs:\n  - name: example-gateway\n  hostnames:\n  - \"www.example.com\"\n  rules:\n  - matches:\n    - path:\n        type: PathPrefix\n        value: /login\n    backendRefs:\n    - name: example-svc\n      port: 8080\n",
+        "heading_path": [
+          "Resource model",
+          "HTTPRoute"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 141,
+        "end_line": 159
+      },
+      {
+        "type": "paragraph",
+        "text": "In this example, HTTP traffic from Gateway `example-gateway` with the Host: header set to `www.example.com`\nand the request path specified as `/login` will be routed to Service `example-svc` on port `8080`.",
+        "heading_path": [
+          "Resource model",
+          "HTTPRoute"
+        ],
+        "start_line": 161,
+        "end_line": 162
+      },
+      {
+        "type": "paragraph",
+        "text": "See the [HTTPRoute](https://gateway-api.sigs.k8s.io/references/spec/#gateway.networking.k8s.io/v1.HTTPRoute)\nreference for a full definition of this API kind.",
+        "heading_path": [
+          "Resource model",
+          "HTTPRoute"
+        ],
+        "start_line": 164,
+        "end_line": 165
+      },
+      {
+        "type": "paragraph",
+        "text": "The GRPCRoute kind specifies routing behavior of gRPC requests from a Gateway listener to backend network\nendpoints. For a Service backend, an implementation may represent the backend network endpoint as a Service\nIP or the backing EndpointSlices of the Service. A GRPCRoute represents configuration that is applied to the\nunderlying Gateway implementation. For example, defining a new GRPCRoute may result in configuring additional\ntraffic routes in a cloud load balancer or in-cluster proxy server.",
+        "heading_path": [
+          "Resource model",
+          "GRPCRoute"
+        ],
+        "start_line": 170,
+        "end_line": 174
+      },
+      {
+        "type": "paragraph",
+        "text": "Gateways supporting GRPCRoute are required to support HTTP/2 without an initial upgrade from HTTP/1,\nso gRPC traffic is guaranteed to flow properly.",
+        "heading_path": [
+          "Resource model",
+          "GRPCRoute"
+        ],
+        "start_line": 176,
+        "end_line": 177
+      },
+      {
+        "type": "paragraph",
+        "text": "A typical GRPCRoute example:",
+        "heading_path": [
+          "Resource model",
+          "GRPCRoute"
+        ],
+        "start_line": 179,
+        "end_line": 179
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: gateway.networking.k8s.io/v1\nkind: GRPCRoute\nmetadata:\n  name: example-grpcroute\nspec:\n  parentRefs:\n  - name: example-gateway\n  hostnames:\n  - \"svc.example.com\"\n  rules:\n  - backendRefs:\n    - name: example-svc\n      port: 50051\n",
+        "heading_path": [
+          "Resource model",
+          "GRPCRoute"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 181,
+        "end_line": 195
+      },
+      {
+        "type": "paragraph",
+        "text": "In this example, gRPC traffic from Gateway `example-gateway` with the host set to `svc.example.com`\nwill be directed to the service `example-svc` on port `50051` from the same namespace.",
+        "heading_path": [
+          "Resource model",
+          "GRPCRoute"
+        ],
+        "start_line": 197,
+        "end_line": 198
+      },
+      {
+        "type": "paragraph",
+        "text": "GRPCRoute allows matching specific gRPC services, as per the following example:",
+        "heading_path": [
+          "Resource model",
+          "GRPCRoute"
+        ],
+        "start_line": 200,
+        "end_line": 200
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: gateway.networking.k8s.io/v1\nkind: GRPCRoute\nmetadata:\n  name: example-grpcroute\nspec:\n  parentRefs:\n  - name: example-gateway\n  hostnames:\n  - \"svc.example.com\"\n  rules:\n  - matches:\n    - method:\n        service: com.example\n        method: Login\n    backendRefs:\n    - name: foo-svc\n      port: 50051\n",
+        "heading_path": [
+          "Resource model",
+          "GRPCRoute"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 202,
+        "end_line": 220
+      },
+      {
+        "type": "paragraph",
+        "text": "In this case, the GRPCRoute will match any traffic for svc.example.com and apply its routing rules\nto forward the traffic to the correct backend. Since there is only one match specified,only requests\nfor the com.example.User.Login method to svc.example.com will be forwarded.\nRPCs of any other method` will not be matched by this Route.",
+        "heading_path": [
+          "Resource model",
+          "GRPCRoute"
+        ],
+        "start_line": 222,
+        "end_line": 225
+      },
+      {
+        "type": "paragraph",
+        "text": "See the [GRPCRoute](https://gateway-api.sigs.k8s.io/references/spec/#grpcroute)\nreference for a full definition of this API kind.",
+        "heading_path": [
+          "Resource model",
+          "GRPCRoute"
+        ],
+        "start_line": 227,
+        "end_line": 228
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is a simple example of HTTP traffic being routed to a Service by using a Gateway and an HTTPRoute:",
+        "heading_path": [
+          "Request flow"
+        ],
+        "start_line": 232,
+        "end_line": 232
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< figure src=\"/docs/images/gateway-request-flow.svg\" alt=\"A diagram that provides an example of HTTP traffic being routed to a Service by using a Gateway and an HTTPRoute\" class=\"diagram-medium\" >}}",
+        "heading_path": [
+          "Request flow"
+        ],
+        "shortcodes": [
+          {
+            "name": "figure",
+            "syntax": "angle",
+            "raw": "{{< figure src=\"/docs/images/gateway-request-flow.svg\" alt=\"A diagram that provides an example of HTTP traffic being routed to a Service by using a Gateway and an HTTPRoute\" class=\"diagram-medium\" >}}"
+          }
+        ],
+        "start_line": 234,
+        "end_line": 234
+      },
+      {
+        "type": "paragraph",
+        "text": "In this example, the request flow for a Gateway implemented as a reverse proxy is:",
+        "heading_path": [
+          "Request flow"
+        ],
+        "start_line": 236,
+        "end_line": 236
+      },
+      {
+        "type": "list_item",
+        "text": "The client starts to prepare an HTTP request for the URL `http://www.example.com`",
+        "heading_path": [
+          "Request flow"
+        ],
+        "start_line": 238,
+        "end_line": 238
+      },
+      {
+        "type": "list_item",
+        "text": "The client's DNS resolver queries for the destination name and learns a mapping to\none or more IP addresses associated with the Gateway.",
+        "heading_path": [
+          "Request flow"
+        ],
+        "start_line": 239,
+        "end_line": 240
+      },
+      {
+        "type": "list_item",
+        "text": "The client sends a request to the Gateway IP address; the reverse proxy receives the HTTP\nrequest and uses the Host: header to match a configuration that was derived from the Gateway\nand attached HTTPRoute.",
+        "heading_path": [
+          "Request flow"
+        ],
+        "start_line": 241,
+        "end_line": 243
+      },
+      {
+        "type": "list_item",
+        "text": "Optionally, the reverse proxy can perform request header and/or path matching based\non match rules of the HTTPRoute.",
+        "heading_path": [
+          "Request flow"
+        ],
+        "start_line": 244,
+        "end_line": 245
+      },
+      {
+        "type": "list_item",
+        "text": "Optionally, the reverse proxy can modify the request; for example, to add or remove headers,\nbased on filter rules of the HTTPRoute.",
+        "heading_path": [
+          "Request flow"
+        ],
+        "start_line": 246,
+        "end_line": 247
+      },
+      {
+        "type": "list_item",
+        "text": "Lastly, the reverse proxy forwards the request to one or more backends.",
+        "heading_path": [
+          "Request flow"
+        ],
+        "start_line": 248,
+        "end_line": 248
+      },
+      {
+        "type": "paragraph",
+        "text": "Gateway API covers a broad set of features and is widely implemented. This combination requires\nclear conformance definitions and tests to ensure that the API provides a consistent experience\nwherever it is used.",
+        "heading_path": [
+          "Conformance"
+        ],
+        "start_line": 252,
+        "end_line": 254
+      },
+      {
+        "type": "paragraph",
+        "text": "See the [conformance](https://gateway-api.sigs.k8s.io/docs/concepts/conformance/) documentation to\nunderstand details such as release channels, support levels, and running conformance tests.",
+        "heading_path": [
+          "Conformance"
+        ],
+        "start_line": 256,
+        "end_line": 257
+      },
+      {
+        "type": "paragraph",
+        "text": "Gateway API is the successor to the [Ingress](/docs/concepts/services-networking/ingress/) API.\nHowever, it does not include the Ingress kind. As a result, a one-time conversion from your existing\nIngress resources to Gateway API resources is necessary.",
+        "heading_path": [
+          "Migrating from Ingress"
+        ],
+        "start_line": 261,
+        "end_line": 263
+      },
+      {
+        "type": "paragraph",
+        "text": "Refer to the [ingress migration](https://gateway-api.sigs.k8s.io/guides/getting-started/migrating-from-ingress)\nguide for details on migrating Ingress resources to Gateway API resources.",
+        "heading_path": [
+          "Migrating from Ingress"
+        ],
+        "start_line": 265,
+        "end_line": 266
+      },
+      {
+        "type": "paragraph",
+        "text": "Instead of Gateway API resources being natively implemented by Kubernetes, the specifications\nare defined as [Custom Resources](/docs/concepts/extend-kubernetes/api-extension/custom-resources/)\nsupported by a wide range of [implementations](https://gateway-api.sigs.k8s.io/implementations/).\n[Install](https://gateway-api.sigs.k8s.io/guides/#installing-gateway-api) the Gateway API CRDs or\nfollow the installation instructions of your selected implementation. After installing an\nimplementation, use the [Getting Started](https://gateway-api.sigs.k8s.io/guides/) guide to help\nyou quickly start working with Gateway API.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 270,
+        "end_line": 276
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nMake sure to review the documentation of your selected implementation to understand any caveats.\n{{< /note >}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 278,
+        "end_line": 280
+      },
+      {
+        "type": "paragraph",
+        "text": "Refer to the [API specification](https://gateway-api.sigs.k8s.io/reference/api-spec/main/spec/) for additional\ndetails of all Gateway API kinds.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 282,
+        "end_line": 283
+      }
+    ]
+  }
+}

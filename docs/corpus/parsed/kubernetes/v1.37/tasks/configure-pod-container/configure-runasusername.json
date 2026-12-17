@@ -1,0 +1,540 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-configure-pod-container-configure-runasusername",
+  "topic": "configure-runasusername",
+  "domain_ids": [
+    "configuration"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/configure-pod-container/configure-runasusername.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/configure-pod-container/configure-runasusername.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/configure-pod-container/configure-runasusername.md",
+  "git_blob_sha": "0b7de883b6e460dfd5239a36244bf71c24b74374",
+  "size_bytes": 5297,
+  "retrieved_at_utc": "2026-11-20T21:58:56+00:00",
+  "sha256": "52984862a222b8d9a6a6db93d8eb9e13df97855f8f7851c11bbc34125bb12557",
+  "front_matter": {
+    "title": "Configure RunAsUserName for Windows pods and containers",
+    "content_type": "task",
+    "weight": 40
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Configure RunAsUserName for Windows pods and containers",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "level": 2,
+        "text": "Set the Username for a Pod",
+        "raw_text": "Set the Username for a Pod",
+        "heading_path": [
+          "Set the Username for a Pod"
+        ],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "level": 2,
+        "text": "Set the Username for a Container",
+        "raw_text": "Set the Username for a Container",
+        "heading_path": [
+          "Set the Username for a Container"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "level": 2,
+        "text": "Windows Username limitations",
+        "raw_text": "Windows Username limitations",
+        "heading_path": [
+          "Windows Username limitations"
+        ],
+        "start_line": 104,
+        "end_line": 104
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.18\" state=\"stable\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.18\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to use the `runAsUserName` setting for Pods and containers that will run on Windows nodes. This is roughly equivalent of the Linux-specific `runAsUser` setting, allowing you to run applications in a container as a different username than the default.",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "You need to have a Kubernetes cluster and the kubectl command-line tool must be configured to communicate with your cluster. The cluster is expected to have Windows worker nodes where pods with containers running Windows workloads will get scheduled.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 18,
+        "end_line": 18
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "type": "paragraph",
+        "text": "To specify the username with which to execute the Pod's container processes, include the `securityContext` field ([PodSecurityContext](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#podsecuritycontext-v1-core)) in the Pod specification, and within it, the `windowsOptions` ([WindowsSecurityContextOptions](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#windowssecuritycontextoptions-v1-core)) field containing the `runAsUserName` field.",
+        "heading_path": [
+          "Set the Username for a Pod"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          },
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "The Windows security context options that you specify for a Pod apply to all Containers and init Containers in the Pod.",
+        "heading_path": [
+          "Set the Username for a Pod"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is a configuration file for a Windows Pod that has the `runAsUserName` field set:",
+        "heading_path": [
+          "Set the Username for a Pod"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"windows/run-as-username-pod.yaml\" %}}",
+        "heading_path": [
+          "Set the Username for a Pod"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"windows/run-as-username-pod.yaml\" %}}"
+          }
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "Set the Username for a Pod"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/windows/run-as-username-pod.yaml\n",
+        "heading_path": [
+          "Set the Username for a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 36,
+        "end_line": 38
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the Pod's Container is running:",
+        "heading_path": [
+          "Set the Username for a Pod"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod run-as-username-pod-demo\n",
+        "heading_path": [
+          "Set the Username for a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 42,
+        "end_line": 44
+      },
+      {
+        "type": "paragraph",
+        "text": "Get a shell to the running Container:",
+        "heading_path": [
+          "Set the Username for a Pod"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -it run-as-username-pod-demo -- powershell\n",
+        "heading_path": [
+          "Set the Username for a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 48,
+        "end_line": 50
+      },
+      {
+        "type": "paragraph",
+        "text": "Check that the shell is running user the correct username:",
+        "heading_path": [
+          "Set the Username for a Pod"
+        ],
+        "start_line": 52,
+        "end_line": 52
+      },
+      {
+        "type": "code_block",
+        "text": "echo $env:USERNAME\n",
+        "heading_path": [
+          "Set the Username for a Pod"
+        ],
+        "info": "powershell",
+        "language": "powershell",
+        "start_line": 54,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "The output should be:",
+        "heading_path": [
+          "Set the Username for a Pod"
+        ],
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "type": "code_block",
+        "text": "ContainerUser\n",
+        "heading_path": [
+          "Set the Username for a Pod"
+        ],
+        "info": "",
+        "start_line": 60,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "To specify the username with which to execute a Container's processes, include the `securityContext` field ([SecurityContext](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#securitycontext-v1-core)) in the Container manifest, and within it, the `windowsOptions` ([WindowsSecurityContextOptions](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#windowssecuritycontextoptions-v1-core)) field containing the `runAsUserName` field.",
+        "heading_path": [
+          "Set the Username for a Container"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          },
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "The Windows security context options that you specify for a Container apply only to that individual Container, and they override the settings made at the Pod level.",
+        "heading_path": [
+          "Set the Username for a Container"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is the configuration file for a Pod that has one Container, and the `runAsUserName` field is set at the Pod level and the Container level:",
+        "heading_path": [
+          "Set the Username for a Container"
+        ],
+        "start_line": 70,
+        "end_line": 70
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"windows/run-as-username-container.yaml\" %}}",
+        "heading_path": [
+          "Set the Username for a Container"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"windows/run-as-username-container.yaml\" %}}"
+          }
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "Set the Username for a Container"
+        ],
+        "start_line": 74,
+        "end_line": 74
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/windows/run-as-username-container.yaml\n",
+        "heading_path": [
+          "Set the Username for a Container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 76,
+        "end_line": 78
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the Pod's Container is running:",
+        "heading_path": [
+          "Set the Username for a Container"
+        ],
+        "start_line": 80,
+        "end_line": 80
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod run-as-username-container-demo\n",
+        "heading_path": [
+          "Set the Username for a Container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 82,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "Get a shell to the running Container:",
+        "heading_path": [
+          "Set the Username for a Container"
+        ],
+        "start_line": 86,
+        "end_line": 86
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl exec -it run-as-username-container-demo -- powershell\n",
+        "heading_path": [
+          "Set the Username for a Container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 88,
+        "end_line": 90
+      },
+      {
+        "type": "paragraph",
+        "text": "Check that the shell is running user the correct username (the one set at the Container level):",
+        "heading_path": [
+          "Set the Username for a Container"
+        ],
+        "start_line": 92,
+        "end_line": 92
+      },
+      {
+        "type": "code_block",
+        "text": "echo $env:USERNAME\n",
+        "heading_path": [
+          "Set the Username for a Container"
+        ],
+        "info": "powershell",
+        "language": "powershell",
+        "start_line": 94,
+        "end_line": 96
+      },
+      {
+        "type": "paragraph",
+        "text": "The output should be:",
+        "heading_path": [
+          "Set the Username for a Container"
+        ],
+        "start_line": 98,
+        "end_line": 98
+      },
+      {
+        "type": "code_block",
+        "text": "ContainerAdministrator\n",
+        "heading_path": [
+          "Set the Username for a Container"
+        ],
+        "info": "",
+        "start_line": 100,
+        "end_line": 102
+      },
+      {
+        "type": "paragraph",
+        "text": "In order to use this feature, the value set in the `runAsUserName` field must be a valid username. It must have the following format: `DOMAIN\\USER`, where `DOMAIN\\` is optional. Windows user names are case insensitive. Additionally, there are some restrictions regarding the `DOMAIN` and `USER`:",
+        "heading_path": [
+          "Windows Username limitations"
+        ],
+        "start_line": 106,
+        "end_line": 106
+      },
+      {
+        "type": "list_item",
+        "text": "The `runAsUserName` field cannot be empty, and it cannot contain control characters (ASCII values: `0x00-0x1F`, `0x7F`)",
+        "heading_path": [
+          "Windows Username limitations"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "type": "list_item",
+        "text": "The `DOMAIN` must be either a NetBios name, or a DNS name, each with their own restrictions:",
+        "heading_path": [
+          "Windows Username limitations"
+        ],
+        "start_line": 109,
+        "end_line": 109
+      },
+      {
+        "type": "list_item",
+        "text": "NetBios names: maximum 15 characters, cannot start with `.` (dot), and cannot contain the following characters: `\\ / : * ? \" < > |`",
+        "heading_path": [
+          "Windows Username limitations"
+        ],
+        "start_line": 110,
+        "end_line": 110
+      },
+      {
+        "type": "list_item",
+        "text": "DNS names: maximum 255 characters, contains only alphanumeric characters, dots, and dashes, and it cannot start or end with a `.` (dot) or `-` (dash).",
+        "heading_path": [
+          "Windows Username limitations"
+        ],
+        "start_line": 111,
+        "end_line": 111
+      },
+      {
+        "type": "list_item",
+        "text": "The `USER` must have at most 20 characters, it cannot contain *only* dots or spaces, and it cannot contain the following characters: `\" / \\ [ ] : ; | = , + * ? < > @`.",
+        "heading_path": [
+          "Windows Username limitations"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "type": "paragraph",
+        "text": "Examples of acceptable values for the `runAsUserName` field: `ContainerAdministrator`, `ContainerUser`, `NT AUTHORITY\\NETWORK SERVICE`, `NT AUTHORITY\\LOCAL SERVICE`.",
+        "heading_path": [
+          "Windows Username limitations"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "type": "paragraph",
+        "text": "For more information about these limitations, check [here](https://support.microsoft.com/en-us/help/909264/naming-conventions-in-active-directory-for-computers-domains-sites-and) and [here](https://docs.microsoft.com/en-us/powershell/module/microsoft.powershell.localaccounts/new-localuser?view=powershell-5.1).",
+        "heading_path": [
+          "Windows Username limitations"
+        ],
+        "start_line": 116,
+        "end_line": 116
+      },
+      {
+        "type": "list_item",
+        "text": "[Guide for scheduling Windows containers in Kubernetes](/docs/concepts/windows/user-guide/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 123,
+        "end_line": 123
+      },
+      {
+        "type": "list_item",
+        "text": "[Managing Workload Identity with Group Managed Service Accounts (GMSA)](/docs/concepts/windows/user-guide/#managing-workload-identity-with-group-managed-service-accounts)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure GMSA for Windows pods and containers](/docs/tasks/configure-pod-container/configure-gmsa/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 125,
+        "end_line": 125
+      }
+    ]
+  }
+}

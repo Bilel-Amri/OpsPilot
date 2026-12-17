@@ -1,0 +1,443 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-scheduling-eviction-gang-scheduling",
+  "topic": "gang-scheduling",
+  "domain_ids": [
+    "scheduling-and-resources"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/scheduling-eviction/gang-scheduling.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/scheduling-eviction/gang-scheduling.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/scheduling-eviction/gang-scheduling.md",
+  "git_blob_sha": "cbe5bb35edf1ea693ce5e253a044788b190b92ba",
+  "size_bytes": 6707,
+  "retrieved_at_utc": "2026-11-20T21:57:28+00:00",
+  "sha256": "525b28037c6be82f20bee0040650650c8c6286efd3291a2d07a33af683efe674",
+  "front_matter": {
+    "title": "Gang Scheduling",
+    "content_type": "concept",
+    "weight": 70
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Gang Scheduling",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "How it works",
+        "raw_text": "How it works",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "level": 2,
+        "text": "Hierarchical gang scheduling with CompositePodGroups",
+        "raw_text": "Hierarchical gang scheduling with CompositePodGroups",
+        "heading_path": [
+          "Hierarchical gang scheduling with CompositePodGroups"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "level": 3,
+        "text": "Hierarchical quorum",
+        "raw_text": "Hierarchical quorum",
+        "heading_path": [
+          "Hierarchical gang scheduling with CompositePodGroups",
+          "Hierarchical quorum"
+        ],
+        "start_line": 77,
+        "end_line": 77
+      },
+      {
+        "level": 3,
+        "text": "Placement feasibility",
+        "raw_text": "Placement feasibility",
+        "heading_path": [
+          "Hierarchical gang scheduling with CompositePodGroups",
+          "Placement feasibility"
+        ],
+        "start_line": 98,
+        "end_line": 98
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 110,
+        "end_line": 110
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"GenericWorkload\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"GenericWorkload\" >}}"
+          }
+        ],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "paragraph",
+        "text": "Gang scheduling ensures that a group of Pods are scheduled on an \"all-or-nothing\" basis.\nIf the cluster cannot accommodate the entire group (or a defined minimum number of Pods, specified by `minCount`),\nnone of the Pods are bound to a node.",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 12
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nWhile the scheduler never admits fewer Pods than the configured `minCount` during initial placement, the actual runtime\ncount of scheduled Pods can drop below this threshold if running Pods are later deleted or evicted, or if the\n`minCount` requirement increases. When this happens, the scheduler will only place additional Pods if the\ncombined total of already scheduled Pods and newly feasible unscheduled Pods reaches or exceeds `minCount`.\n{{< /note >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 14,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "This feature depends on the [PodGroup API](/docs/concepts/workloads/podgroup-api/).\nEnsure the [`GenericWorkload`](/docs/reference/command-line-tools-reference/feature-gates/#GenericWorkload)\nfeature gate and the `scheduling.k8s.io/v1beta1`\n{{< glossary_tooltip text=\"API group\" term_id=\"api-group\" >}} are enabled in the cluster.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"API group\" term_id=\"api-group\" >}}"
+          }
+        ],
+        "start_line": 21,
+        "end_line": 24
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "When the `GangScheduling` plugin is enabled, the scheduler alters the lifecycle for Pods belonging\nto a [PodGroup](/docs/concepts/workloads/podgroup-api/) that has a `gang`\n[scheduling policy](/docs/concepts/workloads/workload-api/policies/).\nThe process follows these steps for each PodGroup:",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 30,
+        "end_line": 33
+      },
+      {
+        "type": "list_item",
+        "text": "The scheduler holds Pods in the `PreEnqueue` phase until:",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "list_item",
+        "text": "The referenced PodGroup object exists.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "The number of Pods created for the PodGroup (both already scheduled and unscheduled) is at least equal to `minCount`.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "list_item",
+        "text": "The PodGroup does not enter the active scheduling queue until both conditions are met.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "type": "list_item",
+        "text": "Once the quorum is met, the scheduler attempts to find placements for all unscheduled Pods in the group.\nIt utilizes the [PodGroup scheduling](/docs/concepts/scheduling-eviction/podgroup-scheduling/) cycle to make a single,\natomic scheduling decision. The `GangScheduling` plugin implements a `PlacementFeasible` extension point that is invoked for each\nevaluated Pod during the cycle. This is used to determine whether the `minCount` constraint is satisfied\nby comparing the number of successfully placed Pods (including those already scheduled in previous cycles) against the `minCount` value.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 41,
+        "end_line": 45
+      },
+      {
+        "type": "list_item",
+        "text": "If the scheduler finds valid placements for at least the `minCount` number of Pods,\nit allows those successfully placed Pods to be bound to their assigned nodes.\nIf it cannot find enough placements to satisfy the `minCount` requirement, none of the Pods are scheduled.\nInstead, they are moved to the unschedulable queue to wait for cluster resources to free up,\nallowing other workloads to be scheduled in the meantime.",
+        "heading_path": [
+          "How it works"
+        ],
+        "start_line": 47,
+        "end_line": 51
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"CompositePodGroup\" >}}",
+        "heading_path": [
+          "Hierarchical gang scheduling with CompositePodGroups"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"CompositePodGroup\" >}}"
+          }
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "When the [`CompositePodGroup`](/docs/reference/command-line-tools-reference/feature-gates/#CompositePodGroup)\nfeature gate and the `scheduling.k8s.io/v1alpha3` {{< glossary_tooltip text=\"API group\" term_id=\"api-group\" >}}\nare enabled, gang scheduling extends its support to `CompositePodGroups`.",
+        "heading_path": [
+          "Hierarchical gang scheduling with CompositePodGroups"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"API group\" term_id=\"api-group\" >}}"
+          }
+        ],
+        "start_line": 57,
+        "end_line": 59
+      },
+      {
+        "type": "paragraph",
+        "text": "Contrary to `PodGroups` that group Pods, `CompositePodGroups` group child groups together - either\n`PodGroups` or other `CompositePodGroups`. `CompositePodGroup` specifies a scheduling policy that\napplies to its child groups during scheduling:",
+        "heading_path": [
+          "Hierarchical gang scheduling with CompositePodGroups"
+        ],
+        "start_line": 61,
+        "end_line": 63
+      },
+      {
+        "type": "list_item",
+        "text": "`gang` policy with a `minGroupCount` field, specifying the minimum number of child groups (either\n`CompositePodGroup` or `PodGroup` objects) that must be scheduled together as a single unit\natomically.",
+        "heading_path": [
+          "Hierarchical gang scheduling with CompositePodGroups"
+        ],
+        "start_line": 65,
+        "end_line": 67
+      },
+      {
+        "type": "list_item",
+        "text": "`basic` policy which indicates that child groups can be scheduled independently.",
+        "heading_path": [
+          "Hierarchical gang scheduling with CompositePodGroups"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "type": "paragraph",
+        "text": "`gang` policy is useful for multi-component workloads that require all-or-nothing scheduling across\nmultiple child groups, ensuring that a minimum number of child groups are scheduled together. An\nexample workload with such needs is replicated AI training.",
+        "heading_path": [
+          "Hierarchical gang scheduling with CompositePodGroups"
+        ],
+        "start_line": 70,
+        "end_line": 72
+      },
+      {
+        "type": "paragraph",
+        "text": "`basic` policy can be used for workloads that comprise multiple groups of Pods each of which can be\nscheduled as an independent gang, e.g. for AI inference workloads.",
+        "heading_path": [
+          "Hierarchical gang scheduling with CompositePodGroups"
+        ],
+        "start_line": 74,
+        "end_line": 75
+      },
+      {
+        "type": "paragraph",
+        "text": "The `GangScheduling` plugin holds the root `CompositePodGroup` from entering the active scheduling\nqueue in the `PreEnqueue` phase until it satisfies the **hierarchical quorum**. This quorum is\nevaluated bottom-up, from leaf `PodGroup` objects up to the root `CompositePodGroup`:",
+        "heading_path": [
+          "Hierarchical gang scheduling with CompositePodGroups",
+          "Hierarchical quorum"
+        ],
+        "start_line": 79,
+        "end_line": 81
+      },
+      {
+        "type": "list_item",
+        "text": "A leaf `PodGroup` **satisfies quorum** if and only if the `PodGroup` object exists and can\npotentially meet its scheduling policy criteria:",
+        "heading_path": [
+          "Hierarchical gang scheduling with CompositePodGroups",
+          "Hierarchical quorum"
+        ],
+        "start_line": 83,
+        "end_line": 84
+      },
+      {
+        "type": "list_item",
+        "text": "For a `gang` policy: at least `minCount` of its constituent Pods have been created.",
+        "heading_path": [
+          "Hierarchical gang scheduling with CompositePodGroups",
+          "Hierarchical quorum"
+        ],
+        "start_line": 85,
+        "end_line": 85
+      },
+      {
+        "type": "list_item",
+        "text": "For a `basic` policy: at least one of its constituent Pods has been created.",
+        "heading_path": [
+          "Hierarchical gang scheduling with CompositePodGroups",
+          "Hierarchical quorum"
+        ],
+        "start_line": 86,
+        "end_line": 86
+      },
+      {
+        "type": "list_item",
+        "text": "A `CompositePodGroup` **satisfies quorum** if and only if the `CompositePodGroup` object exists\nand can potentially meet its scheduling policy criteria:",
+        "heading_path": [
+          "Hierarchical gang scheduling with CompositePodGroups",
+          "Hierarchical quorum"
+        ],
+        "start_line": 87,
+        "end_line": 88
+      },
+      {
+        "type": "list_item",
+        "text": "For a `gang` policy: at least `minGroupCount` of its direct child groups satisfy quorum.",
+        "heading_path": [
+          "Hierarchical gang scheduling with CompositePodGroups",
+          "Hierarchical quorum"
+        ],
+        "start_line": 89,
+        "end_line": 89
+      },
+      {
+        "type": "list_item",
+        "text": "For a `basic` policy: at least one of its direct child groups satisfies quorum.",
+        "heading_path": [
+          "Hierarchical gang scheduling with CompositePodGroups",
+          "Hierarchical quorum"
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "type": "list_item",
+        "text": "The overall **hierarchical quorum** is satisfied if and only if the root `CompositePodGroup`\nsatisfies the quorum.",
+        "heading_path": [
+          "Hierarchical gang scheduling with CompositePodGroups",
+          "Hierarchical quorum"
+        ],
+        "start_line": 91,
+        "end_line": 92
+      },
+      {
+        "type": "paragraph",
+        "text": "Ultimately, a root `CompositePodGroup` is admitted into the active scheduling queue if and only if\nit satisfies the hierarchical quorum and there is at least one pending Pod that belongs to one of\nits descendant `PodGroups`.",
+        "heading_path": [
+          "Hierarchical gang scheduling with CompositePodGroups",
+          "Hierarchical quorum"
+        ],
+        "start_line": 94,
+        "end_line": 96
+      },
+      {
+        "type": "paragraph",
+        "text": "The `GangScheduling` plugin's `PlacementFeasible` method supports evaluation for both\n`PodGroups` and `CompositePodGroups`. It is invoked by the scheduling cycle before starting child\nevaluation and after evaluating each child group of a `CompositePodGroup`.",
+        "heading_path": [
+          "Hierarchical gang scheduling with CompositePodGroups",
+          "Placement feasibility"
+        ],
+        "start_line": 100,
+        "end_line": 102
+      },
+      {
+        "type": "paragraph",
+        "text": "By taking into account the number of child groups that were successfully scheduled and the child\ngroups that were not evaluated in the scheduling cycle just yet, `PlacementFeasible` determines\nwhether the group's policy constraint is still achievable, allowing the scheduling cycle to abort\nthe evaluation of the `CompositePodGroup` early if its underlying scheduling policy cannot be\nsatisfied anymore.",
+        "heading_path": [
+          "Hierarchical gang scheduling with CompositePodGroups",
+          "Placement feasibility"
+        ],
+        "start_line": 104,
+        "end_line": 108
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about the [PodGroup API](/docs/concepts/workloads/podgroup-api/) and its [lifecycle](/docs/concepts/workloads/podgroup-api/lifecycle/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "type": "list_item",
+        "text": "Read about the [CompositePodGroup API](/docs/concepts/workloads/compositepodgroup-api/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 113,
+        "end_line": 113
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [PodGroup scheduling policies](/docs/concepts/workloads/workload-api/policies/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 114,
+        "end_line": 114
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [PodGroup scheduling](/docs/concepts/scheduling-eviction/podgroup-scheduling/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 115,
+        "end_line": 115
+      }
+    ]
+  }
+}

@@ -1,0 +1,970 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-configure-pod-container-assign-cpu-resource",
+  "topic": "assign-cpu-resource",
+  "domain_ids": [
+    "configuration"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/configure-pod-container/assign-cpu-resource.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/configure-pod-container/assign-cpu-resource.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/configure-pod-container/assign-cpu-resource.md",
+  "git_blob_sha": "b50ed6b404cd141118fae292d0a343a3e064b581",
+  "size_bytes": 9745,
+  "retrieved_at_utc": "2026-11-20T21:58:49+00:00",
+  "sha256": "c0483eb0d4c85d0f60365a332a0b2aa39fbb94ca7d034253f781a0184c4d86c2",
+  "front_matter": {
+    "title": "Assign CPU Resources to Containers and Pods",
+    "content_type": "task",
+    "weight": 20
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Assign CPU Resources to Containers and Pods",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "level": 2,
+        "text": "Create a namespace",
+        "raw_text": "Create a namespace",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "level": 2,
+        "text": "Specify a CPU request and a CPU limit",
+        "raw_text": "Specify a CPU request and a CPU limit",
+        "heading_path": [
+          "Specify a CPU request and a CPU limit"
+        ],
+        "start_line": 66,
+        "end_line": 66
+      },
+      {
+        "level": 2,
+        "text": "CPU units",
+        "raw_text": "CPU units",
+        "heading_path": [
+          "CPU units"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "level": 2,
+        "text": "Specify a CPU request that is too big for your Nodes",
+        "raw_text": "Specify a CPU request that is too big for your Nodes",
+        "heading_path": [
+          "Specify a CPU request that is too big for your Nodes"
+        ],
+        "start_line": 151,
+        "end_line": 151
+      },
+      {
+        "level": 2,
+        "text": "If you do not specify a CPU limit",
+        "raw_text": "If you do not specify a CPU limit",
+        "heading_path": [
+          "If you do not specify a CPU limit"
+        ],
+        "start_line": 213,
+        "end_line": 213
+      },
+      {
+        "level": 2,
+        "text": "If you specify a CPU limit but do not specify a CPU request",
+        "raw_text": "If you specify a CPU limit but do not specify a CPU request",
+        "heading_path": [
+          "If you specify a CPU limit but do not specify a CPU request"
+        ],
+        "start_line": 225,
+        "end_line": 225
+      },
+      {
+        "level": 2,
+        "text": "Motivation for CPU requests and limits",
+        "raw_text": "Motivation for CPU requests and limits",
+        "heading_path": [
+          "Motivation for CPU requests and limits"
+        ],
+        "start_line": 232,
+        "end_line": 232
+      },
+      {
+        "level": 2,
+        "text": "Clean up",
+        "raw_text": "Clean up",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 242,
+        "end_line": 242
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 252,
+        "end_line": 252
+      },
+      {
+        "level": 3,
+        "text": "For app developers",
+        "raw_text": "For app developers",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For app developers"
+        ],
+        "start_line": 256,
+        "end_line": 256
+      },
+      {
+        "level": 3,
+        "text": "For cluster administrators",
+        "raw_text": "For cluster administrators",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 268,
+        "end_line": 268
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to assign a CPU *request* and a CPU *limit* to\na container. Containers cannot use more CPU than the configured limit.\nProvided the system has CPU time free, a container is guaranteed to be\nallocated as much CPU as it requests.",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 12
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "paragraph",
+        "text": "Your cluster must have at least 1 CPU available for use to run the task examples.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "type": "paragraph",
+        "text": "A few of the steps on this page require you to run the\n[metrics-server](https://github.com/kubernetes-sigs/metrics-server)\nservice in your cluster. If you have the metrics-server\nrunning, you can skip those steps.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 24,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are running {{< glossary_tooltip term_id=\"minikube\" >}}, run the\nfollowing command to enable metrics-server:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"minikube\" >}}"
+          }
+        ],
+        "start_line": 29,
+        "end_line": 30
+      },
+      {
+        "type": "code_block",
+        "text": "minikube addons enable metrics-server\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 32,
+        "end_line": 34
+      },
+      {
+        "type": "paragraph",
+        "text": "To see whether metrics-server (or another provider of the resource metrics\nAPI, `metrics.k8s.io`) is running, type the following command:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 36,
+        "end_line": 37
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get apiservices\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 39,
+        "end_line": 41
+      },
+      {
+        "type": "paragraph",
+        "text": "If the resource metrics API is available, the output will include a\nreference to `metrics.k8s.io`.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 43,
+        "end_line": 44
+      },
+      {
+        "type": "code_block",
+        "text": "NAME\nv1beta1.metrics.k8s.io\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "info": "",
+        "start_line": 47,
+        "end_line": 50
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a {{< glossary_tooltip term_id=\"namespace\" >}} so that the resources you\ncreate in this exercise are isolated from the rest of your cluster.",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"namespace\" >}}"
+          }
+        ],
+        "start_line": 59,
+        "end_line": 60
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create namespace cpu-example\n",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 62,
+        "end_line": 64
+      },
+      {
+        "type": "paragraph",
+        "text": "To specify a CPU request for a container, include the `resources.requests.cpu` field\nin the container’s resource manifest. To specify a CPU limit, include `resources.limits.cpu`.",
+        "heading_path": [
+          "Specify a CPU request and a CPU limit"
+        ],
+        "start_line": 68,
+        "end_line": 69
+      },
+      {
+        "type": "paragraph",
+        "text": "In this exercise, you create a Pod that has one container. The container has a request\nof 0.5 CPU and a limit of 1 CPU. Here is the configuration file for the Pod:",
+        "heading_path": [
+          "Specify a CPU request and a CPU limit"
+        ],
+        "start_line": 71,
+        "end_line": 72
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/resource/cpu-request-limit.yaml\" options=\"hl_lines=10-14\" %}}",
+        "heading_path": [
+          "Specify a CPU request and a CPU limit"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/resource/cpu-request-limit.yaml\" options=\"hl_lines=10-14\" %}}"
+          }
+        ],
+        "start_line": 74,
+        "end_line": 74
+      },
+      {
+        "type": "paragraph",
+        "text": "The `args` section of the configuration file provides arguments for the container when it starts.\nThe `-cpus \"2\"` argument tells the Container to attempt to use 2 CPUs.",
+        "heading_path": [
+          "Specify a CPU request and a CPU limit"
+        ],
+        "start_line": 76,
+        "end_line": 77
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "Specify a CPU request and a CPU limit"
+        ],
+        "start_line": 79,
+        "end_line": 79
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/resource/cpu-request-limit.yaml --namespace=cpu-example\n",
+        "heading_path": [
+          "Specify a CPU request and a CPU limit"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 81,
+        "end_line": 83
+      },
+      {
+        "type": "paragraph",
+        "text": "Verify that the Pod is running:",
+        "heading_path": [
+          "Specify a CPU request and a CPU limit"
+        ],
+        "start_line": 85,
+        "end_line": 85
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod cpu-demo --namespace=cpu-example\n",
+        "heading_path": [
+          "Specify a CPU request and a CPU limit"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 87,
+        "end_line": 89
+      },
+      {
+        "type": "paragraph",
+        "text": "View detailed information about the Pod:",
+        "heading_path": [
+          "Specify a CPU request and a CPU limit"
+        ],
+        "start_line": 91,
+        "end_line": 91
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod cpu-demo --output=yaml --namespace=cpu-example\n",
+        "heading_path": [
+          "Specify a CPU request and a CPU limit"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 93,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the one container in the Pod has a CPU request of 500 milliCPU\nand a CPU limit of 1 CPU.",
+        "heading_path": [
+          "Specify a CPU request and a CPU limit"
+        ],
+        "start_line": 97,
+        "end_line": 98
+      },
+      {
+        "type": "code_block",
+        "text": "resources:\n  limits:\n    cpu: \"1\"\n  requests:\n    cpu: 500m\n",
+        "heading_path": [
+          "Specify a CPU request and a CPU limit"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 100,
+        "end_line": 106
+      },
+      {
+        "type": "paragraph",
+        "text": "Use `kubectl top` to fetch the metrics for the Pod:",
+        "heading_path": [
+          "Specify a CPU request and a CPU limit"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl top pod cpu-demo --namespace=cpu-example\n",
+        "heading_path": [
+          "Specify a CPU request and a CPU limit"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 110,
+        "end_line": 112
+      },
+      {
+        "type": "paragraph",
+        "text": "This example output shows that the Pod is using 974 milliCPU, which is\nslightly less than the limit of 1 CPU specified in the Pod configuration.",
+        "heading_path": [
+          "Specify a CPU request and a CPU limit"
+        ],
+        "start_line": 114,
+        "end_line": 115
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                        CPU(cores)   MEMORY(bytes)\ncpu-demo                    974m         <something>\n",
+        "heading_path": [
+          "Specify a CPU request and a CPU limit"
+        ],
+        "info": "",
+        "start_line": 117,
+        "end_line": 120
+      },
+      {
+        "type": "paragraph",
+        "text": "Recall that by setting `-cpu \"2\"`, you configured the Container to attempt to use 2 CPUs, but the Container is only being allowed to use about 1 CPU. The container's CPU use is being throttled, because the container is attempting to use more CPU resources than its limit.",
+        "heading_path": [
+          "Specify a CPU request and a CPU limit"
+        ],
+        "start_line": 122,
+        "end_line": 122
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nAnother possible explanation for the CPU use being below 1.0 is that the Node might not have\nenough CPU resources available. Recall that the prerequisites for this exercise require your cluster to have at least 1 CPU available for use. If your Container runs on a Node that has only 1 CPU, the Container cannot use more than 1 CPU regardless of the CPU limit specified for the Container.\n{{< /note >}}",
+        "heading_path": [
+          "Specify a CPU request and a CPU limit"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 124,
+        "end_line": 127
+      },
+      {
+        "type": "paragraph",
+        "text": "The CPU resource is measured in *CPU* units. One CPU, in Kubernetes, is equivalent to:",
+        "heading_path": [
+          "CPU units"
+        ],
+        "start_line": 131,
+        "end_line": 131
+      },
+      {
+        "type": "list_item",
+        "text": "1 AWS vCPU",
+        "heading_path": [
+          "CPU units"
+        ],
+        "start_line": 133,
+        "end_line": 133
+      },
+      {
+        "type": "list_item",
+        "text": "1 GCP Core",
+        "heading_path": [
+          "CPU units"
+        ],
+        "start_line": 134,
+        "end_line": 134
+      },
+      {
+        "type": "list_item",
+        "text": "1 Azure vCore",
+        "heading_path": [
+          "CPU units"
+        ],
+        "start_line": 135,
+        "end_line": 135
+      },
+      {
+        "type": "list_item",
+        "text": "1 Hyperthread on a bare-metal Intel processor with Hyperthreading",
+        "heading_path": [
+          "CPU units"
+        ],
+        "start_line": 136,
+        "end_line": 136
+      },
+      {
+        "type": "paragraph",
+        "text": "Fractional values are allowed. A Container that requests 0.5 CPU is guaranteed half as much\nCPU as a Container that requests 1 CPU. You can use the suffix m to mean milli. For example\n100m CPU, 100 milliCPU, and 0.1 CPU are all the same. Precision finer than 1m is not allowed.",
+        "heading_path": [
+          "CPU units"
+        ],
+        "start_line": 138,
+        "end_line": 140
+      },
+      {
+        "type": "paragraph",
+        "text": "CPU is always requested as an absolute quantity, never as a relative quantity; 0.1 is the same\namount of CPU on a single-core, dual-core, or 48-core machine.",
+        "heading_path": [
+          "CPU units"
+        ],
+        "start_line": 142,
+        "end_line": 143
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete your Pod:",
+        "heading_path": [
+          "CPU units"
+        ],
+        "start_line": 145,
+        "end_line": 145
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pod cpu-demo --namespace=cpu-example\n",
+        "heading_path": [
+          "CPU units"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 147,
+        "end_line": 149
+      },
+      {
+        "type": "paragraph",
+        "text": "CPU requests and limits are associated with Containers, but it is useful to think\nof a Pod as having a CPU request and limit. The CPU request for a Pod is the sum\nof the CPU requests for all the Containers in the Pod. Likewise, the CPU limit for\na Pod is the sum of the CPU limits for all the Containers in the Pod.",
+        "heading_path": [
+          "Specify a CPU request that is too big for your Nodes"
+        ],
+        "start_line": 153,
+        "end_line": 156
+      },
+      {
+        "type": "paragraph",
+        "text": "Pod scheduling is based on requests. A Pod is scheduled to run on a Node only if\nthe Node has enough CPU resources available to satisfy the Pod CPU request.",
+        "heading_path": [
+          "Specify a CPU request that is too big for your Nodes"
+        ],
+        "start_line": 158,
+        "end_line": 159
+      },
+      {
+        "type": "paragraph",
+        "text": "In this exercise, you create a Pod that has a CPU request so big that it exceeds\nthe capacity of any Node in your cluster. Here is the configuration file for a Pod\nthat has one Container. The Container requests 100 CPU, which is likely to exceed the\ncapacity of any Node in your cluster.",
+        "heading_path": [
+          "Specify a CPU request that is too big for your Nodes"
+        ],
+        "start_line": 161,
+        "end_line": 164
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"pods/resource/cpu-request-limit-2.yaml\" options=\"hl_lines=10-14\" %}}",
+        "heading_path": [
+          "Specify a CPU request that is too big for your Nodes"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"pods/resource/cpu-request-limit-2.yaml\" options=\"hl_lines=10-14\" %}}"
+          }
+        ],
+        "start_line": 166,
+        "end_line": 166
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "Specify a CPU request that is too big for your Nodes"
+        ],
+        "start_line": 168,
+        "end_line": 168
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/pods/resource/cpu-request-limit-2.yaml --namespace=cpu-example\n",
+        "heading_path": [
+          "Specify a CPU request that is too big for your Nodes"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 170,
+        "end_line": 172
+      },
+      {
+        "type": "paragraph",
+        "text": "View the Pod status:",
+        "heading_path": [
+          "Specify a CPU request that is too big for your Nodes"
+        ],
+        "start_line": 174,
+        "end_line": 174
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod cpu-demo-2 --namespace=cpu-example\n",
+        "heading_path": [
+          "Specify a CPU request that is too big for your Nodes"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 176,
+        "end_line": 178
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the Pod status is Pending. That is, the Pod has not been\nscheduled to run on any Node, and it will remain in the Pending state indefinitely:",
+        "heading_path": [
+          "Specify a CPU request that is too big for your Nodes"
+        ],
+        "start_line": 180,
+        "end_line": 181
+      },
+      {
+        "type": "code_block",
+        "text": "NAME         READY     STATUS    RESTARTS   AGE\ncpu-demo-2   0/1       Pending   0          7m\n",
+        "heading_path": [
+          "Specify a CPU request that is too big for your Nodes"
+        ],
+        "info": "",
+        "start_line": 184,
+        "end_line": 187
+      },
+      {
+        "type": "paragraph",
+        "text": "View detailed information about the Pod, including events:",
+        "heading_path": [
+          "Specify a CPU request that is too big for your Nodes"
+        ],
+        "start_line": 189,
+        "end_line": 189
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe pod cpu-demo-2 --namespace=cpu-example\n",
+        "heading_path": [
+          "Specify a CPU request that is too big for your Nodes"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 192,
+        "end_line": 194
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the Container cannot be scheduled because of insufficient\nCPU resources on the Nodes:",
+        "heading_path": [
+          "Specify a CPU request that is too big for your Nodes"
+        ],
+        "start_line": 196,
+        "end_line": 197
+      },
+      {
+        "type": "code_block",
+        "text": "Events:\n  Reason                        Message\n  ------                        -------\n  FailedScheduling      No nodes are available that match all of the following predicates:: Insufficient cpu (3).\n",
+        "heading_path": [
+          "Specify a CPU request that is too big for your Nodes"
+        ],
+        "info": "",
+        "start_line": 200,
+        "end_line": 205
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete your Pod:",
+        "heading_path": [
+          "Specify a CPU request that is too big for your Nodes"
+        ],
+        "start_line": 207,
+        "end_line": 207
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete pod cpu-demo-2 --namespace=cpu-example\n",
+        "heading_path": [
+          "Specify a CPU request that is too big for your Nodes"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 209,
+        "end_line": 211
+      },
+      {
+        "type": "paragraph",
+        "text": "If you do not specify a CPU limit for a Container, then one of these situations applies:",
+        "heading_path": [
+          "If you do not specify a CPU limit"
+        ],
+        "start_line": 215,
+        "end_line": 215
+      },
+      {
+        "type": "list_item",
+        "text": "The Container has no upper bound on the CPU resources it can use. The Container\ncould use all of the CPU resources available on the Node where it is running.",
+        "heading_path": [
+          "If you do not specify a CPU limit"
+        ],
+        "start_line": 217,
+        "end_line": 218
+      },
+      {
+        "type": "list_item",
+        "text": "The Container is running in a namespace that has a default CPU limit, and the\nContainer is automatically assigned the default limit. Cluster administrators can use a\n[LimitRange](/docs/reference/generated/kubernetes-api/{{< param \"version\" >}}/#limitrange-v1-core/)\nto specify a default value for the CPU limit.",
+        "heading_path": [
+          "If you do not specify a CPU limit"
+        ],
+        "shortcodes": [
+          {
+            "name": "param",
+            "syntax": "angle",
+            "raw": "{{< param \"version\" >}}"
+          }
+        ],
+        "start_line": 220,
+        "end_line": 223
+      },
+      {
+        "type": "paragraph",
+        "text": "If you specify a CPU limit for a Container but do not specify a CPU request, Kubernetes automatically\nassigns a CPU request that matches the limit. Similarly, if a Container specifies its own memory limit,\nbut does not specify a memory request, Kubernetes automatically assigns a memory request that matches\nthe limit.",
+        "heading_path": [
+          "If you specify a CPU limit but do not specify a CPU request"
+        ],
+        "start_line": 227,
+        "end_line": 230
+      },
+      {
+        "type": "paragraph",
+        "text": "By configuring the CPU requests and limits of the Containers that run in your\ncluster, you can make efficient use of the CPU resources available on your cluster\nNodes. By keeping a Pod CPU request low, you give the Pod a good chance of being\nscheduled. By having a CPU limit that is greater than the CPU request, you accomplish two things:",
+        "heading_path": [
+          "Motivation for CPU requests and limits"
+        ],
+        "start_line": 234,
+        "end_line": 237
+      },
+      {
+        "type": "list_item",
+        "text": "The Pod can have bursts of activity where it makes use of CPU resources that happen to be available.",
+        "heading_path": [
+          "Motivation for CPU requests and limits"
+        ],
+        "start_line": 239,
+        "end_line": 239
+      },
+      {
+        "type": "list_item",
+        "text": "The amount of CPU resources a Pod can use during a burst is limited to some reasonable amount.",
+        "heading_path": [
+          "Motivation for CPU requests and limits"
+        ],
+        "start_line": 240,
+        "end_line": 240
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete your namespace:",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 244,
+        "end_line": 244
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete namespace cpu-example\n",
+        "heading_path": [
+          "Clean up"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 246,
+        "end_line": 248
+      },
+      {
+        "type": "list_item",
+        "text": "[Assign Memory Resources to Containers and Pods](/docs/tasks/configure-pod-container/assign-memory-resource/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For app developers"
+        ],
+        "start_line": 258,
+        "end_line": 258
+      },
+      {
+        "type": "list_item",
+        "text": "[Assign Pod-level CPU and memory resources](/docs/tasks/configure-pod-container/assign-pod-level-resources/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For app developers"
+        ],
+        "start_line": 260,
+        "end_line": 260
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Quality of Service for Pods](/docs/tasks/configure-pod-container/quality-service-pod/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For app developers"
+        ],
+        "start_line": 262,
+        "end_line": 262
+      },
+      {
+        "type": "list_item",
+        "text": "[Resize CPU and Memory Resources assigned to Containers](/docs/tasks/configure-pod-container/resize-container-resources/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For app developers"
+        ],
+        "start_line": 264,
+        "end_line": 264
+      },
+      {
+        "type": "list_item",
+        "text": "[Resize Pod-level CPU and Memory Resources](/docs/tasks/configure-pod-container/resize-pod-resources/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For app developers"
+        ],
+        "start_line": 266,
+        "end_line": 266
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Default Memory Requests and Limits for a Namespace](/docs/tasks/administer-cluster/manage-resources/memory-default-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 270,
+        "end_line": 270
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Default CPU Requests and Limits for a Namespace](/docs/tasks/administer-cluster/manage-resources/cpu-default-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 272,
+        "end_line": 272
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Minimum and Maximum Memory Constraints for a Namespace](/docs/tasks/administer-cluster/manage-resources/memory-constraint-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 274,
+        "end_line": 274
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Minimum and Maximum CPU Constraints for a Namespace](/docs/tasks/administer-cluster/manage-resources/cpu-constraint-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 276,
+        "end_line": 276
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Memory and CPU Quotas for a Namespace](/docs/tasks/administer-cluster/manage-resources/quota-memory-cpu-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 278,
+        "end_line": 278
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure a Pod Quota for a Namespace](/docs/tasks/administer-cluster/manage-resources/quota-pod-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 280,
+        "end_line": 280
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Quotas for API Objects](/docs/tasks/administer-cluster/quota-api-object/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 282,
+        "end_line": 282
+      },
+      {
+        "type": "list_item",
+        "text": "[Resize CPU and Memory Resources assigned to Containers](/docs/tasks/configure-pod-container/resize-container-resources/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 284,
+        "end_line": 284
+      }
+    ]
+  }
+}

@@ -1,0 +1,729 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-administer-cluster-manage-resources-cpu-default-namespace",
+  "topic": "cpu-default-namespace",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/administer-cluster/manage-resources/cpu-default-namespace.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/administer-cluster/manage-resources/cpu-default-namespace.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/administer-cluster/manage-resources/cpu-default-namespace.md",
+  "git_blob_sha": "7ce1e82278569a5c48100ed3d3f086d222f0de10",
+  "size_bytes": 7029,
+  "retrieved_at_utc": "2026-11-20T21:55:45+00:00",
+  "sha256": "fb2e1bee209cc7d545cbdcb1e8f8fc28c2607bd6155034194a1938f85a20caa9",
+  "front_matter": {
+    "title": "Configure Default CPU Requests and Limits for a Namespace",
+    "content_type": "task",
+    "weight": 20,
+    "description": "Define a default CPU resource limits for a namespace, so that every new Pod in that namespace has a CPU resource limit configured."
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 8
+  },
+  "title": "Configure Default CPU Requests and Limits for a Namespace",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "level": 2,
+        "text": "Create a namespace",
+        "raw_text": "Create a namespace",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "level": 2,
+        "text": "Create a LimitRange and a Pod",
+        "raw_text": "Create a LimitRange and a Pod",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "start_line": 47,
+        "end_line": 47
+      },
+      {
+        "level": 2,
+        "text": "What if you specify a container's limit, but not its request?",
+        "raw_text": "What if you specify a container's limit, but not its request?",
+        "heading_path": [
+          "What if you specify a container's limit, but not its request?"
+        ],
+        "start_line": 98,
+        "end_line": 98
+      },
+      {
+        "level": 2,
+        "text": "What if you specify a container's request, but not its limit?",
+        "raw_text": "What if you specify a container's request, but not its limit?",
+        "heading_path": [
+          "What if you specify a container's request, but not its limit?"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "level": 2,
+        "text": "Motivation for default CPU limits and requests",
+        "raw_text": "Motivation for default CPU limits and requests",
+        "heading_path": [
+          "Motivation for default CPU limits and requests"
+        ],
+        "start_line": 162,
+        "end_line": 162
+      },
+      {
+        "level": 2,
+        "text": "Clean up",
+        "raw_text": "Clean up",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 181,
+        "end_line": 181
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 191,
+        "end_line": 191
+      },
+      {
+        "level": 3,
+        "text": "For cluster administrators",
+        "raw_text": "For cluster administrators",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 194,
+        "end_line": 194
+      },
+      {
+        "level": 3,
+        "text": "For app developers",
+        "raw_text": "For app developers",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For app developers"
+        ],
+        "start_line": 208,
+        "end_line": 208
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to configure default CPU requests and limits for a\n{{< glossary_tooltip text=\"namespace\" term_id=\"namespace\" >}}.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"namespace\" term_id=\"namespace\" >}}"
+          }
+        ],
+        "start_line": 12,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "A Kubernetes cluster can be divided into namespaces. If you create a Pod within a\nnamespace that has a default CPU\n[limit](/docs/concepts/configuration/manage-resources-containers/#requests-and-limits), and any container in that Pod does not specify\nits own CPU limit, then the\n{{< glossary_tooltip text=\"control plane\" term_id=\"control-plane\" >}} assigns the default\nCPU limit to that container.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"control plane\" term_id=\"control-plane\" >}}"
+          }
+        ],
+        "start_line": 15,
+        "end_line": 20
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes assigns a default CPU\n[request](/docs/concepts/configuration/manage-resources-containers/#requests-and-limits),\nbut only under certain conditions that are explained later in this page.",
+        "heading_path": [],
+        "start_line": 22,
+        "end_line": 24
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "paragraph",
+        "text": "You must have access to create namespaces in your cluster.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "paragraph",
+        "text": "If you're not already familiar with what Kubernetes means by 1.0 CPU,\nread [meaning of CPU](/docs/concepts/configuration/manage-resources-containers/#meaning-of-cpu).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 33,
+        "end_line": 34
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a namespace so that the resources you create in this exercise are\nisolated from the rest of your cluster.",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "start_line": 40,
+        "end_line": 41
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create namespace default-cpu-example\n",
+        "heading_path": [
+          "Create a namespace"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 43,
+        "end_line": 45
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's a manifest for an example {{< glossary_tooltip text=\"LimitRange\" term_id=\"limitrange\" >}}.\nThe manifest specifies a default CPU request and a default CPU limit.",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"LimitRange\" term_id=\"limitrange\" >}}"
+          }
+        ],
+        "start_line": 49,
+        "end_line": 50
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"admin/resource/cpu-defaults.yaml\" %}}",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"admin/resource/cpu-defaults.yaml\" %}}"
+          }
+        ],
+        "start_line": 52,
+        "end_line": 52
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the LimitRange in the default-cpu-example namespace:",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/admin/resource/cpu-defaults.yaml --namespace=default-cpu-example\n",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 56,
+        "end_line": 58
+      },
+      {
+        "type": "paragraph",
+        "text": "Now if you create a Pod in the default-cpu-example namespace, and any container\nin that Pod does not specify its own values for CPU request and CPU limit,\nthen the control plane applies default values: a CPU request of 0.5 and a default\nCPU limit of 1.",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "start_line": 60,
+        "end_line": 63
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's a manifest for a Pod that has one container. The container\ndoes not specify a CPU request and limit.",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "start_line": 65,
+        "end_line": 66
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"admin/resource/cpu-defaults-pod.yaml\" %}}",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"admin/resource/cpu-defaults-pod.yaml\" %}}"
+          }
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod.",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "start_line": 70,
+        "end_line": 70
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/admin/resource/cpu-defaults-pod.yaml --namespace=default-cpu-example\n",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 72,
+        "end_line": 74
+      },
+      {
+        "type": "paragraph",
+        "text": "View the Pod's specification:",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod default-cpu-demo --output=yaml --namespace=default-cpu-example\n",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 78,
+        "end_line": 80
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the Pod's only container has a CPU request of 500m `cpu`\n(which you can read as “500 millicpu”), and a CPU limit of 1 `cpu`.\nThese are the default values specified by the LimitRange.",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "start_line": 82,
+        "end_line": 84
+      },
+      {
+        "type": "code_block",
+        "text": "containers:\n- image: nginx\n  imagePullPolicy: Always\n  name: default-cpu-demo-ctr\n  resources:\n    limits:\n      cpu: \"1\"\n    requests:\n      cpu: 500m\n",
+        "heading_path": [
+          "Create a LimitRange and a Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 86,
+        "end_line": 96
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's a manifest for a Pod that has one container. The container\nspecifies a CPU limit, but not a request:",
+        "heading_path": [
+          "What if you specify a container's limit, but not its request?"
+        ],
+        "start_line": 100,
+        "end_line": 101
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"admin/resource/cpu-defaults-pod-2.yaml\" %}}",
+        "heading_path": [
+          "What if you specify a container's limit, but not its request?"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"admin/resource/cpu-defaults-pod-2.yaml\" %}}"
+          }
+        ],
+        "start_line": 103,
+        "end_line": 103
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "What if you specify a container's limit, but not its request?"
+        ],
+        "start_line": 105,
+        "end_line": 105
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/admin/resource/cpu-defaults-pod-2.yaml --namespace=default-cpu-example\n",
+        "heading_path": [
+          "What if you specify a container's limit, but not its request?"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 108,
+        "end_line": 110
+      },
+      {
+        "type": "paragraph",
+        "text": "View the [specification](/docs/concepts/overview/working-with-objects/#object-spec-and-status)\nof the Pod that you created:",
+        "heading_path": [
+          "What if you specify a container's limit, but not its request?"
+        ],
+        "start_line": 112,
+        "end_line": 113
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod default-cpu-demo-2 --output=yaml --namespace=default-cpu-example\n",
+        "heading_path": [
+          "What if you specify a container's limit, but not its request?"
+        ],
+        "info": "",
+        "start_line": 115,
+        "end_line": 117
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the container's CPU request is set to match its CPU limit.\nNotice that the container was not assigned the default CPU request value of 0.5 `cpu`:",
+        "heading_path": [
+          "What if you specify a container's limit, but not its request?"
+        ],
+        "start_line": 119,
+        "end_line": 120
+      },
+      {
+        "type": "code_block",
+        "text": "resources:\n  limits:\n    cpu: \"1\"\n  requests:\n    cpu: \"1\"\n",
+        "heading_path": [
+          "What if you specify a container's limit, but not its request?"
+        ],
+        "info": "",
+        "start_line": 122,
+        "end_line": 128
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's an example manifest for a Pod that has one container. The container\nspecifies a CPU request, but not a limit:",
+        "heading_path": [
+          "What if you specify a container's request, but not its limit?"
+        ],
+        "start_line": 132,
+        "end_line": 133
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"admin/resource/cpu-defaults-pod-3.yaml\" %}}",
+        "heading_path": [
+          "What if you specify a container's request, but not its limit?"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"admin/resource/cpu-defaults-pod-3.yaml\" %}}"
+          }
+        ],
+        "start_line": 135,
+        "end_line": 135
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Pod:",
+        "heading_path": [
+          "What if you specify a container's request, but not its limit?"
+        ],
+        "start_line": 137,
+        "end_line": 137
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/admin/resource/cpu-defaults-pod-3.yaml --namespace=default-cpu-example\n",
+        "heading_path": [
+          "What if you specify a container's request, but not its limit?"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 139,
+        "end_line": 141
+      },
+      {
+        "type": "paragraph",
+        "text": "View the specification of the Pod that you created:",
+        "heading_path": [
+          "What if you specify a container's request, but not its limit?"
+        ],
+        "start_line": 143,
+        "end_line": 143
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod default-cpu-demo-3 --output=yaml --namespace=default-cpu-example\n",
+        "heading_path": [
+          "What if you specify a container's request, but not its limit?"
+        ],
+        "info": "",
+        "start_line": 145,
+        "end_line": 147
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows that the container's CPU request is set to the value you specified at\nthe time you created the Pod (in other words: it matches the manifest).\nHowever, the same container's CPU limit is set to 1 `cpu`, which is the default CPU limit\nfor that namespace.",
+        "heading_path": [
+          "What if you specify a container's request, but not its limit?"
+        ],
+        "start_line": 149,
+        "end_line": 152
+      },
+      {
+        "type": "code_block",
+        "text": "resources:\n  limits:\n    cpu: \"1\"\n  requests:\n    cpu: 750m\n",
+        "heading_path": [
+          "What if you specify a container's request, but not its limit?"
+        ],
+        "info": "",
+        "start_line": 154,
+        "end_line": 160
+      },
+      {
+        "type": "paragraph",
+        "text": "If your namespace has a CPU {{< glossary_tooltip text=\"resource quota\" term_id=\"resource-quota\" >}}\nconfigured,\nit is helpful to have a default value in place for CPU limit.\nHere are two of the restrictions that a CPU resource quota imposes on a namespace:",
+        "heading_path": [
+          "Motivation for default CPU limits and requests"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"resource quota\" term_id=\"resource-quota\" >}}"
+          }
+        ],
+        "start_line": 164,
+        "end_line": 167
+      },
+      {
+        "type": "list_item",
+        "text": "For every Pod that runs in the namespace, each of its containers must have a CPU limit.",
+        "heading_path": [
+          "Motivation for default CPU limits and requests"
+        ],
+        "start_line": 169,
+        "end_line": 169
+      },
+      {
+        "type": "list_item",
+        "text": "CPU limits apply a resource reservation on the node where the Pod in question is scheduled.\nThe total amount of CPU that is reserved for use by all Pods in the namespace must not\nexceed a specified limit.",
+        "heading_path": [
+          "Motivation for default CPU limits and requests"
+        ],
+        "start_line": 170,
+        "end_line": 172
+      },
+      {
+        "type": "paragraph",
+        "text": "When you add a LimitRange:",
+        "heading_path": [
+          "Motivation for default CPU limits and requests"
+        ],
+        "start_line": 174,
+        "end_line": 174
+      },
+      {
+        "type": "paragraph",
+        "text": "If any Pod in that namespace that includes a container does not specify its own CPU limit,\nthe control plane applies the default CPU limit to that container, and the Pod can be\nallowed to run in a namespace that is restricted by a CPU ResourceQuota.",
+        "heading_path": [
+          "Motivation for default CPU limits and requests"
+        ],
+        "start_line": 176,
+        "end_line": 178
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete your namespace:",
+        "heading_path": [
+          "Clean up"
+        ],
+        "start_line": 183,
+        "end_line": 183
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete namespace default-cpu-example\n",
+        "heading_path": [
+          "Clean up"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 185,
+        "end_line": 187
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Default Memory Requests and Limits for a Namespace](/docs/tasks/administer-cluster/manage-resources/memory-default-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 196,
+        "end_line": 196
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Minimum and Maximum Memory Constraints for a Namespace](/docs/tasks/administer-cluster/manage-resources/memory-constraint-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 198,
+        "end_line": 198
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Minimum and Maximum CPU Constraints for a Namespace](/docs/tasks/administer-cluster/manage-resources/cpu-constraint-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 200,
+        "end_line": 200
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Memory and CPU Quotas for a Namespace](/docs/tasks/administer-cluster/manage-resources/quota-memory-cpu-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 202,
+        "end_line": 202
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure a Pod Quota for a Namespace](/docs/tasks/administer-cluster/manage-resources/quota-pod-namespace/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 204,
+        "end_line": 204
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Quotas for API Objects](/docs/tasks/administer-cluster/quota-api-object/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For cluster administrators"
+        ],
+        "start_line": 206,
+        "end_line": 206
+      },
+      {
+        "type": "list_item",
+        "text": "[Assign Memory Resources to Containers and Pods](/docs/tasks/configure-pod-container/assign-memory-resource/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For app developers"
+        ],
+        "start_line": 210,
+        "end_line": 210
+      },
+      {
+        "type": "list_item",
+        "text": "[Assign CPU Resources to Containers and Pods](/docs/tasks/configure-pod-container/assign-cpu-resource/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For app developers"
+        ],
+        "start_line": 212,
+        "end_line": 212
+      },
+      {
+        "type": "list_item",
+        "text": "[Assign Pod-level CPU and memory resources](/docs/tasks/configure-pod-container/assign-pod-level-resources/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For app developers"
+        ],
+        "start_line": 214,
+        "end_line": 214
+      },
+      {
+        "type": "list_item",
+        "text": "[Configure Quality of Service for Pods](/docs/tasks/configure-pod-container/quality-service-pod/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "For app developers"
+        ],
+        "start_line": 216,
+        "end_line": 216
+      }
+    ]
+  }
+}

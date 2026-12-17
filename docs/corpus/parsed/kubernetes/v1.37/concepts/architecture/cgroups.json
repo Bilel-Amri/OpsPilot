@@ -1,0 +1,677 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-architecture-cgroups",
+  "topic": "cgroups",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/architecture/cgroups.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/architecture/cgroups.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/architecture/cgroups.md",
+  "git_blob_sha": "4b2b400197dff6518a4d8b70152525abe4521020",
+  "size_bytes": 6947,
+  "retrieved_at_utc": "2026-11-20T21:57:00+00:00",
+  "sha256": "46ca542560d9b0ec79885dbdf354bb664005de777ab6a3ee39118540f9db9cfb",
+  "front_matter": {
+    "title": "About cgroup v2",
+    "content_type": "concept",
+    "weight": 50
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "About cgroup v2",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "What is cgroup v2?",
+        "raw_text": "What is cgroup v2? {#cgroup-v2}",
+        "heading_path": [
+          "What is cgroup v2?"
+        ],
+        "anchor_id": "cgroup-v2",
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "level": 2,
+        "text": "Using cgroup v2",
+        "raw_text": "Using cgroup v2 {#using-cgroupv2}",
+        "heading_path": [
+          "Using cgroup v2"
+        ],
+        "anchor_id": "using-cgroupv2",
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "level": 3,
+        "text": "Requirements",
+        "raw_text": "Requirements",
+        "heading_path": [
+          "Using cgroup v2",
+          "Requirements"
+        ],
+        "start_line": 52,
+        "end_line": 52
+      },
+      {
+        "level": 3,
+        "text": "Linux Distribution cgroup v2 support",
+        "raw_text": "Linux Distribution cgroup v2 support",
+        "heading_path": [
+          "Using cgroup v2",
+          "Linux Distribution cgroup v2 support"
+        ],
+        "start_line": 63,
+        "end_line": 63
+      },
+      {
+        "level": 3,
+        "text": "Migrating to cgroup v2",
+        "raw_text": "Migrating to cgroup v2 {#migrating-cgroupv2}",
+        "heading_path": [
+          "Using cgroup v2",
+          "Migrating to cgroup v2"
+        ],
+        "anchor_id": "migrating-cgroupv2",
+        "start_line": 85,
+        "end_line": 85
+      },
+      {
+        "level": 2,
+        "text": "Identify the cgroup version on Linux Nodes",
+        "raw_text": "Identify the cgroup version on Linux Nodes  {#check-cgroup-version}",
+        "heading_path": [
+          "Identify the cgroup version on Linux Nodes"
+        ],
+        "anchor_id": "check-cgroup-version",
+        "start_line": 119,
+        "end_line": 119
+      },
+      {
+        "level": 2,
+        "text": "Deprecation of cgroup v1",
+        "raw_text": "Deprecation of cgroup v1",
+        "heading_path": [
+          "Deprecation of cgroup v1"
+        ],
+        "start_line": 134,
+        "end_line": 134
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 144,
+        "end_line": 144
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "On Linux, {{< glossary_tooltip text=\"control groups\" term_id=\"cgroup\" >}}\nconstrain resources that are allocated to processes.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"control groups\" term_id=\"cgroup\" >}}"
+          }
+        ],
+        "start_line": 9,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "The {{< glossary_tooltip text=\"kubelet\" term_id=\"kubelet\" >}} and the\nunderlying container runtime need to interface with cgroups to enforce\n[resource management for pods and containers](/docs/concepts/configuration/manage-resources-containers/) which\nincludes cpu/memory requests and limits for containerized workloads.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"kubelet\" term_id=\"kubelet\" >}}"
+          }
+        ],
+        "start_line": 12,
+        "end_line": 15
+      },
+      {
+        "type": "paragraph",
+        "text": "There are two versions of cgroups in Linux: cgroup v1 and cgroup v2. cgroup v2 is\nthe new generation of the `cgroup` API.",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 18
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.25\" state=\"stable\" >}}",
+        "heading_path": [
+          "What is cgroup v2?"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.25\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "cgroup v2 is the next version of the Linux `cgroup` API. cgroup v2 provides a\nunified control system with enhanced resource management\ncapabilities.",
+        "heading_path": [
+          "What is cgroup v2?"
+        ],
+        "start_line": 26,
+        "end_line": 28
+      },
+      {
+        "type": "paragraph",
+        "text": "cgroup v2 offers several improvements over cgroup v1, such as the following:",
+        "heading_path": [
+          "What is cgroup v2?"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "list_item",
+        "text": "Single unified hierarchy design in API",
+        "heading_path": [
+          "What is cgroup v2?"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "Safer sub-tree delegation to containers",
+        "heading_path": [
+          "What is cgroup v2?"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "list_item",
+        "text": "Newer features like [Pressure Stall Information](https://www.kernel.org/doc/html/latest/accounting/psi.html)",
+        "heading_path": [
+          "What is cgroup v2?"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "Enhanced resource allocation management and isolation across multiple resources",
+        "heading_path": [
+          "What is cgroup v2?"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "list_item",
+        "text": "Unified accounting for different types of memory allocations (network memory, kernel memory, etc)",
+        "heading_path": [
+          "What is cgroup v2?"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "Accounting for non-immediate resource changes such as page cache write backs",
+        "heading_path": [
+          "What is cgroup v2?"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "paragraph",
+        "text": "Some Kubernetes features exclusively use cgroup v2 for enhanced resource\nmanagement and isolation. For example, the\n[MemoryQoS](/docs/concepts/workloads/pods/pod-qos/#memory-qos-with-cgroup-v2) feature improves memory QoS\nand relies on cgroup v2 primitives.",
+        "heading_path": [
+          "What is cgroup v2?"
+        ],
+        "start_line": 39,
+        "end_line": 42
+      },
+      {
+        "type": "paragraph",
+        "text": "The recommended way to use cgroup v2 is to use a Linux distribution that\nenables and uses cgroup v2 by default.",
+        "heading_path": [
+          "Using cgroup v2"
+        ],
+        "start_line": 47,
+        "end_line": 48
+      },
+      {
+        "type": "paragraph",
+        "text": "To check if your distribution uses cgroup v2, refer to [Identify cgroup version on Linux nodes](#check-cgroup-version).",
+        "heading_path": [
+          "Using cgroup v2"
+        ],
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "type": "paragraph",
+        "text": "cgroup v2 has the following requirements:",
+        "heading_path": [
+          "Using cgroup v2",
+          "Requirements"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "type": "list_item",
+        "text": "OS distribution enables cgroup v2",
+        "heading_path": [
+          "Using cgroup v2",
+          "Requirements"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "list_item",
+        "text": "Linux Kernel version is 5.8 or later",
+        "heading_path": [
+          "Using cgroup v2",
+          "Requirements"
+        ],
+        "start_line": 57,
+        "end_line": 57
+      },
+      {
+        "type": "list_item",
+        "text": "Container runtime supports cgroup v2. For example:",
+        "heading_path": [
+          "Using cgroup v2",
+          "Requirements"
+        ],
+        "start_line": 58,
+        "end_line": 58
+      },
+      {
+        "type": "list_item",
+        "text": "[containerd](https://containerd.io/) v1.4 and later",
+        "heading_path": [
+          "Using cgroup v2",
+          "Requirements"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "type": "list_item",
+        "text": "[cri-o](https://cri-o.io/) v1.20 and later",
+        "heading_path": [
+          "Using cgroup v2",
+          "Requirements"
+        ],
+        "start_line": 60,
+        "end_line": 60
+      },
+      {
+        "type": "list_item",
+        "text": "The kubelet and the container runtime are configured to use the [systemd cgroup driver](/docs/setup/production-environment/container-runtimes#systemd-cgroup-driver)",
+        "heading_path": [
+          "Using cgroup v2",
+          "Requirements"
+        ],
+        "start_line": 61,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "For a list of Linux distributions that use cgroup v2, refer to the [cgroup v2 documentation](https://github.com/opencontainers/runc/blob/main/docs/cgroup-v2.md)",
+        "heading_path": [
+          "Using cgroup v2",
+          "Linux Distribution cgroup v2 support"
+        ],
+        "start_line": 65,
+        "end_line": 65
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- the list should be kept in sync with https://github.com/opencontainers/runc/blob/main/docs/cgroup-v2.md -->\n",
+        "heading_path": [
+          "Using cgroup v2",
+          "Linux Distribution cgroup v2 support"
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "type": "list_item",
+        "text": "Container Optimized OS (since M97)",
+        "heading_path": [
+          "Using cgroup v2",
+          "Linux Distribution cgroup v2 support"
+        ],
+        "start_line": 68,
+        "end_line": 68
+      },
+      {
+        "type": "list_item",
+        "text": "Ubuntu (since 21.10, 22.04+ recommended)",
+        "heading_path": [
+          "Using cgroup v2",
+          "Linux Distribution cgroup v2 support"
+        ],
+        "start_line": 69,
+        "end_line": 69
+      },
+      {
+        "type": "list_item",
+        "text": "Debian GNU/Linux (since Debian 11 bullseye)",
+        "heading_path": [
+          "Using cgroup v2",
+          "Linux Distribution cgroup v2 support"
+        ],
+        "start_line": 70,
+        "end_line": 70
+      },
+      {
+        "type": "list_item",
+        "text": "Fedora (since 31)",
+        "heading_path": [
+          "Using cgroup v2",
+          "Linux Distribution cgroup v2 support"
+        ],
+        "start_line": 71,
+        "end_line": 71
+      },
+      {
+        "type": "list_item",
+        "text": "Arch Linux (since April 2021)",
+        "heading_path": [
+          "Using cgroup v2",
+          "Linux Distribution cgroup v2 support"
+        ],
+        "start_line": 72,
+        "end_line": 72
+      },
+      {
+        "type": "list_item",
+        "text": "RHEL and RHEL-like distributions (since 9)",
+        "heading_path": [
+          "Using cgroup v2",
+          "Linux Distribution cgroup v2 support"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "To check if your distribution is using cgroup v2, refer to your distribution's\ndocumentation or follow the instructions in [Identify the cgroup version on Linux nodes](#check-cgroup-version).",
+        "heading_path": [
+          "Using cgroup v2",
+          "Linux Distribution cgroup v2 support"
+        ],
+        "start_line": 75,
+        "end_line": 76
+      },
+      {
+        "type": "paragraph",
+        "text": "You can also enable cgroup v2 manually on your Linux distribution by modifying\nthe kernel cmdline boot arguments. If your distribution uses GRUB,\n`systemd.unified_cgroup_hierarchy=1` should be added in `GRUB_CMDLINE_LINUX`\nunder `/etc/default/grub`, followed by `sudo update-grub`.  However, the\nrecommended approach is to use a distribution that already enables cgroup v2 by\ndefault.",
+        "heading_path": [
+          "Using cgroup v2",
+          "Linux Distribution cgroup v2 support"
+        ],
+        "start_line": 78,
+        "end_line": 83
+      },
+      {
+        "type": "paragraph",
+        "text": "To migrate to cgroup v2, ensure that you meet the [requirements](#requirements), then upgrade\nto a kernel version that enables cgroup v2 by default.",
+        "heading_path": [
+          "Using cgroup v2",
+          "Migrating to cgroup v2"
+        ],
+        "start_line": 87,
+        "end_line": 88
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet automatically detects that the OS is running on cgroup v2 and\nperforms accordingly with no additional configuration required.",
+        "heading_path": [
+          "Using cgroup v2",
+          "Migrating to cgroup v2"
+        ],
+        "start_line": 90,
+        "end_line": 91
+      },
+      {
+        "type": "paragraph",
+        "text": "There should not be any noticeable difference in the user experience when\nswitching to cgroup v2, unless users are accessing the cgroup file system\ndirectly, either on the node or from within the containers.",
+        "heading_path": [
+          "Using cgroup v2",
+          "Migrating to cgroup v2"
+        ],
+        "start_line": 93,
+        "end_line": 95
+      },
+      {
+        "type": "paragraph",
+        "text": "cgroup v2 uses a different API than cgroup v1, so if there are any\napplications that directly access the cgroup file system, they need to be\nupdated to newer versions that support cgroup v2. For example:",
+        "heading_path": [
+          "Using cgroup v2",
+          "Migrating to cgroup v2"
+        ],
+        "start_line": 97,
+        "end_line": 99
+      },
+      {
+        "type": "list_item",
+        "text": "Some third-party monitoring and security agents may depend on the cgroup filesystem.\nUpdate these agents to versions that support cgroup v2.",
+        "heading_path": [
+          "Using cgroup v2",
+          "Migrating to cgroup v2"
+        ],
+        "start_line": 101,
+        "end_line": 102
+      },
+      {
+        "type": "list_item",
+        "text": "If you run [cAdvisor](https://github.com/google/cadvisor) as a stand-alone\nDaemonSet for monitoring pods and containers, update it to v0.43.0 or later.",
+        "heading_path": [
+          "Using cgroup v2",
+          "Migrating to cgroup v2"
+        ],
+        "start_line": 103,
+        "end_line": 104
+      },
+      {
+        "type": "list_item",
+        "text": "If you deploy Java applications, prefer to use versions which fully support cgroup v2:",
+        "heading_path": [
+          "Using cgroup v2",
+          "Migrating to cgroup v2"
+        ],
+        "start_line": 105,
+        "end_line": 105
+      },
+      {
+        "type": "list_item",
+        "text": "[OpenJDK / HotSpot](https://bugs.openjdk.org/browse/JDK-8230305): jdk8u372, 11.0.16, 15 and later",
+        "heading_path": [
+          "Using cgroup v2",
+          "Migrating to cgroup v2"
+        ],
+        "start_line": 106,
+        "end_line": 106
+      },
+      {
+        "type": "list_item",
+        "text": "[IBM Semeru Runtimes](https://www.ibm.com/support/pages/apar/IJ46681): 8.0.382.0, 11.0.20.0, 17.0.8.0, and later",
+        "heading_path": [
+          "Using cgroup v2",
+          "Migrating to cgroup v2"
+        ],
+        "start_line": 107,
+        "end_line": 107
+      },
+      {
+        "type": "list_item",
+        "text": "[IBM Java](https://www.ibm.com/support/pages/apar/IJ46681): 8.0.8.6 and later",
+        "heading_path": [
+          "Using cgroup v2",
+          "Migrating to cgroup v2"
+        ],
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "type": "list_item",
+        "text": "If you are using the [uber-go/automaxprocs](https://github.com/uber-go/automaxprocs) package, make sure\nthe version you use is v1.5.1 or higher.",
+        "heading_path": [
+          "Using cgroup v2",
+          "Migrating to cgroup v2"
+        ],
+        "start_line": 109,
+        "end_line": 110
+      },
+      {
+        "type": "list_item",
+        "text": "If you deploy [Node.js](https://nodejs.org/) applications, prefer to use versions that detect cgroup v2\nmemory limits. Node.js reads cgroup v2 memory limits (through [libuv](https://libuv.org/))\nstarting with Node.js v20.3.0. The v18 release line does not reliably detect cgroup v2 memory limits.\nVersions without this support may read the host's total memory instead of the\nlimit applied to the pod, which can lead to an incorrectly sized heap and out-of-memory (OOM)\nterminations. On affected versions, set the heap size explicitly, for example with the\n`--max-old-space-size` flag.",
+        "heading_path": [
+          "Using cgroup v2",
+          "Migrating to cgroup v2"
+        ],
+        "start_line": 111,
+        "end_line": 117
+      },
+      {
+        "type": "paragraph",
+        "text": "The cgroup version depends on the Linux distribution being used and the\ndefault cgroup version configured on the OS. To check which cgroup version your\ndistribution uses, run the `stat -fc %T /sys/fs/cgroup/` command on\nthe node:",
+        "heading_path": [
+          "Identify the cgroup version on Linux Nodes"
+        ],
+        "start_line": 121,
+        "end_line": 124
+      },
+      {
+        "type": "code_block",
+        "text": "stat -fc %T /sys/fs/cgroup/\n",
+        "heading_path": [
+          "Identify the cgroup version on Linux Nodes"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 126,
+        "end_line": 128
+      },
+      {
+        "type": "paragraph",
+        "text": "For cgroup v2, the output is `cgroup2fs`.",
+        "heading_path": [
+          "Identify the cgroup version on Linux Nodes"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "type": "paragraph",
+        "text": "For cgroup v1, the output is `tmpfs.`",
+        "heading_path": [
+          "Identify the cgroup version on Linux Nodes"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.35\" state=\"deprecated\" >}}",
+        "heading_path": [
+          "Deprecation of cgroup v1"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.35\" state=\"deprecated\" >}}"
+          }
+        ],
+        "start_line": 136,
+        "end_line": 136
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes has deprecated cgroup v1.\nRemoval will follow [Kubernetes deprecation policy](/docs/reference/using-api/deprecation-policy/).",
+        "heading_path": [
+          "Deprecation of cgroup v1"
+        ],
+        "start_line": 138,
+        "end_line": 139
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubelet will no longer start on a cgroup v1 node by default.\nTo disable this setting a cluster admin should set `failCgroupV1` to false in the [kubelet configuration file](/docs/tasks/administer-cluster/kubelet-config-file/).",
+        "heading_path": [
+          "Deprecation of cgroup v1"
+        ],
+        "start_line": 141,
+        "end_line": 142
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [cgroups](https://man7.org/linux/man-pages/man7/cgroups.7.html)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 146,
+        "end_line": 146
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [container runtime](/docs/concepts/architecture/cri)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 147,
+        "end_line": 147
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [cgroup drivers](/docs/setup/production-environment/container-runtimes#cgroup-drivers)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 148,
+        "end_line": 148
+      }
+    ]
+  }
+}

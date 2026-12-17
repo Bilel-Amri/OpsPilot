@@ -1,0 +1,411 @@
+{
+  "document_id": "kubernetes-v1.36-tasks-access-application-cluster-list-all-running-container-images",
+  "topic": "list-all-running-container-images",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/tasks/access-application-cluster/list-all-running-container-images.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/tasks/access-application-cluster/list-all-running-container-images.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/tasks/access-application-cluster/list-all-running-container-images.md",
+  "git_blob_sha": "5a5f41008e913702d9b3eca6f6dd10f84059aedb",
+  "size_bytes": 3135,
+  "retrieved_at_utc": "2026-11-20T21:55:27+00:00",
+  "sha256": "cd7e580cfd30c02a971ba12daab2db9de49bfc6a04a555a9477d4f80d9655f75",
+  "front_matter": {
+    "title": "List All Container Images Running in a Cluster",
+    "content_type": "task",
+    "weight": 100
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "List All Container Images Running in a Cluster",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "level": 2,
+        "text": "List all Container images in all namespaces",
+        "raw_text": "List all Container images in all namespaces",
+        "heading_path": [
+          "List all Container images in all namespaces"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "level": 2,
+        "text": "List Container images by Pod",
+        "raw_text": "List Container images by Pod",
+        "heading_path": [
+          "List Container images by Pod"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "level": 2,
+        "text": "List Container images filtering by Pod label",
+        "raw_text": "List Container images filtering by Pod label",
+        "heading_path": [
+          "List Container images filtering by Pod label"
+        ],
+        "start_line": 64,
+        "end_line": 64
+      },
+      {
+        "level": 2,
+        "text": "List Container images filtering by Pod namespace",
+        "raw_text": "List Container images filtering by Pod namespace",
+        "heading_path": [
+          "List Container images filtering by Pod namespace"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "level": 2,
+        "text": "List Container images using a go-template instead of jsonpath",
+        "raw_text": "List Container images using a go-template instead of jsonpath",
+        "heading_path": [
+          "List Container images using a go-template instead of jsonpath"
+        ],
+        "start_line": 82,
+        "end_line": 82
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 91,
+        "end_line": 91
+      },
+      {
+        "level": 3,
+        "text": "Reference",
+        "raw_text": "Reference",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "Reference"
+        ],
+        "start_line": 93,
+        "end_line": 93
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to use kubectl to list all of the Container images\nfor Pods running in a cluster.",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 10
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "type": "paragraph",
+        "text": "In this exercise you will use kubectl to fetch all of the Pods\nrunning in a cluster, and format the output to pull out the list\nof Containers for each.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 18,
+        "end_line": 20
+      },
+      {
+        "type": "list_item",
+        "text": "Fetch all Pods in all namespaces using `kubectl get pods --all-namespaces`",
+        "heading_path": [
+          "List all Container images in all namespaces"
+        ],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "type": "list_item",
+        "text": "Format the output to include only the list of Container image names\nusing `-o jsonpath={.items[*].spec['initContainers', 'containers'][*].image}`.  This will recursively parse out the\n`image` field from the returned json.",
+        "heading_path": [
+          "List all Container images in all namespaces"
+        ],
+        "start_line": 25,
+        "end_line": 27
+      },
+      {
+        "type": "list_item",
+        "text": "See the [jsonpath reference](/docs/reference/kubectl/jsonpath/)\nfor further information on how to use jsonpath.",
+        "heading_path": [
+          "List all Container images in all namespaces"
+        ],
+        "start_line": 28,
+        "end_line": 29
+      },
+      {
+        "type": "list_item",
+        "text": "Format the output using standard tools: `tr`, `sort`, `uniq`",
+        "heading_path": [
+          "List all Container images in all namespaces"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "list_item",
+        "text": "Use `tr` to replace spaces with newlines",
+        "heading_path": [
+          "List all Container images in all namespaces"
+        ],
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "type": "list_item",
+        "text": "Use `sort` to sort the results",
+        "heading_path": [
+          "List all Container images in all namespaces"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "Use `uniq` to aggregate image counts",
+        "heading_path": [
+          "List all Container images in all namespaces"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods --all-namespaces -o jsonpath=\"{.items[*].spec['initContainers', 'containers'][*].image}\" |\\\ntr -s '[[:space:]]' '\\n' |\\\nsort |\\\nuniq -c\n",
+        "heading_path": [
+          "List all Container images in all namespaces"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 35,
+        "end_line": 40
+      },
+      {
+        "type": "paragraph",
+        "text": "The jsonpath is interpreted as follows:",
+        "heading_path": [
+          "List all Container images in all namespaces"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "list_item",
+        "text": "`.items[*]`: for each returned value",
+        "heading_path": [
+          "List all Container images in all namespaces"
+        ],
+        "start_line": 43,
+        "end_line": 43
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec`: get the spec",
+        "heading_path": [
+          "List all Container images in all namespaces"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "list_item",
+        "text": "`['initContainers', 'containers'][*]`: for each container",
+        "heading_path": [
+          "List all Container images in all namespaces"
+        ],
+        "start_line": 45,
+        "end_line": 45
+      },
+      {
+        "type": "list_item",
+        "text": "`.image`: get the image",
+        "heading_path": [
+          "List all Container images in all namespaces"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nWhen fetching a single Pod by name, for example `kubectl get pod nginx`,\nthe `.items[*]` portion of the path should be omitted because a single\nPod is returned instead of a list of items.\n{{< /note >}}",
+        "heading_path": [
+          "List all Container images in all namespaces"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 48,
+        "end_line": 52
+      },
+      {
+        "type": "paragraph",
+        "text": "The formatting can be controlled further by using the `range` operation to\niterate over elements individually.",
+        "heading_path": [
+          "List Container images by Pod"
+        ],
+        "start_line": 56,
+        "end_line": 57
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods --all-namespaces -o jsonpath='{range .items[*]}{\"\\n\"}{.metadata.name}{\":\\t\"}{range .spec.containers[*]}{.image}{\", \"}{end}{end}' |\\\nsort\n",
+        "heading_path": [
+          "List Container images by Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 59,
+        "end_line": 62
+      },
+      {
+        "type": "paragraph",
+        "text": "To target only Pods matching a specific label, use the -l flag.  The\nfollowing matches only Pods with labels matching `app=nginx`.",
+        "heading_path": [
+          "List Container images filtering by Pod label"
+        ],
+        "start_line": 66,
+        "end_line": 67
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods --all-namespaces -o jsonpath=\"{.items[*].spec.containers[*].image}\" -l app=nginx\n",
+        "heading_path": [
+          "List Container images filtering by Pod label"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 69,
+        "end_line": 71
+      },
+      {
+        "type": "paragraph",
+        "text": "To target only pods in a specific namespace, use the namespace flag. The\nfollowing matches only Pods in the `kube-system` namespace.",
+        "heading_path": [
+          "List Container images filtering by Pod namespace"
+        ],
+        "start_line": 75,
+        "end_line": 76
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods --namespace kube-system -o jsonpath=\"{.items[*].spec.containers[*].image}\"\n",
+        "heading_path": [
+          "List Container images filtering by Pod namespace"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 78,
+        "end_line": 80
+      },
+      {
+        "type": "paragraph",
+        "text": "As an alternative to jsonpath, Kubectl supports using [go-templates](https://pkg.go.dev/text/template)\nfor formatting the output:",
+        "heading_path": [
+          "List Container images using a go-template instead of jsonpath"
+        ],
+        "start_line": 84,
+        "end_line": 85
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods --all-namespaces -o go-template --template=\"{{range .items}}{{range .spec.containers}}{{.image}} {{end}}{{end}}\"\n",
+        "heading_path": [
+          "List Container images using a go-template instead of jsonpath"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 87,
+        "end_line": 89
+      },
+      {
+        "type": "list_item",
+        "text": "[Jsonpath](/docs/reference/kubectl/jsonpath/) reference guide",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "Reference"
+        ],
+        "start_line": 95,
+        "end_line": 95
+      },
+      {
+        "type": "list_item",
+        "text": "[Go template](https://pkg.go.dev/text/template) reference guide",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}",
+          "Reference"
+        ],
+        "start_line": 96,
+        "end_line": 96
+      }
+    ]
+  }
+}

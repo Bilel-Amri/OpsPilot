@@ -1,0 +1,404 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-services-networking-cluster-ip-allocation",
+  "topic": "cluster-ip-allocation",
+  "domain_ids": [
+    "networking-and-services"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/services-networking/cluster-ip-allocation.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/services-networking/cluster-ip-allocation.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/services-networking/cluster-ip-allocation.md",
+  "git_blob_sha": "54284cec728a9bedbde4f1330a7bf09651bc8139",
+  "size_bytes": 4694,
+  "retrieved_at_utc": "2026-11-20T21:54:50+00:00",
+  "sha256": "c35c197f3a367ea7d934a6801da9bcef8718449f2b6bccca4f1d99c2585aab82",
+  "front_matter": {
+    "reviewers": [
+      "sftim",
+      "thockin"
+    ],
+    "title": "Service ClusterIP allocation",
+    "content_type": "concept",
+    "weight": 120
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 8
+  },
+  "title": "Service ClusterIP allocation",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "How Service ClusterIPs are allocated?",
+        "raw_text": "How Service ClusterIPs are allocated?",
+        "heading_path": [
+          "How Service ClusterIPs are allocated?"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "level": 2,
+        "text": "Why do you need to reserve Service Cluster IPs?",
+        "raw_text": "Why do you need to reserve Service Cluster IPs?",
+        "heading_path": [
+          "Why do you need to reserve Service Cluster IPs?"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "level": 2,
+        "text": "How can you avoid Service ClusterIP conflicts?",
+        "raw_text": "How can you avoid Service ClusterIP conflicts? {#avoid-ClusterIP-conflict}",
+        "heading_path": [
+          "How can you avoid Service ClusterIP conflicts?"
+        ],
+        "anchor_id": "avoid-ClusterIP-conflict",
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "level": 2,
+        "text": "Examples",
+        "raw_text": "Examples {#allocation-examples}",
+        "heading_path": [
+          "Examples"
+        ],
+        "anchor_id": "allocation-examples",
+        "start_line": 88,
+        "end_line": 88
+      },
+      {
+        "level": 3,
+        "text": "Example 1",
+        "raw_text": "Example 1 {#allocation-example-1}",
+        "heading_path": [
+          "Examples",
+          "Example 1"
+        ],
+        "anchor_id": "allocation-example-1",
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "level": 3,
+        "text": "Example 2",
+        "raw_text": "Example 2 {#allocation-example-2}",
+        "heading_path": [
+          "Examples",
+          "Example 2"
+        ],
+        "anchor_id": "allocation-example-2",
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "level": 3,
+        "text": "Example 3",
+        "raw_text": "Example 3 {#allocation-example-3}",
+        "heading_path": [
+          "Examples",
+          "Example 3"
+        ],
+        "anchor_id": "allocation-example-3",
+        "start_line": 126,
+        "end_line": 126
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 144,
+        "end_line": 144
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "paragraph",
+        "text": "In Kubernetes, [Services](/docs/concepts/services-networking/service/) are an abstract way to expose\nan application running on a set of Pods. Services\ncan have a cluster-scoped virtual IP address (using a Service of `type: ClusterIP`).\nClients can connect using that virtual IP address, and Kubernetes then load-balances traffic to that\nService across the different backing Pods.",
+        "heading_path": [],
+        "start_line": 13,
+        "end_line": 17
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 19,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "When Kubernetes needs to assign a virtual IP address for a Service,\nthat assignment happens one of two ways:",
+        "heading_path": [
+          "How Service ClusterIPs are allocated?"
+        ],
+        "start_line": 23,
+        "end_line": 24
+      },
+      {
+        "type": "paragraph",
+        "text": "_dynamically_\n: the cluster's control plane automatically picks a free IP address from within the configured IP range for `type: ClusterIP` Services.",
+        "heading_path": [
+          "How Service ClusterIPs are allocated?"
+        ],
+        "start_line": 26,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "_statically_\n: you specify an IP address of your choice, from within the configured IP range for Services.",
+        "heading_path": [
+          "How Service ClusterIPs are allocated?"
+        ],
+        "start_line": 29,
+        "end_line": 30
+      },
+      {
+        "type": "paragraph",
+        "text": "Across your whole cluster, every Service `ClusterIP` must be unique.\nTrying to create a Service with a specific `ClusterIP` that has already\nbeen allocated will return an error.",
+        "heading_path": [
+          "How Service ClusterIPs are allocated?"
+        ],
+        "start_line": 32,
+        "end_line": 34
+      },
+      {
+        "type": "paragraph",
+        "text": "Sometimes you may want to have Services running in well-known IP addresses, so other components and\nusers in the cluster can use them.",
+        "heading_path": [
+          "Why do you need to reserve Service Cluster IPs?"
+        ],
+        "start_line": 38,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "The best example is the DNS Service for the cluster. As a soft convention, some Kubernetes installers assign the 10th IP address from\nthe Service IP range to the DNS service. Assuming you configured your cluster with Service IP range\n10.96.0.0/16 and you want your DNS Service IP to be 10.96.0.10, you'd have to create a Service like\nthis:",
+        "heading_path": [
+          "Why do you need to reserve Service Cluster IPs?"
+        ],
+        "start_line": 41,
+        "end_line": 44
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Service\nmetadata:\n  labels:\n    k8s-app: kube-dns\n    kubernetes.io/cluster-service: \"true\"\n    kubernetes.io/name: CoreDNS\n  name: kube-dns\n  namespace: kube-system\nspec:\n  clusterIP: 10.96.0.10\n  ports:\n  - name: dns\n    port: 53\n    protocol: UDP\n    targetPort: 53\n  - name: dns-tcp\n    port: 53\n    protocol: TCP\n    targetPort: 53\n  selector:\n    k8s-app: kube-dns\n  type: ClusterIP\n",
+        "heading_path": [
+          "Why do you need to reserve Service Cluster IPs?"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 46,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "But, as it was explained before, the IP address 10.96.0.10 has not been reserved.\nIf other Services are created before or in parallel with dynamic allocation, there is a chance they can allocate this IP.\nHence, you will not be able to create the DNS Service because it will fail with a conflict error.",
+        "heading_path": [
+          "Why do you need to reserve Service Cluster IPs?"
+        ],
+        "start_line": 72,
+        "end_line": 74
+      },
+      {
+        "type": "paragraph",
+        "text": "The allocation strategy implemented in Kubernetes to allocate ClusterIPs to Services reduces the\nrisk of collision.",
+        "heading_path": [
+          "How can you avoid Service ClusterIP conflicts?"
+        ],
+        "start_line": 78,
+        "end_line": 79
+      },
+      {
+        "type": "paragraph",
+        "text": "The `ClusterIP` range is divided, based on the formula `min(max(16, cidrSize / 16), 256)`,\ndescribed as _never less than 16 or more than 256 with a graduated step between them_.",
+        "heading_path": [
+          "How can you avoid Service ClusterIP conflicts?"
+        ],
+        "start_line": 81,
+        "end_line": 82
+      },
+      {
+        "type": "paragraph",
+        "text": "Dynamic IP assignment uses the upper band by default, once this has been exhausted it will\nuse the lower range. This will allow users to use static allocations on the lower band with a low\nrisk of collision.",
+        "heading_path": [
+          "How can you avoid Service ClusterIP conflicts?"
+        ],
+        "start_line": 84,
+        "end_line": 86
+      },
+      {
+        "type": "paragraph",
+        "text": "This example uses the IP address range: 10.96.0.0/24 (CIDR notation) for the IP addresses\nof Services.",
+        "heading_path": [
+          "Examples",
+          "Example 1"
+        ],
+        "start_line": 92,
+        "end_line": 93
+      },
+      {
+        "type": "paragraph",
+        "text": "Range Size: 2<sup>8</sup> - 2 = 254  \nBand Offset: `min(max(16, 256/16), 256)` = `min(16, 256)` = 16  \nStatic band start: 10.96.0.1  \nStatic band end: 10.96.0.16  \nRange end: 10.96.0.254",
+        "heading_path": [
+          "Examples",
+          "Example 1"
+        ],
+        "start_line": 95,
+        "end_line": 99
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< mermaid >}}\npie showData\n    title 10.96.0.0/24\n    \"Static\" : 16\n    \"Dynamic\" : 238\n{{< /mermaid >}}",
+        "heading_path": [
+          "Examples",
+          "Example 1"
+        ],
+        "shortcodes": [
+          {
+            "name": "mermaid",
+            "syntax": "angle",
+            "raw": "{{< mermaid >}}"
+          },
+          {
+            "name": "/mermaid",
+            "syntax": "angle",
+            "raw": "{{< /mermaid >}}"
+          }
+        ],
+        "start_line": 101,
+        "end_line": 106
+      },
+      {
+        "type": "paragraph",
+        "text": "This example uses the IP address range: 10.96.0.0/20 (CIDR notation) for the IP addresses\nof Services.",
+        "heading_path": [
+          "Examples",
+          "Example 2"
+        ],
+        "start_line": 110,
+        "end_line": 111
+      },
+      {
+        "type": "paragraph",
+        "text": "Range Size: 2<sup>12</sup> - 2 = 4094  \nBand Offset: `min(max(16, 4096/16), 256)` = `min(256, 256)` = 256  \nStatic band start: 10.96.0.1  \nStatic band end: 10.96.1.0  \nRange end: 10.96.15.254",
+        "heading_path": [
+          "Examples",
+          "Example 2"
+        ],
+        "start_line": 113,
+        "end_line": 117
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< mermaid >}}\npie showData\n    title 10.96.0.0/20\n    \"Static\" : 256\n    \"Dynamic\" : 3838\n{{< /mermaid >}}",
+        "heading_path": [
+          "Examples",
+          "Example 2"
+        ],
+        "shortcodes": [
+          {
+            "name": "mermaid",
+            "syntax": "angle",
+            "raw": "{{< mermaid >}}"
+          },
+          {
+            "name": "/mermaid",
+            "syntax": "angle",
+            "raw": "{{< /mermaid >}}"
+          }
+        ],
+        "start_line": 119,
+        "end_line": 124
+      },
+      {
+        "type": "paragraph",
+        "text": "This example uses the IP address range: 10.96.0.0/16 (CIDR notation) for the IP addresses\nof Services.",
+        "heading_path": [
+          "Examples",
+          "Example 3"
+        ],
+        "start_line": 128,
+        "end_line": 129
+      },
+      {
+        "type": "paragraph",
+        "text": "Range Size: 2<sup>16</sup> - 2 = 65534  \nBand Offset: `min(max(16, 65536/16), 256)` = `min(4096, 256)` = 256  \nStatic band start: 10.96.0.1  \nStatic band ends: 10.96.1.0  \nRange end: 10.96.255.254",
+        "heading_path": [
+          "Examples",
+          "Example 3"
+        ],
+        "start_line": 131,
+        "end_line": 135
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< mermaid >}}\npie showData\n    title 10.96.0.0/16\n    \"Static\" : 256\n    \"Dynamic\" : 65278\n{{< /mermaid >}}",
+        "heading_path": [
+          "Examples",
+          "Example 3"
+        ],
+        "shortcodes": [
+          {
+            "name": "mermaid",
+            "syntax": "angle",
+            "raw": "{{< mermaid >}}"
+          },
+          {
+            "name": "/mermaid",
+            "syntax": "angle",
+            "raw": "{{< /mermaid >}}"
+          }
+        ],
+        "start_line": 137,
+        "end_line": 142
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [Service External Traffic Policy](/docs/tasks/access-application-cluster/create-external-load-balancer/#preserving-the-client-source-ip)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 146,
+        "end_line": 146
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [Connecting Applications with Services](/docs/tutorials/services/connect-applications-service/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 147,
+        "end_line": 147
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [Services](/docs/concepts/services-networking/service/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 148,
+        "end_line": 148
+      }
+    ]
+  }
+}

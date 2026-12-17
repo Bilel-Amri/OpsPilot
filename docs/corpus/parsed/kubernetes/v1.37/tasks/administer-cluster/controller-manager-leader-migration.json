@@ -1,0 +1,553 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-administer-cluster-controller-manager-leader-migration",
+  "topic": "controller-manager-leader-migration",
+  "domain_ids": [
+    "nodes-and-cluster"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/administer-cluster/controller-manager-leader-migration.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/administer-cluster/controller-manager-leader-migration.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/administer-cluster/controller-manager-leader-migration.md",
+  "git_blob_sha": "bcb808aef90bca559d4dccae1dd1022e5c279e63",
+  "size_bytes": 11725,
+  "retrieved_at_utc": "2026-11-20T21:58:24+00:00",
+  "sha256": "d299a5454876d1fe6314aebd38e79acdea90367fe07dc01d4304b5e37190d338",
+  "front_matter": {
+    "reviewers": [
+      "jpbetz",
+      "cheftako"
+    ],
+    "title": "Migrate Replicated Control Plane To Use Cloud Controller Manager",
+    "linkTitle": "Migrate Replicated Control Plane To Use Cloud Controller Manager",
+    "content_type": "task",
+    "weight": 250
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Migrate Replicated Control Plane To Use Cloud Controller Manager",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Background",
+        "raw_text": "Background",
+        "heading_path": [
+          "Background"
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "level": 3,
+        "text": "Grant access to Migration Lease",
+        "raw_text": "Grant access to Migration Lease",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Grant access to Migration Lease"
+        ],
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "level": 3,
+        "text": "Initial Leader Migration configuration",
+        "raw_text": "Initial Leader Migration configuration",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Initial Leader Migration configuration"
+        ],
+        "start_line": 94,
+        "end_line": 94
+      },
+      {
+        "level": 3,
+        "text": "Deploy Cloud Controller Manager",
+        "raw_text": "Deploy Cloud Controller Manager",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Deploy Cloud Controller Manager"
+        ],
+        "start_line": 149,
+        "end_line": 149
+      },
+      {
+        "level": 3,
+        "text": "Upgrade Control Plane",
+        "raw_text": "Upgrade Control Plane",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Upgrade Control Plane"
+        ],
+        "start_line": 188,
+        "end_line": 188
+      },
+      {
+        "level": 3,
+        "text": "(Optional) Disable Leader Migration",
+        "raw_text": "(Optional) Disable Leader Migration {#disable-leader-migration}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "(Optional) Disable Leader Migration"
+        ],
+        "anchor_id": "disable-leader-migration",
+        "start_line": 204,
+        "end_line": 204
+      },
+      {
+        "level": 3,
+        "text": "Default Configuration",
+        "raw_text": "Default Configuration",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Default Configuration"
+        ],
+        "start_line": 217,
+        "end_line": 217
+      },
+      {
+        "level": 3,
+        "text": "Special case: migrating the Node IPAM controller",
+        "raw_text": "Special case: migrating the Node IPAM controller {#node-ipam-controller-migration}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Special case: migrating the Node IPAM controller"
+        ],
+        "anchor_id": "node-ipam-controller-migration",
+        "start_line": 228,
+        "end_line": 228
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 253,
+        "end_line": 253
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< glossary_definition term_id=\"cloud-controller-manager\" length=\"all\" prepend=\"The cloud-controller-manager is\">}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_definition",
+            "syntax": "angle",
+            "raw": "{{< glossary_definition term_id=\"cloud-controller-manager\" length=\"all\" prepend=\"The cloud-controller-manager is\">}}"
+          }
+        ],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "As part of the [cloud provider extraction effort](/blog/2019/04/17/the-future-of-cloud-providers-in-kubernetes/),\nall cloud specific controllers must be moved out of the `kube-controller-manager`.\nAll existing clusters that run cloud controllers in the `kube-controller-manager`\nmust migrate to instead run the controllers in a cloud provider specific\n`cloud-controller-manager`.",
+        "heading_path": [
+          "Background"
+        ],
+        "start_line": 17,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "Leader Migration provides a mechanism in which HA clusters can safely migrate \"cloud\nspecific\" controllers between the `kube-controller-manager` and the\n`cloud-controller-manager` via a shared resource lock between the two components\nwhile upgrading the replicated control plane. For a single-node control plane, or if\nunavailability of controller managers can be tolerated during the upgrade, Leader\nMigration is not needed and this guide can be ignored.",
+        "heading_path": [
+          "Background"
+        ],
+        "start_line": 23,
+        "end_line": 28
+      },
+      {
+        "type": "paragraph",
+        "text": "Leader Migration can be enabled by setting `--enable-leader-migration` on\n`kube-controller-manager` or `cloud-controller-manager`. Leader Migration only\napplies during the upgrade and can be safely disabled or left enabled after the\nupgrade is complete.",
+        "heading_path": [
+          "Background"
+        ],
+        "start_line": 30,
+        "end_line": 33
+      },
+      {
+        "type": "paragraph",
+        "text": "This guide walks you through the manual process of upgrading the control plane from\n`kube-controller-manager` with built-in cloud provider to running both\n`kube-controller-manager` and `cloud-controller-manager`. If you use a tool to deploy\nand manage the cluster, please refer to the documentation of the tool and the cloud\nprovider for specific instructions of the migration.",
+        "heading_path": [
+          "Background"
+        ],
+        "start_line": 35,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "It is assumed that the control plane is running Kubernetes version N and to be\nupgraded to version N + 1. Although it is possible to migrate within the same\nversion, ideally the migration should be performed as part of an upgrade so that\nchanges of configuration can be aligned to each release. The exact versions of N and\nN + 1 depend on each cloud provider. For example, if a cloud provider builds a\n`cloud-controller-manager` to work with Kubernetes 1.24, then N can be 1.23 and N + 1\ncan be 1.24.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 43,
+        "end_line": 49
+      },
+      {
+        "type": "paragraph",
+        "text": "The control plane nodes should run `kube-controller-manager` with Leader Election\nenabled, which is the default. As of version N, an in-tree cloud provider must be set\nwith `--cloud-provider` flag and `cloud-controller-manager` should not yet be\ndeployed.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 51,
+        "end_line": 54
+      },
+      {
+        "type": "paragraph",
+        "text": "The out-of-tree cloud provider must have built a `cloud-controller-manager` with\nLeader Migration implementation. If the cloud provider imports\n`k8s.io/cloud-provider` and `k8s.io/controller-manager` of version v0.21.0 or later,\nLeader Migration will be available. However, for version before v0.22.0, Leader\nMigration is alpha and requires feature gate `ControllerManagerLeaderMigration` to be\nenabled in `cloud-controller-manager`.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 56,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "This guide assumes that kubelet of each control plane node starts\n`kube-controller-manager` and `cloud-controller-manager` as static pods defined by\ntheir manifests. If the components run in a different setting, please adjust the\nsteps accordingly.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 63,
+        "end_line": 66
+      },
+      {
+        "type": "paragraph",
+        "text": "For authorization, this guide assumes that the cluster uses RBAC. If another\nauthorization mode grants permissions to `kube-controller-manager` and\n`cloud-controller-manager` components, please grant the needed access in a way that\nmatches the mode.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 68,
+        "end_line": 71
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- steps -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "The default permissions of the controller manager allow only accesses to their main\nLease. In order for the migration to work, accesses to another Lease are required.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Grant access to Migration Lease"
+        ],
+        "start_line": 77,
+        "end_line": 78
+      },
+      {
+        "type": "paragraph",
+        "text": "You can grant `kube-controller-manager` full access to the leases API by modifying\nthe `system::leader-locking-kube-controller-manager` role. This task guide assumes\nthat the name of the migration lease is `cloud-provider-extraction-migration`.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Grant access to Migration Lease"
+        ],
+        "start_line": 80,
+        "end_line": 82
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch -n kube-system role 'system::leader-locking-kube-controller-manager' -p '{\"rules\": [ {\"apiGroups\":[ \"coordination.k8s.io\"], \"resources\": [\"leases\"], \"resourceNames\": [\"cloud-provider-extraction-migration\"], \"verbs\": [\"create\", \"list\", \"get\", \"update\"] } ]}' --type=merge\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Grant access to Migration Lease"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 84,
+        "end_line": 86
+      },
+      {
+        "type": "paragraph",
+        "text": "Do the same to the `system::leader-locking-cloud-controller-manager` role.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Grant access to Migration Lease"
+        ],
+        "start_line": 88,
+        "end_line": 88
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl patch -n kube-system role 'system::leader-locking-cloud-controller-manager' -p '{\"rules\": [ {\"apiGroups\":[ \"coordination.k8s.io\"], \"resources\": [\"leases\"], \"resourceNames\": [\"cloud-provider-extraction-migration\"], \"verbs\": [\"create\", \"list\", \"get\", \"update\"] } ]}' --type=merge\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Grant access to Migration Lease"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 90,
+        "end_line": 92
+      },
+      {
+        "type": "paragraph",
+        "text": "Leader Migration optionally takes a configuration file representing the state of\ncontroller-to-manager assignment. At this moment, with in-tree cloud provider,\n`kube-controller-manager` runs `route`, `service`, and `cloud-node-lifecycle`. The\nfollowing example configuration shows the assignment.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Initial Leader Migration configuration"
+        ],
+        "start_line": 96,
+        "end_line": 99
+      },
+      {
+        "type": "paragraph",
+        "text": "Leader Migration can be enabled without a configuration. Please see\n[Default Configuration](#default-configuration) for details.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Initial Leader Migration configuration"
+        ],
+        "start_line": 101,
+        "end_line": 102
+      },
+      {
+        "type": "code_block",
+        "text": "kind: LeaderMigrationConfiguration\napiVersion: controllermanager.config.k8s.io/v1\nleaderName: cloud-provider-extraction-migration\nresourceLock: leases\ncontrollerLeaders:\n  - name: route\n    component: kube-controller-manager\n  - name: service\n    component: kube-controller-manager\n  - name: cloud-node-lifecycle\n    component: kube-controller-manager\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Initial Leader Migration configuration"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 104,
+        "end_line": 116
+      },
+      {
+        "type": "paragraph",
+        "text": "Alternatively, because the controllers can run under either controller managers,\nsetting `component` to `*` for both sides makes the configuration file consistent\nbetween both parties of the migration.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Initial Leader Migration configuration"
+        ],
+        "start_line": 118,
+        "end_line": 120
+      },
+      {
+        "type": "code_block",
+        "text": "# wildcard version\nkind: LeaderMigrationConfiguration\napiVersion: controllermanager.config.k8s.io/v1\nleaderName: cloud-provider-extraction-migration\nresourceLock: leases\ncontrollerLeaders:\n  - name: route\n    component: *\n  - name: service\n    component: *\n  - name: cloud-node-lifecycle\n    component: *\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Initial Leader Migration configuration"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 122,
+        "end_line": 135
+      },
+      {
+        "type": "paragraph",
+        "text": "On each control plane node, save the content to `/etc/leadermigration.conf`, and\nupdate the manifest of `kube-controller-manager` so that the file is mounted inside\nthe container at the same location. Also, update the same manifest to add the\nfollowing arguments:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Initial Leader Migration configuration"
+        ],
+        "start_line": 137,
+        "end_line": 140
+      },
+      {
+        "type": "list_item",
+        "text": "`--enable-leader-migration` to enable Leader Migration on the controller manager",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Initial Leader Migration configuration"
+        ],
+        "start_line": 142,
+        "end_line": 142
+      },
+      {
+        "type": "list_item",
+        "text": "`--leader-migration-config=/etc/leadermigration.conf` to set configuration file",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Initial Leader Migration configuration"
+        ],
+        "start_line": 143,
+        "end_line": 143
+      },
+      {
+        "type": "paragraph",
+        "text": "Restart `kube-controller-manager` on each node. At this moment,\n`kube-controller-manager` has leader migration enabled and is ready for the\nmigration.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Initial Leader Migration configuration"
+        ],
+        "start_line": 145,
+        "end_line": 147
+      },
+      {
+        "type": "paragraph",
+        "text": "In version N + 1, the desired state of controller-to-manager assignment can be\nrepresented by a new configuration file, shown as follows. Please note `component`\nfield of each `controllerLeaders` changing from `kube-controller-manager` to\n`cloud-controller-manager`. Alternatively, use the wildcard version mentioned above,\nwhich has the same effect.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Deploy Cloud Controller Manager"
+        ],
+        "start_line": 151,
+        "end_line": 155
+      },
+      {
+        "type": "code_block",
+        "text": "kind: LeaderMigrationConfiguration\napiVersion: controllermanager.config.k8s.io/v1\nleaderName: cloud-provider-extraction-migration\nresourceLock: leases\ncontrollerLeaders:\n  - name: route\n    component: cloud-controller-manager\n  - name: service\n    component: cloud-controller-manager\n  - name: cloud-node-lifecycle\n    component: cloud-controller-manager\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Deploy Cloud Controller Manager"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 157,
+        "end_line": 169
+      },
+      {
+        "type": "paragraph",
+        "text": "When creating control plane nodes of version N + 1, the content should be deployed to\n`/etc/leadermigration.conf`. The manifest of `cloud-controller-manager` should be\nupdated to mount the configuration file in the same manner as\n`kube-controller-manager` of version N. Similarly, add `--enable-leader-migration`\nand `--leader-migration-config=/etc/leadermigration.conf` to the arguments of\n`cloud-controller-manager`.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Deploy Cloud Controller Manager"
+        ],
+        "start_line": 171,
+        "end_line": 176
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a new control plane node of version N + 1 with the updated\n`cloud-controller-manager` manifest, and with the `--cloud-provider` flag set to\n`external` for `kube-controller-manager`. `kube-controller-manager` of version N + 1\nMUST NOT have Leader Migration enabled because, with an external cloud provider, it\ndoes not run the migrated controllers anymore, and thus it is not involved in the\nmigration.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Deploy Cloud Controller Manager"
+        ],
+        "start_line": 178,
+        "end_line": 183
+      },
+      {
+        "type": "paragraph",
+        "text": "Please refer to [Cloud Controller Manager Administration](/docs/tasks/administer-cluster/running-cloud-controller/)\nfor more detail on how to deploy `cloud-controller-manager`.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Deploy Cloud Controller Manager"
+        ],
+        "start_line": 185,
+        "end_line": 186
+      },
+      {
+        "type": "paragraph",
+        "text": "The control plane now contains nodes of both version N and N + 1. The nodes of\nversion N run `kube-controller-manager` only, and these of version N + 1 run both\n`kube-controller-manager` and `cloud-controller-manager`. The migrated controllers,\nas specified in the configuration, are running under either `kube-controller-manager`\nof version N or `cloud-controller-manager` of version N + 1 depending on which\ncontroller manager holds the migration lease. No controller will ever be running\nunder both controller managers at any time.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Upgrade Control Plane"
+        ],
+        "start_line": 190,
+        "end_line": 196
+      },
+      {
+        "type": "paragraph",
+        "text": "In a rolling manner, create a new control plane node of version N + 1 and bring down\none of version N until the control plane contains only nodes of version N + 1.\nIf a rollback from version N + 1 to N is required, add nodes of version N with Leader\nMigration enabled for `kube-controller-manager` back to the control plane, replacing\none of version N + 1 each time until there are only nodes of version N.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Upgrade Control Plane"
+        ],
+        "start_line": 198,
+        "end_line": 202
+      },
+      {
+        "type": "paragraph",
+        "text": "Now that the control plane has been upgraded to run both `kube-controller-manager`\nand `cloud-controller-manager` of version N + 1, Leader Migration has finished its\njob and can be safely disabled to save one Lease resource. It is safe to re-enable\nLeader Migration for the rollback in the future.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "(Optional) Disable Leader Migration"
+        ],
+        "start_line": 206,
+        "end_line": 209
+      },
+      {
+        "type": "paragraph",
+        "text": "In a rolling manager, update manifest of `cloud-controller-manager` to unset both\n`--enable-leader-migration` and `--leader-migration-config=` flag, also remove the\nmount of `/etc/leadermigration.conf`, and finally remove `/etc/leadermigration.conf`.\nTo re-enable Leader Migration, recreate the configuration file and add its mount and\nthe flags that enable Leader Migration back to `cloud-controller-manager`.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "(Optional) Disable Leader Migration"
+        ],
+        "start_line": 211,
+        "end_line": 215
+      },
+      {
+        "type": "paragraph",
+        "text": "Starting Kubernetes 1.22, Leader Migration provides a default configuration suitable\nfor the default controller-to-manager assignment.\nThe default configuration can be enabled by setting `--enable-leader-migration` but\nwithout `--leader-migration-config=`.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Default Configuration"
+        ],
+        "start_line": 219,
+        "end_line": 222
+      },
+      {
+        "type": "paragraph",
+        "text": "For `kube-controller-manager` and `cloud-controller-manager`, if there are no flags\nthat enable any in-tree cloud provider or change ownership of controllers, the\ndefault configuration can be used to avoid manual creation of the configuration file.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Default Configuration"
+        ],
+        "start_line": 224,
+        "end_line": 226
+      },
+      {
+        "type": "paragraph",
+        "text": "If your cloud provider provides an implementation of Node IPAM controller, you should\nswitch to the implementation in `cloud-controller-manager`. Disable Node IPAM\ncontroller in `kube-controller-manager` of version N + 1 by adding\n`--controllers=*,-nodeipam` to its flags. Then add `nodeipam` to the list of migrated\ncontrollers.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Special case: migrating the Node IPAM controller"
+        ],
+        "start_line": 230,
+        "end_line": 234
+      },
+      {
+        "type": "code_block",
+        "text": "# wildcard version, with nodeipam\nkind: LeaderMigrationConfiguration\napiVersion: controllermanager.config.k8s.io/v1\nleaderName: cloud-provider-extraction-migration\nresourceLock: leases\ncontrollerLeaders:\n  - name: route\n    component: *\n  - name: service\n    component: *\n  - name: cloud-node-lifecycle\n    component: *\n  - name: nodeipam\n-   component: *\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}",
+          "Special case: migrating the Node IPAM controller"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 236,
+        "end_line": 251
+      },
+      {
+        "type": "list_item",
+        "text": "Read the [Controller Manager Leader Migration](https://github.com/kubernetes/enhancements/tree/master/keps/sig-cloud-provider/2436-controller-manager-leader-migration)\nenhancement proposal.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 255,
+        "end_line": 256
+      }
+    ]
+  }
+}

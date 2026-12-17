@@ -1,0 +1,546 @@
+{
+  "document_id": "kubernetes-v1.37-tasks-run-application-run-stateless-application-deployment",
+  "topic": "run-stateless-application-deployment",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "operational-tasks",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tasks/run-application/run-stateless-application-deployment.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/run-application/run-stateless-application-deployment.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tasks/run-application/run-stateless-application-deployment.md",
+  "git_blob_sha": "1f343fb72833266fa6ffd92c75a197eb0aec7209",
+  "size_bytes": 4894,
+  "retrieved_at_utc": "2026-11-20T21:59:28+00:00",
+  "sha256": "acff7e08d666bc0f1bcb6585536ddeb99f8e2e6f304ec7e11f16cf2085704502",
+  "front_matter": {
+    "title": "Run a Stateless Application Using a Deployment",
+    "min-kubernetes-server-version": "v1.9",
+    "content_type": "tutorial",
+    "weight": 10
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 6
+  },
+  "title": "Run a Stateless Application Using a Deployment",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"objectives\" %}}",
+        "raw_text": "{{% heading \"objectives\" %}}",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 12,
+        "end_line": 12
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 18,
+        "end_line": 18
+      },
+      {
+        "level": 2,
+        "text": "Creating and exploring an nginx deployment",
+        "raw_text": "Creating and exploring an nginx deployment",
+        "heading_path": [
+          "Creating and exploring an nginx deployment"
+        ],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "level": 2,
+        "text": "Updating the deployment",
+        "raw_text": "Updating the deployment",
+        "heading_path": [
+          "Updating the deployment"
+        ],
+        "start_line": 98,
+        "end_line": 98
+      },
+      {
+        "level": 2,
+        "text": "Scaling the application by increasing the replica count",
+        "raw_text": "Scaling the application by increasing the replica count",
+        "heading_path": [
+          "Scaling the application by increasing the replica count"
+        ],
+        "start_line": 117,
+        "end_line": 117
+      },
+      {
+        "level": 2,
+        "text": "Deleting a deployment",
+        "raw_text": "Deleting a deployment",
+        "heading_path": [
+          "Deleting a deployment"
+        ],
+        "start_line": 150,
+        "end_line": 150
+      },
+      {
+        "level": 2,
+        "text": "ReplicationControllers -- the Old Way",
+        "raw_text": "ReplicationControllers -- the Old Way",
+        "heading_path": [
+          "ReplicationControllers -- the Old Way"
+        ],
+        "start_line": 158,
+        "end_line": 158
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 165,
+        "end_line": 165
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "paragraph",
+        "text": "This page shows how to run an application using a Kubernetes Deployment object.",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "list_item",
+        "text": "Create an nginx deployment.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "list_item",
+        "text": "Use kubectl to list information about the deployment.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "type": "list_item",
+        "text": "Update the deployment.",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}} {{< version-check >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          },
+          {
+            "name": "version-check",
+            "syntax": "angle",
+            "raw": "{{< version-check >}}"
+          }
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- lessoncontent -->\n",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "type": "paragraph",
+        "text": "You can run an application by creating a Kubernetes Deployment object, and you\ncan describe a Deployment in a YAML file. For example, this YAML file describes\na Deployment that runs the nginx:1.14.2 Docker image:",
+        "heading_path": [
+          "Creating and exploring an nginx deployment"
+        ],
+        "start_line": 26,
+        "end_line": 28
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/deployment.yaml\" %}}",
+        "heading_path": [
+          "Creating and exploring an nginx deployment"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/deployment.yaml\" %}}"
+          }
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "type": "list_item",
+        "text": "Create a Deployment based on the YAML file:",
+        "heading_path": [
+          "Creating and exploring an nginx deployment"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/deployment.yaml\n",
+        "heading_path": [
+          "Creating and exploring an nginx deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 34,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "Display information about the Deployment:",
+        "heading_path": [
+          "Creating and exploring an nginx deployment"
+        ],
+        "start_line": 38,
+        "end_line": 38
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe deployment nginx-deployment\n",
+        "heading_path": [
+          "Creating and exploring an nginx deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 40,
+        "end_line": 42
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Creating and exploring an nginx deployment"
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "code_block",
+        "text": "Name:     nginx-deployment\nNamespace:    default\nCreationTimestamp:  Tue, 30 Aug 2016 18:11:37 -0700\nLabels:     app=nginx\nAnnotations:    deployment.kubernetes.io/revision=1\nSelector:   app=nginx\nReplicas:   2 desired | 2 updated | 2 total | 2 available | 0 unavailable\nStrategyType:   RollingUpdate\nMinReadySeconds:  0\nRollingUpdateStrategy:  1 max unavailable, 1 max surge\nPod Template:\n  Labels:       app=nginx\n  Containers:\n    nginx:\n    Image:              nginx:1.14.2\n    Port:               80/TCP\n    Environment:        <none>\n    Mounts:             <none>\n  Volumes:              <none>\nConditions:\n  Type          Status  Reason\n  ----          ------  ------\n  Available     True    MinimumReplicasAvailable\n  Progressing   True    NewReplicaSetAvailable\nOldReplicaSets:   <none>\nNewReplicaSet:    nginx-deployment-1771418926 (2/2 replicas created)\nNo events.\n",
+        "heading_path": [
+          "Creating and exploring an nginx deployment"
+        ],
+        "info": "",
+        "start_line": 46,
+        "end_line": 74
+      },
+      {
+        "type": "list_item",
+        "text": "List the Pods created by the deployment:",
+        "heading_path": [
+          "Creating and exploring an nginx deployment"
+        ],
+        "start_line": 76,
+        "end_line": 76
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l app=nginx\n",
+        "heading_path": [
+          "Creating and exploring an nginx deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 78,
+        "end_line": 80
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Creating and exploring an nginx deployment"
+        ],
+        "start_line": 82,
+        "end_line": 82
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                                READY     STATUS    RESTARTS   AGE\nnginx-deployment-1771418926-7o5ns   1/1       Running   0          16h\nnginx-deployment-1771418926-r18az   1/1       Running   0          16h\n",
+        "heading_path": [
+          "Creating and exploring an nginx deployment"
+        ],
+        "info": "",
+        "start_line": 84,
+        "end_line": 88
+      },
+      {
+        "type": "list_item",
+        "text": "Display information about a Pod:",
+        "heading_path": [
+          "Creating and exploring an nginx deployment"
+        ],
+        "start_line": 90,
+        "end_line": 90
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe pod <pod-name>\n",
+        "heading_path": [
+          "Creating and exploring an nginx deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 92,
+        "end_line": 94
+      },
+      {
+        "type": "list_item",
+        "text": "where `<pod-name>` is the name of one of your Pods.",
+        "heading_path": [
+          "Creating and exploring an nginx deployment"
+        ],
+        "start_line": 96,
+        "end_line": 96
+      },
+      {
+        "type": "paragraph",
+        "text": "You can update the deployment by applying a new YAML file. This YAML file\nspecifies that the deployment should be updated to use nginx 1.16.1.",
+        "heading_path": [
+          "Updating the deployment"
+        ],
+        "start_line": 100,
+        "end_line": 101
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/deployment-update.yaml\" %}}",
+        "heading_path": [
+          "Updating the deployment"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/deployment-update.yaml\" %}}"
+          }
+        ],
+        "start_line": 103,
+        "end_line": 103
+      },
+      {
+        "type": "list_item",
+        "text": "Apply the new YAML file:",
+        "heading_path": [
+          "Updating the deployment"
+        ],
+        "start_line": 105,
+        "end_line": 105
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/deployment-update.yaml\n",
+        "heading_path": [
+          "Updating the deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 107,
+        "end_line": 109
+      },
+      {
+        "type": "list_item",
+        "text": "Watch the deployment create pods with new names and delete the old pods:",
+        "heading_path": [
+          "Updating the deployment"
+        ],
+        "start_line": 111,
+        "end_line": 111
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l app=nginx\n",
+        "heading_path": [
+          "Updating the deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 113,
+        "end_line": 115
+      },
+      {
+        "type": "paragraph",
+        "text": "You can increase the number of Pods in your Deployment by applying a new YAML\nfile. This YAML file sets `replicas` to 4, which specifies that the Deployment\nshould have four Pods:",
+        "heading_path": [
+          "Scaling the application by increasing the replica count"
+        ],
+        "start_line": 119,
+        "end_line": 121
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"application/deployment-scale.yaml\" %}}",
+        "heading_path": [
+          "Scaling the application by increasing the replica count"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"application/deployment-scale.yaml\" %}}"
+          }
+        ],
+        "start_line": 123,
+        "end_line": 123
+      },
+      {
+        "type": "list_item",
+        "text": "Apply the new YAML file:",
+        "heading_path": [
+          "Scaling the application by increasing the replica count"
+        ],
+        "start_line": 125,
+        "end_line": 125
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/application/deployment-scale.yaml\n",
+        "heading_path": [
+          "Scaling the application by increasing the replica count"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 127,
+        "end_line": 129
+      },
+      {
+        "type": "list_item",
+        "text": "Verify that the Deployment has four Pods:",
+        "heading_path": [
+          "Scaling the application by increasing the replica count"
+        ],
+        "start_line": 131,
+        "end_line": 131
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods -l app=nginx\n",
+        "heading_path": [
+          "Scaling the application by increasing the replica count"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 133,
+        "end_line": 135
+      },
+      {
+        "type": "list_item",
+        "text": "The output is similar to this:",
+        "heading_path": [
+          "Scaling the application by increasing the replica count"
+        ],
+        "start_line": 137,
+        "end_line": 137
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                               READY     STATUS    RESTARTS   AGE\nnginx-deployment-148880595-4zdqq   1/1       Running   0          25s\nnginx-deployment-148880595-6zgi1   1/1       Running   0          25s\nnginx-deployment-148880595-fxcez   1/1       Running   0          2m\nnginx-deployment-148880595-rwovn   1/1       Running   0          2m\n",
+        "heading_path": [
+          "Scaling the application by increasing the replica count"
+        ],
+        "info": "",
+        "start_line": 139,
+        "end_line": 145
+      },
+      {
+        "type": "paragraph",
+        "text": "For detailed scaling procedures including scaling down and scaling to zero, see\n[Scale a Deployment Manually](/docs/tasks/run-application/scale-deployment/).",
+        "heading_path": [
+          "Scaling the application by increasing the replica count"
+        ],
+        "start_line": 147,
+        "end_line": 148
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete the deployment by name:",
+        "heading_path": [
+          "Deleting a deployment"
+        ],
+        "start_line": 152,
+        "end_line": 152
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete deployment nginx-deployment\n",
+        "heading_path": [
+          "Deleting a deployment"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 154,
+        "end_line": 156
+      },
+      {
+        "type": "paragraph",
+        "text": "The preferred way to create a replicated application is to use a Deployment,\nwhich in turn uses a ReplicaSet. Before the Deployment and ReplicaSet were\nadded to Kubernetes, replicated applications were configured using a\n[ReplicationController](/docs/concepts/workloads/controllers/replicationcontroller/).",
+        "heading_path": [
+          "ReplicationControllers -- the Old Way"
+        ],
+        "start_line": 160,
+        "end_line": 163
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [Deployment objects](/docs/concepts/workloads/controllers/deployment/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 167,
+        "end_line": 167
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how to [update a Deployment without downtime](/docs/tasks/run-application/update-deployment-rolling/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 168,
+        "end_line": 168
+      }
+    ]
+  }
+}

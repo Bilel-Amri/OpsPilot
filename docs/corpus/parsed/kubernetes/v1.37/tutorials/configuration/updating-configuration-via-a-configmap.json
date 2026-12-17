@@ -1,0 +1,2118 @@
+{
+  "document_id": "kubernetes-v1.37-tutorials-configuration-updating-configuration-via-a-configmap",
+  "topic": "updating-configuration-via-a-configmap",
+  "domain_ids": [
+    "general-kubernetes"
+  ],
+  "source_group": "supplementary-tutorials",
+  "priority": "supplementary",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/tutorials/configuration/updating-configuration-via-a-configmap.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tutorials/configuration/updating-configuration-via-a-configmap.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/tutorials/configuration/updating-configuration-via-a-configmap.md",
+  "git_blob_sha": "81b8ba9e6cef948b143247e311f12403da228438",
+  "size_bytes": 26343,
+  "retrieved_at_utc": "2026-11-20T21:59:39+00:00",
+  "sha256": "c116e02672c4444d571b006c6d2ba78f87a344341fe76316415e05184c623422",
+  "front_matter": {
+    "title": "Updating Configuration via a ConfigMap",
+    "content_type": "tutorial",
+    "weight": 20
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Updating Configuration via a ConfigMap",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"objectives\" %}}",
+        "raw_text": "{{% heading \"objectives\" %}}",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "level": 2,
+        "text": "Update configuration via a ConfigMap mounted as a Volume",
+        "raw_text": "Update configuration via a ConfigMap mounted as a Volume {#rollout-configmap-volume}",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "anchor_id": "rollout-configmap-volume",
+        "start_line": 28,
+        "end_line": 28
+      },
+      {
+        "level": 2,
+        "text": "Update environment variables of a Pod via a ConfigMap",
+        "raw_text": "Update environment variables of a Pod via a ConfigMap {#rollout-configmap-env}",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "anchor_id": "rollout-configmap-env",
+        "start_line": 147,
+        "end_line": 147
+      },
+      {
+        "level": 2,
+        "text": "Update configuration via a ConfigMap in a multi-container Pod",
+        "raw_text": "Update configuration via a ConfigMap in a multi-container Pod {#rollout-configmap-multiple-containers}",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "anchor_id": "rollout-configmap-multiple-containers",
+        "start_line": 320,
+        "end_line": 320
+      },
+      {
+        "level": 2,
+        "text": "Update configuration via a ConfigMap in a Pod possessing a sidecar container",
+        "raw_text": "Update configuration via a ConfigMap in a Pod possessing a sidecar container {#rollout-configmap-sidecar}",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "anchor_id": "rollout-configmap-sidecar",
+        "start_line": 431,
+        "end_line": 431
+      },
+      {
+        "level": 2,
+        "text": "Update configuration via an immutable ConfigMap that is mounted as a volume",
+        "raw_text": "Update configuration via an immutable ConfigMap that is mounted as a volume {#rollout-configmap-immutable-volume}",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "anchor_id": "rollout-configmap-immutable-volume",
+        "start_line": 548,
+        "end_line": 548
+      },
+      {
+        "level": 2,
+        "text": "Summary",
+        "raw_text": "Summary",
+        "heading_path": [
+          "Summary"
+        ],
+        "start_line": 723,
+        "end_line": 723
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"cleanup\" %}}",
+        "raw_text": "{{% heading \"cleanup\" %}}",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 736,
+        "end_line": 736
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "paragraph",
+        "text": "This page provides a step-by-step example of updating configuration within a Pod via a ConfigMap\nand builds upon the [Configure a Pod to Use a ConfigMap](/docs/tasks/configure-pod-container/configure-pod-configmap/) task.  \nAt the end of this tutorial, you will understand how to change the configuration for a running application.  \nThis tutorial uses the `alpine` and `nginx` images as examples.",
+        "heading_path": [],
+        "start_line": 8,
+        "end_line": 11
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< include \"task-tutorial-prereqs.md\" >}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "include",
+            "syntax": "angle",
+            "raw": "{{< include \"task-tutorial-prereqs.md\" >}}"
+          }
+        ],
+        "start_line": 14,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "You need to have the [curl](https://curl.se/) command-line tool for making HTTP requests from\nthe terminal or command prompt. If you do not have `curl` available, you can install it. Check the\ndocumentation for your local operating system.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 16,
+        "end_line": 18
+      },
+      {
+        "type": "list_item",
+        "text": "Update configuration via a ConfigMap mounted as a Volume",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "list_item",
+        "text": "Update environment variables of a Pod via a ConfigMap",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 22,
+        "end_line": 22
+      },
+      {
+        "type": "list_item",
+        "text": "Update configuration via a ConfigMap in a multi-container Pod",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "list_item",
+        "text": "Update configuration via a ConfigMap in a Pod possessing a Sidecar Container",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 24,
+        "end_line": 24
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- lessoncontent -->\n",
+        "heading_path": [
+          "{{% heading \"objectives\" %}}"
+        ],
+        "start_line": 26,
+        "end_line": 26
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the `kubectl create configmap` command to create a ConfigMap from\n[literal values](/docs/tasks/configure-pod-container/configure-pod-configmap/#create-configmaps-from-literal-values):",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "start_line": 30,
+        "end_line": 31
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create configmap sport --from-literal=sport=football\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 33,
+        "end_line": 35
+      },
+      {
+        "type": "paragraph",
+        "text": "Below is an example of a Deployment manifest with the ConfigMap `sport` mounted as a\n{{< glossary_tooltip text=\"volume\" term_id=\"volume\" >}} into the Pod's only container.\n{{% code_sample file=\"deployments/deployment-with-configmap-as-volume.yaml\" %}}",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"volume\" term_id=\"volume\" >}}"
+          },
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"deployments/deployment-with-configmap-as-volume.yaml\" %}}"
+          }
+        ],
+        "start_line": 37,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Deployment:",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/deployments/deployment-with-configmap-as-volume.yaml\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 43,
+        "end_line": 45
+      },
+      {
+        "type": "paragraph",
+        "text": "Check the pods for this Deployment to ensure they are ready (matching by\n{{< glossary_tooltip text=\"selector\" term_id=\"selector\" >}}):",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"selector\" term_id=\"selector\" >}}"
+          }
+        ],
+        "start_line": 47,
+        "end_line": 48
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods --selector=app.kubernetes.io/name=configmap-volume\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 50,
+        "end_line": 52
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see an output similar to:",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                                READY   STATUS    RESTARTS   AGE\nconfigmap-volume-6b976dfdcf-qxvbm   1/1     Running   0          72s\nconfigmap-volume-6b976dfdcf-skpvm   1/1     Running   0          72s\nconfigmap-volume-6b976dfdcf-tbc6r   1/1     Running   0          72s\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "info": "",
+        "start_line": 56,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "On each node where one of these Pods is running, the kubelet fetches the data for\nthat ConfigMap and translates it to files in a local volume.\nThe kubelet then mounts that volume into the container, as specified in the Pod template.\nThe code running in that container loads the information from the file\nand uses it to print a report to stdout.\nYou can check this report by viewing the logs for one of the Pods in that Deployment:",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "start_line": 63,
+        "end_line": 68
+      },
+      {
+        "type": "code_block",
+        "text": "# Pick one Pod that belongs to the Deployment, and view its logs\nkubectl logs deployments/configmap-volume\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 70,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see an output similar to:",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "type": "code_block",
+        "text": "Found 3 pods, using pod/configmap-volume-76d9c5678f-x5rgj\nThu Jan  4 14:06:46 UTC 2024 My preferred sport is football\nThu Jan  4 14:06:56 UTC 2024 My preferred sport is football\nThu Jan  4 14:07:06 UTC 2024 My preferred sport is football\nThu Jan  4 14:07:16 UTC 2024 My preferred sport is football\nThu Jan  4 14:07:26 UTC 2024 My preferred sport is football\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "info": "",
+        "start_line": 77,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "Edit the ConfigMap:",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "start_line": 86,
+        "end_line": 86
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl edit configmap sport\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 88,
+        "end_line": 90
+      },
+      {
+        "type": "paragraph",
+        "text": "In the editor that appears, change the value of key `sport` from `football` to `cricket`. Save your changes.\nThe kubectl tool updates the ConfigMap accordingly (if you see an error, try again).",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "start_line": 92,
+        "end_line": 93
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's an example of how that manifest could look after you edit it:",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "start_line": 95,
+        "end_line": 95
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\ndata:\n  sport: cricket\nkind: ConfigMap\n# You can leave the existing metadata as they are.\n# The values you'll see won't exactly match these.\nmetadata:\n  creationTimestamp: \"2024-01-04T14:05:06Z\"\n  name: sport\n  namespace: default\n  resourceVersion: \"1743935\"\n  uid: 024ee001-fe72-487e-872e-34d6464a8a23\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 97,
+        "end_line": 110
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see the following output:",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "start_line": 112,
+        "end_line": 112
+      },
+      {
+        "type": "code_block",
+        "text": "configmap/sport edited\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "info": "",
+        "start_line": 114,
+        "end_line": 116
+      },
+      {
+        "type": "paragraph",
+        "text": "Tail (follow the latest entries in) the logs of one of the pods that belongs to this Deployment:",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl logs deployments/configmap-volume --follow\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 120,
+        "end_line": 122
+      },
+      {
+        "type": "paragraph",
+        "text": "After few seconds, you should see the log output change as follows:",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "start_line": 124,
+        "end_line": 124
+      },
+      {
+        "type": "code_block",
+        "text": "Thu Jan  4 14:11:36 UTC 2024 My preferred sport is football\nThu Jan  4 14:11:46 UTC 2024 My preferred sport is football\nThu Jan  4 14:11:56 UTC 2024 My preferred sport is football\nThu Jan  4 14:12:06 UTC 2024 My preferred sport is cricket\nThu Jan  4 14:12:16 UTC 2024 My preferred sport is cricket\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "info": "",
+        "start_line": 126,
+        "end_line": 132
+      },
+      {
+        "type": "paragraph",
+        "text": "When you have a ConfigMap that is mapped into a running Pod using either a\n`configMap` volume or a `projected` volume, and you update that ConfigMap,\nthe running Pod sees the update almost immediately.  \nHowever, your application only sees the change if it is written to either poll for changes,\nor watch for file updates.  \nAn application that loads its configuration once at startup will not notice a change.",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "start_line": 134,
+        "end_line": 139
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< alert color=\"info\" title=\"Note\" >}}\nThe total delay from the moment when the ConfigMap is updated to the moment when\nnew keys are projected to the Pod can be as long as kubelet sync period.  \nAlso check [Mounted ConfigMaps are updated automatically](/docs/tasks/configure-pod-container/configure-pod-configmap/#mounted-configmaps-are-updated-automatically).\n{{< /alert >}}",
+        "heading_path": [
+          "Update configuration via a ConfigMap mounted as a Volume"
+        ],
+        "shortcodes": [
+          {
+            "name": "alert",
+            "syntax": "angle",
+            "raw": "{{< alert color=\"info\" title=\"Note\" >}}"
+          },
+          {
+            "name": "/alert",
+            "syntax": "angle",
+            "raw": "{{< /alert >}}"
+          }
+        ],
+        "start_line": 141,
+        "end_line": 145
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the `kubectl create configmap` command to create a ConfigMap from\n[literal values](/docs/tasks/configure-pod-container/configure-pod-configmap/#create-configmaps-from-literal-values):",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "start_line": 149,
+        "end_line": 150
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create configmap fruits --from-literal=fruits=apples\n",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 152,
+        "end_line": 154
+      },
+      {
+        "type": "paragraph",
+        "text": "Below is an example of a Deployment manifest with an environment variable configured via the ConfigMap `fruits`.",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "start_line": 156,
+        "end_line": 156
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"deployments/deployment-with-configmap-as-envvar.yaml\" %}}",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"deployments/deployment-with-configmap-as-envvar.yaml\" %}}"
+          }
+        ],
+        "start_line": 158,
+        "end_line": 158
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Deployment:",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "start_line": 160,
+        "end_line": 160
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/deployments/deployment-with-configmap-as-envvar.yaml\n",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 162,
+        "end_line": 164
+      },
+      {
+        "type": "paragraph",
+        "text": "Check the pods for this Deployment to ensure they are ready (matching by\n{{< glossary_tooltip text=\"selector\" term_id=\"selector\" >}}):",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"selector\" term_id=\"selector\" >}}"
+          }
+        ],
+        "start_line": 166,
+        "end_line": 167
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods --selector=app.kubernetes.io/name=configmap-env-var\n",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 169,
+        "end_line": 171
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see an output similar to:",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "start_line": 173,
+        "end_line": 173
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                                 READY   STATUS    RESTARTS   AGE\nconfigmap-env-var-59cfc64f7d-74d7z   1/1     Running   0          46s\nconfigmap-env-var-59cfc64f7d-c4wmj   1/1     Running   0          46s\nconfigmap-env-var-59cfc64f7d-dpr98   1/1     Running   0          46s\n",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "info": "",
+        "start_line": 175,
+        "end_line": 180
+      },
+      {
+        "type": "paragraph",
+        "text": "The key-value pair in the ConfigMap is configured as an environment variable in the container of the Pod.\nCheck this by viewing the logs of one Pod that belongs to the Deployment.",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "start_line": 182,
+        "end_line": 183
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl logs deployment/configmap-env-var\n",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 185,
+        "end_line": 187
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see an output similar to:",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "start_line": 189,
+        "end_line": 189
+      },
+      {
+        "type": "code_block",
+        "text": "Found 3 pods, using pod/configmap-env-var-7c994f7769-l74nq\nThu Jan  4 16:07:06 UTC 2024 The basket is full of apples\nThu Jan  4 16:07:16 UTC 2024 The basket is full of apples\nThu Jan  4 16:07:26 UTC 2024 The basket is full of apples\n",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "info": "",
+        "start_line": 191,
+        "end_line": 196
+      },
+      {
+        "type": "paragraph",
+        "text": "Edit the ConfigMap:",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "start_line": 198,
+        "end_line": 198
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl edit configmap fruits\n",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 200,
+        "end_line": 202
+      },
+      {
+        "type": "paragraph",
+        "text": "In the editor that appears, change the value of key `fruits` from `apples` to `mangoes`. Save your changes.\nThe kubectl tool updates the ConfigMap accordingly (if you see an error, try again).",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "start_line": 204,
+        "end_line": 205
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's an example of how that manifest could look after you edit it:",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "start_line": 207,
+        "end_line": 207
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\ndata:\n  fruits: mangoes\nkind: ConfigMap\n# You can leave the existing metadata as they are.\n# The values you'll see won't exactly match these.\nmetadata:\n  creationTimestamp: \"2024-01-04T16:04:19Z\"\n  name: fruits\n  namespace: default\n  resourceVersion: \"1749472\"\n",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 209,
+        "end_line": 221
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see the following output:",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "start_line": 223,
+        "end_line": 223
+      },
+      {
+        "type": "code_block",
+        "text": "configmap/fruits edited\n",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "info": "",
+        "start_line": 225,
+        "end_line": 227
+      },
+      {
+        "type": "paragraph",
+        "text": "Tail the logs of the Deployment and observe the output for few seconds:",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "start_line": 229,
+        "end_line": 229
+      },
+      {
+        "type": "code_block",
+        "text": "# As the text explains, the output does NOT change\nkubectl logs deployments/configmap-env-var --follow\n",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 231,
+        "end_line": 234
+      },
+      {
+        "type": "paragraph",
+        "text": "Notice that the output remains **unchanged**, even though you edited the ConfigMap:",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "start_line": 236,
+        "end_line": 236
+      },
+      {
+        "type": "code_block",
+        "text": "Thu Jan  4 16:12:56 UTC 2024 The basket is full of apples\nThu Jan  4 16:13:06 UTC 2024 The basket is full of apples\nThu Jan  4 16:13:16 UTC 2024 The basket is full of apples\nThu Jan  4 16:13:26 UTC 2024 The basket is full of apples\n",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "info": "",
+        "start_line": 238,
+        "end_line": 243
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< alert color=\"info\" title=\"Note\" >}}\nAlthough the value of the key inside the ConfigMap has changed, the environment variable\nin the Pod still shows the earlier value. This is because environment variables for a\nprocess running inside a Pod are **not** updated when the source data changes; if you\nwanted to force an update, you would need to have Kubernetes replace your existing Pods.\nThe new Pods would then run with the updated information.\n{{< /alert >}}",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "shortcodes": [
+          {
+            "name": "alert",
+            "syntax": "angle",
+            "raw": "{{< alert color=\"info\" title=\"Note\" >}}"
+          },
+          {
+            "name": "/alert",
+            "syntax": "angle",
+            "raw": "{{< /alert >}}"
+          }
+        ],
+        "start_line": 245,
+        "end_line": 251
+      },
+      {
+        "type": "paragraph",
+        "text": "You can trigger that replacement. Perform a rollout for the Deployment, using\n[`kubectl rollout`](/docs/reference/kubectl/generated/kubectl_rollout/):",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "start_line": 253,
+        "end_line": 254
+      },
+      {
+        "type": "code_block",
+        "text": "# Trigger the rollout\nkubectl rollout restart deployment configmap-env-var\n\n# Wait for the rollout to complete\nkubectl rollout status deployment configmap-env-var --watch=true\n",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 256,
+        "end_line": 262
+      },
+      {
+        "type": "paragraph",
+        "text": "Next, check the Deployment:",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "start_line": 264,
+        "end_line": 264
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get deployment configmap-env-var\n",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 266,
+        "end_line": 268
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see an output similar to:",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "start_line": 270,
+        "end_line": 270
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                READY   UP-TO-DATE   AVAILABLE   AGE\nconfigmap-env-var   3/3     3            3           12m\n",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "info": "",
+        "start_line": 272,
+        "end_line": 275
+      },
+      {
+        "type": "paragraph",
+        "text": "Check the Pods:",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "start_line": 277,
+        "end_line": 277
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods --selector=app.kubernetes.io/name=configmap-env-var\n",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 279,
+        "end_line": 281
+      },
+      {
+        "type": "paragraph",
+        "text": "The rollout causes Kubernetes to make a new {{< glossary_tooltip term_id=\"replica-set\" text=\"ReplicaSet\" >}}\nfor the Deployment; that means the existing Pods eventually terminate, and new ones are created.\nAfter few seconds, you should see an output similar to:",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip term_id=\"replica-set\" text=\"ReplicaSet\" >}}"
+          }
+        ],
+        "start_line": 283,
+        "end_line": 285
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                                 READY   STATUS        RESTARTS   AGE\nconfigmap-env-var-6d94d89bf5-2ph2l   1/1     Running       0          13s\nconfigmap-env-var-6d94d89bf5-74twx   1/1     Running       0          8s\nconfigmap-env-var-6d94d89bf5-d5vx8   1/1     Running       0          11s\n",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "info": "",
+        "start_line": 287,
+        "end_line": 292
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< alert color=\"info\" title=\"Note\" >}}\nPlease wait for the older Pods to fully terminate before proceeding with the next steps.\n{{< /alert >}}",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "shortcodes": [
+          {
+            "name": "alert",
+            "syntax": "angle",
+            "raw": "{{< alert color=\"info\" title=\"Note\" >}}"
+          },
+          {
+            "name": "/alert",
+            "syntax": "angle",
+            "raw": "{{< /alert >}}"
+          }
+        ],
+        "start_line": 294,
+        "end_line": 296
+      },
+      {
+        "type": "paragraph",
+        "text": "View the logs for a Pod in this Deployment:",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "start_line": 298,
+        "end_line": 298
+      },
+      {
+        "type": "code_block",
+        "text": "# Pick one Pod that belongs to the Deployment, and view its logs\nkubectl logs deployment/configmap-env-var\n",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 300,
+        "end_line": 303
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see an output similar to the below:",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "start_line": 305,
+        "end_line": 305
+      },
+      {
+        "type": "code_block",
+        "text": "Found 3 pods, using pod/configmap-env-var-6d9ff89fb6-bzcf6\nThu Jan  4 16:30:35 UTC 2024 The basket is full of mangoes\nThu Jan  4 16:30:45 UTC 2024 The basket is full of mangoes\nThu Jan  4 16:30:55 UTC 2024 The basket is full of mangoes\n",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "info": "",
+        "start_line": 307,
+        "end_line": 312
+      },
+      {
+        "type": "paragraph",
+        "text": "This demonstrates the scenario of updating environment variables in a Pod that are derived\nfrom a ConfigMap. Changes to the ConfigMap values are applied to the Pod during the subsequent\nrollout. If Pods get created for another reason, such as scaling up the Deployment, then the new Pods\nalso use the latest configuration values; if you don't trigger a rollout, then you might find that your\napp is running with a mix of old and new environment variable values.",
+        "heading_path": [
+          "Update environment variables of a Pod via a ConfigMap"
+        ],
+        "start_line": 314,
+        "end_line": 318
+      },
+      {
+        "type": "paragraph",
+        "text": "Use the `kubectl create configmap` command to create a ConfigMap from\n[literal values](/docs/tasks/configure-pod-container/configure-pod-configmap/#create-configmaps-from-literal-values):",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "start_line": 322,
+        "end_line": 323
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create configmap color --from-literal=color=red\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 325,
+        "end_line": 327
+      },
+      {
+        "type": "paragraph",
+        "text": "Below is an example manifest for a Deployment that manages a set of Pods, each with two containers.\nThe two containers share an `emptyDir` volume that they use to communicate.\nThe first container runs a web server (`nginx`). The mount path for the shared volume in the\nweb server container is `/usr/share/nginx/html`. The second helper container is based on `alpine`,\nand for this container the `emptyDir` volume is mounted at `/pod-data`. The helper container writes\na file in HTML that has its content based on a ConfigMap. The web server container serves the HTML via HTTP.",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "start_line": 329,
+        "end_line": 334
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"deployments/deployment-with-configmap-two-containers.yaml\" %}}",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"deployments/deployment-with-configmap-two-containers.yaml\" %}}"
+          }
+        ],
+        "start_line": 336,
+        "end_line": 336
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Deployment:",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "start_line": 338,
+        "end_line": 338
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/deployments/deployment-with-configmap-two-containers.yaml\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 340,
+        "end_line": 342
+      },
+      {
+        "type": "paragraph",
+        "text": "Check the pods for this Deployment to ensure they are ready (matching by\n{{< glossary_tooltip text=\"selector\" term_id=\"selector\" >}}):",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"selector\" term_id=\"selector\" >}}"
+          }
+        ],
+        "start_line": 344,
+        "end_line": 345
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods --selector=app.kubernetes.io/name=configmap-two-containers\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 347,
+        "end_line": 349
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see an output similar to:",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "start_line": 351,
+        "end_line": 351
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                                        READY   STATUS    RESTARTS   AGE\nconfigmap-two-containers-565fb6d4f4-2xhxf   2/2     Running   0          20s\nconfigmap-two-containers-565fb6d4f4-g5v4j   2/2     Running   0          20s\nconfigmap-two-containers-565fb6d4f4-mzsmf   2/2     Running   0          20s\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "info": "",
+        "start_line": 353,
+        "end_line": 358
+      },
+      {
+        "type": "paragraph",
+        "text": "Expose the Deployment (the `kubectl` tool creates a\n{{<glossary_tooltip text=\"Service\" term_id=\"service\">}} for you):",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"Service\" term_id=\"service\">}}"
+          }
+        ],
+        "start_line": 360,
+        "end_line": 361
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl expose deployment configmap-two-containers --name=configmap-service --port=8080 --target-port=80\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 363,
+        "end_line": 365
+      },
+      {
+        "type": "paragraph",
+        "text": "Use `kubectl` to forward the port:",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "start_line": 367,
+        "end_line": 367
+      },
+      {
+        "type": "code_block",
+        "text": "# this stays running in the background\nkubectl port-forward service/configmap-service 8080:8080 &\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 369,
+        "end_line": 372
+      },
+      {
+        "type": "paragraph",
+        "text": "Access the service.",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "start_line": 374,
+        "end_line": 374
+      },
+      {
+        "type": "code_block",
+        "text": "curl http://localhost:8080\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 376,
+        "end_line": 378
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see an output similar to:",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "start_line": 380,
+        "end_line": 380
+      },
+      {
+        "type": "code_block",
+        "text": "Fri Jan  5 08:08:22 UTC 2024 My preferred color is red\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "info": "",
+        "start_line": 382,
+        "end_line": 384
+      },
+      {
+        "type": "paragraph",
+        "text": "Edit the ConfigMap:",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "start_line": 386,
+        "end_line": 386
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl edit configmap color\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 388,
+        "end_line": 390
+      },
+      {
+        "type": "paragraph",
+        "text": "In the editor that appears, change the value of key `color` from `red` to `blue`. Save your changes.\nThe kubectl tool updates the ConfigMap accordingly (if you see an error, try again).",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "start_line": 392,
+        "end_line": 393
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's an example of how that manifest could look after you edit it:",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "start_line": 395,
+        "end_line": 395
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\ndata:\n  color: blue\nkind: ConfigMap\n# You can leave the existing metadata as they are.\n# The values you'll see won't exactly match these.\nmetadata:\n  creationTimestamp: \"2024-01-05T08:12:05Z\"\n  name: color\n  namespace: configmap\n  resourceVersion: \"1801272\"\n  uid: 80d33e4a-cbb4-4bc9-ba8c-544c68e425d6\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 397,
+        "end_line": 410
+      },
+      {
+        "type": "paragraph",
+        "text": "Loop over the service URL for few seconds.",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "start_line": 412,
+        "end_line": 412
+      },
+      {
+        "type": "code_block",
+        "text": "# Cancel this when you're happy with it (Ctrl-C)\nwhile true; do curl --connect-timeout 7.5 http://localhost:8080; sleep 10; done\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 414,
+        "end_line": 417
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see the output change as follows:",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "start_line": 419,
+        "end_line": 419
+      },
+      {
+        "type": "code_block",
+        "text": "Fri Jan  5 08:14:00 UTC 2024 My preferred color is red\nFri Jan  5 08:14:02 UTC 2024 My preferred color is red\nFri Jan  5 08:14:20 UTC 2024 My preferred color is red\nFri Jan  5 08:14:22 UTC 2024 My preferred color is red\nFri Jan  5 08:14:32 UTC 2024 My preferred color is blue\nFri Jan  5 08:14:43 UTC 2024 My preferred color is blue\nFri Jan  5 08:15:00 UTC 2024 My preferred color is blue\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a multi-container Pod"
+        ],
+        "info": "",
+        "start_line": 421,
+        "end_line": 429
+      },
+      {
+        "type": "paragraph",
+        "text": "The above scenario can be replicated by using a [Sidecar Container](/docs/concepts/workloads/pods/sidecar-containers/)\nas a helper container to write the HTML file.  \nAs a Sidecar Container is conceptually an Init Container, it is guaranteed to start before the main web server container.  \nThis ensures that the HTML file is always available when the web server is ready to serve it.",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "start_line": 433,
+        "end_line": 436
+      },
+      {
+        "type": "paragraph",
+        "text": "If you are continuing from the previous scenario, you can reuse the ConfigMap named `color` for this scenario.  \nIf you are executing this scenario independently, use the `kubectl create configmap` command to create a ConfigMap\nfrom [literal values](/docs/tasks/configure-pod-container/configure-pod-configmap/#create-configmaps-from-literal-values):",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "start_line": 438,
+        "end_line": 440
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl create configmap color --from-literal=color=blue\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 442,
+        "end_line": 444
+      },
+      {
+        "type": "paragraph",
+        "text": "Below is an example manifest for a Deployment that manages a set of Pods, each with a main container and\na sidecar container. The two containers share an `emptyDir` volume that they use to communicate.\nThe main container runs a web server (NGINX). The mount path for the shared volume in the web server container\nis `/usr/share/nginx/html`. The second container is a Sidecar Container based on Alpine Linux which acts as\na helper container. For this container the `emptyDir` volume is mounted at `/pod-data`. The Sidecar Container\nwrites a file in HTML that has its content based on a ConfigMap. The web server container serves the HTML via HTTP.",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "start_line": 446,
+        "end_line": 451
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"deployments/deployment-with-configmap-and-sidecar-container.yaml\" %}}",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"deployments/deployment-with-configmap-and-sidecar-container.yaml\" %}}"
+          }
+        ],
+        "start_line": 453,
+        "end_line": 453
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Deployment:",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "start_line": 455,
+        "end_line": 455
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/deployments/deployment-with-configmap-and-sidecar-container.yaml\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 457,
+        "end_line": 459
+      },
+      {
+        "type": "paragraph",
+        "text": "Check the pods for this Deployment to ensure they are ready (matching by\n{{< glossary_tooltip text=\"selector\" term_id=\"selector\" >}}):",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"selector\" term_id=\"selector\" >}}"
+          }
+        ],
+        "start_line": 461,
+        "end_line": 462
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods --selector=app.kubernetes.io/name=configmap-sidecar-container\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 464,
+        "end_line": 466
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see an output similar to:",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "start_line": 468,
+        "end_line": 468
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                                           READY   STATUS    RESTARTS   AGE\nconfigmap-sidecar-container-5fb59f558b-87rp7   2/2     Running   0          94s\nconfigmap-sidecar-container-5fb59f558b-ccs7s   2/2     Running   0          94s\nconfigmap-sidecar-container-5fb59f558b-wnmgk   2/2     Running   0          94s\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "info": "",
+        "start_line": 470,
+        "end_line": 475
+      },
+      {
+        "type": "paragraph",
+        "text": "Expose the Deployment (the `kubectl` tool creates a\n{{<glossary_tooltip text=\"Service\" term_id=\"service\">}} for you):",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"Service\" term_id=\"service\">}}"
+          }
+        ],
+        "start_line": 477,
+        "end_line": 478
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl expose deployment configmap-sidecar-container --name=configmap-sidecar-service --port=8081 --target-port=80\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 480,
+        "end_line": 482
+      },
+      {
+        "type": "paragraph",
+        "text": "Use `kubectl` to forward the port:",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "start_line": 484,
+        "end_line": 484
+      },
+      {
+        "type": "code_block",
+        "text": "# this stays running in the background\nkubectl port-forward service/configmap-sidecar-service 8081:8081 &\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 486,
+        "end_line": 489
+      },
+      {
+        "type": "paragraph",
+        "text": "Access the service.",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "start_line": 491,
+        "end_line": 491
+      },
+      {
+        "type": "code_block",
+        "text": "curl http://localhost:8081\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 493,
+        "end_line": 495
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see an output similar to:",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "start_line": 497,
+        "end_line": 497
+      },
+      {
+        "type": "code_block",
+        "text": "Sat Feb 17 13:09:05 UTC 2024 My preferred color is blue\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "info": "",
+        "start_line": 499,
+        "end_line": 501
+      },
+      {
+        "type": "paragraph",
+        "text": "Edit the ConfigMap:",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "start_line": 503,
+        "end_line": 503
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl edit configmap color\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 505,
+        "end_line": 507
+      },
+      {
+        "type": "paragraph",
+        "text": "In the editor that appears, change the value of key `color` from `blue` to `green`. Save your changes.\nThe kubectl tool updates the ConfigMap accordingly (if you see an error, try again).",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "start_line": 509,
+        "end_line": 510
+      },
+      {
+        "type": "paragraph",
+        "text": "Here's an example of how that manifest could look after you edit it:",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "start_line": 512,
+        "end_line": 512
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\ndata:\n  color: green\nkind: ConfigMap\n# You can leave the existing metadata as they are.\n# The values you'll see won't exactly match these.\nmetadata:\n  creationTimestamp: \"2024-02-17T12:20:30Z\"\n  name: color\n  namespace: default\n  resourceVersion: \"1054\"\n  uid: e40bb34c-58df-4280-8bea-6ed16edccfaa\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 514,
+        "end_line": 527
+      },
+      {
+        "type": "paragraph",
+        "text": "Loop over the service URL for few seconds.",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "start_line": 529,
+        "end_line": 529
+      },
+      {
+        "type": "code_block",
+        "text": "# Cancel this when you're happy with it (Ctrl-C)\nwhile true; do curl --connect-timeout 7.5 http://localhost:8081; sleep 10; done\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 531,
+        "end_line": 534
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see the output change as follows:",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "start_line": 536,
+        "end_line": 536
+      },
+      {
+        "type": "code_block",
+        "text": "Sat Feb 17 13:12:35 UTC 2024 My preferred color is blue\nSat Feb 17 13:12:45 UTC 2024 My preferred color is blue\nSat Feb 17 13:12:55 UTC 2024 My preferred color is blue\nSat Feb 17 13:13:05 UTC 2024 My preferred color is blue\nSat Feb 17 13:13:15 UTC 2024 My preferred color is green\nSat Feb 17 13:13:25 UTC 2024 My preferred color is green\nSat Feb 17 13:13:35 UTC 2024 My preferred color is green\n",
+        "heading_path": [
+          "Update configuration via a ConfigMap in a Pod possessing a sidecar container"
+        ],
+        "info": "",
+        "start_line": 538,
+        "end_line": 546
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< alert color=\"info\" title=\"Note\" >}}\nImmutable ConfigMaps are especially used for configuration that is constant and is **not** expected\nto change over time. Marking a ConfigMap as immutable allows a performance improvement where the kubelet does not watch for changes.",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "shortcodes": [
+          {
+            "name": "alert",
+            "syntax": "angle",
+            "raw": "{{< alert color=\"info\" title=\"Note\" >}}"
+          }
+        ],
+        "start_line": 550,
+        "end_line": 552
+      },
+      {
+        "type": "paragraph",
+        "text": "If you do need to make a change, you should plan to either:",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "start_line": 554,
+        "end_line": 554
+      },
+      {
+        "type": "list_item",
+        "text": "change the name of the ConfigMap, and switch to running Pods that reference the new name",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "start_line": 556,
+        "end_line": 556
+      },
+      {
+        "type": "list_item",
+        "text": "replace all the nodes in your cluster that have previously run a Pod that used the old value",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "start_line": 557,
+        "end_line": 557
+      },
+      {
+        "type": "list_item",
+        "text": "restart the kubelet on any node where the kubelet previously loaded the old ConfigMap\n{{< /alert >}}",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "shortcodes": [
+          {
+            "name": "/alert",
+            "syntax": "angle",
+            "raw": "{{< /alert >}}"
+          }
+        ],
+        "start_line": 558,
+        "end_line": 559
+      },
+      {
+        "type": "paragraph",
+        "text": "An example manifest for an [Immutable ConfigMap](/docs/concepts/configuration/configmap/#configmap-immutable) is shown below.\n{{% code_sample file=\"configmap/immutable-configmap.yaml\" %}}",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"configmap/immutable-configmap.yaml\" %}}"
+          }
+        ],
+        "start_line": 561,
+        "end_line": 562
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Immutable ConfigMap:",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "start_line": 564,
+        "end_line": 564
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/configmap/immutable-configmap.yaml\n",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 566,
+        "end_line": 568
+      },
+      {
+        "type": "paragraph",
+        "text": "Below is an example of a Deployment manifest with the Immutable ConfigMap `company-name-20150801` mounted as a\n{{< glossary_tooltip text=\"volume\" term_id=\"volume\" >}} into the Pod's only container.",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"volume\" term_id=\"volume\" >}}"
+          }
+        ],
+        "start_line": 570,
+        "end_line": 571
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"deployments/deployment-with-immutable-configmap-as-volume.yaml\" %}}",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"deployments/deployment-with-immutable-configmap-as-volume.yaml\" %}}"
+          }
+        ],
+        "start_line": 573,
+        "end_line": 573
+      },
+      {
+        "type": "paragraph",
+        "text": "Create the Deployment:",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "start_line": 575,
+        "end_line": 575
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/deployments/deployment-with-immutable-configmap-as-volume.yaml\n",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 577,
+        "end_line": 579
+      },
+      {
+        "type": "paragraph",
+        "text": "Check the pods for this Deployment to ensure they are ready (matching by\n{{< glossary_tooltip text=\"selector\" term_id=\"selector\" >}}):",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"selector\" term_id=\"selector\" >}}"
+          }
+        ],
+        "start_line": 581,
+        "end_line": 582
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods --selector=app.kubernetes.io/name=immutable-configmap-volume\n",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 584,
+        "end_line": 586
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see an output similar to:",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "start_line": 588,
+        "end_line": 588
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                                          READY   STATUS    RESTARTS   AGE\nimmutable-configmap-volume-78b6fbff95-5gsfh   1/1     Running   0          62s\nimmutable-configmap-volume-78b6fbff95-7vcj4   1/1     Running   0          62s\nimmutable-configmap-volume-78b6fbff95-vdslm   1/1     Running   0          62s\n",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "info": "",
+        "start_line": 590,
+        "end_line": 595
+      },
+      {
+        "type": "paragraph",
+        "text": "The Pod's container refers to the data defined in the ConfigMap and uses it to print a report to stdout.\nYou can check this report by viewing the logs for one of the Pods in that Deployment:",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "start_line": 597,
+        "end_line": 598
+      },
+      {
+        "type": "code_block",
+        "text": "# Pick one Pod that belongs to the Deployment, and view its logs\nkubectl logs deployments/immutable-configmap-volume\n",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 600,
+        "end_line": 603
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see an output similar to:",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "start_line": 605,
+        "end_line": 605
+      },
+      {
+        "type": "code_block",
+        "text": "Found 3 pods, using pod/immutable-configmap-volume-78b6fbff95-5gsfh\nWed Mar 20 03:52:34 UTC 2024 The name of the company is ACME, Inc.\nWed Mar 20 03:52:44 UTC 2024 The name of the company is ACME, Inc.\nWed Mar 20 03:52:54 UTC 2024 The name of the company is ACME, Inc.\n",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "info": "",
+        "start_line": 607,
+        "end_line": 612
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< alert color=\"info\" title=\"Note\" >}}\nOnce a ConfigMap is marked as immutable, it is not possible to revert this change\nnor to mutate the contents of the data or the binaryData field.  \nIn order to modify the behavior of the Pods that use this configuration,\nyou will create a new immutable ConfigMap and edit the Deployment\nto define a slightly different pod template, referencing the new ConfigMap.\n{{< /alert >}}",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "shortcodes": [
+          {
+            "name": "alert",
+            "syntax": "angle",
+            "raw": "{{< alert color=\"info\" title=\"Note\" >}}"
+          },
+          {
+            "name": "/alert",
+            "syntax": "angle",
+            "raw": "{{< /alert >}}"
+          }
+        ],
+        "start_line": 614,
+        "end_line": 620
+      },
+      {
+        "type": "paragraph",
+        "text": "Create a new immutable ConfigMap by using the manifest shown below:",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "start_line": 622,
+        "end_line": 622
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% code_sample file=\"configmap/new-immutable-configmap.yaml\" %}}",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "shortcodes": [
+          {
+            "name": "code_sample",
+            "syntax": "percent",
+            "raw": "{{% code_sample file=\"configmap/new-immutable-configmap.yaml\" %}}"
+          }
+        ],
+        "start_line": 624,
+        "end_line": 624
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl apply -f https://k8s.io/examples/configmap/new-immutable-configmap.yaml\n",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 626,
+        "end_line": 628
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see an output similar to:",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "start_line": 630,
+        "end_line": 630
+      },
+      {
+        "type": "code_block",
+        "text": "configmap/company-name-20240312 created\n",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "info": "",
+        "start_line": 632,
+        "end_line": 634
+      },
+      {
+        "type": "paragraph",
+        "text": "Check the newly created ConfigMap:",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "start_line": 636,
+        "end_line": 636
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get configmap\n",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 638,
+        "end_line": 640
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see an output displaying both the old and new ConfigMaps:",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "start_line": 642,
+        "end_line": 642
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                    DATA   AGE\ncompany-name-20150801   1      22m\ncompany-name-20240312   1      24s\n",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "info": "",
+        "start_line": 644,
+        "end_line": 648
+      },
+      {
+        "type": "paragraph",
+        "text": "Modify the Deployment to reference the new ConfigMap.",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "start_line": 650,
+        "end_line": 650
+      },
+      {
+        "type": "paragraph",
+        "text": "Edit the Deployment:",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "start_line": 652,
+        "end_line": 652
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl edit deployment immutable-configmap-volume\n",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 654,
+        "end_line": 656
+      },
+      {
+        "type": "paragraph",
+        "text": "In the editor that appears, update the existing volume definition to use the new ConfigMap.",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "start_line": 658,
+        "end_line": 658
+      },
+      {
+        "type": "code_block",
+        "text": "volumes:\n- configMap:\n    defaultMode: 420\n    name: company-name-20240312 # Update this field\n  name: config-volume\n",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 660,
+        "end_line": 666
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see the following output:",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "start_line": 668,
+        "end_line": 668
+      },
+      {
+        "type": "code_block",
+        "text": "deployment.apps/immutable-configmap-volume edited\n",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "info": "",
+        "start_line": 670,
+        "end_line": 672
+      },
+      {
+        "type": "paragraph",
+        "text": "This will trigger a rollout. Wait for all the previous Pods to terminate and the new Pods to be in a ready state.",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "start_line": 674,
+        "end_line": 674
+      },
+      {
+        "type": "paragraph",
+        "text": "Monitor the status of the Pods:",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "start_line": 676,
+        "end_line": 676
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pods --selector=app.kubernetes.io/name=immutable-configmap-volume\n",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 678,
+        "end_line": 680
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                                          READY   STATUS        RESTARTS   AGE\nimmutable-configmap-volume-5fdb88fcc8-29v8n   1/1     Running       0          13s\nimmutable-configmap-volume-5fdb88fcc8-52ddd   1/1     Running       0          14s\nimmutable-configmap-volume-5fdb88fcc8-n5jx4   1/1     Running       0          15s\nimmutable-configmap-volume-78b6fbff95-5gsfh   1/1     Terminating   0          32m\nimmutable-configmap-volume-78b6fbff95-7vcj4   1/1     Terminating   0          32m\nimmutable-configmap-volume-78b6fbff95-vdslm   1/1     Terminating   0          32m\n",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "info": "",
+        "start_line": 682,
+        "end_line": 690
+      },
+      {
+        "type": "paragraph",
+        "text": "You should eventually see an output similar to:",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "start_line": 692,
+        "end_line": 692
+      },
+      {
+        "type": "code_block",
+        "text": "NAME                                          READY   STATUS    RESTARTS   AGE\nimmutable-configmap-volume-5fdb88fcc8-29v8n   1/1     Running   0          43s\nimmutable-configmap-volume-5fdb88fcc8-52ddd   1/1     Running   0          44s\nimmutable-configmap-volume-5fdb88fcc8-n5jx4   1/1     Running   0          45s\n",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "info": "",
+        "start_line": 694,
+        "end_line": 699
+      },
+      {
+        "type": "paragraph",
+        "text": "View the logs for a Pod in this Deployment:",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "start_line": 701,
+        "end_line": 701
+      },
+      {
+        "type": "code_block",
+        "text": "# Pick one Pod that belongs to the Deployment, and view its logs\nkubectl logs deployment/immutable-configmap-volume\n",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 703,
+        "end_line": 706
+      },
+      {
+        "type": "paragraph",
+        "text": "You should see an output similar to the below:",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "start_line": 708,
+        "end_line": 708
+      },
+      {
+        "type": "code_block",
+        "text": "Found 3 pods, using pod/immutable-configmap-volume-5fdb88fcc8-n5jx4\nWed Mar 20 04:24:17 UTC 2024 The name of the company is Fiktivesunternehmen GmbH\nWed Mar 20 04:24:27 UTC 2024 The name of the company is Fiktivesunternehmen GmbH\nWed Mar 20 04:24:37 UTC 2024 The name of the company is Fiktivesunternehmen GmbH\n",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "info": "",
+        "start_line": 710,
+        "end_line": 715
+      },
+      {
+        "type": "paragraph",
+        "text": "Once all the deployments have migrated to use the new immutable ConfigMap, it is advised to delete the old one.",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "start_line": 717,
+        "end_line": 717
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete configmap company-name-20150801\n",
+        "heading_path": [
+          "Update configuration via an immutable ConfigMap that is mounted as a volume"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 719,
+        "end_line": 721
+      },
+      {
+        "type": "paragraph",
+        "text": "Changes to a ConfigMap mounted as a Volume on a Pod are available seamlessly after the subsequent kubelet sync.",
+        "heading_path": [
+          "Summary"
+        ],
+        "start_line": 725,
+        "end_line": 725
+      },
+      {
+        "type": "paragraph",
+        "text": "Changes to a ConfigMap that configures environment variables for a Pod are available after the subsequent rollout for the Pod.",
+        "heading_path": [
+          "Summary"
+        ],
+        "start_line": 727,
+        "end_line": 727
+      },
+      {
+        "type": "paragraph",
+        "text": "Once a ConfigMap is marked as immutable, it is not possible to revert this change\n(you cannot make an immutable ConfigMap mutable), and you also cannot make any change\nto the contents of the `data` or the `binaryData` field. You can delete and recreate\nthe ConfigMap, or you can make a new different ConfigMap. When you delete a ConfigMap,\nrunning containers and their Pods maintain a mount point to any volume that referenced\nthat existing ConfigMap.",
+        "heading_path": [
+          "Summary"
+        ],
+        "start_line": 729,
+        "end_line": 734
+      },
+      {
+        "type": "paragraph",
+        "text": "Terminate the `kubectl port-forward` commands in case they are running.",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 738,
+        "end_line": 738
+      },
+      {
+        "type": "paragraph",
+        "text": "Delete the resources created during the tutorial:",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "start_line": 740,
+        "end_line": 740
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl delete deployment configmap-volume configmap-env-var configmap-two-containers configmap-sidecar-container immutable-configmap-volume\nkubectl delete service configmap-service configmap-sidecar-service\nkubectl delete configmap sport fruits color company-name-20240312\n\nkubectl delete configmap company-name-20150801 # In case it was not handled during the task execution\n",
+        "heading_path": [
+          "{{% heading \"cleanup\" %}}"
+        ],
+        "info": "shell",
+        "language": "shell",
+        "start_line": 742,
+        "end_line": 748
+      }
+    ]
+  }
+}

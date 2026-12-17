@@ -1,0 +1,949 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-workloads-pods-user-namespaces",
+  "topic": "user-namespaces",
+  "domain_ids": [
+    "workloads-and-containers"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/workloads/pods/user-namespaces.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/workloads/pods/user-namespaces.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/workloads/pods/user-namespaces.md",
+  "git_blob_sha": "1e0110337cd82c1fd2b7a60fcdd71f66dce388bf",
+  "size_bytes": 14070,
+  "retrieved_at_utc": "2026-11-20T21:55:14+00:00",
+  "sha256": "2605b2ecc8fa9d7678b74338e38e308fb2d8261df42ed3efe286c58c3a5532f7",
+  "front_matter": {
+    "title": "User Namespaces",
+    "reviewers": null,
+    "content_type": "concept",
+    "weight": 160,
+    "min-kubernetes-server-version": "v1.25"
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 7
+  },
+  "title": "User Namespaces",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "{{% heading \"prerequisites\" %}}",
+        "raw_text": "{{% heading \"prerequisites\" %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 30,
+        "end_line": 30
+      },
+      {
+        "level": 2,
+        "text": "Introduction",
+        "raw_text": "Introduction",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "level": 2,
+        "text": "Understanding user namespaces for pods",
+        "raw_text": "Understanding user namespaces for pods {#pods-and-userns}",
+        "heading_path": [
+          "Understanding user namespaces for pods"
+        ],
+        "anchor_id": "pods-and-userns",
+        "start_line": 108,
+        "end_line": 108
+      },
+      {
+        "level": 2,
+        "text": "Set up a node to support user namespaces",
+        "raw_text": "Set up a node to support user namespaces",
+        "heading_path": [
+          "Set up a node to support user namespaces"
+        ],
+        "start_line": 151,
+        "end_line": 151
+      },
+      {
+        "level": 2,
+        "text": "ID count for each of Pods",
+        "raw_text": "ID count for each of Pods",
+        "heading_path": [
+          "ID count for each of Pods"
+        ],
+        "start_line": 217,
+        "end_line": 217
+      },
+      {
+        "level": 2,
+        "text": "Integration with Pod security admission checks",
+        "raw_text": "Integration with Pod security admission checks",
+        "heading_path": [
+          "Integration with Pod security admission checks"
+        ],
+        "start_line": 237,
+        "end_line": 237
+      },
+      {
+        "level": 2,
+        "text": "Limitations",
+        "raw_text": "Limitations",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 270,
+        "end_line": 270
+      },
+      {
+        "level": 3,
+        "text": "Filesystem support",
+        "raw_text": "Filesystem support",
+        "heading_path": [
+          "Limitations",
+          "Filesystem support"
+        ],
+        "start_line": 286,
+        "end_line": 286
+      },
+      {
+        "level": 2,
+        "text": "Metrics and observability",
+        "raw_text": "Metrics and observability",
+        "heading_path": [
+          "Metrics and observability"
+        ],
+        "start_line": 299,
+        "end_line": 299
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 305,
+        "end_line": 305
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"UserNamespacesSupport\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"UserNamespacesSupport\" >}}"
+          }
+        ],
+        "start_line": 10,
+        "end_line": 10
+      },
+      {
+        "type": "paragraph",
+        "text": "This page explains how user namespaces are used in Kubernetes pods. A user\nnamespace isolates the user running inside the container from the one\nin the host.",
+        "heading_path": [],
+        "start_line": 12,
+        "end_line": 14
+      },
+      {
+        "type": "paragraph",
+        "text": "A process running as root in a container can run as a different (non-root) user\nin the host; in other words, the process has full privileges for operations\ninside the user namespace, but is unprivileged for operations outside the\nnamespace.",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 19
+      },
+      {
+        "type": "paragraph",
+        "text": "You can use this feature to reduce the damage a compromised container can do to\nthe host or other pods in the same node. There are [several security\nvulnerabilities][KEP-vulns] rated either **HIGH** or **CRITICAL** that were not\nexploitable when user namespaces is active. It is expected user namespace will\nmitigate some future vulnerabilities too.",
+        "heading_path": [],
+        "start_line": 21,
+        "end_line": 25
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{% thirdparty-content %}}",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "thirdparty-content",
+            "syntax": "percent",
+            "raw": "{{% thirdparty-content %}}"
+          }
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "type": "paragraph",
+        "text": "This is a Linux-only feature and support is needed in Linux for idmap mounts on\nthe filesystems used. This means:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 34,
+        "end_line": 35
+      },
+      {
+        "type": "list_item",
+        "text": "On the node, the filesystem you use for `/var/lib/kubelet/pods/`, or the\ncustom directory you configure for this, needs idmap mount support.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 37,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "All the filesystems used in the pod's volumes must support idmap mounts.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 39,
+        "end_line": 39
+      },
+      {
+        "type": "paragraph",
+        "text": "In practice this means you need at least Linux 6.3, as tmpfs started supporting\nidmap mounts in that version. This is usually needed as several Kubernetes\nfeatures use tmpfs (the service account token that is mounted by default uses a\ntmpfs, Secrets use a tmpfs, etc.)",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 41,
+        "end_line": 44
+      },
+      {
+        "type": "paragraph",
+        "text": "Some popular filesystems that support idmap mounts in Linux 6.3 are: btrfs,\next4, xfs, fat, tmpfs, overlayfs.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 46,
+        "end_line": 47
+      },
+      {
+        "type": "paragraph",
+        "text": "In addition, the container runtime and its underlying OCI runtime must support\nuser namespaces. The following OCI runtimes offer support:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 49,
+        "end_line": 50
+      },
+      {
+        "type": "list_item",
+        "text": "[crun](https://github.com/containers/crun) version 1.9 or greater (it's recommend version 1.13+).",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 52,
+        "end_line": 52
+      },
+      {
+        "type": "list_item",
+        "text": "[runc](https://github.com/opencontainers/runc) version 1.2 or greater",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "type": "paragraph",
+        "text": "To use user namespaces with Kubernetes, you also need to use a CRI\n{{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}}\nto use this feature with Kubernetes pods:",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"container runtime\" term_id=\"container-runtime\" >}}"
+          }
+        ],
+        "start_line": 55,
+        "end_line": 57
+      },
+      {
+        "type": "list_item",
+        "text": "containerd: version 2.0 (and later) supports user namespaces for containers.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "type": "list_item",
+        "text": "CRI-O: version 1.25 (and later) supports user namespaces for containers.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 60,
+        "end_line": 60
+      },
+      {
+        "type": "paragraph",
+        "text": "You can see the status of user namespaces support in cri-dockerd tracked in an [issue][CRI-dockerd-issue]\non GitHub.",
+        "heading_path": [
+          "{{% heading \"prerequisites\" %}}"
+        ],
+        "start_line": 62,
+        "end_line": 63
+      },
+      {
+        "type": "paragraph",
+        "text": "User namespaces is a Linux feature that allows to map users in the container to\ndifferent users in the host. Furthermore, the capabilities granted to a pod in\na user namespace are valid only in the namespace and void outside of it.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 69,
+        "end_line": 71
+      },
+      {
+        "type": "paragraph",
+        "text": "A pod can opt-in to use user namespaces by setting the `pod.spec.hostUsers` field\nto `false`.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 73,
+        "end_line": 74
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet will pick host UIDs/GIDs a pod is mapped to, and will do so in a way\nto guarantee that no two pods on the same node use the same mapping.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 76,
+        "end_line": 77
+      },
+      {
+        "type": "paragraph",
+        "text": "The `runAsUser`, `runAsGroup`, `fsGroup`, etc. fields in the `pod.spec` always\nrefer to the user inside the container. These users will be used for volume\nmounts (specified in `pod.spec.volumes`) and therefore the host UID/GID will not\nhave any effect on writes/reads from volumes the pod can mount. In other words,\nthe inodes created/read in volumes mounted by the pod will be the same as if the\npod wasn't using user namespaces.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 79,
+        "end_line": 84
+      },
+      {
+        "type": "paragraph",
+        "text": "This way, a pod can easily enable and disable user namespaces (without affecting\nits volume's file ownerships) and can also share volumes with pods without user\nnamespaces by just setting the appropriate users inside the container\n(`RunAsUser`, `RunAsGroup`, `fsGroup`, etc.). This applies to any volume the pod\ncan mount, including `hostPath` (if the pod is allowed to mount `hostPath`\nvolumes).",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 86,
+        "end_line": 91
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, the valid UIDs/GIDs when this feature is enabled is the range 0-65535.\nThis applies to files and processes (`runAsUser`, `runAsGroup`, etc.).",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 93,
+        "end_line": 94
+      },
+      {
+        "type": "paragraph",
+        "text": "Files using a UID/GID outside this range will be seen as belonging to the\noverflow ID, usually 65534 (configured in `/proc/sys/kernel/overflowuid` and\n`/proc/sys/kernel/overflowgid`). However, it is not possible to modify those\nfiles, even by running as the 65534 user/group.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 96,
+        "end_line": 99
+      },
+      {
+        "type": "paragraph",
+        "text": "If the range 0-65535 is extended with a configuration knob, the aforementioned\nrestrictions apply to the extended range.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 101,
+        "end_line": 102
+      },
+      {
+        "type": "paragraph",
+        "text": "Most applications that need to run as root but don't access other host\nnamespaces or resources, should continue to run fine without any changes needed\nif user namespaces is activated.",
+        "heading_path": [
+          "Introduction"
+        ],
+        "start_line": 104,
+        "end_line": 106
+      },
+      {
+        "type": "paragraph",
+        "text": "Several container runtimes with their default configuration (like Docker Engine,\ncontainerd, CRI-O) use Linux namespaces for isolation. Other technologies exist\nand can be used with those runtimes too (e.g. Kata Containers uses VMs instead of\nLinux namespaces). This page is applicable for container runtimes using Linux\nnamespaces for isolation.",
+        "heading_path": [
+          "Understanding user namespaces for pods"
+        ],
+        "start_line": 110,
+        "end_line": 114
+      },
+      {
+        "type": "paragraph",
+        "text": "When creating a pod, by default, several new namespaces are used for isolation:\na network namespace to isolate the network of the container, a PID namespace to\nisolate the view of processes, etc. If a user namespace is used, this will\nisolate the users in the container from the users in the node.",
+        "heading_path": [
+          "Understanding user namespaces for pods"
+        ],
+        "start_line": 116,
+        "end_line": 119
+      },
+      {
+        "type": "paragraph",
+        "text": "This means containers can run as root and be mapped to a non-root user on the\nhost. Inside the container the process will think it is running as root (and\ntherefore tools like `apt`, `yum`, etc. work fine), while in reality the process\ndoesn't have privileges on the host. You can verify this, for example, if you\ncheck which user the container process is running by executing `ps aux` from\nthe host. The user `ps` shows is not the same as the user you see if you\nexecute inside the container the command `id`.",
+        "heading_path": [
+          "Understanding user namespaces for pods"
+        ],
+        "start_line": 121,
+        "end_line": 127
+      },
+      {
+        "type": "paragraph",
+        "text": "This abstraction limits what can happen, for example, if the container manages\nto escape to the host. Given that the container is running as a non-privileged\nuser on the host, it is limited what it can do to the host.",
+        "heading_path": [
+          "Understanding user namespaces for pods"
+        ],
+        "start_line": 129,
+        "end_line": 131
+      },
+      {
+        "type": "paragraph",
+        "text": "Furthermore, as users on each pod will be mapped to different non-overlapping\nusers in the host, it is limited what they can do to other pods too.",
+        "heading_path": [
+          "Understanding user namespaces for pods"
+        ],
+        "start_line": 133,
+        "end_line": 134
+      },
+      {
+        "type": "paragraph",
+        "text": "Capabilities granted to a pod are also limited to the pod user namespace and\nmostly invalid out of it, some are even completely void. Here are two examples:",
+        "heading_path": [
+          "Understanding user namespaces for pods"
+        ],
+        "start_line": 136,
+        "end_line": 137
+      },
+      {
+        "type": "list_item",
+        "text": "`CAP_SYS_MODULE` does not have any effect if granted to a pod using user\nnamespaces, the pod isn't able to load kernel modules.",
+        "heading_path": [
+          "Understanding user namespaces for pods"
+        ],
+        "start_line": 138,
+        "end_line": 139
+      },
+      {
+        "type": "list_item",
+        "text": "`CAP_SYS_ADMIN` is limited to the pod's user namespace and invalid outside\nof it.",
+        "heading_path": [
+          "Understanding user namespaces for pods"
+        ],
+        "start_line": 140,
+        "end_line": 141
+      },
+      {
+        "type": "paragraph",
+        "text": "Without using a user namespace a container running as root, in the case of a\ncontainer breakout, has root privileges on the node. And if some capability were\ngranted to the container, the capabilities are valid on the host too. None of\nthis is true when we use user namespaces.",
+        "heading_path": [
+          "Understanding user namespaces for pods"
+        ],
+        "start_line": 143,
+        "end_line": 146
+      },
+      {
+        "type": "paragraph",
+        "text": "If you want to know more details about what changes when user namespaces are in\nuse, see `man 7 user_namespaces`.",
+        "heading_path": [
+          "Understanding user namespaces for pods"
+        ],
+        "start_line": 148,
+        "end_line": 149
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, the kubelet assigns pods UIDs/GIDs above the range 0-65535, based on\nthe assumption that the host's files and processes use UIDs/GIDs within this\nrange, which is standard for most Linux distributions. This approach prevents\nany overlap between the UIDs/GIDs of the host and those of the pods.",
+        "heading_path": [
+          "Set up a node to support user namespaces"
+        ],
+        "start_line": 153,
+        "end_line": 156
+      },
+      {
+        "type": "paragraph",
+        "text": "Avoiding the overlap is important to mitigate the impact of vulnerabilities such\nas [CVE-2021-25741][CVE-2021-25741], where a pod can potentially read arbitrary\nfiles in the host. If the UIDs/GIDs of the pod and the host don't overlap, it is\nlimited what a pod would be able to do: the pod UID/GID won't match the host's\nfile owner/group.",
+        "heading_path": [
+          "Set up a node to support user namespaces"
+        ],
+        "start_line": 158,
+        "end_line": 162
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet can use a custom range for user IDs and group IDs for pods. To\nconfigure a custom range, the node needs to have:",
+        "heading_path": [
+          "Set up a node to support user namespaces"
+        ],
+        "start_line": 164,
+        "end_line": 165
+      },
+      {
+        "type": "list_item",
+        "text": "A user `kubelet` in the system (you cannot use any other username here)",
+        "heading_path": [
+          "Set up a node to support user namespaces"
+        ],
+        "start_line": 167,
+        "end_line": 167
+      },
+      {
+        "type": "list_item",
+        "text": "The binary `getsubids` installed (part of [shadow-utils][shadow-utils]) and\nin the `PATH` for the kubelet binary.",
+        "heading_path": [
+          "Set up a node to support user namespaces"
+        ],
+        "start_line": 168,
+        "end_line": 169
+      },
+      {
+        "type": "list_item",
+        "text": "A configuration of subordinate UIDs/GIDs for the `kubelet` user (see\n[`man 5 subuid`](https://man7.org/linux/man-pages/man5/subuid.5.html) and\n[`man 5 subgid`](https://man7.org/linux/man-pages/man5/subgid.5.html)).",
+        "heading_path": [
+          "Set up a node to support user namespaces"
+        ],
+        "start_line": 170,
+        "end_line": 172
+      },
+      {
+        "type": "paragraph",
+        "text": "This setting only gathers the UID/GID range configuration and does not change\nthe user executing the `kubelet`.",
+        "heading_path": [
+          "Set up a node to support user namespaces"
+        ],
+        "start_line": 174,
+        "end_line": 175
+      },
+      {
+        "type": "paragraph",
+        "text": "You must follow some constraints for the subordinate ID range that you assign\nto the `kubelet` user:",
+        "heading_path": [
+          "Set up a node to support user namespaces"
+        ],
+        "start_line": 177,
+        "end_line": 178
+      },
+      {
+        "type": "list_item",
+        "text": "The subordinate user ID, that starts the UID range for Pods, **must** be a\nmultiple of 65536 and must also be greater than or equal to 65536. In other\nwords, you cannot use any ID from the range 0-65535 for Pods; the kubelet\nimposes this restriction to make it difficult to create an accidentally insecure\nconfiguration.",
+        "heading_path": [
+          "Set up a node to support user namespaces"
+        ],
+        "start_line": 180,
+        "end_line": 184
+      },
+      {
+        "type": "list_item",
+        "text": "The subordinate ID count must be a multiple of 65536",
+        "heading_path": [
+          "Set up a node to support user namespaces"
+        ],
+        "start_line": 186,
+        "end_line": 186
+      },
+      {
+        "type": "list_item",
+        "text": "The subordinate ID count must be at least `65536 x <maxPods>` where `<maxPods>`\nis the maximum number of pods that can run on the node.",
+        "heading_path": [
+          "Set up a node to support user namespaces"
+        ],
+        "start_line": 188,
+        "end_line": 189
+      },
+      {
+        "type": "list_item",
+        "text": "You must assign the same range for both user IDs and for group IDs, It doesn't\nmatter if other users have user ID ranges that don't align with the group ID\nranges.",
+        "heading_path": [
+          "Set up a node to support user namespaces"
+        ],
+        "start_line": 191,
+        "end_line": 193
+      },
+      {
+        "type": "list_item",
+        "text": "None of the assigned ranges should overlap with any other assignment.",
+        "heading_path": [
+          "Set up a node to support user namespaces"
+        ],
+        "start_line": 195,
+        "end_line": 195
+      },
+      {
+        "type": "list_item",
+        "text": "The subordinate configuration must be only one line. In other words, you can't\nhave multiple ranges.",
+        "heading_path": [
+          "Set up a node to support user namespaces"
+        ],
+        "start_line": 197,
+        "end_line": 198
+      },
+      {
+        "type": "paragraph",
+        "text": "For example, you could define `/etc/subuid` and `/etc/subgid` to both have\nthese entries for the `kubelet` user:",
+        "heading_path": [
+          "Set up a node to support user namespaces"
+        ],
+        "start_line": 200,
+        "end_line": 201
+      },
+      {
+        "type": "code_block",
+        "text": "# The format is\n#   name:firstID:count of IDs\n# where\n# - firstID is 65536 (the minimum value possible)\n# - count of IDs is 110 * 65536\n#   (110 is the default limit for number of pods on the node)\n\nkubelet:65536:7208960\n",
+        "heading_path": [
+          "Set up a node to support user namespaces"
+        ],
+        "info": "",
+        "start_line": 203,
+        "end_line": 212
+      },
+      {
+        "type": "paragraph",
+        "text": "Starting with Kubernetes v1.33, the ID count for each of Pods can be set in\n[`KubeletConfiguration`](/docs/reference/config-api/kubelet-config.v1beta1/).",
+        "heading_path": [
+          "ID count for each of Pods"
+        ],
+        "start_line": 218,
+        "end_line": 219
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: kubelet.config.k8s.io/v1beta1\nkind: KubeletConfiguration\nuserNamespaces:\n  idsPerPod: 1048576\n",
+        "heading_path": [
+          "ID count for each of Pods"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 221,
+        "end_line": 226
+      },
+      {
+        "type": "paragraph",
+        "text": "The value of `idsPerPod` (uint32) must be a multiple of 65536.\nThe default value is 65536.\nThis value only applies to containers created after the kubelet was started with\nthis `KubeletConfiguration`.\nRunning containers are not affected by this config.",
+        "heading_path": [
+          "ID count for each of Pods"
+        ],
+        "start_line": 228,
+        "end_line": 232
+      },
+      {
+        "type": "paragraph",
+        "text": "In Kubernetes prior to v1.33, the ID count for each of Pods was hard-coded to\n65536.",
+        "heading_path": [
+          "ID count for each of Pods"
+        ],
+        "start_line": 234,
+        "end_line": 235
+      },
+      {
+        "type": "paragraph",
+        "text": "For Linux Pods that enable user namespaces, Kubernetes relaxes the application of\n[Pod Security Standards](/docs/concepts/security/pod-security-standards) in a controlled way.",
+        "heading_path": [
+          "Integration with Pod security admission checks"
+        ],
+        "start_line": 239,
+        "end_line": 240
+      },
+      {
+        "type": "paragraph",
+        "text": "If you create a Pod that uses user\nnamespaces, the following fields won't be constrained even in contexts that enforce the\n_Baseline_ or _Restricted_ pod security standard. This behavior does not\npresent a security concern because `root` inside a Pod with user namespaces\nactually refers to the user inside the container, that is never mapped to a\nprivileged user on the host. Here's the list of fields that are **not** checked for Pods in those\ncircumstances:",
+        "heading_path": [
+          "Integration with Pod security admission checks"
+        ],
+        "start_line": 242,
+        "end_line": 248
+      },
+      {
+        "type": "list_item",
+        "text": "`spec.securityContext.runAsNonRoot`",
+        "heading_path": [
+          "Integration with Pod security admission checks"
+        ],
+        "start_line": 250,
+        "end_line": 250
+      },
+      {
+        "type": "list_item",
+        "text": "`spec.containers[*].securityContext.runAsNonRoot`",
+        "heading_path": [
+          "Integration with Pod security admission checks"
+        ],
+        "start_line": 251,
+        "end_line": 251
+      },
+      {
+        "type": "list_item",
+        "text": "`spec.initContainers[*].securityContext.runAsNonRoot`",
+        "heading_path": [
+          "Integration with Pod security admission checks"
+        ],
+        "start_line": 252,
+        "end_line": 252
+      },
+      {
+        "type": "list_item",
+        "text": "`spec.ephemeralContainers[*].securityContext.runAsNonRoot`",
+        "heading_path": [
+          "Integration with Pod security admission checks"
+        ],
+        "start_line": 253,
+        "end_line": 253
+      },
+      {
+        "type": "list_item",
+        "text": "`spec.securityContext.runAsUser`",
+        "heading_path": [
+          "Integration with Pod security admission checks"
+        ],
+        "start_line": 254,
+        "end_line": 254
+      },
+      {
+        "type": "list_item",
+        "text": "`spec.containers[*].securityContext.runAsUser`",
+        "heading_path": [
+          "Integration with Pod security admission checks"
+        ],
+        "start_line": 255,
+        "end_line": 255
+      },
+      {
+        "type": "list_item",
+        "text": "`spec.initContainers[*].securityContext.runAsUser`",
+        "heading_path": [
+          "Integration with Pod security admission checks"
+        ],
+        "start_line": 256,
+        "end_line": 256
+      },
+      {
+        "type": "list_item",
+        "text": "`spec.ephemeralContainers[*].securityContext.runAsUser`",
+        "heading_path": [
+          "Integration with Pod security admission checks"
+        ],
+        "start_line": 257,
+        "end_line": 257
+      },
+      {
+        "type": "paragraph",
+        "text": "Further, if the pod is in a context with the _Baseline_ pod security standard,\nvalidation for the following fields will similarly be relaxed:",
+        "heading_path": [
+          "Integration with Pod security admission checks"
+        ],
+        "start_line": 259,
+        "end_line": 260
+      },
+      {
+        "type": "list_item",
+        "text": "`spec.containers[*].securityContext.procMount`",
+        "heading_path": [
+          "Integration with Pod security admission checks"
+        ],
+        "start_line": 262,
+        "end_line": 262
+      },
+      {
+        "type": "list_item",
+        "text": "`spec.initContainers[*].securityContext.procMount`",
+        "heading_path": [
+          "Integration with Pod security admission checks"
+        ],
+        "start_line": 263,
+        "end_line": 263
+      },
+      {
+        "type": "list_item",
+        "text": "`spec.ephemeralContainers[*].securityContext.procMount`",
+        "heading_path": [
+          "Integration with Pod security admission checks"
+        ],
+        "start_line": 264,
+        "end_line": 264
+      },
+      {
+        "type": "paragraph",
+        "text": "with the _Restricted_ pod security standard, a pod still must only use the\ndefault or empty ProcMount.",
+        "heading_path": [
+          "Integration with Pod security admission checks"
+        ],
+        "start_line": 266,
+        "end_line": 267
+      },
+      {
+        "type": "paragraph",
+        "text": "When using a user namespace for the pod, it is disallowed to use other host\nnamespaces. In particular, if you set `hostUsers: false` then you are not\nallowed to set any of:",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 272,
+        "end_line": 274
+      },
+      {
+        "type": "list_item",
+        "text": "`hostNetwork: true`",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 276,
+        "end_line": 276
+      },
+      {
+        "type": "list_item",
+        "text": "`hostIPC: true`",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 277,
+        "end_line": 277
+      },
+      {
+        "type": "list_item",
+        "text": "`hostPID: true`",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 278,
+        "end_line": 278
+      },
+      {
+        "type": "paragraph",
+        "text": "No container can use `volumeDevices` (raw block volumes, like /dev/sda) either.\nThis includes all the container arrays in the pod spec:",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 280,
+        "end_line": 281
+      },
+      {
+        "type": "list_item",
+        "text": "`containers`",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 282,
+        "end_line": 282
+      },
+      {
+        "type": "list_item",
+        "text": "`initContainers`",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 283,
+        "end_line": 283
+      },
+      {
+        "type": "list_item",
+        "text": "`ephemeralContainers`",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 284,
+        "end_line": 284
+      },
+      {
+        "type": "paragraph",
+        "text": "Pods that use a user namespace require the filesystem to support idmap mounts.\nSome filesystems don't support idmap mounts, and therefore cannot be used with user namespaces.\nIn such cases, the following events will be generated. Please note that the warning details depend on the container runtime you are using.",
+        "heading_path": [
+          "Limitations",
+          "Filesystem support"
+        ],
+        "start_line": 288,
+        "end_line": 290
+      },
+      {
+        "type": "code_block",
+        "text": "Warning  Failed 1s kubelet Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: failed to fulfil mount request: failed to set MOUNT_ATTR_IDMAP on ${your mount path} invalid argument (maybe the filesystem used doesn't support idmap mounts on this kernel?): unknown\n",
+        "heading_path": [
+          "Limitations",
+          "Filesystem support"
+        ],
+        "info": "",
+        "start_line": 292,
+        "end_line": 294
+      },
+      {
+        "type": "paragraph",
+        "text": "NFS volumes cannot be mounted in a user-namespace pod because the Linux NFS client doesn't yet support idmap mounts.\nFor the current list of supported filesystems, see the Linux kernel’s [`mount_setattr(2)` man page](https://man7.org/linux/man-pages/man2/mount_setattr.2.html).",
+        "heading_path": [
+          "Limitations",
+          "Filesystem support"
+        ],
+        "start_line": 296,
+        "end_line": 297
+      },
+      {
+        "type": "paragraph",
+        "text": "The kubelet exports two prometheus metrics specific to user-namespaces:",
+        "heading_path": [
+          "Metrics and observability"
+        ],
+        "start_line": 301,
+        "end_line": 301
+      },
+      {
+        "type": "list_item",
+        "text": "`started_user_namespaced_pods_total`: a counter that tracks the number of user namespaced pods that are attempted to be created.",
+        "heading_path": [
+          "Metrics and observability"
+        ],
+        "start_line": 302,
+        "end_line": 302
+      },
+      {
+        "type": "list_item",
+        "text": "`started_user_namespaced_pods_errors_total`: a counter that tracks the number of errors creating user namespaced pods.",
+        "heading_path": [
+          "Metrics and observability"
+        ],
+        "start_line": 303,
+        "end_line": 303
+      },
+      {
+        "type": "list_item",
+        "text": "Take a look at [Use a User Namespace With a Pod](/docs/tasks/configure-pod-container/user-namespaces/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 307,
+        "end_line": 307
+      }
+    ]
+  }
+}

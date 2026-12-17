@@ -1,0 +1,319 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-cluster-administration-networking",
+  "topic": "networking",
+  "domain_ids": [
+    "monitoring-and-debugging",
+    "nodes-and-cluster"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/cluster-administration/networking.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/cluster-administration/networking.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/cluster-administration/networking.md",
+  "git_blob_sha": "8f12002f44d114ac2ba9e8ad8165496ec861848e",
+  "size_bytes": 4493,
+  "retrieved_at_utc": "2026-11-20T21:54:16+00:00",
+  "sha256": "f6085aaac22294a4409875bfd2f09f2664bad82adc91b9fffa369ae5a7d25d93",
+  "front_matter": {
+    "reviewers": [
+      "thockin"
+    ],
+    "title": "Cluster Networking",
+    "content_type": "concept",
+    "weight": 50
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 7
+  },
+  "title": "Cluster Networking",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Kubernetes IP address ranges",
+        "raw_text": "Kubernetes IP address ranges",
+        "heading_path": [
+          "Kubernetes IP address ranges"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "level": 2,
+        "text": "Cluster networking types",
+        "raw_text": "Cluster networking types {#cluster-network-ipfamilies}",
+        "heading_path": [
+          "Cluster networking types"
+        ],
+        "anchor_id": "cluster-network-ipfamilies",
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "level": 2,
+        "text": "How to implement the Kubernetes network model",
+        "raw_text": "How to implement the Kubernetes network model",
+        "heading_path": [
+          "How to implement the Kubernetes network model"
+        ],
+        "start_line": 63,
+        "end_line": 63
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 75,
+        "end_line": 75
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 9,
+        "end_line": 9
+      },
+      {
+        "type": "paragraph",
+        "text": "Networking is a central part of Kubernetes, but it can be challenging to\nunderstand exactly how it is expected to work.  There are 4 distinct networking\nproblems to address:",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 12
+      },
+      {
+        "type": "list_item",
+        "text": "Highly-coupled container-to-container communications: this is solved by\n{{< glossary_tooltip text=\"Pods\" term_id=\"pod\" >}} and `localhost` communications.",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"Pods\" term_id=\"pod\" >}}"
+          }
+        ],
+        "start_line": 14,
+        "end_line": 15
+      },
+      {
+        "type": "list_item",
+        "text": "Pod-to-Pod communications: this is the primary focus of this document.",
+        "heading_path": [],
+        "start_line": 16,
+        "end_line": 16
+      },
+      {
+        "type": "list_item",
+        "text": "Pod-to-Service communications: this is covered by [Services](/docs/concepts/services-networking/service/).",
+        "heading_path": [],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "type": "list_item",
+        "text": "External-to-Service communications: this is also covered by Services.",
+        "heading_path": [],
+        "start_line": 18,
+        "end_line": 18
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes is all about sharing machines among applications.  Typically,\nsharing machines requires ensuring that two applications do not try to use the\nsame ports.  Coordinating ports across multiple developers is very difficult to\ndo at scale and exposes users to cluster-level issues outside of their control.",
+        "heading_path": [],
+        "start_line": 22,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "Dynamic port allocation brings a lot of complications to the system - every\napplication has to take ports as flags, the API servers have to know how to\ninsert dynamic port numbers into configuration blocks, services have to know\nhow to find each other, etc.  Rather than deal with this, Kubernetes takes a\ndifferent approach.",
+        "heading_path": [],
+        "start_line": 27,
+        "end_line": 31
+      },
+      {
+        "type": "paragraph",
+        "text": "To learn about the Kubernetes networking model, see [here](/docs/concepts/services-networking/).",
+        "heading_path": [],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes clusters require to allocate non-overlapping IP addresses for Pods, Services and Nodes,\nfrom a range of available addresses configured in the following components:",
+        "heading_path": [
+          "Kubernetes IP address ranges"
+        ],
+        "start_line": 37,
+        "end_line": 38
+      },
+      {
+        "type": "list_item",
+        "text": "The network plugin is configured to assign IP addresses to Pods.",
+        "heading_path": [
+          "Kubernetes IP address ranges"
+        ],
+        "start_line": 40,
+        "end_line": 40
+      },
+      {
+        "type": "list_item",
+        "text": "The kube-apiserver is configured to assign IP addresses to Services.",
+        "heading_path": [
+          "Kubernetes IP address ranges"
+        ],
+        "start_line": 41,
+        "end_line": 41
+      },
+      {
+        "type": "list_item",
+        "text": "The kubelet or the cloud-controller-manager is configured to assign IP addresses to Nodes.",
+        "heading_path": [
+          "Kubernetes IP address ranges"
+        ],
+        "start_line": 42,
+        "end_line": 42
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< figure src=\"/docs/images/kubernetes-cluster-network.svg\" alt=\"A figure illustrating the different network ranges in a kubernetes cluster\" class=\"diagram-medium\" >}}",
+        "heading_path": [
+          "Kubernetes IP address ranges"
+        ],
+        "shortcodes": [
+          {
+            "name": "figure",
+            "syntax": "angle",
+            "raw": "{{< figure src=\"/docs/images/kubernetes-cluster-network.svg\" alt=\"A figure illustrating the different network ranges in a kubernetes cluster\" class=\"diagram-medium\" >}}"
+          }
+        ],
+        "start_line": 44,
+        "end_line": 44
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes clusters, attending to the IP families configured, can be categorized into:",
+        "heading_path": [
+          "Cluster networking types"
+        ],
+        "start_line": 48,
+        "end_line": 48
+      },
+      {
+        "type": "list_item",
+        "text": "IPv4 only: The network plugin, kube-apiserver and kubelet/cloud-controller-manager are configured to assign only IPv4 addresses.",
+        "heading_path": [
+          "Cluster networking types"
+        ],
+        "start_line": 50,
+        "end_line": 50
+      },
+      {
+        "type": "list_item",
+        "text": "IPv6 only: The network plugin, kube-apiserver and kubelet/cloud-controller-manager are configured to assign only IPv6 addresses.",
+        "heading_path": [
+          "Cluster networking types"
+        ],
+        "start_line": 51,
+        "end_line": 51
+      },
+      {
+        "type": "list_item",
+        "text": "IPv4/IPv6 or IPv6/IPv4 [dual-stack](/docs/concepts/services-networking/dual-stack/):",
+        "heading_path": [
+          "Cluster networking types"
+        ],
+        "start_line": 52,
+        "end_line": 52
+      },
+      {
+        "type": "list_item",
+        "text": "The network plugin is configured to assign IPv4 and IPv6 addresses.",
+        "heading_path": [
+          "Cluster networking types"
+        ],
+        "start_line": 53,
+        "end_line": 53
+      },
+      {
+        "type": "list_item",
+        "text": "The kube-apiserver is configured to assign IPv4 and IPv6 addresses.",
+        "heading_path": [
+          "Cluster networking types"
+        ],
+        "start_line": 54,
+        "end_line": 54
+      },
+      {
+        "type": "list_item",
+        "text": "The kubelet or cloud-controller-manager is configured to assign IPv4 and IPv6 address.",
+        "heading_path": [
+          "Cluster networking types"
+        ],
+        "start_line": 55,
+        "end_line": 55
+      },
+      {
+        "type": "list_item",
+        "text": "All components must agree on the configured primary IP family.",
+        "heading_path": [
+          "Cluster networking types"
+        ],
+        "start_line": 56,
+        "end_line": 56
+      },
+      {
+        "type": "paragraph",
+        "text": "Kubernetes clusters only consider the IP families present on the Pods, Services and Nodes objects,\nindependently of the existing IPs of the represented objects. For example, a server or a pod can have multiple\nIP addresses assigned to its interfaces, but only the IP addresses in `node.status.addresses` or `pod.status.ips` are\nconsidered when implementing the Kubernetes network model and defining the cluster type.",
+        "heading_path": [
+          "Cluster networking types"
+        ],
+        "start_line": 58,
+        "end_line": 61
+      },
+      {
+        "type": "paragraph",
+        "text": "The network model is implemented by the container runtime on each node. The most common container\nruntimes use [Container Network Interface](https://github.com/containernetworking/cni) (CNI)\nplugins to manage their network and security capabilities. Many different CNI plugins exist from\nmany different vendors. Some of these provide only basic features of adding and removing network\ninterfaces, while others provide more sophisticated solutions, such as integration with other\ncontainer orchestration systems, running multiple CNI plugins, advanced IPAM features etc.",
+        "heading_path": [
+          "How to implement the Kubernetes network model"
+        ],
+        "start_line": 65,
+        "end_line": 70
+      },
+      {
+        "type": "paragraph",
+        "text": "See [this page](/docs/concepts/cluster-administration/addons/#networking-and-network-policy)\nfor a non-exhaustive list of networking addons supported by Kubernetes.",
+        "heading_path": [
+          "How to implement the Kubernetes network model"
+        ],
+        "start_line": 72,
+        "end_line": 73
+      },
+      {
+        "type": "paragraph",
+        "text": "The early design of the networking model and its rationale are described in more detail in the\n[networking design document](https://git.k8s.io/design-proposals-archive/network/networking.md).\nFor future plans and some on-going efforts that aim to improve Kubernetes networking, please\nrefer to the SIG-Network\n[KEPs](https://github.com/kubernetes/enhancements/tree/master/keps/sig-network).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 77,
+        "end_line": 81
+      }
+    ]
+  }
+}

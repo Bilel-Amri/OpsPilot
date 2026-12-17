@@ -1,0 +1,349 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-scheduling-eviction-topology-aware-scheduling",
+  "topic": "topology-aware-scheduling",
+  "domain_ids": [
+    "scheduling-and-resources"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/scheduling-eviction/topology-aware-scheduling.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/scheduling-eviction/topology-aware-scheduling.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/scheduling-eviction/topology-aware-scheduling.md",
+  "git_blob_sha": "e3a075e2b4d61c1144dba807b5a3694da51feeef",
+  "size_bytes": 5966,
+  "retrieved_at_utc": "2026-11-20T21:57:33+00:00",
+  "sha256": "3524168359968bab228204286adec2ebfa8f25c1d85121efaf2ee1ceae090501",
+  "front_matter": {
+    "title": "Topology-Aware Workload Scheduling",
+    "content_type": "concept",
+    "weight": 10
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 5
+  },
+  "title": "Topology-Aware Workload Scheduling",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Scheduling framework: TAS plugins configuration",
+        "raw_text": "Scheduling framework: TAS plugins configuration",
+        "heading_path": [
+          "Scheduling framework: TAS plugins configuration"
+        ],
+        "start_line": 15,
+        "end_line": 15
+      },
+      {
+        "level": 3,
+        "text": "Customizing plugin weights and bin-packing resource weights",
+        "raw_text": "Customizing plugin weights and bin-packing resource weights",
+        "heading_path": [
+          "Scheduling framework: TAS plugins configuration",
+          "Customizing plugin weights and bin-packing resource weights"
+        ],
+        "start_line": 32,
+        "end_line": 32
+      },
+      {
+        "level": 2,
+        "text": "Multi-level topology placements",
+        "raw_text": "Multi-level topology placements",
+        "heading_path": [
+          "Multi-level topology placements"
+        ],
+        "start_line": 73,
+        "end_line": 73
+      },
+      {
+        "level": 3,
+        "text": "Candidate placement generation",
+        "raw_text": "Candidate placement generation",
+        "heading_path": [
+          "Multi-level topology placements",
+          "Candidate placement generation"
+        ],
+        "start_line": 83,
+        "end_line": 83
+      },
+      {
+        "level": 3,
+        "text": "Placement scoring",
+        "raw_text": "Placement scoring",
+        "heading_path": [
+          "Multi-level topology placements",
+          "Placement scoring"
+        ],
+        "start_line": 105,
+        "end_line": 105
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 118,
+        "end_line": 118
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 7,
+        "end_line": 7
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"TopologyAwareWorkloadScheduling\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"TopologyAwareWorkloadScheduling\" >}}"
+          }
+        ],
+        "start_line": 8,
+        "end_line": 8
+      },
+      {
+        "type": "paragraph",
+        "text": "*Topology-Aware Scheduling* (TAS) is a [placement scheduling algorithm](/docs/concepts/scheduling-eviction/podgroup-scheduling/#placement-scheduling-algorithm)\nthat allows finding the optimal placement for the considered PodGroup, guaranteeing that all pods\nwill be collocated within the same topology domain. Users can adapt TAS to their specific\nneeds by changing TAS plugins configuration.",
+        "heading_path": [],
+        "start_line": 10,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "The scheduler includes new and extended in-tree plugins that implement the TAS extension points:",
+        "heading_path": [
+          "Scheduling framework: TAS plugins configuration"
+        ],
+        "start_line": 17,
+        "end_line": 17
+      },
+      {
+        "type": "list_item",
+        "text": "`TopologyPlacement`: Implements the `PlacementGeneratePlugin` interface. It generates candidate\nplacements by grouping nodes based on the distinct values of the requested topology `key` (defined\nin the PodGroup).",
+        "heading_path": [
+          "Scheduling framework: TAS plugins configuration"
+        ],
+        "start_line": 19,
+        "end_line": 21
+      },
+      {
+        "type": "list_item",
+        "text": "`NodeResourcesFit`: Extended to implement the `PlacementScorePlugin` interface. Following\nsimilar logic to standard pod bin-packing, it scores placements based on the allocation ratio\nacross all nodes within the placement. It uses the `MostAllocated` strategy to maximize resource\nutilization within a placement, and it inherits resource weights from the standard pod-by-pod\nplugin settings.",
+        "heading_path": [
+          "Scheduling framework: TAS plugins configuration"
+        ],
+        "start_line": 23,
+        "end_line": 27
+      },
+      {
+        "type": "list_item",
+        "text": "`PodGroupPodsCount`: Implements the `PlacementScorePlugin` interface. It scores candidate\nplacements based on the total number of pods in the PodGroup that you can successfully schedule.",
+        "heading_path": [
+          "Scheduling framework: TAS plugins configuration"
+        ],
+        "start_line": 29,
+        "end_line": 30
+      },
+      {
+        "type": "paragraph",
+        "text": "By default, the `NodeResourcesFit` and `PodGroupPodsCount` plugins are configured with equal\nweights (both default to 1) to maintain a good balance between bin-packing logic and scheduling as\nmany pods as possible.",
+        "heading_path": [
+          "Scheduling framework: TAS plugins configuration",
+          "Customizing plugin weights and bin-packing resource weights"
+        ],
+        "start_line": 34,
+        "end_line": 36
+      },
+      {
+        "type": "paragraph",
+        "text": "You can adjust these weights, or the resource weights in the bin-packing strategy in your\nKubeSchedulerConfiguration. Here is an example snippet showing how to change the weights for both\nplugins, and how to override the `NodeResourcesFit` resource weights. The latter change will apply\nboth to pod-by-pod and placement scoring algorithms:",
+        "heading_path": [
+          "Scheduling framework: TAS plugins configuration",
+          "Customizing plugin weights and bin-packing resource weights"
+        ],
+        "start_line": 38,
+        "end_line": 41
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: kubescheduler.config.k8s.io/v1\nkind: KubeSchedulerConfiguration\nprofiles:\n  - schedulerName: default-scheduler\n    plugins:\n      placementScore:\n        enabled:\n          # 1) Change the default weights of the placement score plugins\n          - name: NodeResourcesFit\n            weight: 2\n          - name: PodGroupPodsCount\n            weight: 5\n    pluginConfig:\n      - name: NodeResourcesFit\n        args:\n          # 2) Changing the scoring resource weights for both pod-by-pod and placement scoring\n          # algorithms\n          scoringStrategy:\n            # The type will only be considered in pod-by-pod scheduling. Placement scoring always\n            # uses MostAllocated strategy\n            type: LeastAllocated\n            # Resource weights will be used in both pod-by-pod and placement scoring algorithms\n            resources:\n              - name: cpu\n                weight: 2\n              - name: memory\n                weight: 3\n",
+        "heading_path": [
+          "Scheduling framework: TAS plugins configuration",
+          "Customizing plugin weights and bin-packing resource weights"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 43,
+        "end_line": 71
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"CompositePodGroup\" >}}",
+        "heading_path": [
+          "Multi-level topology placements"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"CompositePodGroup\" >}}"
+          }
+        ],
+        "start_line": 75,
+        "end_line": 75
+      },
+      {
+        "type": "paragraph",
+        "text": "When the [`CompositePodGroup`](/docs/reference/command-line-tools-reference/feature-gates/#CompositePodGroup)\nfeature gate and the `scheduling.k8s.io/v1alpha3` {{< glossary_tooltip text=\"API group\" term_id=\"api-group\" >}}\nare enabled, the Topology-Aware Scheduling plugins extend their support to multi-level\n`CompositePodGroup` hierarchies. These plugins are called for `CompositePodGroups` during\n[hierarchical scheduling](/docs/concepts/scheduling-eviction/podgroup-scheduling).",
+        "heading_path": [
+          "Multi-level topology placements"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip text=\"API group\" term_id=\"api-group\" >}}"
+          }
+        ],
+        "start_line": 77,
+        "end_line": 81
+      },
+      {
+        "type": "paragraph",
+        "text": "For workloads defined with a `CompositePodGroup` hierarchy, the `TopologyPlacement` plugin generates\ncandidate placements top-down across the group hierarchy by successive subdivision:",
+        "heading_path": [
+          "Multi-level topology placements",
+          "Candidate placement generation"
+        ],
+        "start_line": 85,
+        "end_line": 86
+      },
+      {
+        "type": "list_item",
+        "text": "For a root `CompositePodGroup`, `TopologyPlacement` generates candidate placements across all\navailable cluster nodes by grouping nodes based on the distinct values of the requested topology\n`key`.",
+        "heading_path": [
+          "Multi-level topology placements",
+          "Candidate placement generation"
+        ],
+        "start_line": 88,
+        "end_line": 90
+      },
+      {
+        "type": "list_item",
+        "text": "For a child `CompositePodGroup` or leaf `PodGroup`, `TopologyPlacement` generates candidate\nplacements confined in the placement assumed by the parent group. It subdivides the set of nodes\nfrom the parent group's placement by grouping those nodes based on the child group's requested\ntopology `key`.",
+        "heading_path": [
+          "Multi-level topology placements",
+          "Candidate placement generation"
+        ],
+        "start_line": 91,
+        "end_line": 94
+      },
+      {
+        "type": "paragraph",
+        "text": "{{< note >}}\nIf a topology constraint is not specified, the `TopologyPlacement` plugin generates a single\ncandidate placement equivalent to the parent placement.",
+        "heading_path": [
+          "Multi-level topology placements",
+          "Candidate placement generation"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          }
+        ],
+        "start_line": 96,
+        "end_line": 98
+      },
+      {
+        "type": "paragraph",
+        "text": "Similarly, if the root group does not specify any topology constraint, the plugin generates a single\ncandidate placement corresponding to all available nodes in the cluster. This is also true for\nsingle-level workloads using the `PodGroup` API where no topology constraint is specified.\n{{< /note >}}",
+        "heading_path": [
+          "Multi-level topology placements",
+          "Candidate placement generation"
+        ],
+        "shortcodes": [
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 100,
+        "end_line": 103
+      },
+      {
+        "type": "paragraph",
+        "text": "When scoring a candidate placement for a `CompositePodGroup`, the scoring plugins apply similar\nlogic to the single-level `PodGroup` case:",
+        "heading_path": [
+          "Multi-level topology placements",
+          "Placement scoring"
+        ],
+        "start_line": 107,
+        "end_line": 108
+      },
+      {
+        "type": "list_item",
+        "text": "`PodGroupPodsCount`: Scores candidate placements based on the total number of Pods (both\nalready scheduled and newly assumed) across all descendant leaf `PodGroups` of that\n`CompositePodGroup`. Candidate placements capable of accommodating a higher total number of Pods\nacross the subhierarchy receive higher scores.",
+        "heading_path": [
+          "Multi-level topology placements",
+          "Placement scoring"
+        ],
+        "start_line": 110,
+        "end_line": 113
+      },
+      {
+        "type": "list_item",
+        "text": "`NodeResourcesFit`: Aggregates the resource requests of all proposed Pods across all descendant\n`PodGroups` of that `CompositePodGroup` and evaluates resource utilization across all nodes within\nthe candidate placement's domain.",
+        "heading_path": [
+          "Multi-level topology placements",
+          "Placement scoring"
+        ],
+        "start_line": 114,
+        "end_line": 116
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [Topology-aware scheduling API](/docs/concepts/workloads/workload-api/topology-aware-scheduling/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 120,
+        "end_line": 120
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [pod group scheduling](/docs/concepts/scheduling-eviction/podgroup-scheduling/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 121,
+        "end_line": 121
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [pod group policies](/docs/concepts/workloads/workload-api/policies/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 122,
+        "end_line": 122
+      }
+    ]
+  }
+}

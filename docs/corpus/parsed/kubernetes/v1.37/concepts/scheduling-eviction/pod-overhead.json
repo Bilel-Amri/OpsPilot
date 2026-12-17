@@ -1,0 +1,535 @@
+{
+  "document_id": "kubernetes-v1.37-concepts-scheduling-eviction-pod-overhead",
+  "topic": "pod-overhead",
+  "domain_ids": [
+    "scheduling-and-resources"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.37",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.37",
+  "source_path": "content/en/docs/concepts/scheduling-eviction/pod-overhead.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/scheduling-eviction/pod-overhead.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.37/concepts/scheduling-eviction/pod-overhead.md",
+  "git_blob_sha": "6b128fc486ccd33ce830c33f64b7b306025a167c",
+  "size_bytes": 7342,
+  "retrieved_at_utc": "2026-11-20T21:57:30+00:00",
+  "sha256": "085d768d664ccaa2cd901f625665f8f227f36834cbfdceb1d928482453993430",
+  "front_matter": {
+    "reviewers": [
+      "dchen1107",
+      "egernst",
+      "tallclair"
+    ],
+    "title": "Pod Overhead",
+    "content_type": "concept",
+    "weight": 30
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 9
+  },
+  "title": "Pod Overhead",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Configuring Pod overhead",
+        "raw_text": "Configuring Pod overhead {#set-up}",
+        "heading_path": [
+          "Configuring Pod overhead"
+        ],
+        "anchor_id": "set-up",
+        "start_line": 31,
+        "end_line": 31
+      },
+      {
+        "level": 2,
+        "text": "Usage example",
+        "raw_text": "Usage example",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "level": 2,
+        "text": "Verify Pod cgroup limits",
+        "raw_text": "Verify Pod cgroup limits",
+        "heading_path": [
+          "Verify Pod cgroup limits"
+        ],
+        "start_line": 152,
+        "end_line": 152
+      },
+      {
+        "level": 3,
+        "text": "Observability",
+        "raw_text": "Observability",
+        "heading_path": [
+          "Verify Pod cgroup limits",
+          "Observability"
+        ],
+        "start_line": 195,
+        "end_line": 195
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 201,
+        "end_line": 201
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 11,
+        "end_line": 11
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.24\" state=\"stable\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.24\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 13,
+        "end_line": 13
+      },
+      {
+        "type": "paragraph",
+        "text": "When you run a Pod on a Node, the Pod itself takes an amount of system resources. These\nresources are additional to the resources needed to run the container(s) inside the Pod.\nIn Kubernetes, _Pod Overhead_ is a way to account for the resources consumed by the Pod\ninfrastructure on top of the container requests & limits.",
+        "heading_path": [],
+        "start_line": 15,
+        "end_line": 18
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 20,
+        "end_line": 20
+      },
+      {
+        "type": "paragraph",
+        "text": "In Kubernetes, the Pod's overhead is set at\n[admission](/docs/reference/access-authn-authz/extensible-admission-controllers/#what-are-admission-webhooks)\ntime according to the overhead associated with the Pod's\n[RuntimeClass](/docs/concepts/containers/runtime-class/).",
+        "heading_path": [],
+        "start_line": 22,
+        "end_line": 25
+      },
+      {
+        "type": "paragraph",
+        "text": "A pod's overhead is considered in addition to the sum of container resource requests when\nscheduling a Pod. Similarly, the kubelet will include the Pod overhead when sizing the Pod cgroup,\nand when carrying out Pod eviction ranking.",
+        "heading_path": [],
+        "start_line": 27,
+        "end_line": 29
+      },
+      {
+        "type": "paragraph",
+        "text": "You need to make sure a `RuntimeClass` is utilized which defines the `overhead` field.",
+        "heading_path": [
+          "Configuring Pod overhead"
+        ],
+        "start_line": 33,
+        "end_line": 33
+      },
+      {
+        "type": "paragraph",
+        "text": "To work with Pod overhead, you need a RuntimeClass that defines the `overhead` field. As\nan example, you could use the following RuntimeClass definition with a virtualization container\nruntime (in this example, Kata Containers combined with the Firecracker virtual machine monitor)\nthat uses around 120MiB per Pod for the virtual machine and the guest OS:",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 37,
+        "end_line": 40
+      },
+      {
+        "type": "code_block",
+        "text": "# You need to change this example to match the actual runtime name, and per-Pod\n# resource overhead, that the container runtime is adding in your cluster.\napiVersion: node.k8s.io/v1\nkind: RuntimeClass\nmetadata:\n  name: kata-fc\nhandler: kata-fc\noverhead:\n  podFixed:\n    memory: \"120Mi\"\n    cpu: \"250m\"\n",
+        "heading_path": [
+          "Usage example"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 42,
+        "end_line": 54
+      },
+      {
+        "type": "paragraph",
+        "text": "Workloads which are created which specify the `kata-fc` RuntimeClass handler will take the memory and\ncpu overheads into account for resource quota calculations, node scheduling, as well as Pod cgroup sizing.",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 56,
+        "end_line": 57
+      },
+      {
+        "type": "paragraph",
+        "text": "Consider running the given example workload, test-pod:",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 59,
+        "end_line": 59
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Pod\nmetadata:\n  name: test-pod\nspec:\n  runtimeClassName: kata-fc\n  containers:\n  - name: busybox-ctr\n    image: busybox:1.28\n    stdin: true\n    tty: true\n    resources:\n      limits:\n        cpu: 500m\n        memory: 100Mi\n  - name: nginx-ctr\n    image: nginx\n    resources:\n      limits:\n        cpu: 1500m\n        memory: 100Mi\n",
+        "heading_path": [
+          "Usage example"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 61,
+        "end_line": 83
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nIf only `limits` are specified in the pod definition, kubelet will deduce `requests` from those limits and set them to be the same as the defined `limits`.\n{{< /note >}}",
+        "heading_path": [
+          "Usage example"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 85,
+        "end_line": 87
+      },
+      {
+        "type": "paragraph",
+        "text": "At admission time the RuntimeClass [admission controller](/docs/reference/access-authn-authz/admission-controllers/)\nupdates the workload's PodSpec to include the `overhead` as described in the RuntimeClass. If the PodSpec already has this field defined,\nthe Pod will be rejected. In the given example, since only the RuntimeClass name is specified, the admission controller mutates the Pod\nto include an `overhead`.",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 89,
+        "end_line": 92
+      },
+      {
+        "type": "paragraph",
+        "text": "After the RuntimeClass admission controller has made modifications, you can check the updated\nPod overhead value:",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 94,
+        "end_line": 95
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod test-pod -o jsonpath='{.spec.overhead}'\n",
+        "heading_path": [
+          "Usage example"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 97,
+        "end_line": 99
+      },
+      {
+        "type": "paragraph",
+        "text": "The output is:",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 101,
+        "end_line": 101
+      },
+      {
+        "type": "code_block",
+        "text": "map[cpu:250m memory:120Mi]\n",
+        "heading_path": [
+          "Usage example"
+        ],
+        "info": "",
+        "start_line": 103,
+        "end_line": 105
+      },
+      {
+        "type": "paragraph",
+        "text": "If a [ResourceQuota](/docs/concepts/policy/resource-quotas/) is defined, the sum of container requests as well as the\n`overhead` field are counted.",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 107,
+        "end_line": 108
+      },
+      {
+        "type": "paragraph",
+        "text": "When the kube-scheduler is deciding which node should run a new Pod, the scheduler considers that Pod's\n`overhead` as well as the sum of container requests for that Pod. For this example, the scheduler adds the\nrequests and the overhead, then looks for a node that has 2.25 CPU and 320 MiB of memory available.",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 110,
+        "end_line": 112
+      },
+      {
+        "type": "paragraph",
+        "text": "Once a Pod is scheduled to a node, the kubelet on that node creates a new {{< glossary_tooltip\ntext=\"cgroup\" term_id=\"cgroup\" >}} for the Pod. It is within this pod that the underlying\ncontainer runtime will create containers.",
+        "heading_path": [
+          "Usage example"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{< glossary_tooltip\ntext=\"cgroup\" term_id=\"cgroup\" >}}"
+          }
+        ],
+        "start_line": 114,
+        "end_line": 116
+      },
+      {
+        "type": "paragraph",
+        "text": "If the resource has a limit defined for each container (Guaranteed QoS or Burstable QoS with limits defined),\nthe kubelet will set an upper limit for the pod cgroup associated with that resource (cpu.cfs_quota_us for CPU\nand memory.limit_in_bytes memory). This upper limit is based on the sum of the container limits plus the `overhead`\ndefined in the PodSpec.",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 118,
+        "end_line": 121
+      },
+      {
+        "type": "paragraph",
+        "text": "For CPU, if the Pod is Guaranteed or Burstable QoS, the kubelet will set `cpu.shares` based on the\nsum of container requests plus the `overhead` defined in the PodSpec.",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 123,
+        "end_line": 124
+      },
+      {
+        "type": "paragraph",
+        "text": "Looking at our example, verify the container requests for the workload:",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 126,
+        "end_line": 126
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get pod test-pod -o jsonpath='{.spec.containers[*].resources.limits}'\n",
+        "heading_path": [
+          "Usage example"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 128,
+        "end_line": 130
+      },
+      {
+        "type": "paragraph",
+        "text": "The total container requests are 2000m CPU and 200MiB of memory:",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 132,
+        "end_line": 132
+      },
+      {
+        "type": "code_block",
+        "text": "map[cpu: 500m memory:100Mi] map[cpu:1500m memory:100Mi]\n",
+        "heading_path": [
+          "Usage example"
+        ],
+        "info": "",
+        "start_line": 134,
+        "end_line": 136
+      },
+      {
+        "type": "paragraph",
+        "text": "Check this against what is observed by the node:",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 138,
+        "end_line": 138
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl describe node | grep test-pod -B2\n",
+        "heading_path": [
+          "Usage example"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 140,
+        "end_line": 142
+      },
+      {
+        "type": "paragraph",
+        "text": "The output shows requests for 2250m CPU, and for 320MiB of memory. The requests include Pod overhead:",
+        "heading_path": [
+          "Usage example"
+        ],
+        "start_line": 144,
+        "end_line": 144
+      },
+      {
+        "type": "code_block",
+        "text": "  Namespace    Name       CPU Requests  CPU Limits   Memory Requests  Memory Limits  AGE\n  ---------    ----       ------------  ----------   ---------------  -------------  ---\n  default      test-pod   2250m (56%)   2250m (56%)  320Mi (1%)       320Mi (1%)     36m\n",
+        "heading_path": [
+          "Usage example"
+        ],
+        "info": "",
+        "start_line": 146,
+        "end_line": 150
+      },
+      {
+        "type": "paragraph",
+        "text": "Check the Pod's memory cgroups on the node where the workload is running. In the following example,\n[`crictl`](https://github.com/kubernetes-sigs/cri-tools/blob/master/docs/crictl.md)\nis used on the node, which provides a CLI for CRI-compatible container runtimes. This is an\nadvanced example to show Pod overhead behavior, and it is not expected that users should need to check\ncgroups directly on the node.",
+        "heading_path": [
+          "Verify Pod cgroup limits"
+        ],
+        "start_line": 154,
+        "end_line": 158
+      },
+      {
+        "type": "paragraph",
+        "text": "First, on the particular node, determine the Pod identifier:",
+        "heading_path": [
+          "Verify Pod cgroup limits"
+        ],
+        "start_line": 160,
+        "end_line": 160
+      },
+      {
+        "type": "code_block",
+        "text": "# Run this on the node where the Pod is scheduled\nPOD_ID=\"$(sudo crictl pods --name test-pod -q)\"\n",
+        "heading_path": [
+          "Verify Pod cgroup limits"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 162,
+        "end_line": 165
+      },
+      {
+        "type": "paragraph",
+        "text": "From this, you can determine the cgroup path for the Pod:",
+        "heading_path": [
+          "Verify Pod cgroup limits"
+        ],
+        "start_line": 167,
+        "end_line": 167
+      },
+      {
+        "type": "code_block",
+        "text": "# Run this on the node where the Pod is scheduled\nsudo crictl inspectp -o=json $POD_ID | grep cgroupsPath\n",
+        "heading_path": [
+          "Verify Pod cgroup limits"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 169,
+        "end_line": 172
+      },
+      {
+        "type": "paragraph",
+        "text": "The resulting cgroup path includes the Pod's `pause` container. The Pod level cgroup is one directory above.",
+        "heading_path": [
+          "Verify Pod cgroup limits"
+        ],
+        "start_line": 174,
+        "end_line": 174
+      },
+      {
+        "type": "code_block",
+        "text": "  \"cgroupsPath\": \"/kubepods/podd7f4b509-cf94-4951-9417-d1087c92a5b2/7ccf55aee35dd16aca4189c952d83487297f3cd760f1bbf09620e206e7d0c27a\"\n",
+        "heading_path": [
+          "Verify Pod cgroup limits"
+        ],
+        "info": "",
+        "start_line": 176,
+        "end_line": 178
+      },
+      {
+        "type": "paragraph",
+        "text": "In this specific case, the pod cgroup path is `kubepods/podd7f4b509-cf94-4951-9417-d1087c92a5b2`.\nVerify the Pod level cgroup setting for memory:",
+        "heading_path": [
+          "Verify Pod cgroup limits"
+        ],
+        "start_line": 180,
+        "end_line": 181
+      },
+      {
+        "type": "code_block",
+        "text": "# Run this on the node where the Pod is scheduled.\n# Also, change the name of the cgroup to match the cgroup allocated for your pod.\n cat /sys/fs/cgroup/memory/kubepods/podd7f4b509-cf94-4951-9417-d1087c92a5b2/memory.limit_in_bytes\n",
+        "heading_path": [
+          "Verify Pod cgroup limits"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 183,
+        "end_line": 187
+      },
+      {
+        "type": "paragraph",
+        "text": "This is 320 MiB, as expected:",
+        "heading_path": [
+          "Verify Pod cgroup limits"
+        ],
+        "start_line": 189,
+        "end_line": 189
+      },
+      {
+        "type": "code_block",
+        "text": "335544320\n",
+        "heading_path": [
+          "Verify Pod cgroup limits"
+        ],
+        "info": "",
+        "start_line": 191,
+        "end_line": 193
+      },
+      {
+        "type": "paragraph",
+        "text": "Some `kube_pod_overhead_*` metrics are available in [kube-state-metrics](https://github.com/kubernetes/kube-state-metrics)\nto help identify when Pod overhead is being utilized and to help observe stability of workloads\nrunning with a defined overhead.",
+        "heading_path": [
+          "Verify Pod cgroup limits",
+          "Observability"
+        ],
+        "start_line": 197,
+        "end_line": 199
+      },
+      {
+        "type": "list_item",
+        "text": "Learn more about [RuntimeClass](/docs/concepts/containers/runtime-class/)",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 203,
+        "end_line": 203
+      },
+      {
+        "type": "list_item",
+        "text": "Read the [PodOverhead Design](https://github.com/kubernetes/enhancements/tree/master/keps/sig-node/688-pod-overhead)\nenhancement proposal for extra context",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 204,
+        "end_line": 205
+      }
+    ]
+  }
+}

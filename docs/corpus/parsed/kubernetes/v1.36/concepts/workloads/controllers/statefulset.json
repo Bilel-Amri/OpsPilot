@@ -1,0 +1,2028 @@
+{
+  "document_id": "kubernetes-v1.36-concepts-workloads-controllers-statefulset",
+  "topic": "statefulset",
+  "domain_ids": [
+    "workloads-and-containers"
+  ],
+  "source_group": "core-concepts",
+  "priority": "high",
+  "kubernetes_version": "1.36",
+  "language": "en",
+  "format": "markdown",
+  "source_repository": "kubernetes/website",
+  "source_ref": "snapshot-initial-v1.36",
+  "source_path": "content/en/docs/concepts/workloads/controllers/statefulset.md",
+  "source_url": "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.36/content/en/docs/concepts/workloads/controllers/statefulset.md",
+  "local_path": "docs/corpus/raw/kubernetes/v1.36/concepts/workloads/controllers/statefulset.md",
+  "git_blob_sha": "d47f39e84817b6e79d84529aadd5537471205fe9",
+  "size_bytes": 26545,
+  "retrieved_at_utc": "2026-11-20T21:55:07+00:00",
+  "sha256": "9ce2520a8d0bab9f8abac62c18e3854907ae09070c00a7528a3cf0ee46bf159e",
+  "front_matter": {
+    "reviewers": [
+      "enisoc",
+      "erictune",
+      "foxish",
+      "janetkuo",
+      "kow3ns",
+      "smarterclayton"
+    ],
+    "title": "StatefulSets",
+    "api_metadata": [
+      {
+        "apiVersion": "apps/v1",
+        "kind": "StatefulSet"
+      }
+    ],
+    "content_type": "concept",
+    "description": "A StatefulSet runs a group of Pods, and maintains a sticky identity for each of those Pods. This is useful for managing applications that need persistent storage or a stable, unique network identity.",
+    "weight": 30,
+    "hide_summary": true
+  },
+  "front_matter_line_range": {
+    "start_line": 1,
+    "end_line": 19
+  },
+  "title": "StatefulSets",
+  "content": {
+    "headings": [
+      {
+        "level": 2,
+        "text": "Using StatefulSets",
+        "raw_text": "Using StatefulSets",
+        "heading_path": [
+          "Using StatefulSets"
+        ],
+        "start_line": 29,
+        "end_line": 29
+      },
+      {
+        "level": 2,
+        "text": "Limitations",
+        "raw_text": "Limitations",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 46,
+        "end_line": 46
+      },
+      {
+        "level": 2,
+        "text": "Components",
+        "raw_text": "Components",
+        "heading_path": [
+          "Components"
+        ],
+        "start_line": 65,
+        "end_line": 65
+      },
+      {
+        "level": 3,
+        "text": "Pod Selector",
+        "raw_text": "Pod Selector",
+        "heading_path": [
+          "Components",
+          "Pod Selector"
+        ],
+        "start_line": 138,
+        "end_line": 138
+      },
+      {
+        "level": 3,
+        "text": "Volume Claim Templates",
+        "raw_text": "Volume Claim Templates",
+        "heading_path": [
+          "Components",
+          "Volume Claim Templates"
+        ],
+        "start_line": 144,
+        "end_line": 144
+      },
+      {
+        "level": 3,
+        "text": "Minimum ready seconds",
+        "raw_text": "Minimum ready seconds",
+        "heading_path": [
+          "Components",
+          "Minimum ready seconds"
+        ],
+        "start_line": 155,
+        "end_line": 155
+      },
+      {
+        "level": 2,
+        "text": "Pod Identity",
+        "raw_text": "Pod Identity",
+        "heading_path": [
+          "Pod Identity"
+        ],
+        "start_line": 165,
+        "end_line": 165
+      },
+      {
+        "level": 3,
+        "text": "Ordinal Index",
+        "raw_text": "Ordinal Index",
+        "heading_path": [
+          "Pod Identity",
+          "Ordinal Index"
+        ],
+        "start_line": 171,
+        "end_line": 171
+      },
+      {
+        "level": 3,
+        "text": "Start ordinal",
+        "raw_text": "Start ordinal",
+        "heading_path": [
+          "Pod Identity",
+          "Start ordinal"
+        ],
+        "start_line": 178,
+        "end_line": 178
+      },
+      {
+        "level": 3,
+        "text": "Stable Network ID",
+        "raw_text": "Stable Network ID",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 190,
+        "end_line": 190
+      },
+      {
+        "level": 3,
+        "text": "Stable Storage",
+        "raw_text": "Stable Storage",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Storage"
+        ],
+        "start_line": 234,
+        "end_line": 234
+      },
+      {
+        "level": 3,
+        "text": "Pod Name Label",
+        "raw_text": "Pod Name Label",
+        "heading_path": [
+          "Pod Identity",
+          "Pod Name Label"
+        ],
+        "start_line": 245,
+        "end_line": 245
+      },
+      {
+        "level": 3,
+        "text": "Pod index label",
+        "raw_text": "Pod index label",
+        "heading_path": [
+          "Pod Identity",
+          "Pod index label"
+        ],
+        "start_line": 252,
+        "end_line": 252
+      },
+      {
+        "level": 2,
+        "text": "Deployment and Scaling Guarantees",
+        "raw_text": "Deployment and Scaling Guarantees",
+        "heading_path": [
+          "Deployment and Scaling Guarantees"
+        ],
+        "start_line": 262,
+        "end_line": 262
+      },
+      {
+        "level": 3,
+        "text": "Pod Management Policies",
+        "raw_text": "Pod Management Policies",
+        "heading_path": [
+          "Deployment and Scaling Guarantees",
+          "Pod Management Policies"
+        ],
+        "start_line": 286,
+        "end_line": 286
+      },
+      {
+        "level": 4,
+        "text": "OrderedReady Pod Management",
+        "raw_text": "OrderedReady Pod Management",
+        "heading_path": [
+          "Deployment and Scaling Guarantees",
+          "Pod Management Policies",
+          "OrderedReady Pod Management"
+        ],
+        "start_line": 291,
+        "end_line": 291
+      },
+      {
+        "level": 4,
+        "text": "Parallel Pod Management",
+        "raw_text": "Parallel Pod Management",
+        "heading_path": [
+          "Deployment and Scaling Guarantees",
+          "Pod Management Policies",
+          "Parallel Pod Management"
+        ],
+        "start_line": 296,
+        "end_line": 296
+      },
+      {
+        "level": 2,
+        "text": "Update strategies",
+        "raw_text": "Update strategies",
+        "heading_path": [
+          "Update strategies"
+        ],
+        "start_line": 309,
+        "end_line": 309
+      },
+      {
+        "level": 2,
+        "text": "Rolling Updates",
+        "raw_text": "Rolling Updates",
+        "heading_path": [
+          "Rolling Updates"
+        ],
+        "start_line": 325,
+        "end_line": 325
+      },
+      {
+        "level": 3,
+        "text": "Partitioned rolling updates",
+        "raw_text": "Partitioned rolling updates {#partitions}",
+        "heading_path": [
+          "Rolling Updates",
+          "Partitioned rolling updates"
+        ],
+        "anchor_id": "partitions",
+        "start_line": 337,
+        "end_line": 337
+      },
+      {
+        "level": 3,
+        "text": "Maximum unavailable Pods",
+        "raw_text": "Maximum unavailable Pods",
+        "heading_path": [
+          "Rolling Updates",
+          "Maximum unavailable Pods"
+        ],
+        "start_line": 349,
+        "end_line": 349
+      },
+      {
+        "level": 3,
+        "text": "Forced rollback",
+        "raw_text": "Forced rollback",
+        "heading_path": [
+          "Rolling Updates",
+          "Forced rollback"
+        ],
+        "start_line": 367,
+        "end_line": 367
+      },
+      {
+        "level": 2,
+        "text": "Revision history",
+        "raw_text": "Revision history",
+        "heading_path": [
+          "Revision history"
+        ],
+        "start_line": 387,
+        "end_line": 387
+      },
+      {
+        "level": 3,
+        "text": "How StatefulSets track changes using ControllerRevisions",
+        "raw_text": "How StatefulSets track changes using ControllerRevisions",
+        "heading_path": [
+          "Revision history",
+          "How StatefulSets track changes using ControllerRevisions"
+        ],
+        "start_line": 393,
+        "end_line": 393
+      },
+      {
+        "level": 4,
+        "text": "Key Properties",
+        "raw_text": "Key Properties",
+        "heading_path": [
+          "Revision history",
+          "How StatefulSets track changes using ControllerRevisions",
+          "Key Properties"
+        ],
+        "start_line": 401,
+        "end_line": 401
+      },
+      {
+        "level": 3,
+        "text": "Managing Revision History",
+        "raw_text": "Managing Revision History",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History"
+        ],
+        "start_line": 407,
+        "end_line": 407
+      },
+      {
+        "level": 4,
+        "text": "Performing Rollbacks",
+        "raw_text": "Performing Rollbacks",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History",
+          "Performing Rollbacks"
+        ],
+        "start_line": 424,
+        "end_line": 424
+      },
+      {
+        "level": 4,
+        "text": "Inspecting ControllerRevisions",
+        "raw_text": "Inspecting ControllerRevisions",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History",
+          "Inspecting ControllerRevisions"
+        ],
+        "start_line": 441,
+        "end_line": 441
+      },
+      {
+        "level": 4,
+        "text": "Best Practices",
+        "raw_text": "Best Practices",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History",
+          "Best Practices"
+        ],
+        "start_line": 453,
+        "end_line": 453
+      },
+      {
+        "level": 5,
+        "text": "Retention Policy",
+        "raw_text": "Retention Policy",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History",
+          "Best Practices",
+          "Retention Policy"
+        ],
+        "start_line": 455,
+        "end_line": 455
+      },
+      {
+        "level": 5,
+        "text": "Monitoring",
+        "raw_text": "Monitoring",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History",
+          "Best Practices",
+          "Monitoring"
+        ],
+        "start_line": 460,
+        "end_line": 460
+      },
+      {
+        "level": 5,
+        "text": "Avoid",
+        "raw_text": "Avoid",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History",
+          "Best Practices",
+          "Avoid"
+        ],
+        "start_line": 470,
+        "end_line": 470
+      },
+      {
+        "level": 2,
+        "text": "PersistentVolumeClaim retention",
+        "raw_text": "PersistentVolumeClaim retention",
+        "heading_path": [
+          "PersistentVolumeClaim retention"
+        ],
+        "start_line": 476,
+        "end_line": 476
+      },
+      {
+        "level": 3,
+        "text": "Replicas",
+        "raw_text": "Replicas",
+        "heading_path": [
+          "PersistentVolumeClaim retention",
+          "Replicas"
+        ],
+        "start_line": 554,
+        "end_line": 554
+      },
+      {
+        "level": 2,
+        "text": "{{% heading \"whatsnext\" %}}",
+        "raw_text": "{{% heading \"whatsnext\" %}}",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 570,
+        "end_line": 570
+      }
+    ],
+    "blocks": [
+      {
+        "type": "html_comment",
+        "text": "<!-- overview -->\n",
+        "heading_path": [],
+        "start_line": 21,
+        "end_line": 21
+      },
+      {
+        "type": "paragraph",
+        "text": "StatefulSet is the workload API object used to manage stateful applications.",
+        "heading_path": [],
+        "start_line": 23,
+        "end_line": 23
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< glossary_definition term_id=\"statefulset\" length=\"all\" >}}",
+        "heading_path": [],
+        "shortcodes": [
+          {
+            "name": "glossary_definition",
+            "syntax": "angle",
+            "raw": "{{< glossary_definition term_id=\"statefulset\" length=\"all\" >}}"
+          }
+        ],
+        "start_line": 25,
+        "end_line": 25
+      },
+      {
+        "type": "html_comment",
+        "text": "<!-- body -->\n",
+        "heading_path": [],
+        "start_line": 27,
+        "end_line": 27
+      },
+      {
+        "type": "paragraph",
+        "text": "StatefulSets are valuable for applications that require one or more of the\nfollowing:",
+        "heading_path": [
+          "Using StatefulSets"
+        ],
+        "start_line": 31,
+        "end_line": 32
+      },
+      {
+        "type": "list_item",
+        "text": "Stable, unique network identifiers.",
+        "heading_path": [
+          "Using StatefulSets"
+        ],
+        "start_line": 34,
+        "end_line": 34
+      },
+      {
+        "type": "list_item",
+        "text": "Stable, persistent storage.",
+        "heading_path": [
+          "Using StatefulSets"
+        ],
+        "start_line": 35,
+        "end_line": 35
+      },
+      {
+        "type": "list_item",
+        "text": "Ordered, graceful deployment and scaling.",
+        "heading_path": [
+          "Using StatefulSets"
+        ],
+        "start_line": 36,
+        "end_line": 36
+      },
+      {
+        "type": "list_item",
+        "text": "Ordered, automated rolling updates.",
+        "heading_path": [
+          "Using StatefulSets"
+        ],
+        "start_line": 37,
+        "end_line": 37
+      },
+      {
+        "type": "paragraph",
+        "text": "In the above, stable is synonymous with persistence across Pod (re)scheduling.\nIf an application doesn't require any stable identifiers or ordered deployment,\ndeletion, or scaling, you should deploy your application using a workload object\nthat provides a set of stateless replicas.\n[Deployment](/docs/concepts/workloads/controllers/deployment/) or\n[ReplicaSet](/docs/concepts/workloads/controllers/replicaset/) may be better suited to your stateless needs.",
+        "heading_path": [
+          "Using StatefulSets"
+        ],
+        "start_line": 39,
+        "end_line": 44
+      },
+      {
+        "type": "list_item",
+        "text": "The storage for a given Pod must either be provisioned by a\n[PersistentVolume Provisioner](/docs/concepts/storage/dynamic-provisioning/)\nbased on the requested _storage class_, or pre-provisioned by an admin.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 48,
+        "end_line": 50
+      },
+      {
+        "type": "list_item",
+        "text": "Deleting and/or scaling a StatefulSet down will _not_ delete the volumes associated with the\nStatefulSet. This is done to ensure data safety, which is generally more valuable than an\nautomatic purge of all related StatefulSet resources.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 51,
+        "end_line": 53
+      },
+      {
+        "type": "list_item",
+        "text": "StatefulSets currently require a [Headless Service](/docs/concepts/services-networking/service/#headless-services)\nto be responsible for the network identity of the Pods. You are responsible for creating this\nService.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 54,
+        "end_line": 56
+      },
+      {
+        "type": "list_item",
+        "text": "StatefulSets do not provide any guarantees on the termination of pods when a StatefulSet is\ndeleted. To achieve ordered and graceful termination of the pods in the StatefulSet, it is\npossible to scale the StatefulSet down to 0 prior to deletion.",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 57,
+        "end_line": 59
+      },
+      {
+        "type": "list_item",
+        "text": "When using [Rolling Updates](#rolling-updates) with the default\n[Pod Management Policy](#pod-management-policies) (`OrderedReady`),\nit's possible to get into a broken state that requires\n[manual intervention to repair](#forced-rollback).",
+        "heading_path": [
+          "Limitations"
+        ],
+        "start_line": 60,
+        "end_line": 63
+      },
+      {
+        "type": "paragraph",
+        "text": "The example below demonstrates the components of a StatefulSet.",
+        "heading_path": [
+          "Components"
+        ],
+        "start_line": 67,
+        "end_line": 67
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: v1\nkind: Service\nmetadata:\n  name: nginx\n  labels:\n    app: nginx\nspec:\n  ports:\n  - port: 80\n    name: web\n  clusterIP: None\n  selector:\n    app: nginx\n---\napiVersion: apps/v1\nkind: StatefulSet\nmetadata:\n  name: web\nspec:\n  selector:\n    matchLabels:\n      app: nginx # has to match .spec.template.metadata.labels\n  serviceName: \"nginx\"\n  replicas: 3 # by default is 1\n  minReadySeconds: 10 # by default is 0\n  template:\n    metadata:\n      labels:\n        app: nginx # has to match .spec.selector.matchLabels\n    spec:\n      terminationGracePeriodSeconds: 10\n      containers:\n      - name: nginx\n        image: registry.k8s.io/nginx-slim:0.24\n        ports:\n        - containerPort: 80\n          name: web\n        volumeMounts:\n        - name: www\n          mountPath: /usr/share/nginx/html\n  volumeClaimTemplates:\n  - metadata:\n      name: www\n    spec:\n      accessModes: [ \"ReadWriteOnce\" ]\n      storageClassName: \"my-storage-class\"\n      resources:\n        requests:\n          storage: 1Gi\n",
+        "heading_path": [
+          "Components"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 69,
+        "end_line": 119
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThis example uses the `ReadWriteOnce` access mode, for simplicity. For\nproduction use, the Kubernetes project recommends using the `ReadWriteOncePod`\naccess mode instead.\n{{< /note >}}",
+        "heading_path": [
+          "Components"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 121,
+        "end_line": 125
+      },
+      {
+        "type": "paragraph",
+        "text": "In the above example:",
+        "heading_path": [
+          "Components"
+        ],
+        "start_line": 127,
+        "end_line": 127
+      },
+      {
+        "type": "list_item",
+        "text": "A Headless Service, named `nginx`, is used to control the network domain.",
+        "heading_path": [
+          "Components"
+        ],
+        "start_line": 129,
+        "end_line": 129
+      },
+      {
+        "type": "list_item",
+        "text": "The StatefulSet, named `web`, has a Spec that indicates that 3 replicas of the nginx container will be launched in unique Pods.",
+        "heading_path": [
+          "Components"
+        ],
+        "start_line": 130,
+        "end_line": 130
+      },
+      {
+        "type": "list_item",
+        "text": "The `volumeClaimTemplates` will provide stable storage using\n[PersistentVolumes](/docs/concepts/storage/persistent-volumes/) provisioned by a\nPersistentVolume Provisioner.",
+        "heading_path": [
+          "Components"
+        ],
+        "start_line": 131,
+        "end_line": 133
+      },
+      {
+        "type": "paragraph",
+        "text": "The name of a StatefulSet object must be a valid\n[DNS label](/docs/concepts/overview/working-with-objects/names#dns-label-names).",
+        "heading_path": [
+          "Components"
+        ],
+        "start_line": 135,
+        "end_line": 136
+      },
+      {
+        "type": "paragraph",
+        "text": "You must set the `.spec.selector` field of a StatefulSet to match the labels of its\n`.spec.template.metadata.labels`. Failing to specify a matching Pod Selector will result in a\nvalidation error during StatefulSet creation.",
+        "heading_path": [
+          "Components",
+          "Pod Selector"
+        ],
+        "start_line": 140,
+        "end_line": 142
+      },
+      {
+        "type": "paragraph",
+        "text": "You can set the `.spec.volumeClaimTemplates` field to create a\n[PersistentVolumeClaim](/docs/concepts/storage/persistent-volumes/#persistentvolumeclaims). \nThis will provide stable storage to the StatefulSet if either:",
+        "heading_path": [
+          "Components",
+          "Volume Claim Templates"
+        ],
+        "start_line": 146,
+        "end_line": 148
+      },
+      {
+        "type": "list_item",
+        "text": "The StorageClass specified for the volume claim is set up to use [dynamic\nprovisioning](/docs/concepts/storage/dynamic-provisioning/).",
+        "heading_path": [
+          "Components",
+          "Volume Claim Templates"
+        ],
+        "start_line": 150,
+        "end_line": 151
+      },
+      {
+        "type": "list_item",
+        "text": "The cluster already contains a PersistentVolume with the correct StorageClass\nand sufficient available storage space.",
+        "heading_path": [
+          "Components",
+          "Volume Claim Templates"
+        ],
+        "start_line": 152,
+        "end_line": 153
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.25\" state=\"stable\" >}}",
+        "heading_path": [
+          "Components",
+          "Minimum ready seconds"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.25\" state=\"stable\" >}}"
+          }
+        ],
+        "start_line": 157,
+        "end_line": 157
+      },
+      {
+        "type": "paragraph",
+        "text": "`.spec.minReadySeconds` is an optional field that specifies the minimum number of seconds for which a newly\ncreated Pod should be running and ready without any of its containers crashing, for it to be considered available.\nThis is used to check progression of a rollout when using a [Rolling Update](#rolling-updates) strategy.\nThis field defaults to 0 (the Pod will be considered available as soon as it is ready). To learn more about when\na Pod is considered ready, see [Container Probes](/docs/concepts/workloads/pods/pod-lifecycle/#container-probes).",
+        "heading_path": [
+          "Components",
+          "Minimum ready seconds"
+        ],
+        "start_line": 159,
+        "end_line": 163
+      },
+      {
+        "type": "paragraph",
+        "text": "StatefulSet Pods have a unique identity that consists of an ordinal, a\nstable network identity, and stable storage. The identity sticks to the Pod,\nregardless of which node it's (re)scheduled on.",
+        "heading_path": [
+          "Pod Identity"
+        ],
+        "start_line": 167,
+        "end_line": 169
+      },
+      {
+        "type": "paragraph",
+        "text": "For a StatefulSet with N [replicas](#replicas), each Pod in the StatefulSet\nwill be assigned an integer ordinal, that is unique over the Set. By default,\npods will be assigned ordinals from 0 up through N-1. The StatefulSet controller\nwill also add a pod label with this index: `apps.kubernetes.io/pod-index`.",
+        "heading_path": [
+          "Pod Identity",
+          "Ordinal Index"
+        ],
+        "start_line": 173,
+        "end_line": 176
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"StatefulSetStartOrdinal\" >}}",
+        "heading_path": [
+          "Pod Identity",
+          "Start ordinal"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"StatefulSetStartOrdinal\" >}}"
+          }
+        ],
+        "start_line": 180,
+        "end_line": 180
+      },
+      {
+        "type": "paragraph",
+        "text": "`.spec.ordinals` is an optional field that allows you to configure the integer\nordinals assigned to each Pod. It defaults to nil. Within the field, you can\nconfigure the following options:",
+        "heading_path": [
+          "Pod Identity",
+          "Start ordinal"
+        ],
+        "start_line": 182,
+        "end_line": 184
+      },
+      {
+        "type": "list_item",
+        "text": "`.spec.ordinals.start`: If the `.spec.ordinals.start` field is set, Pods will\nbe assigned ordinals from `.spec.ordinals.start` up through\n`.spec.ordinals.start + .spec.replicas - 1`.",
+        "heading_path": [
+          "Pod Identity",
+          "Start ordinal"
+        ],
+        "start_line": 186,
+        "end_line": 188
+      },
+      {
+        "type": "paragraph",
+        "text": "Each Pod in a StatefulSet derives its hostname from the name of the StatefulSet\nand the ordinal of the Pod. The pattern for the constructed hostname\nis `$(statefulset name)-$(ordinal)`. The example above will create three Pods\nnamed `web-0,web-1,web-2`.\nA StatefulSet can use a [Headless Service](/docs/concepts/services-networking/service/#headless-services)\nto control the domain of its Pods. The domain managed by this Service takes the form:\n`$(service name).$(namespace).svc.cluster.local`, where \"cluster.local\" is the\ncluster domain.\nAs each Pod is created, it gets a matching DNS subdomain, taking the form:\n`$(podname).$(governing service domain)`, where the governing service is defined\nby the `serviceName` field on the StatefulSet.",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 192,
+        "end_line": 202
+      },
+      {
+        "type": "paragraph",
+        "text": "Depending on how DNS is configured in your cluster, you may not be able to look up the DNS\nname for a newly-run Pod immediately. This behavior can occur when other clients in the\ncluster have already sent queries for the hostname of the Pod before it was created.\nNegative caching (normal in DNS) means that the results of previous failed lookups are\nremembered and reused, even after the Pod is running, for at least a few seconds.",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 204,
+        "end_line": 208
+      },
+      {
+        "type": "paragraph",
+        "text": "If you need to discover Pods promptly after they are created, you have a few options:",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 210,
+        "end_line": 210
+      },
+      {
+        "type": "list_item",
+        "text": "Query the Kubernetes API directly (for example, using a watch) rather than relying on DNS lookups.",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 212,
+        "end_line": 212
+      },
+      {
+        "type": "list_item",
+        "text": "Decrease the time of caching in your Kubernetes DNS provider (typically this means editing the\nconfig map for CoreDNS, which currently caches for 30 seconds).",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 213,
+        "end_line": 214
+      },
+      {
+        "type": "paragraph",
+        "text": "As mentioned in the [limitations](#limitations) section, you are responsible for\ncreating the [Headless Service](/docs/concepts/services-networking/service/#headless-services)\nresponsible for the network identity of the pods.",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 216,
+        "end_line": 218
+      },
+      {
+        "type": "paragraph",
+        "text": "Here are some examples of choices for Cluster Domain, Service name,\nStatefulSet name, and how that affects the DNS names for the StatefulSet's Pods.",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 220,
+        "end_line": 221
+      },
+      {
+        "type": "table_cell",
+        "text": "Cluster Domain",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 223,
+        "end_line": 223
+      },
+      {
+        "type": "table_cell",
+        "text": "Service (ns/name)",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 223,
+        "end_line": 223
+      },
+      {
+        "type": "table_cell",
+        "text": "StatefulSet (ns/name)",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 223,
+        "end_line": 223
+      },
+      {
+        "type": "table_cell",
+        "text": "StatefulSet Domain",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 223,
+        "end_line": 223
+      },
+      {
+        "type": "table_cell",
+        "text": "Pod DNS",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 223,
+        "end_line": 223
+      },
+      {
+        "type": "table_cell",
+        "text": "Pod Hostname",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 223,
+        "end_line": 223
+      },
+      {
+        "type": "table_cell",
+        "text": "cluster.local",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 225,
+        "end_line": 225
+      },
+      {
+        "type": "table_cell",
+        "text": "default/nginx",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 225,
+        "end_line": 225
+      },
+      {
+        "type": "table_cell",
+        "text": "default/web",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 225,
+        "end_line": 225
+      },
+      {
+        "type": "table_cell",
+        "text": "nginx.default.svc.cluster.local",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 225,
+        "end_line": 225
+      },
+      {
+        "type": "table_cell",
+        "text": "web-{0..N-1}.nginx.default.svc.cluster.local",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 225,
+        "end_line": 225
+      },
+      {
+        "type": "table_cell",
+        "text": "web-{0..N-1}",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 225,
+        "end_line": 225
+      },
+      {
+        "type": "table_cell",
+        "text": "cluster.local",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 226,
+        "end_line": 226
+      },
+      {
+        "type": "table_cell",
+        "text": "foo/nginx",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 226,
+        "end_line": 226
+      },
+      {
+        "type": "table_cell",
+        "text": "foo/web",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 226,
+        "end_line": 226
+      },
+      {
+        "type": "table_cell",
+        "text": "nginx.foo.svc.cluster.local",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 226,
+        "end_line": 226
+      },
+      {
+        "type": "table_cell",
+        "text": "web-{0..N-1}.nginx.foo.svc.cluster.local",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 226,
+        "end_line": 226
+      },
+      {
+        "type": "table_cell",
+        "text": "web-{0..N-1}",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 226,
+        "end_line": 226
+      },
+      {
+        "type": "table_cell",
+        "text": "kube.local",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 227,
+        "end_line": 227
+      },
+      {
+        "type": "table_cell",
+        "text": "foo/nginx",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 227,
+        "end_line": 227
+      },
+      {
+        "type": "table_cell",
+        "text": "foo/web",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 227,
+        "end_line": 227
+      },
+      {
+        "type": "table_cell",
+        "text": "nginx.foo.svc.kube.local",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 227,
+        "end_line": 227
+      },
+      {
+        "type": "table_cell",
+        "text": "web-{0..N-1}.nginx.foo.svc.kube.local",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 227,
+        "end_line": 227
+      },
+      {
+        "type": "table_cell",
+        "text": "web-{0..N-1}",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "start_line": 227,
+        "end_line": 227
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nCluster Domain will be set to `cluster.local` unless\n[otherwise configured](/docs/concepts/services-networking/dns-pod-service/).\n{{< /note >}}",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Network ID"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 229,
+        "end_line": 232
+      },
+      {
+        "type": "paragraph",
+        "text": "For each VolumeClaimTemplate entry defined in a StatefulSet, each Pod receives one\nPersistentVolumeClaim. In the nginx example above, each Pod receives a single PersistentVolume\nwith a StorageClass of `my-storage-class` and 1 GiB of provisioned storage. If no StorageClass\nis specified, then the default StorageClass will be used. When a Pod is (re)scheduled\nonto a node, its `volumeMounts` mount the PersistentVolumes associated with its\nPersistentVolume Claims. Note that, the PersistentVolumes associated with the\nPods' PersistentVolume Claims are not deleted when the Pods, or StatefulSet are deleted.\nThis must be done manually.",
+        "heading_path": [
+          "Pod Identity",
+          "Stable Storage"
+        ],
+        "start_line": 236,
+        "end_line": 243
+      },
+      {
+        "type": "paragraph",
+        "text": "When the StatefulSet {{<glossary_tooltip text=\"controller\" term_id=\"controller\">}} creates a Pod,\nit adds a label, `statefulset.kubernetes.io/pod-name`, that is set to the name of\nthe Pod. This label allows you to attach a Service to a specific Pod in\nthe StatefulSet.",
+        "heading_path": [
+          "Pod Identity",
+          "Pod Name Label"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"controller\" term_id=\"controller\">}}"
+          }
+        ],
+        "start_line": 247,
+        "end_line": 250
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"PodIndexLabel\" >}}",
+        "heading_path": [
+          "Pod Identity",
+          "Pod index label"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"PodIndexLabel\" >}}"
+          }
+        ],
+        "start_line": 254,
+        "end_line": 254
+      },
+      {
+        "type": "paragraph",
+        "text": "When the StatefulSet {{<glossary_tooltip text=\"controller\" term_id=\"controller\">}} creates a Pod,\nthe new Pod is labelled with `apps.kubernetes.io/pod-index`. The value of this label is the ordinal index of\nthe Pod. This label allows you to route traffic to a particular pod index, filter logs/metrics\nusing the pod index label, and more. Note the feature gate `PodIndexLabel` is enabled and locked by default for this\nfeature, in order to disable it, users will have to use server emulated version v1.31.",
+        "heading_path": [
+          "Pod Identity",
+          "Pod index label"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"controller\" term_id=\"controller\">}}"
+          }
+        ],
+        "start_line": 256,
+        "end_line": 260
+      },
+      {
+        "type": "list_item",
+        "text": "For a StatefulSet with N replicas, when Pods are being deployed, they are created sequentially, in order from {0..N-1}.",
+        "heading_path": [
+          "Deployment and Scaling Guarantees"
+        ],
+        "start_line": 264,
+        "end_line": 264
+      },
+      {
+        "type": "list_item",
+        "text": "When Pods are being deleted, they are terminated in reverse order, from {N-1..0}.",
+        "heading_path": [
+          "Deployment and Scaling Guarantees"
+        ],
+        "start_line": 265,
+        "end_line": 265
+      },
+      {
+        "type": "list_item",
+        "text": "Before a scaling operation is applied to a Pod, all of its predecessors must be Running and Ready. If [`.spec.minReadySeconds`](#minimum-ready-seconds) is set, predecessors must be available (Ready for at least `minReadySeconds`).",
+        "heading_path": [
+          "Deployment and Scaling Guarantees"
+        ],
+        "start_line": 266,
+        "end_line": 266
+      },
+      {
+        "type": "list_item",
+        "text": "Before a Pod is terminated, all of its successors must be completely shutdown.",
+        "heading_path": [
+          "Deployment and Scaling Guarantees"
+        ],
+        "start_line": 267,
+        "end_line": 267
+      },
+      {
+        "type": "paragraph",
+        "text": "The StatefulSet should not specify a `pod.Spec.TerminationGracePeriodSeconds` of 0. This practice\nis unsafe and strongly discouraged. For further explanation, please refer to\n[force deleting StatefulSet Pods](/docs/tasks/run-application/force-delete-stateful-set-pod/).",
+        "heading_path": [
+          "Deployment and Scaling Guarantees"
+        ],
+        "start_line": 269,
+        "end_line": 271
+      },
+      {
+        "type": "paragraph",
+        "text": "When the nginx example above is created, three Pods will be deployed in the order\nweb-0, web-1, web-2. web-1 will not be deployed before web-0 is\n[Running and Ready](/docs/concepts/workloads/pods/pod-lifecycle/), and web-2 will not be deployed until\nweb-1 is Running and Ready. If web-0 should fail, after web-1 is Running and Ready, but before\nweb-2 is launched, web-2 will not be launched until web-0 is successfully relaunched and\nbecomes Running and Ready.",
+        "heading_path": [
+          "Deployment and Scaling Guarantees"
+        ],
+        "start_line": 273,
+        "end_line": 278
+      },
+      {
+        "type": "paragraph",
+        "text": "If a user were to scale the deployed example by patching the StatefulSet such that\n`replicas=1`, web-2 would be terminated first. web-1 would not be terminated until web-2\nis fully shutdown and deleted. If web-0 were to fail after web-2 has been terminated and\nis completely shutdown, but prior to web-1's termination, web-1 would not be terminated\nuntil web-0 is Running and Ready.",
+        "heading_path": [
+          "Deployment and Scaling Guarantees"
+        ],
+        "start_line": 280,
+        "end_line": 284
+      },
+      {
+        "type": "paragraph",
+        "text": "StatefulSet allows you to relax its ordering guarantees while\npreserving its uniqueness and identity guarantees via its `.spec.podManagementPolicy` field.",
+        "heading_path": [
+          "Deployment and Scaling Guarantees",
+          "Pod Management Policies"
+        ],
+        "start_line": 288,
+        "end_line": 289
+      },
+      {
+        "type": "paragraph",
+        "text": "`OrderedReady` pod management is the default for StatefulSets. It implements the behavior\ndescribed in [Deployment and Scaling Guarantees](#deployment-and-scaling-guarantees).",
+        "heading_path": [
+          "Deployment and Scaling Guarantees",
+          "Pod Management Policies",
+          "OrderedReady Pod Management"
+        ],
+        "start_line": 293,
+        "end_line": 294
+      },
+      {
+        "type": "paragraph",
+        "text": "`Parallel` pod management tells the StatefulSet controller to launch or\nterminate all Pods in parallel, and to not wait for Pods to become Running\nand Ready or completely terminated prior to launching or terminating another\nPod.",
+        "heading_path": [
+          "Deployment and Scaling Guarantees",
+          "Pod Management Policies",
+          "Parallel Pod Management"
+        ],
+        "start_line": 298,
+        "end_line": 301
+      },
+      {
+        "type": "paragraph",
+        "text": "For scaling operations, this means all Pods are created or terminated simultaneously.",
+        "heading_path": [
+          "Deployment and Scaling Guarantees",
+          "Pod Management Policies",
+          "Parallel Pod Management"
+        ],
+        "start_line": 303,
+        "end_line": 303
+      },
+      {
+        "type": "paragraph",
+        "text": "For rolling updates when [`.spec.updateStrategy.rollingUpdate.maxUnavailable`](#maximum-unavailable-pods)\nis greater than 1, the StatefulSet controller terminates and creates up to `maxUnavailable` Pods\nsimultaneously (also known as \"bursting\"). This can speed up updates but may result in Pods becoming ready out of order, which might not be suitable for applications requiring strict ordering.",
+        "heading_path": [
+          "Deployment and Scaling Guarantees",
+          "Pod Management Policies",
+          "Parallel Pod Management"
+        ],
+        "start_line": 305,
+        "end_line": 307
+      },
+      {
+        "type": "paragraph",
+        "text": "A StatefulSet's `.spec.updateStrategy` field allows you to configure\nand disable automated rolling updates for containers, labels, resource request/limits, and\nannotations for the Pods in a StatefulSet. There are two possible values:",
+        "heading_path": [
+          "Update strategies"
+        ],
+        "start_line": 311,
+        "end_line": 313
+      },
+      {
+        "type": "paragraph",
+        "text": "`OnDelete`\n: When a StatefulSet's `.spec.updateStrategy.type` is set to `OnDelete`,\n  the StatefulSet controller will not automatically update the Pods in a\n  StatefulSet. Users must manually delete Pods to cause the controller to\n  create new Pods that reflect modifications made to a StatefulSet's `.spec.template`.",
+        "heading_path": [
+          "Update strategies"
+        ],
+        "start_line": 315,
+        "end_line": 319
+      },
+      {
+        "type": "paragraph",
+        "text": "`RollingUpdate`\n: The `RollingUpdate` update strategy implements automated, rolling updates for the Pods in a\n  StatefulSet. This is the default update strategy.",
+        "heading_path": [
+          "Update strategies"
+        ],
+        "start_line": 321,
+        "end_line": 323
+      },
+      {
+        "type": "paragraph",
+        "text": "When a StatefulSet's `.spec.updateStrategy.type` is set to `RollingUpdate`, the\nStatefulSet controller will delete and recreate each Pod in the StatefulSet. It will proceed\nin the same order as Pod termination (from the largest ordinal to the smallest), updating\neach Pod one at a time.",
+        "heading_path": [
+          "Rolling Updates"
+        ],
+        "start_line": 327,
+        "end_line": 330
+      },
+      {
+        "type": "paragraph",
+        "text": "The Kubernetes control plane waits until an updated Pod is Running and Ready prior\nto updating its predecessor. If you have set `.spec.minReadySeconds` (see\n[Minimum Ready Seconds](#minimum-ready-seconds)), the control plane additionally waits that\namount of time after the Pod turns ready, before moving on.",
+        "heading_path": [
+          "Rolling Updates"
+        ],
+        "start_line": 332,
+        "end_line": 335
+      },
+      {
+        "type": "paragraph",
+        "text": "The `RollingUpdate` update strategy can be partitioned, by specifying a\n`.spec.updateStrategy.rollingUpdate.partition`. If a partition is specified, all Pods with an\nordinal that is greater than or equal to the partition will be updated when the StatefulSet's\n`.spec.template` is updated. All Pods with an ordinal that is less than the partition will not\nbe updated, and, even if they are deleted, they will be recreated at the previous version. If a\nStatefulSet's `.spec.updateStrategy.rollingUpdate.partition` is greater than its `.spec.replicas`,\nupdates to its `.spec.template` will not be propagated to its Pods.\nIn most cases you will not need to use a partition, but they are useful if you want to stage an\nupdate, roll out a canary, or perform a phased roll out.",
+        "heading_path": [
+          "Rolling Updates",
+          "Partitioned rolling updates"
+        ],
+        "start_line": 339,
+        "end_line": 347
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state for_k8s_version=\"v1.35\" state=\"beta\" >}}",
+        "heading_path": [
+          "Rolling Updates",
+          "Maximum unavailable Pods"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state for_k8s_version=\"v1.35\" state=\"beta\" >}}"
+          }
+        ],
+        "start_line": 351,
+        "end_line": 351
+      },
+      {
+        "type": "paragraph",
+        "text": "You can control the maximum number of Pods that can be unavailable during an update\nby specifying the `.spec.updateStrategy.rollingUpdate.maxUnavailable` field.\nThe value can be an absolute number (for example, `5`) or a percentage of desired\nPods (for example, `10%`). Absolute number is calculated from the percentage value\nby rounding it up. This field cannot be 0. The default setting is 1.",
+        "heading_path": [
+          "Rolling Updates",
+          "Maximum unavailable Pods"
+        ],
+        "start_line": 353,
+        "end_line": 357
+      },
+      {
+        "type": "paragraph",
+        "text": "This field applies to all Pods in the range `0` to `replicas - 1`. If there is any\nunavailable Pod in the range `0` to `replicas - 1`, it will be counted towards\n`maxUnavailable`.",
+        "heading_path": [
+          "Rolling Updates",
+          "Maximum unavailable Pods"
+        ],
+        "start_line": 359,
+        "end_line": 361
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< note >}}\nThe `maxUnavailable` field is in Beta stage and it is enabled by default.\n{{< /note >}}",
+        "heading_path": [
+          "Rolling Updates",
+          "Maximum unavailable Pods"
+        ],
+        "shortcodes": [
+          {
+            "name": "note",
+            "syntax": "angle",
+            "raw": "{{< note >}}"
+          },
+          {
+            "name": "/note",
+            "syntax": "angle",
+            "raw": "{{< /note >}}"
+          }
+        ],
+        "start_line": 363,
+        "end_line": 365
+      },
+      {
+        "type": "paragraph",
+        "text": "When using [Rolling Updates](#rolling-updates) with the default\n[Pod Management Policy](#pod-management-policies) (`OrderedReady`),\nit's possible to get into a broken state that requires manual intervention to repair.",
+        "heading_path": [
+          "Rolling Updates",
+          "Forced rollback"
+        ],
+        "start_line": 369,
+        "end_line": 371
+      },
+      {
+        "type": "paragraph",
+        "text": "If you update the Pod template to a configuration that never becomes Running and\nReady (for example, due to a bad binary or application-level configuration error),\nStatefulSet will stop the rollout and wait.",
+        "heading_path": [
+          "Rolling Updates",
+          "Forced rollback"
+        ],
+        "start_line": 373,
+        "end_line": 375
+      },
+      {
+        "type": "paragraph",
+        "text": "In this state, it's not enough to revert the Pod template to a good configuration.\nDue to a [known issue](https://github.com/kubernetes/kubernetes/issues/67250),\nStatefulSet will continue to wait for the broken Pod to become Ready\n(which never happens) before it will attempt to revert it back to the working\nconfiguration.",
+        "heading_path": [
+          "Rolling Updates",
+          "Forced rollback"
+        ],
+        "start_line": 377,
+        "end_line": 381
+      },
+      {
+        "type": "paragraph",
+        "text": "After reverting the template, you must also delete any Pods that StatefulSet had\nalready attempted to run with the bad configuration.\nStatefulSet will then begin to recreate the Pods using the reverted template.",
+        "heading_path": [
+          "Rolling Updates",
+          "Forced rollback"
+        ],
+        "start_line": 383,
+        "end_line": 385
+      },
+      {
+        "type": "paragraph",
+        "text": "ControllerRevision is a Kubernetes API resource used by controllers, such as the StatefulSet controller, to track historical configuration changes.",
+        "heading_path": [
+          "Revision history"
+        ],
+        "start_line": 389,
+        "end_line": 389
+      },
+      {
+        "type": "paragraph",
+        "text": "StatefulSets use ControllerRevisions to maintain a revision history, enabling rollbacks and version tracking.",
+        "heading_path": [
+          "Revision history"
+        ],
+        "start_line": 391,
+        "end_line": 391
+      },
+      {
+        "type": "paragraph",
+        "text": "When you update a StatefulSet's Pod template (`spec.template`), the StatefulSet controller:",
+        "heading_path": [
+          "Revision history",
+          "How StatefulSets track changes using ControllerRevisions"
+        ],
+        "start_line": 395,
+        "end_line": 395
+      },
+      {
+        "type": "list_item",
+        "text": "Prepares a new ControllerRevision object",
+        "heading_path": [
+          "Revision history",
+          "How StatefulSets track changes using ControllerRevisions"
+        ],
+        "start_line": 397,
+        "end_line": 397
+      },
+      {
+        "type": "list_item",
+        "text": "Stores a snapshot of the Pod template and metadata",
+        "heading_path": [
+          "Revision history",
+          "How StatefulSets track changes using ControllerRevisions"
+        ],
+        "start_line": 398,
+        "end_line": 398
+      },
+      {
+        "type": "list_item",
+        "text": "Assigns an incremental revision number",
+        "heading_path": [
+          "Revision history",
+          "How StatefulSets track changes using ControllerRevisions"
+        ],
+        "start_line": 399,
+        "end_line": 399
+      },
+      {
+        "type": "paragraph",
+        "text": "See [ControllerRevision](/docs/reference/kubernetes-api/workload-resources/controller-revision-v1/) to learn more about key properties and other details.",
+        "heading_path": [
+          "Revision history",
+          "How StatefulSets track changes using ControllerRevisions",
+          "Key Properties"
+        ],
+        "start_line": 403,
+        "end_line": 403
+      },
+      {
+        "type": "paragraph",
+        "text": "Control retained revisions with `.spec.revisionHistoryLimit`:",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History"
+        ],
+        "start_line": 409,
+        "end_line": 409
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: apps/v1\nkind: StatefulSet\nmetadata:\n  name: webapp\nspec:\n  revisionHistoryLimit: 5  # Keep last 5 revisions\n  # ... other spec fields ...\n",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 411,
+        "end_line": 419
+      },
+      {
+        "type": "list_item",
+        "text": "**Default**: 10 revisions retained if unspecified",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History"
+        ],
+        "start_line": 421,
+        "end_line": 421
+      },
+      {
+        "type": "list_item",
+        "text": "**Cleanup**: Oldest revisions are garbage-collected when exceeding the limit",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History"
+        ],
+        "start_line": 422,
+        "end_line": 422
+      },
+      {
+        "type": "paragraph",
+        "text": "You can revert to a previous configuration using:",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History",
+          "Performing Rollbacks"
+        ],
+        "start_line": 426,
+        "end_line": 426
+      },
+      {
+        "type": "code_block",
+        "text": "# View revision history\nkubectl rollout history statefulset/webapp\n\n# Rollback to a specific revision\nkubectl rollout undo statefulset/webapp --to-revision=3\n",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History",
+          "Performing Rollbacks"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 428,
+        "end_line": 434
+      },
+      {
+        "type": "paragraph",
+        "text": "This will:",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History",
+          "Performing Rollbacks"
+        ],
+        "start_line": 436,
+        "end_line": 436
+      },
+      {
+        "type": "list_item",
+        "text": "Apply the Pod template from revision 3",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History",
+          "Performing Rollbacks"
+        ],
+        "start_line": 438,
+        "end_line": 438
+      },
+      {
+        "type": "list_item",
+        "text": "Create a new ControllerRevision with an updated revision number",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History",
+          "Performing Rollbacks"
+        ],
+        "start_line": 439,
+        "end_line": 439
+      },
+      {
+        "type": "paragraph",
+        "text": "To view associated ControllerRevisions:",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History",
+          "Inspecting ControllerRevisions"
+        ],
+        "start_line": 443,
+        "end_line": 443
+      },
+      {
+        "type": "code_block",
+        "text": "# List all revisions for the StatefulSet\nkubectl get controllerrevisions -l app.kubernetes.io/name=webapp\n\n# View detailed configuration of a specific revision\nkubectl get controllerrevision/webapp-3 -o yaml\n",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History",
+          "Inspecting ControllerRevisions"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 445,
+        "end_line": 451
+      },
+      {
+        "type": "list_item",
+        "text": "Set `revisionHistoryLimit` between **5–10** for most workloads.",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History",
+          "Best Practices",
+          "Retention Policy"
+        ],
+        "start_line": 457,
+        "end_line": 457
+      },
+      {
+        "type": "list_item",
+        "text": "Increase only if **deep rollback history** is required.",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History",
+          "Best Practices",
+          "Retention Policy"
+        ],
+        "start_line": 458,
+        "end_line": 458
+      },
+      {
+        "type": "list_item",
+        "text": "Regularly check revisions with:",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History",
+          "Best Practices",
+          "Monitoring"
+        ],
+        "start_line": 462,
+        "end_line": 462
+      },
+      {
+        "type": "code_block",
+        "text": "kubectl get controllerrevisions\n",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History",
+          "Best Practices",
+          "Monitoring"
+        ],
+        "info": "bash",
+        "language": "bash",
+        "start_line": 464,
+        "end_line": 466
+      },
+      {
+        "type": "list_item",
+        "text": "Alert on **rapid revision count growth**.",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History",
+          "Best Practices",
+          "Monitoring"
+        ],
+        "start_line": 468,
+        "end_line": 468
+      },
+      {
+        "type": "list_item",
+        "text": "Manual edits to ControllerRevision objects.",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History",
+          "Best Practices",
+          "Avoid"
+        ],
+        "start_line": 472,
+        "end_line": 472
+      },
+      {
+        "type": "list_item",
+        "text": "Using revisions as a backup mechanism (use actual backup tools).",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History",
+          "Best Practices",
+          "Avoid"
+        ],
+        "start_line": 473,
+        "end_line": 473
+      },
+      {
+        "type": "list_item",
+        "text": "Setting `revisionHistoryLimit: 0` (disables rollback capability).",
+        "heading_path": [
+          "Revision history",
+          "Managing Revision History",
+          "Best Practices",
+          "Avoid"
+        ],
+        "start_line": 474,
+        "end_line": 474
+      },
+      {
+        "type": "hugo_shortcode",
+        "text": "{{< feature-state feature_gate_name=\"StatefulSetAutoDeletePVC\" >}}",
+        "heading_path": [
+          "PersistentVolumeClaim retention"
+        ],
+        "shortcodes": [
+          {
+            "name": "feature-state",
+            "syntax": "angle",
+            "raw": "{{< feature-state feature_gate_name=\"StatefulSetAutoDeletePVC\" >}}"
+          }
+        ],
+        "start_line": 478,
+        "end_line": 478
+      },
+      {
+        "type": "paragraph",
+        "text": "The optional `.spec.persistentVolumeClaimRetentionPolicy` field controls if\nand how PVCs are deleted during the lifecycle of a StatefulSet. You must enable the\n`StatefulSetAutoDeletePVC` [feature gate](/docs/reference/command-line-tools-reference/feature-gates/)\non the API server and the controller manager to use this field.\nOnce enabled, there are two policies you can configure for each StatefulSet:",
+        "heading_path": [
+          "PersistentVolumeClaim retention"
+        ],
+        "start_line": 480,
+        "end_line": 484
+      },
+      {
+        "type": "paragraph",
+        "text": "`whenDeleted`\n: Configures the volume retention behavior that applies when the StatefulSet is deleted.",
+        "heading_path": [
+          "PersistentVolumeClaim retention"
+        ],
+        "start_line": 486,
+        "end_line": 487
+      },
+      {
+        "type": "paragraph",
+        "text": "`whenScaled`\n: Configures the volume retention behavior that applies when the replica count of\n  the StatefulSet   is reduced; for example, when scaling down the set.",
+        "heading_path": [
+          "PersistentVolumeClaim retention"
+        ],
+        "start_line": 489,
+        "end_line": 491
+      },
+      {
+        "type": "paragraph",
+        "text": "For each policy that you can configure, you can set the value to either `Delete` or `Retain`.",
+        "heading_path": [
+          "PersistentVolumeClaim retention"
+        ],
+        "start_line": 493,
+        "end_line": 493
+      },
+      {
+        "type": "paragraph",
+        "text": "`Delete`\n: The PVCs created from the StatefulSet `volumeClaimTemplate` are deleted for each Pod\n  affected by the policy. With the `whenDeleted` policy all PVCs from the\n  `volumeClaimTemplate` are deleted after their Pods have been deleted. With the\n  `whenScaled` policy, only PVCs corresponding to Pod replicas being scaled down are\n  deleted, after their Pods have been deleted.",
+        "heading_path": [
+          "PersistentVolumeClaim retention"
+        ],
+        "start_line": 495,
+        "end_line": 500
+      },
+      {
+        "type": "paragraph",
+        "text": "`Retain` (default)\n: PVCs from the `volumeClaimTemplate` are not affected when their Pod is\n  deleted. This is the behavior before this new feature.",
+        "heading_path": [
+          "PersistentVolumeClaim retention"
+        ],
+        "start_line": 502,
+        "end_line": 504
+      },
+      {
+        "type": "paragraph",
+        "text": "Bear in mind that these policies **only** apply when Pods are being removed due to the\nStatefulSet being deleted or scaled down. For example, if a Pod associated with a StatefulSet\nfails due to node failure, and the control plane creates a replacement Pod, the StatefulSet\nretains the existing PVC.  The existing volume is unaffected, and the cluster will attach it to\nthe node where the new Pod is about to launch.",
+        "heading_path": [
+          "PersistentVolumeClaim retention"
+        ],
+        "start_line": 506,
+        "end_line": 510
+      },
+      {
+        "type": "paragraph",
+        "text": "The default for policies is `Retain`, matching the StatefulSet behavior before this new feature.",
+        "heading_path": [
+          "PersistentVolumeClaim retention"
+        ],
+        "start_line": 512,
+        "end_line": 512
+      },
+      {
+        "type": "paragraph",
+        "text": "Here is an example policy:",
+        "heading_path": [
+          "PersistentVolumeClaim retention"
+        ],
+        "start_line": 514,
+        "end_line": 514
+      },
+      {
+        "type": "code_block",
+        "text": "apiVersion: apps/v1\nkind: StatefulSet\n...\nspec:\n  persistentVolumeClaimRetentionPolicy:\n    whenDeleted: Retain\n    whenScaled: Delete\n...\n",
+        "heading_path": [
+          "PersistentVolumeClaim retention"
+        ],
+        "info": "yaml",
+        "language": "yaml",
+        "start_line": 516,
+        "end_line": 525
+      },
+      {
+        "type": "paragraph",
+        "text": "The StatefulSet {{<glossary_tooltip text=\"controller\" term_id=\"controller\">}} adds\n[owner references](/docs/concepts/overview/working-with-objects/owners-dependents/#owner-references-in-object-specifications)\nto its PVCs, which are then deleted by the {{<glossary_tooltip text=\"garbage collector\"\nterm_id=\"garbage-collection\">}} after the Pod is terminated. This enables the Pod to\ncleanly unmount all volumes before the PVCs are deleted (and before the backing PV and\nvolume are deleted, depending on the retain policy).  When you set the `whenDeleted`\npolicy to `Delete`, an owner reference to the StatefulSet instance is placed on all PVCs\nassociated with that StatefulSet.",
+        "heading_path": [
+          "PersistentVolumeClaim retention"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"controller\" term_id=\"controller\">}}"
+          },
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"garbage collector\"\nterm_id=\"garbage-collection\">}}"
+          }
+        ],
+        "start_line": 527,
+        "end_line": 534
+      },
+      {
+        "type": "paragraph",
+        "text": "The `whenScaled` policy must delete PVCs only when a Pod is scaled down, and not when a\nPod is deleted for another reason. When reconciling, the StatefulSet controller compares\nits desired replica count to the actual Pods present on the cluster. Any StatefulSet Pod\nwhose id greater than the replica count is condemned and marked for deletion. If the\n`whenScaled` policy is `Delete`, the condemned Pods are first set as owners to the\nassociated StatefulSet template PVCs, before the Pod is deleted. This causes the PVCs\nto be garbage collected after only the condemned Pods have terminated.",
+        "heading_path": [
+          "PersistentVolumeClaim retention"
+        ],
+        "start_line": 536,
+        "end_line": 542
+      },
+      {
+        "type": "paragraph",
+        "text": "This means that if the controller crashes and restarts, no Pod will be deleted before its\nowner reference has been updated appropriate to the policy. If a condemned Pod is\nforce-deleted while the controller is down, the owner reference may or may not have been\nset up, depending on when the controller crashed. It may take several reconcile loops to\nupdate the owner references, so some condemned Pods may have set up owner references and\nothers may not. For this reason we recommend waiting for the controller to come back up,\nwhich will verify owner references before terminating Pods. If that is not possible, the\noperator should verify the owner references on PVCs to ensure the expected objects are\ndeleted when Pods are force-deleted.",
+        "heading_path": [
+          "PersistentVolumeClaim retention"
+        ],
+        "start_line": 544,
+        "end_line": 552
+      },
+      {
+        "type": "paragraph",
+        "text": "`.spec.replicas` is an optional field that specifies the number of desired Pods. It defaults to 1.",
+        "heading_path": [
+          "PersistentVolumeClaim retention",
+          "Replicas"
+        ],
+        "start_line": 556,
+        "end_line": 556
+      },
+      {
+        "type": "paragraph",
+        "text": "Should you manually scale a StatefulSet, via `kubectl scale\nstatefulset statefulset --replicas=X`, and then you update that StatefulSet\nbased on a manifest (for example: by running `kubectl apply -f\nstatefulset.yaml`), then applying that manifest overwrites the manual scaling\nthat you previously did.",
+        "heading_path": [
+          "PersistentVolumeClaim retention",
+          "Replicas"
+        ],
+        "start_line": 558,
+        "end_line": 562
+      },
+      {
+        "type": "paragraph",
+        "text": "If a [HorizontalPodAutoscaler](/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/)\n(or any similar API for horizontal scaling) is managing scaling for a\nStatefulset, don't set `.spec.replicas`. Instead, allow the Kubernetes\n{{<glossary_tooltip text=\"control plane\" term_id=\"control-plane\" >}} to manage\nthe `.spec.replicas` field automatically.",
+        "heading_path": [
+          "PersistentVolumeClaim retention",
+          "Replicas"
+        ],
+        "shortcodes": [
+          {
+            "name": "glossary_tooltip",
+            "syntax": "angle",
+            "raw": "{{<glossary_tooltip text=\"control plane\" term_id=\"control-plane\" >}}"
+          }
+        ],
+        "start_line": 564,
+        "end_line": 568
+      },
+      {
+        "type": "list_item",
+        "text": "Learn about [Pods](/docs/concepts/workloads/pods).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 572,
+        "end_line": 572
+      },
+      {
+        "type": "list_item",
+        "text": "Find out how to use StatefulSets",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 573,
+        "end_line": 573
+      },
+      {
+        "type": "list_item",
+        "text": "Follow an example of [deploying a stateful application](/docs/tutorials/stateful-application/basic-stateful-set/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 574,
+        "end_line": 574
+      },
+      {
+        "type": "list_item",
+        "text": "Follow an example of [deploying Cassandra with Stateful Sets](/docs/tutorials/stateful-application/cassandra/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 575,
+        "end_line": 575
+      },
+      {
+        "type": "list_item",
+        "text": "Follow an example of [running a replicated stateful application](/docs/tasks/run-application/run-replicated-stateful-application/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 576,
+        "end_line": 576
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how to [scale a StatefulSet](/docs/tasks/run-application/scale-stateful-set/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 577,
+        "end_line": 577
+      },
+      {
+        "type": "list_item",
+        "text": "Learn what's involved when you [delete a StatefulSet](/docs/tasks/run-application/delete-stateful-set/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 578,
+        "end_line": 578
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how to [configure a Pod to use a volume for storage](/docs/tasks/configure-pod-container/configure-volume-storage/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 579,
+        "end_line": 579
+      },
+      {
+        "type": "list_item",
+        "text": "Learn how to [configure a Pod to use a PersistentVolume for storage](/docs/tutorials/configuration/configure-persistent-volume-storage/).",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 580,
+        "end_line": 580
+      },
+      {
+        "type": "list_item",
+        "text": "`StatefulSet` is a top-level resource in the Kubernetes REST API.\nRead the {{< api-reference page=\"workload-resources/stateful-set-v1\" >}}\nobject definition to understand the API for stateful sets.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "shortcodes": [
+          {
+            "name": "api-reference",
+            "syntax": "angle",
+            "raw": "{{< api-reference page=\"workload-resources/stateful-set-v1\" >}}"
+          }
+        ],
+        "start_line": 581,
+        "end_line": 583
+      },
+      {
+        "type": "list_item",
+        "text": "Read about [PodDisruptionBudget](/docs/concepts/workloads/pods/disruptions/) and how\nyou can use it to manage application availability during disruptions.",
+        "heading_path": [
+          "{{% heading \"whatsnext\" %}}"
+        ],
+        "start_line": 584,
+        "end_line": 585
+      }
+    ]
+  }
+}
